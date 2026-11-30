@@ -1,0 +1,108 @@
+<style>
+.durabl-site-report td {
+    overflow-wrap: anywhere;
+}
+
+.durabl-site-report-section {
+    margin: 0 0 24px 0;
+}
+
+.durabl-site-report-section-last {
+    margin: 0;
+}
+
+.durabl-site-report-title {
+    margin: 0 0 12px 0;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    font-size: 18px;
+    line-height: 22px;
+    font-weight: 600;
+    color: #242528;
+}
+
+.durabl-site-report-subtitle {
+    margin: 0 0 12px 0;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 16px;
+    font-weight: 500;
+    color: #242528;
+}
+
+.durabl-site-report-subtitle-next {
+    margin-top: 24px;
+}
+</style>
+<div class="durabl-site-report">
+    <div class="durabl-site-report-section">
+        <h2 class="durabl-site-report-title">{{summary_title}}</h2>
+        {{summary:html}}
+    </div>
+    <div class="durabl-site-report-section">
+        <h2 class="durabl-site-report-title">{{durabl_title}}</h2>
+        {{durabl:html}}
+    </div>
+    <div class="durabl-site-report-section">
+        <h2 class="durabl-site-report-title">{{server_title}}</h2>
+        {{server:html}}
+    </div>
+    <div class="durabl-site-report-section">
+        <h2 class="durabl-site-report-title">{{time_title}}</h2>
+        {{time:html}}
+    </div>
+    <div class="durabl-site-report-section">
+        <h2 class="durabl-site-report-title">{{database_title}}</h2>
+        {{database:html}}
+    </div>
+    <div class="durabl-site-report-section">
+        <h3 class="durabl-site-report-subtitle">{{db_tables_title}}</h3>
+        {{db_tables:html}}
+    </div>
+    <div class="durabl-site-report-section">
+        <h2 class="durabl-site-report-title">{{wordpress_title}}</h2>
+        {{wordpress:html}}
+    </div>
+    <div class="durabl-site-report-section">
+        <h3 class="durabl-site-report-subtitle">{{constants_title}}</h3>
+        {{constants:html}}
+    </div>
+    <div class="durabl-site-report-section">
+        <h2 class="durabl-site-report-title">{{extensions_title}}</h2>
+        {{extensions:html}}
+    </div>
+    <div class="durabl-site-report-section">
+        <h2 class="durabl-site-report-title">{{components_title}}</h2>
+        <h3 class="durabl-site-report-subtitle">{{plugins_title}}</h3>
+        {{plugins:html}}
+        <h3 class="durabl-site-report-subtitle durabl-site-report-subtitle-next">{{mu_plugins_title}}</h3>
+        {{mu_plugins:html}}
+        <h3 class="durabl-site-report-subtitle durabl-site-report-subtitle-next">{{dropins_title}}</h3>
+        {{dropins:html}}
+        <h3 class="durabl-site-report-subtitle durabl-site-report-subtitle-next">{{themes_title}}</h3>
+        {{themes:html}}
+    </div>
+    <div class="durabl-site-report-section">
+        <h2 class="durabl-site-report-title">{{cron_title}}</h2>
+        {{cron:html}}
+        <h3 class="durabl-site-report-subtitle durabl-site-report-subtitle-next">{{events_title}}</h3>
+        {{events:html}}
+    </div>
+    <div class="durabl-site-report-section">
+        <h2 class="durabl-site-report-title">{{hooks_title}}</h2>
+        {{hooks:html}}
+    </div>
+    <div class="durabl-site-report-section">
+        <h2 class="durabl-site-report-title">{{file_access_title}}</h2>
+        {{file_access:html}}
+    </div>
+    <div class="durabl-site-report-section">
+        <h2 class="durabl-site-report-title">{{firewall_title}}</h2>
+        {{firewall:html}}
+    </div>
+    <div class="durabl-site-report-section durabl-site-report-section-last">
+        <h2 class="durabl-site-report-title">{{client_ip_title}}</h2>
+        {{client_ip:html}}
+        <h3 class="durabl-site-report-subtitle durabl-site-report-subtitle-next">{{headers_title}}</h3>
+        {{headers:html}}
+    </div>
+</div>

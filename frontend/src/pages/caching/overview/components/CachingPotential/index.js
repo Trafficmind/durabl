@@ -1,0 +1,1 @@
+export { CachingPotential } from './CachingPotential';

@@ -1,0 +1,266 @@
+/* The page's lead (Figma 11418:310147): the pitch, 24px from the diagram's
+   panel, both centred in the card. */
+.lead {
+	display: flex;
+	align-items: center;
+	gap: 24px;
+	min-width: 0;
+}
+
+.intro {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	gap: 12px;
+	min-width: 0;
+}
+
+.title {
+	margin: 0;
+	color: var( --tmc-color-text-primary );
+	font-size: 26px;
+	font-weight: 600;
+	line-height: normal;
+}
+
+.text {
+	margin: 0;
+	color: var( --tmc-color-text-secondary );
+	font-size: 16px;
+	line-height: 20px;
+}
+
+/* 24px around the 868px canvas: 916px wide. */
+.panel {
+	display: flex;
+	flex: 0 0 auto;
+	flex-direction: column;
+	min-width: 0;
+	padding: 24px;
+	border-radius: 16px;
+	background: var( --tmc-color-surface-accent-subdued-active );
+}
+
+/* ── The diagram: the design's fixed canvas ───────────────────── */
+
+.diagram {
+	width: 868px;
+	margin: 0 auto;
+}
+
+.canvas {
+	position: relative;
+	width: 868px;
+	height: 244px;
+	color: var( --tmc-color-text-primary );
+}
+
+.canvas img {
+	display: block;
+}
+
+.connectors {
+	position: absolute;
+	top: 0;
+	left: 0;
+}
+
+/* A node: its art over a 14px/500 label, 16px apart. */
+.traffic,
+.edge,
+.site {
+	position: absolute;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 16px;
+}
+
+.nodeLabel,
+.decisionsLabel {
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 20px;
+	white-space: nowrap;
+}
+
+.traffic {
+	top: 74px;
+	left: 0;
+	width: 106px;
+}
+
+.edge {
+	top: 33.5px;
+	left: 210.66px;
+	width: 160px;
+}
+
+/* The cloud over the server chips, 9px apart, 121px together. */
+.edge > img {
+	margin-bottom: -7px;
+}
+
+.servers {
+	display: grid;
+	grid-template-columns: repeat( 3, 38px );
+	gap: 5.65px;
+}
+
+.server {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	gap: 3.4px;
+	height: 14px;
+	padding: 0 4.5px;
+	border-radius: 3.4px;
+	background: color-mix( in srgb, var( --tmc-color-bg-silver ) 16%, var( --tmc-color-bg-card ) );
+}
+
+.serverDot {
+	flex-shrink: 0;
+	width: 3px;
+	height: 3px;
+	border-radius: 50%;
+	background: color-mix( in srgb, var( --tmc-color-bg-silver ) 62%, var( --tmc-color-bg-card ) );
+}
+
+.serverLine {
+	flex: 0 0 23px;
+	height: 2px;
+	border-radius: 1px;
+	background: color-mix( in srgb, var( --tmc-color-bg-silver ) 36%, var( --tmc-color-bg-card ) );
+}
+
+.edgeLabel {
+	padding: 10px;
+	border-radius: 10px;
+	background: var( --tmc-color-surface-accent-subdued-active );
+	color: var( --tmc-color-text-accent-hover );
+	font-size: 15px;
+	line-height: 20px;
+	white-space: nowrap;
+}
+
+.decisionsLabel {
+	position: absolute;
+	top: 0;
+	left: 475.34px;
+	width: 128px;
+	text-align: center;
+}
+
+.decision {
+	position: absolute;
+	left: 475.34px;
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 128px;
+	padding: 10px;
+	border-radius: 8px;
+	background: var( --tmc-color-bg-card );
+	box-shadow: var( --tmc-shadow-float-tile );
+}
+
+.decision[data-decision='block'] {
+	top: 32px;
+	--decision-tile: var( --tmc-color-surface-critical-low );
+	--decision-icon: var( --tmc-color-icon-critical );
+}
+
+.decision[data-decision='challenge'] {
+	top: 88px;
+	--decision-tile: var( --tmc-color-surface-caution-low );
+	--decision-icon: var( --tmc-color-icon-caution );
+}
+
+.decision[data-decision='limit'] {
+	top: 144px;
+	--decision-tile: var( --tmc-color-surface-accent-subdued-active );
+	--decision-icon: var( --tmc-color-icon-accent );
+}
+
+.decision[data-decision='allow'] {
+	top: 200px;
+	--decision-tile: var( --tmc-color-surface-success-subdued-active );
+	--decision-icon: var( --tmc-color-text-success-deep );
+}
+
+.decisionTile {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	background: var( --decision-tile );
+	color: var( --decision-icon );
+}
+
+.decisionTile svg {
+	display: block;
+}
+
+.decisionLabel {
+	font-size: 15px;
+	line-height: 16px;
+	white-space: nowrap;
+}
+
+.site {
+	top: 30px;
+	left: 708px;
+	width: 160px;
+}
+
+/* By the page width (see the page's container). Below 1332px the diagram
+   no longer fits beside a readable pitch (the card's 32 + 360 + 24 + the
+   panel's 916): the two stack. Narrower, the whole canvas is drawn smaller,
+   never rearranged; the narrowest pages drop it. */
+@container ( max-width: 1332px ) {
+	.lead {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 16px;
+	}
+
+	.intro {
+		flex-basis: auto;
+	}
+}
+
+@container ( max-width: 948px ) {
+	.diagram {
+		zoom: 0.75;
+	}
+}
+
+@container ( max-width: 731px ) {
+	.diagram {
+		zoom: 0.5;
+	}
+}
+
+@container ( max-width: 514px ) {
+	.panel {
+		display: none;
+	}
+}
+
+@media ( max-width: 782px ) {
+	.title {
+		font-size: 24px;
+	}
+
+	.text {
+		font-size: 14px;
+	}
+
+	.panel {
+		padding: 16px;
+	}
+}

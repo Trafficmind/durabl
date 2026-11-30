@@ -1,0 +1,122 @@
+/* No wrap: at tight widths the legend stays beside the donut. Its second
+   column goes under the first (`.legend`), and only a single column still too
+   narrow ellipsizes its labels, the values intact. */
+.body {
+	display: flex;
+	align-items: center;
+	gap: 24px;
+	min-width: 0;
+}
+
+/* A container, so the compact rules below follow the card's own width. */
+.content {
+	height: 100%;
+	container-type: inline-size;
+}
+
+.chart {
+	position: relative;
+	width: 113px;
+	height: 113px;
+	flex-shrink: 0;
+}
+
+/* The ring SVG has a viewBox, so sizing it off the wrapper scales the whole
+   drawing (stroke included) — lets the compact rule below shrink the donut. */
+.chart svg {
+	width: 100%;
+	height: 100%;
+}
+
+.chart svg path {
+	cursor: pointer;
+}
+
+/* Segment hover tooltip — anchored to the cursor, floating above it. */
+.tooltip {
+	position: absolute;
+	transform: translate( -50%, calc( -100% - 10px ) );
+	z-index: 20;
+	pointer-events: none;
+	white-space: nowrap;
+}
+
+.chart :focus:not( :focus-visible ) {
+	outline: none;
+}
+
+/* Donut centre: value over status name, absolutely centred over the ring
+   (Figma: two 17px lines, 4px apart). */
+.centerLabel {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	line-height: normal;
+	pointer-events: none;
+}
+
+.centerValue,
+.centerName {
+	font-size: var( --tmc-font-small );
+	font-weight: 500;
+	color: var( --tmc-color-text-primary );
+}
+
+/* Figma sets the legend at 16/20 (the body size) over the shared 14px, in two
+   columns. Where the two do not fit whole beside the ring (a byte figure is
+   wider than the mockup's counts), the second wraps under the first, so a
+   name is never squeezed out and no figure runs into the next column. */
+.legend {
+	--tmc-font-small: var( --tmc-font-body );
+	--tmc-legend-line: 20px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var( --tmc-space-8 ) 24px;
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.legendCol {
+	display: flex;
+	flex-direction: column;
+	gap: var( --tmc-space-8 );
+	min-width: 0;
+}
+
+.empty {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 113px;
+}
+
+/* A card narrower than the design's (three across just above the KPI row's
+   1100px switch, a phone): beside the full 113px ring, the widest byte figure
+   ("1023.99 MB") leaves its name no room. Below 320px of content the ring is
+   88px with its centre at the label size, and the legend is at the tab's
+   other legends' 14/16, so every name stays whole and the five rows fit the
+   KPI tiles' height. At every width the ring stays beside its legend. */
+@container ( max-width: 319px ) {
+	.body {
+		gap: var( --tmc-space-card );
+	}
+
+	.chart {
+		width: 88px;
+		height: 88px;
+	}
+
+	.centerValue,
+	.centerName {
+		font-size: var( --tmc-font-label );
+	}
+
+	.legend {
+		--tmc-font-small: 14px;
+		--tmc-legend-line: 16px;
+	}
+}

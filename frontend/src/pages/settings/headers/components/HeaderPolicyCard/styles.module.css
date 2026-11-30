@@ -1,0 +1,301 @@
+/* One security header policy (Settings design, Security headers board): a card
+   of its own under the tab's title. */
+.section {
+	composes: surface from '../../../../../assets/surfaces.module.css';
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	padding: 16px 0;
+}
+
+/* A card other places land on (`sections.js`). The landing ring shows where
+   the focus went, so the focus outline is not drawn. */
+.landingTarget {
+	composes: target from '../../../../../assets/landing.module.css';
+}
+
+.landingTarget:focus {
+	outline: none;
+}
+
+.landed {
+	composes: landed from '../../../../../assets/landing.module.css';
+}
+
+.head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px 16px;
+	padding: 0 16px 16px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+.heading {
+	display: flex;
+	flex: 1 1 420px;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.title {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 600;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+}
+
+.description {
+	margin: 0;
+	font-size: 16px;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+/* The policy's switch, level with the title's line. */
+.enabled {
+	display: flex;
+	flex-shrink: 0;
+	padding-top: 1px;
+}
+
+.groups {
+	display: flex;
+	flex-direction: column;
+	padding: 0 16px;
+}
+
+/* A titled group (CSP) opens under a full-width rule, its title 16px above
+   the rows (Figma 11205:87055). */
+.groupTitle {
+	margin: 0 -16px;
+	padding: 16px 16px 4px;
+	border-top: 1px solid var( --tmc-color-border-neutral-med );
+	font-size: 16px;
+	font-weight: 400;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+.rows {
+	display: flex;
+	flex-direction: column;
+}
+
+.row {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	gap: 140px;
+	margin: 0 -16px;
+	padding: 12px 16px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+/* A group's last row ends on the next rule (a group title's or the footer's)
+   instead of its own. */
+.rows .row:last-child {
+	padding-bottom: 16px;
+	border-bottom: none;
+}
+
+.groups > :first-child > .rows:first-child > .row:first-child {
+	margin-top: -4px;
+	padding-top: 16px;
+}
+
+.groups > :last-child > .rows > .row:last-child {
+	margin-bottom: -4px;
+	padding-bottom: 20px;
+}
+
+.rowClickable {
+	cursor: pointer;
+	transition: background-color 0.3s ease;
+}
+
+.rowClickable:hover {
+	background: var( --tmc-color-bg-hover );
+}
+
+.item {
+	display: flex;
+	flex: 1 1 0;
+	align-items: flex-start;
+	gap: 16px;
+	min-width: 0;
+}
+
+.send {
+	flex-shrink: 0;
+}
+
+.name {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	font-size: 16px;
+	line-height: 20px;
+	overflow-wrap: anywhere;
+}
+
+.label {
+	font-weight: 500;
+	color: var( --tmc-color-text-primary );
+}
+
+/* What the header or directive does, under its name. */
+.rowDescription {
+	color: var( --tmc-color-text-secondary );
+}
+
+/* Positioned: a refused value's error floats under it (`FieldBubble`
+   `stack`). */
+.value {
+	position: relative;
+	display: flex;
+	flex: 0 0 300px;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.valueWide {
+	flex-basis: 499px;
+}
+
+.valueSwitch {
+	flex-basis: auto;
+}
+
+/* A bare switch, ending the row: the bubble ends where the switch ends, its
+   arrow at that end, and may be as wide as a field. Two classes, to outrank
+   `FieldBubble`'s `stack`. */
+.value .bubbleEnd {
+	right: 0;
+	left: auto;
+	max-width: min( 300px, calc( 100vw - 64px ) );
+}
+
+.value .bubbleEnd::before {
+	right: 16px;
+	left: auto;
+}
+
+.choices {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.chip {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	height: 36px;
+	padding: 8px 12px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: 8px;
+	background: var( --tmc-color-bg-card );
+	font-size: 16px;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+/* The chosen choice in a select's trigger: what it means, then the value the
+   header carries, inline, so a narrow trigger ends it with an ellipsis. */
+.optionValue {
+	margin-left: 4px;
+	color: var( --tmc-color-text-secondary );
+}
+
+/* The one value a row always sends, at the start of the value column, level
+   with the text inside the selects under it (their 12px side padding). */
+.fixed {
+	padding-left: 12px;
+	font-size: 16px;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+	white-space: nowrap;
+}
+
+/* A ticked flag's caution under its description (Figma 11205:88061), a
+   refused flag's error ahead of it: the icon at the top of a wrapped text. */
+.caution.caution {
+	align-items: flex-start;
+	margin-top: 8px;
+}
+
+.switch {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	font-size: 15px;
+	color: var( --tmc-color-text-primary );
+}
+
+/* The field fills the value column and the duration ends it, as in the
+   design (Figma 11205:87037): the right edge lines up with the other fields. */
+.seconds {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.secondsInput {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.hint {
+	flex-shrink: 0;
+	white-space: nowrap;
+	font-size: 16px;
+	line-height: 20px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 12px 16px;
+	padding: 16px 16px 0;
+	border-top: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+/* The note on the left, Reset to defaults on the right. */
+.footerNote {
+	flex: 1 1 320px;
+	margin: 0;
+	font-size: 16px;
+	line-height: 20px;
+	color: var( --tmc-color-text-secondary );
+}
+
+/* Narrower, the control drops under the name across the whole width. */
+@media ( max-width: 960px ) {
+	.row {
+		flex-wrap: wrap;
+		gap: 12px;
+	}
+
+	.value,
+	.valueWide {
+		flex-basis: 100%;
+	}
+
+	.valueSwitch {
+		flex-basis: auto;
+	}
+}

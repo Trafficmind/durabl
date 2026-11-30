@@ -1,0 +1,6 @@
+/* The link of `DomainLinkNotice`, the notice this one follows in the setup. */
+.link {
+	color: var( --tmc-color-text-accent );
+	font-weight: 500;
+	text-decoration: underline;
+}

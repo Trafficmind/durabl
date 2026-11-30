@@ -1,0 +1,38 @@
+/* Legend 16px above the chart, as below the header line (Figma). */
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* fillHeight: the content and the chart take the card's stretched height. */
+.contentFill {
+    flex: 1;
+}
+
+.chartFill {
+    position: relative;
+    flex: 1;
+}
+
+.chartFillInner {
+    position: absolute;
+    inset: 0;
+}
+
+/* min-width: 0 lets the chart shrink in a flex row; recharts focuses its
+   surface on click, which would draw an outline. */
+.chartWrap {
+    min-width: 0;
+    min-height: 0;
+}
+
+.chartWrap :focus:not( :focus-visible ) {
+    outline: none;
+}
+
+@media ( max-width: 768px ) {
+    .content {
+        gap: 8px;
+    }
+}

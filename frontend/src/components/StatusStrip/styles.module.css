@@ -1,0 +1,300 @@
+/* A card-surface bar in the page's own idiom: the installation's facts on the
+   left, its one action on the right — the shape `PageHeader` already has — and
+   at most one warning under both. Its height is the same in every state except
+   the one that adds the warning. */
+.strip {
+	composes: surface from '../../assets/surfaces.module.css';
+	display: flex;
+	flex-direction: column;
+	gap: var( --tmc-space-tile );
+	width: 100%;
+	margin: 0 0 var( --tmc-gap-page );
+	padding: var( --tmc-space-card );
+	box-sizing: border-box;
+	font-family: 'Inter', sans-serif;
+	color: var( --tmc-color-text-primary );
+}
+
+/* The compact form in the Dashboard header's chips row: no card of its own. */
+.stripInline {
+	display: flex;
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+/* Facts take the room they need; the action holds the right edge, so the bar is
+   never a third of a line with two thirds of nothing. */
+.row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var( --tmc-space-columns );
+	min-width: 0;
+}
+
+/* `stretch` is what makes the dividers full-height rules rather than the
+   text-high stubs a centred row leaves behind. */
+.facts {
+	display: flex;
+	flex: 1 1 auto;
+	flex-wrap: wrap;
+	align-items: stretch;
+	row-gap: var( --tmc-space-tile );
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* Facts are divided, not boxed: a rule between each pair keeps one row readable. */
+.fact {
+	display: flex;
+	align-items: center;
+	gap: var( --tmc-space-tile );
+	min-width: 0;
+	margin: 0;
+	padding: 0 var( --tmc-space-columns );
+	border-left: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+.fact:first-child {
+	padding-left: 0;
+	border-left: 0;
+}
+
+/* An icon tile in the PageCard idiom (the same radius and tones), sized to the
+   fact's two lines rather than to PageCard's 4px padding, and toned by the fact
+   it introduces. */
+.icon {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	border-radius: var( --tmc-radius-control );
+	color: var( --tmc-color-text-accent );
+	background: var( --tmc-color-bg-accent-subdued );
+}
+
+.body {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.label {
+	font-size: var( --tmc-font-label );
+	font-weight: 400;
+	line-height: 16px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.value {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	font-size: var( --tmc-font-small );
+	font-weight: 500;
+	line-height: 20px;
+}
+
+/* The Domain settings' connection-card pill — same radius, weight and tone
+   pairs, the neutral one included — compacted to the strip's line height. */
+.pill {
+	display: inline-flex;
+	align-items: center;
+	padding: 1px 8px;
+	border-radius: 999px;
+	font-size: var( --tmc-font-label );
+	font-weight: 600;
+	line-height: 18px;
+	white-space: nowrap;
+}
+
+/* Tone: the text colour is the class itself, the ground is added where the tone
+   sits on a filled element (the pill, the icon tile). */
+.pill.toneOn,
+.icon.toneOn {
+	background: var( --tmc-color-bg-success-subdued );
+}
+
+.pill.toneAccent,
+.icon.toneAccent {
+	background: var( --tmc-color-bg-accent-subdued );
+}
+
+/* The grey badge (Figma 10359:172486): Surface/Neutral/low, Text/Secondary. */
+.pill.toneNeutral {
+	background: var( --tmc-color-surface-neutral-low );
+	color: var( --tmc-color-text-secondary-surface );
+}
+
+.icon.toneNeutral {
+	background: var( --tmc-color-bg-silver-subdued );
+}
+
+.pill.toneWarn,
+.icon.toneWarn {
+	background: var( --tmc-color-bg-caution-subdued );
+}
+
+.pill.toneCritical,
+.icon.toneCritical {
+	background: var( --tmc-color-bg-critical-subdued );
+}
+
+.toneOn {
+	color: var( --tmc-color-text-success );
+}
+
+.toneAccent {
+	color: var( --tmc-color-text-accent );
+}
+
+.toneNeutral {
+	color: var( --tmc-color-text-silver );
+}
+
+.toneWarn {
+	color: var( --tmc-color-text-caution );
+}
+
+.toneCritical {
+	color: var( --tmc-color-text-critical );
+}
+
+/* The header's accent-subdued button (`PageHeader`'s Print pill), as a link.
+   Shared by the row's action and the warning's. */
+.action {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	height: 36px;
+	padding: 8px 20px;
+	box-sizing: border-box;
+	border-radius: var( --tmc-radius-control );
+	font-size: var( --tmc-font-small );
+	font-weight: 500;
+	line-height: 20px;
+	color: var( --tmc-color-text-accent );
+	background: var( --tmc-color-bg-accent-subdued );
+	text-decoration: none;
+	white-space: nowrap;
+	transition: background-color 0.15s;
+}
+
+.action:hover,
+.action:focus-visible {
+	color: var( --tmc-color-text-accent-hover );
+	background: var( --tmc-color-bg-accent-subdued-hover );
+}
+
+/* On the warning's own tint the subdued ground would disappear, so it sits on the
+   card surface instead. Its hover needs the extra class too: at equal specificity
+   the later rule wins, and this one comes after `.action:hover`. */
+.warning .action {
+	background: var( --tmc-color-bg-card );
+}
+
+.warning .action:hover,
+.warning .action:focus-visible {
+	background: var( --tmc-color-bg-accent-subdued-hover );
+}
+
+/* wp-admin's `a:focus` draws a blue box-shadow ring on every click on the
+   light-DOM pages; only keyboard focus gets a ring here. */
+.action:focus {
+	box-shadow: none;
+	outline: none;
+}
+
+.action:focus-visible {
+	outline: var( --tmc-focus-ring );
+	outline-offset: var( --tmc-focus-offset );
+}
+
+.warning {
+	display: flex;
+	align-items: center;
+	gap: var( --tmc-space-8 );
+	margin: 0;
+	padding: 10px var( --tmc-space-tile );
+	border-radius: var( --tmc-radius-control );
+	font-size: var( --tmc-font-small );
+	font-weight: 400;
+	line-height: 20px;
+}
+
+.warningCaution {
+	color: var( --tmc-color-text-caution );
+	background: var( --tmc-color-bg-caution-subdued );
+}
+
+.warningCritical {
+	color: var( --tmc-color-text-critical );
+	background: var( --tmc-color-bg-critical-subdued );
+}
+
+.warningIcon {
+	flex: 0 0 auto;
+}
+
+.warningText {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+/* Below this width the facts can wrap onto a second line, where a divider would
+   open the wrapped fact with a stray rule. The rules give way to a plain gap. */
+@media ( max-width: 1200px ) {
+	.facts {
+		column-gap: var( --tmc-space-columns );
+	}
+
+	.fact {
+		padding: 0;
+		border-left: 0;
+	}
+}
+
+@media ( max-width: 782px ) {
+	/* The action moves under the facts rather than squeezing beside them. */
+	.row {
+		flex-direction: column;
+		align-items: stretch;
+		gap: var( --tmc-space-tile );
+	}
+
+	.facts {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.action {
+		width: 100%;
+	}
+
+	/* Icon and sentence share the first line; the action sits under the
+	   sentence, aligned with it (18px icon + 8px gap). */
+	.warning {
+		flex-wrap: wrap;
+		align-items: flex-start;
+	}
+
+	.warningIcon {
+		margin-top: 1px;
+	}
+
+	.warningText {
+		flex-basis: calc( 100% - 26px );
+	}
+
+	.warning .action {
+		width: auto;
+		margin-left: 26px;
+	}
+}

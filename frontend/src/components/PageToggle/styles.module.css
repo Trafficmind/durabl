@@ -1,0 +1,29 @@
+.head {
+    align-items: flex-start;
+}
+
+.align-center {
+    align-items: center;
+}
+
+.align-end {
+    align-items: flex-end;
+}
+
+.title {
+    color: var( --tmc-color-text-primary );
+    font-size: 16px;
+    font-weight: 400;
+    line-height: normal;
+}
+
+.subtitle {
+    color: var( --tmc-color-text-secondary );
+    font-size: 15px;
+    font-weight: 400;
+    line-height: normal;
+}
+/* The switch is on: two classes, so it beats PageCard's own subtitle colour. */
+.subtitle.subtitleActive {
+    color: var( --tmc-color-text-primary );
+}

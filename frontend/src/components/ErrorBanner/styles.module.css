@@ -1,0 +1,66 @@
+/* Notice surface, shared by both variants.
+
+   Every colour is a token. This component replaced react-bootstrap's `Alert`,
+   and carrying that palette across as literals is what left the app with four
+   different reds for "error", none of which a palette edit in
+   `assets/tokens.css` could reach. The critical block is Text/Critical on
+   Background/Critical-subdued at Body/Secondary 14px —
+   `--tmc-color-text-critical`, `--tmc-color-bg-critical-subdued` and
+   `--tmc-font-small`; do not restate their values here. */
+.banner {
+	display: flex;
+	align-items: flex-start;
+	gap: var( --tmc-space-8 );
+	position: relative;
+	padding: var( --tmc-space-card );
+	margin-bottom: 1rem;
+	border-radius: var( --tmc-radius-control );
+	font-size: var( --tmc-font-small );
+	font-weight: 400;
+	line-height: 1.3;
+}
+
+/* Drops the outer margin for a consumer whose parent already spaces its
+   children (a `PageContainer` gaps them). This is a modifier rather than
+   something a caller passes through `className`, because that class and
+   `.banner` are equal-specificity classes from different CSS modules — which
+   one won would depend on bundling order. Same reasoning as `DataTable`'s
+   `bare`. */
+.flush {
+	margin-bottom: 0;
+}
+
+/* The glyph keeps its full size next to a message long enough to wrap, and
+   aligns to the first line rather than the block's middle — a three-line
+   failure with a centred icon reads as decoration. */
+.icon {
+	flex: 0 0 auto;
+	margin-top: 1px;
+}
+
+/* `min-width: 0` is what lets a single unbroken token (a URL, a cURL error's
+   host:port) wrap instead of pushing the banner past the page. */
+.body {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+/* An error: something failed and the user has lost something. */
+.danger {
+	color: var( --tmc-color-text-critical );
+	background-color: var( --tmc-color-bg-critical-subdued );
+}
+
+/* A caution: nothing failed, but the screen is not doing what it normally
+   does — a locked form, a paused job. */
+.warning {
+	color: var( --tmc-color-text-caution );
+	background-color: var( --tmc-color-bg-caution-subdued );
+}
+
+.retry {
+	margin-top: 0.5rem;
+}

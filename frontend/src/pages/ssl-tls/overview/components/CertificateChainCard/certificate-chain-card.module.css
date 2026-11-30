@@ -1,0 +1,195 @@
+/* The title on Figma's 22px line, so the header is 22 + 4 + 20 = 46px: the
+   height Encryption mode's header beside it keeps, which puts both header
+   lines at one level. */
+.card {
+	--card-title-line-height: 22px;
+	min-width: 360px;
+	border-radius: 16px;
+}
+
+.head {
+	align-items: flex-start;
+}
+
+.titles {
+	gap: 4px;
+}
+
+.subtitle {
+	line-height: 20px;
+}
+
+.body {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+}
+
+/* A Badge with 10px sides. Doubled to outrank Badge's own padding, which sits
+   in another module at equal specificity. */
+.pill.pill {
+	padding-inline: 10px;
+}
+
+.chain {
+	position: relative;
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 24px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* One line from the first tile to the last; the opaque tiles sit on top of
+   it, so it shows only between them. Figma's #F0F0F0 is the same 7% black over
+   the white card. */
+.chain::before {
+	content: '';
+	position: absolute;
+	top: 20px;
+	bottom: 20px;
+	left: 20px;
+	width: 1px;
+	background: var( --tmc-color-border-neutral-med );
+}
+
+.entry {
+	position: relative;
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px;
+	margin: 0;
+}
+
+/* The "+N more" row centres its button on the tile. */
+.folded {
+	align-items: center;
+}
+
+.lead {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+}
+
+.marker,
+.more {
+	box-sizing: border-box;
+	display: inline-flex;
+	flex: 0 0 40px;
+	align-items: center;
+	justify-content: center;
+	height: 40px;
+	border-radius: 8px;
+}
+
+/* Opaque, so the chain line stops at the tile. */
+.marker {
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	background: var( --tmc-color-bg-card );
+	color: var( --tmc-color-icon-primary );
+}
+
+.more {
+	border: 1px dashed var( --tmc-color-border-neutral-med );
+	background: var( --tmc-color-bg-card );
+	font-size: 15px;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+.details {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	font-size: 15px;
+	line-height: 20px;
+}
+
+/* The subject and its role on one line. A long subject wraps; the role stays
+   whole beside it. */
+.heading {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	min-width: 0;
+}
+
+.subject {
+	min-width: 0;
+	font-weight: 500;
+	color: var( --tmc-color-text-primary );
+	overflow-wrap: anywhere;
+}
+
+.role {
+	flex-shrink: 0;
+	white-space: nowrap;
+	color: var( --tmc-color-text-secondary );
+}
+
+.meta {
+	overflow: hidden;
+	color: var( --tmc-color-text-secondary );
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.expires {
+	flex-shrink: 0;
+	font-size: 15px;
+	line-height: 20px;
+	white-space: nowrap;
+	color: var( --tmc-color-text-primary );
+}
+
+.showAll {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	gap: 4px;
+	padding: 0;
+	border: none;
+	background: none;
+	cursor: pointer;
+	font-size: 15px;
+	line-height: 20px;
+	color: var( --tmc-color-text-accent );
+}
+
+.showAll:hover {
+	color: var( --tmc-color-text-accent-hover );
+}
+
+.srOnly {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect( 0, 0, 0, 0 );
+	white-space: nowrap;
+	border: 0;
+}
+
+@media ( max-width: 768px ) {
+	.card {
+		min-width: 100%;
+	}
+
+	.entry {
+		flex-wrap: wrap;
+	}
+
+	.expires {
+		flex-basis: 100%;
+		padding-left: 52px;
+	}
+}

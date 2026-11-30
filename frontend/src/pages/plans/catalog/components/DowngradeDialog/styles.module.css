@@ -1,0 +1,29 @@
+.text {
+	margin: 0;
+	font-size: 16px;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+}
+
+.invoice {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 500;
+	color: var( --tmc-color-text-primary );
+}
+
+.hint {
+	margin: 0;
+	font-size: 14px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.error {
+	font-size: 12px;
+	line-height: 16px;
+	color: var( --tmc-color-text-critical );
+}
+
+.error:empty {
+	display: none;
+}

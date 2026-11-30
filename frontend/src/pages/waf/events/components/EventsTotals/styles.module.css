@@ -1,0 +1,98 @@
+/* Events KPI row (Figma 10994:264516): three 142px cards 20px apart. */
+.row {
+    gap: 20px;
+}
+
+@media (max-width: 1200px) {
+    .row {
+        flex-wrap: wrap !important;
+        flex-direction: row;
+    }
+}
+
+/* 12px all round and the "Shadow block" lift. Doubled: KpiCard's and
+   PageCard's own rules are equal-specificity classes in other modules. */
+.card.card {
+    height: 142px;
+    min-height: 0;
+    padding: 12px;
+    box-shadow: var( --tmc-shadow-elevated );
+}
+
+.body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 100%;
+}
+
+/* The tinted icon, the label and the change on one 26px line. */
+.head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.iconBox {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px;
+    border-radius: 8px;
+}
+
+.accent {
+    background: var( --tmc-color-bg-accent-subdued );
+    color: var( --tmc-color-icon-accent );
+}
+
+.caution {
+    background: var( --tmc-color-bg-caution-subdued );
+    color: var( --tmc-color-icon-caution );
+}
+
+.critical {
+    background: var( --tmc-color-bg-critical-subdued );
+    color: var( --tmc-color-icon-critical );
+}
+
+.label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 16px;
+    line-height: 20px;
+    color: var( --tmc-color-text-primary );
+}
+
+/* Up in green, down in red, 14px on a 20px line after its arrow. */
+.change {
+    display: inline-flex;
+    align-items: flex-start;
+    flex-shrink: 0;
+    font-size: 15px;
+    line-height: 20px;
+    color: var( --tmc-color-text-success );
+}
+
+.change.falling {
+    color: var( --tmc-color-text-critical );
+}
+
+.value {
+    font-size: 24px;
+    font-weight: 600;
+    line-height: normal;
+    color: var( --tmc-color-text-primary );
+}
+
+/* The sparkline takes what the card has left. */
+.chart {
+    flex: 1;
+    min-height: 0;
+}
+
+.chart :focus:not( :focus-visible ) {
+    outline: none;
+}

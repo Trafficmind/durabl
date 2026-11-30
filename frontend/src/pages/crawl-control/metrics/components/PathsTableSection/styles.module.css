@@ -1,0 +1,109 @@
+/* The card/header/table shell lives in components/DataTable; this module holds
+   only the header cluster, the per-column widths and the Path link cell. */
+
+/* 4px from the title to the subtitle (Figma 9214:111596), where PageCard puts
+   6px. Doubled to outrank PageCard's own rule, an equal-specificity class in
+   another module; above the phone width, where PageCard's 2px stays. */
+@media ( min-width: 769px ) {
+	.titleBlock.titleBlock {
+		gap: 4px;
+	}
+}
+
+.actions {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-shrink: 0;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+}
+
+/* Status code and Paths/Patterns tabs (Figma 9214:111600, 9214:111606): the
+   tabs touch, with no gap between them, and each one pads 12px inside its
+   edge. Figma draws the active tab's stroke inside that padding, while the
+   shared tabs give every tab a 1px border outside it, so 11px puts each label
+   12px in. Active and inactive tabs keep one width, so selecting a tab does
+   not move the others. Figma sets the labels in lining, tabular figures, so
+   2xx to 5xx are one width (49px in Figma). */
+.actions [role='tablist'] {
+	gap: 0;
+}
+
+.actions [role='tab'] {
+	padding-inline: 11px;
+}
+
+/* Below 1200px the columns no longer fit the card and the box scrolls
+   sideways. Scrolled to its end, it shows none of its right padding, so the
+   right-aligned last column keeps that 16px itself. */
+@media ( max-width: 1199px ) {
+	.colReferral {
+		margin-inline-end: 16px;
+	}
+}
+
+/* Phones. The header row wraps, so the title keeps the card's width and the
+   two tab groups move under it, starting at its left edge like the title. */
+@media ( max-width: 768px ) {
+	.head {
+		flex-wrap: wrap;
+	}
+
+	/* The tab groups take the header's full width: they share a row while
+	   both fit and each fills its own row once they wrap. Hugging their labels
+	   instead left them at the wider group's width with the rest of the row
+	   empty, and SegmentedTabs' full-width phone rule wrapped Paths/Patterns
+	   even with room beside the status codes; the doubled class outranks it. */
+	.head > :last-child {
+		flex-basis: 100%;
+	}
+
+	.actions {
+		justify-content: flex-start;
+	}
+
+	.actions.actions > * {
+		flex: 1 1 auto;
+		width: auto;
+	}
+}
+
+/* Column widths (Figma 9214:111617): a `fit-content 1fr 1fr fit-content 1fr
+   1fr` grid, Path 219px and Bytes 152px wide in the design, whose cells pad
+   16px on each side. The table is one grid (each column's `track` in
+   PathsTableSection.jsx), 12px between columns: Path up to 219 − 12px, Bytes up
+   to 140px and the rest sharing what is left, but no column ever narrower
+   than its widest head or value. Nothing is squeezed, wrapped or cut short;
+   where the columns do not fit, the bordered box scrolls sideways. A 16px
+   line, as in Figma, gives the `relaxed` rows their 48px height. */
+.colPath,
+.colHost,
+.colContentType,
+.colBytes,
+.colAllowed,
+.colReferral {
+	line-height: 16px;
+	white-space: nowrap;
+}
+
+/* Figures align right, header included (Figma). */
+.colBytes,
+.colAllowed,
+.colReferral {
+	justify-content: flex-end;
+	text-align: right;
+}
+
+/* Single class so it outranks any ambient `a { text-decoration }` admin theme
+   rule and the inherited row text color (element selectors always lose to a
+   class, regardless of CSS Module bundle order). */
+.pathLink {
+	color: var( --tmc-color-text-accent );
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.pathLink:hover {
+	color: var( --tmc-color-text-accent-hover );
+}

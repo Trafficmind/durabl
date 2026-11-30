@@ -1,0 +1,152 @@
+/* ── Description inside the info card ── */
+.tm-diff-desc {
+	font-size: 14px;
+	color: #000;
+	line-height: 1.6;
+	margin: 14px 0 0;
+	padding-top: 14px;
+	border-top: 1px solid #eef0f3;
+}
+
+/* ── Diff wrap ── */
+.tm-diff-wrap {
+	background: #fff;
+	border: 1px solid #e5e7eb;
+	border-radius: 8px;
+	overflow: hidden;
+}
+
+/* ── Identical message ── */
+.tm-diff-identical {
+	padding: 24px 20px;
+	font-size: 14px;
+	color: #6b7280;
+	margin: 0;
+}
+
+/* ── Table ── */
+.tm-diff {
+	width: 100%;
+	border-collapse: collapse;
+	font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+	font-size: 13px;
+	line-height: 1.6;
+}
+
+/* ── Header ── */
+.tm-diff thead th {
+	background: #f8f9fb;
+	border-bottom: 2px solid #e5e7eb;
+	padding: 10px 20px;
+	font-size: 12px;
+	font-weight: 600;
+	color: #374151;
+	text-align: left;
+}
+
+/* Divider between the two column groups */
+.tm-diff thead th:first-child {
+	border-right: 2px solid #e5e7eb;
+}
+
+/* ── Line number cells ── */
+.tm-diff-num {
+	width: 4em;
+	padding: 2px 10px;
+	text-align: right;
+	color: #9ca3af;
+	background: #f8f9fb;
+	border-right: 1px solid #eef0f3;
+	user-select: none;
+	white-space: nowrap;
+	vertical-align: top;
+	font-weight: normal;
+	font-size: 13px;
+}
+
+/* Divider between the two halves */
+.tm-diff td:nth-child(2) {
+	border-right: 2px solid #e5e7eb;
+}
+
+/* ── Code cells ── */
+.tm-diff-code {
+	padding: 2px 12px;
+	white-space: pre-wrap;
+	word-break: break-all;
+	overflow-wrap: break-word;
+	vertical-align: top;
+}
+
+/* ── Equal rows ── */
+.tm-diff-eq .tm-diff-code {
+	color: #374151;
+}
+
+/* ─── Changed rows ─── */
+
+/* Deletion */
+.tm-diff-del td {
+	background: #fff1f2;
+}
+
+.tm-diff-del .tm-diff-num {
+	color: #dc2626;
+	background: #fee2e2;
+}
+
+/* Insertion */
+.tm-diff-ins td {
+	background: #f0fdf4;
+}
+
+.tm-diff-ins .tm-diff-num {
+	color: #16a34a;
+	background: #dcfce7;
+}
+
+/* Replace */
+.tm-diff-chg td {
+	background: #fef9c3;
+}
+
+.tm-diff-chg .tm-diff-num {
+	color: #b45309;
+	background: #fde68a;
+}
+
+/* ── Skip separator ── */
+.tm-diff-skip-cell {
+	text-align: center;
+	padding: 4px 0;
+	background: #f8f9fb;
+	border-top: 1px dashed #e5e7eb;
+	border-bottom: 1px dashed #e5e7eb;
+	color: #9ca3af;
+	font-size: 12px;
+	user-select: none;
+}
+
+/* ── Mobile ── */
+@media (max-width: 600px) {
+	.tm-diff {
+		font-size: 12px;
+	}
+
+	.tm-diff-num {
+		width: 3em;
+		padding: 2px 4px;
+	}
+
+	.tm-diff-code {
+		padding: 2px 8px;
+	}
+
+	.tm-diff thead th {
+		padding: 8px 10px;
+	}
+
+	.tm-diff-identical {
+		padding: 16px 10px;
+	}
+}

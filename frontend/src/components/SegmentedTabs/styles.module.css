@@ -1,0 +1,213 @@
+/* Segmented tab control (Figma 57:5566): equal-width tabs in a rounded track;
+   the active tab sits on a white card with a soft shadow. Every label, active
+   or not, is primary text at full opacity, except the card-header switcher's
+   inactive ones (below); a disabled control dims. */
+.tabs {
+    display: flex;
+    align-items: center;
+    /* Small gap so a hovered tab's card doesn't butt up against the raised
+       active tab (looked merged without it). */
+    gap: 4px;
+    width: 100%;
+    box-sizing: border-box;
+    /* 4px + 42px tab + 4px = 50px track (Figma 57:5566). */
+    padding: 4px;
+    background: var( --tmc-color-bg-secondary );
+    border-radius: 12px;
+    /* When the labels can't fit the track, pan instead of letting the pills
+       spill out of it (tabs refuse to shrink below their content — the
+       default min-width:auto of flex items). Scrollbar stays hidden. */
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.tab {
+    box-sizing: border-box;
+    flex: 1 1 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 42px;
+    padding: 0 12px;
+    /* Transparent border reserves space so activating a tab doesn't shift it. */
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: none;
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1;
+    color: var( --tmc-color-text-primary );
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease,
+        border-color 0.2s ease, color 0.2s ease;
+}
+
+.tabActive {
+    background: var( --tmc-color-bg-card );
+    border-color: var( --tmc-color-border-neutral-low );
+    box-shadow: var( --tmc-shadow-raised );
+    color: var( --tmc-color-text-primary );
+}
+
+/* Hovering an inactive tab previews the white card (a lighter shadow than the
+   active state so the two remain distinguishable). */
+.tab:not( .tabActive ):hover {
+    background: var( --tmc-color-bg-card );
+    box-shadow: var( --tmc-shadow-hairline );
+    color: var( --tmc-color-text-primary );
+}
+
+/* A click draws no ring; keyboard focus does — inside the tab, because the
+   track scrolls (`overflow-x`) and clips anything past its 2px padding on the
+   compact sizes. Qualified by the element so it outranks wp-admin's
+   `button:focus` reset on the plain-mounted pages. */
+.tab:focus {
+    outline: none;
+}
+
+button.tab:focus-visible {
+    outline: var( --tmc-focus-ring );
+    outline-offset: var( --tmc-focus-inset );
+}
+
+/* Disabled: every tab inert, its label dimmed; the active card stays so the
+   current value is still readable. */
+.tabsDisabled .tab {
+    color: var( --tmc-color-text-disabled );
+    cursor: not-allowed;
+}
+
+.tabsDisabled .tab:not( .tabActive ):hover {
+    background: none;
+    box-shadow: none;
+    color: var( --tmc-color-text-disabled );
+}
+
+/* ── Compact variant (Figma 69:3757): fixed 242px track, two equal tabs. ── */
+.tabsSm {
+    width: 242px;
+    gap: 4px;
+    /* 2px + 32px tab + 2px = 36px track, level with the selects beside it
+       (Figma: Traffic Activity header). */
+    padding: 2px;
+    border-radius: 8px;
+}
+
+.tabSm {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 400;
+}
+
+.tabActiveSm {
+    box-shadow: var( --tmc-shadow-hairline );
+}
+
+/* The card-header switcher (`HeaderSwitcher`: compact, hugging its labels)
+   keeps its inactive labels secondary; the active, the hovered and the
+   `flush` ones stay primary, a disabled one keeps its disabled colour. */
+.tabs:not( .tabsDisabled ):not( .tabsFlush )
+    .tabSm.tabFit:not( .tabActive ):not( :hover ) {
+    color: var( --tmc-color-text-secondary );
+}
+
+/* ── Full-width compact variant: equal tabs across the row (two classes, so it
+   beats `.tabsSm`'s fixed width in either order). ── */
+.tabs.tabsStretch {
+    width: 100%;
+}
+
+/* ── Medium: the compact look, 40px tall and as wide as its container. ── */
+.tabsMd {
+    width: 100%;
+}
+
+.tabMd {
+    height: 36px;
+}
+
+/* ── Content-hugging variant: track + tabs size to their labels. `auto` only
+   shrink-wraps a flex box when it's itself a flex ITEM (its containing block
+   decides the size); as a plain block-flow child — e.g. ScanResults' `.srTabs`
+   wrapper, an ordinary <div> — `auto` resolves to "fill the containing block",
+   same as 100%. `fit-content` shrink-wraps unconditionally in both contexts. ── */
+.tabsFit {
+    width: fit-content;
+}
+
+.tabFit {
+    flex: 0 0 auto;
+}
+
+/* ── Page variant (Analytics header, Figma 10397:58806): equal tabs edge to
+   edge across the track, 24px either side, the active one on the page-tab
+   shadow. The track is inset 4px top and bottom only. ── */
+.tabsPage {
+    gap: 0;
+    padding: 4px 0;
+}
+
+.tabPage {
+    padding: 0 24px;
+    line-height: 20px;
+}
+
+.tabPage.tabActive {
+    box-shadow: var( --tmc-shadow-tab );
+}
+
+/* ── Inset page variant (Caching header, Figma 10696:258843): the same tabs,
+   40px tall and 4px apart, in a 48px track 4px in from every side. ── */
+.tabsPage.tabsInset {
+    gap: 4px;
+    padding: 4px;
+}
+
+.tabsInset .tabPage {
+    height: 40px;
+}
+
+/* ── Tight (Login Security → Activity's status filter, Figma 11314:261196): the
+   tabs side by side with no gap and 24px of side space per tab, the reserved
+   1px border included. Two classes, so it beats `.tabsSm`. ── */
+.tabs.tabsTight {
+    gap: 0;
+}
+
+.tabsTight .tabSm {
+    padding: 0 11px;
+}
+
+/* ── Flush (Caching Overview's card-header switcher, Figma 10696:255761): the
+   tight tabs with every label in the primary colour. ── */
+.tabsFlush:not( .tabsDisabled ) .tab {
+    color: var( --tmc-color-text-primary );
+}
+
+/* On mobile the fit toggle spans the full row with equal-width tabs, and all
+   tab labels shrink by 2px. */
+@media ( max-width: 782px ) {
+    .tabsFit {
+        width: 100%;
+    }
+
+    .tabFit {
+        flex: 1 1 0;
+    }
+
+    .tab {
+        font-size: 14px;
+    }
+
+    .tabSm {
+        font-size: 12px;
+    }
+}

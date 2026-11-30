@@ -1,0 +1,21 @@
+/* Premium pill (Figma 10406:63649). The class name is prefixed (tmPremiumBadge)
+   because this repo's css-loader keeps module class names literal
+   (localIdentName=[local]) — i.e. unscoped — so a generic `.premiumBadge`
+   would collide with the scan page's own stylesheet. */
+.tmPremiumBadge {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	gap: 8px;
+	padding: 5px 8px 6px;
+	border-radius: 999px;
+	background: var( --tmc-color-surface-pink-low );
+	color: var( --tmc-color-text-pink );
+	font-size: 12px;
+	font-weight: 600;
+	font-variant-numeric: lining-nums proportional-nums;
+	line-height: 15px;
+	white-space: nowrap;
+}

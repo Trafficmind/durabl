@@ -1,0 +1,98 @@
+.tm-dropdown-container {
+	position: relative;
+	display: inline-flex;
+}
+
+.tm-dropdown-menu {
+	position: absolute;
+	top: 100%;
+	left: 0;
+	z-index: 99999;
+	min-width: 160px;
+	background: var( --tmc-color-bg-card );
+	border: none;
+	border-radius: 8px;
+	box-shadow: var( --tmc-shadow-popover );
+	padding: 4px;
+	font-family: inherit;
+	font-size: 0.9375rem;
+	color: var( --tmc-color-text-secondary );
+	animation: tm-dropdown-in 0.15s ease-out;
+}
+
+.tm-dropdown-menu--flip {
+	top: auto;
+	bottom: 100%;
+	--tm-dropdown-from: 4px;
+}
+
+/* Opening: the menu fades in while it moves 4px into place from its
+   trigger's side — down below the trigger, up when flipped above it (the flip
+   is decided before the first paint). It unmounts on closing, so only the
+   opening is drawn. `translate`, not `transform`: a panel a caller moves with
+   its own transform keeps it. */
+@keyframes tm-dropdown-in {
+	from {
+		opacity: 0;
+		translate: 0 var( --tm-dropdown-from, -4px );
+	}
+}
+
+@media ( prefers-reduced-motion: reduce ) {
+	.tm-dropdown-menu {
+		animation: none;
+	}
+}
+
+/* Fixed positioning (used with the fixedMenu prop, e.g. inside an
+   overflow:hidden/overflow-x:auto container — a scrollable table, say — so the
+   menu escapes the clip instead of being cut off at the container's edge).
+   The coordinates are measured at runtime and passed in via the
+   --tm-dropdown-top/left/right custom properties (only one of left/right is
+   set, matching the `align` prop; the other stays `auto`). */
+.tm-dropdown-menu--fixed {
+	position: fixed;
+	top: var( --tm-dropdown-top, 100% );
+	left: var( --tm-dropdown-left, auto );
+	right: var( --tm-dropdown-right, auto );
+	z-index: 99999;
+}
+
+/* Opened upward (no room under the trigger): the menu's bottom at the
+   trigger's top, measured from the viewport's bottom edge. */
+.tm-dropdown-menu--fixed.tm-dropdown-menu--flip {
+	top: auto;
+	bottom: var( --tm-dropdown-bottom, auto );
+}
+
+/* Where the browser anchors (CSS anchor positioning), it places a fixed menu
+   against its trigger itself: the trigger is named by `anchor-name` and the
+   menu points at it by `position-anchor`, both set inline per instance. The
+   browser then moves the menu with its trigger while anything scrolls, in the
+   scroll's own frame, which the coordinates measured from script above (the
+   fallback) cannot do. */
+@supports ( anchor-name: --tm-dropdown ) {
+	.tm-dropdown-menu--fixed {
+		top: anchor( bottom );
+		left: anchor( left );
+		right: auto;
+	}
+
+	.tm-dropdown-menu--fixed.tm-dropdown-menu--end {
+		left: auto;
+		right: anchor( right );
+	}
+
+	.tm-dropdown-menu--fixed.tm-dropdown-menu--flip {
+		top: auto;
+		bottom: anchor( top );
+	}
+}
+
+/* Size the menu to match its trigger width (opt-in via menuClassName). Placed
+   after the base rule so it overrides the default min-width. */
+.tm-dropdown-menu--fit {
+	margin-top: 4px;
+	min-width: 0;
+	width: 100%;
+}

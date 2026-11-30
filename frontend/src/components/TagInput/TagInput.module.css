@@ -1,0 +1,278 @@
+.container {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+	min-height: 38px;
+	padding: 4px 8px;
+	border: 1px solid var( --tmc-color-border-neutral-high );
+	border-radius: 0.375rem;
+	background: var( --tmc-color-bg-card );
+	cursor: text;
+	transition: border-color 0.3s ease;
+}
+
+/* Focus is the accent border alone, as on every text field of the app. */
+.container:focus-within {
+	border-color: var( --tmc-color-border-accent );
+	outline: 0;
+}
+
+/* Invalid: the critical border, kept while the field has the focus (as
+   `TextInput`'s). Doubled to outrank either variant's focus border. */
+.invalid.invalid,
+.invalid.invalid:focus-within {
+	border-color: var( --tmc-color-border-critical );
+}
+
+/* Inert, not greyed: it reads like the other disabled inputs beside it. */
+.disabled {
+	cursor: default;
+}
+
+.tag {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 8px;
+	background: var( --tmc-color-bg-card-secondary );
+	border-radius: 4px;
+	font-size: 13px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.remove {
+	background: transparent;
+	border: none;
+	cursor: pointer;
+	padding: 0;
+	font-size: 15px;
+	line-height: 1;
+	color: var( --tmc-color-text-secondary );
+}
+
+.remove:hover {
+	color: var( --tmc-color-text-primary );
+}
+
+.input {
+	flex: 1;
+	min-width: 80px;
+	border: none;
+	outline: none;
+	background: transparent;
+	font-size: 0.9375rem;
+	color: var( --tmc-color-text-secondary );
+	padding: 2px 0;
+}
+
+/* WordPress's forms.css greys `input:disabled` (0,1,1), which outranks
+   `.input` on the plain-mount pages (Tools, Settings): inside a disabled
+   fieldset the text field drew a grey bar across the shell. */
+.input:disabled {
+	background: transparent;
+}
+
+/* `size="lg"`: 44px, the height of a `size="lg"` Select beside it. Doubled to
+   outrank the variants' own min-height in either bundle order. */
+.lg.lg {
+	box-sizing: border-box;
+	min-height: 44px;
+}
+
+.lg.lg .input {
+	font-size: 16px;
+}
+
+/* ── Design-system "silver" variant (Durabl chips, e.g. Tools → Email
+   Notifications recipients). Literal values, like Button — the component
+   must render identically on shadow and non-shadow pages. ── */
+.containerSilver {
+	/* Border-box so min-height is the field's real 36px height. */
+	box-sizing: border-box;
+	gap: 8px;
+	min-height: 36px;
+	padding: 4px 8px 4px 5px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: 8px;
+}
+
+.containerSilver:focus-within {
+	border-color: var( --tmc-color-border-accent );
+	box-shadow: none;
+}
+
+.containerSilver .tagSilver {
+	gap: 4px;
+	padding: 5px 8px 6px;
+	background: var( --tmc-color-surface-neutral-low );
+	border-radius: 6px;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: normal;
+	color: var( --tmc-color-text-secondary-surface );
+}
+
+.containerSilver .removeSilver {
+	display: inline-flex;
+	align-items: center;
+	padding-top: 2px;
+	color: var( --tmc-color-text-silver );
+	line-height: 0;
+}
+
+.containerSilver .removeSilver:hover {
+	color: var( --tmc-color-text-primary );
+}
+
+.containerSilver .inputSilver {
+	font-size: 15px;
+	color: var( --tmc-color-text-primary );
+}
+
+/* The shell's 5px left padding insets the first chip; with no chip before it
+   the text and placeholder would start 6px in, against the 13px of a Select
+   or text field beside them. 5px + 7px = the Select's 12px. */
+.containerSilver .inputSilver:first-child {
+	padding-left: 7px;
+}
+
+.containerSilver .inputSilver::placeholder {
+	color: var( --tmc-color-text-disabled );
+	opacity: 1;
+}
+
+/* ── `collapse`: one line while the focus is elsewhere, every chip once it is
+   inside. The field keeps the height of one line in the layout; the shell
+   floats in it and grows over what follows when it expands. ── */
+.field {
+	position: relative;
+	height: 38px;
+}
+
+.fieldSilver {
+	height: 36px;
+}
+
+.fieldLg.fieldLg {
+	height: 44px;
+}
+
+/* Positioned, so a `below` bubble anchors to it and moves under the expanded
+   shell. Expanded, it covers the rows after it and stays under the "Unsaved
+   changes" bar (5). */
+.overlay {
+	position: absolute;
+	top: 0;
+	right: 0;
+	left: 0;
+}
+
+.field:focus-within .overlay {
+	z-index: 4;
+}
+
+.shellCollapse {
+	box-sizing: border-box;
+	flex-wrap: nowrap;
+}
+
+/* The measured line: the shell's width without its padding. One row,
+   clipped, while collapsed; the chips wrap once expanded. */
+.line {
+	display: flex;
+	flex: 1 1 auto;
+	flex-wrap: nowrap;
+	align-items: center;
+	gap: inherit;
+	min-width: 0;
+	overflow: hidden;
+}
+
+.expanded .line {
+	flex-wrap: wrap;
+	overflow: visible;
+}
+
+/* A chip is never wider than the line: its text is cut by `TruncatedLabel`. */
+.tagFit {
+	flex: 0 1 auto;
+	min-width: 0;
+	max-width: 100%;
+	box-sizing: border-box;
+}
+
+.tagText {
+	min-width: 0;
+	white-space: nowrap;
+}
+
+.tagFit .remove {
+	flex: none;
+}
+
+/* A refused chip, marked by its caller (`isTagInvalid`). Tripled to outrank
+   the silver variant's chip and icon colours. */
+.tagInvalid.tagInvalid.tagInvalid {
+	background: var( --tmc-color-surface-critical-low );
+	color: var( --tmc-color-text-critical );
+}
+
+.tagInvalid.tagInvalid .remove {
+	color: var( --tmc-color-text-critical );
+}
+
+/* Collapsed with chips: out of the line, still focusable. */
+.input.inputHidden {
+	position: absolute;
+	width: 1px;
+	min-width: 0;
+	height: 1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset( 50% );
+	white-space: nowrap;
+}
+
+/* Expanded: the text field and its placeholder on a line of their own. */
+.input.inputBelow {
+	flex: 1 0 100%;
+}
+
+/* "+N more" ends the collapsed line. */
+.more {
+	flex: none;
+	margin-left: auto;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: normal;
+	color: var( --tmc-color-text-secondary );
+	white-space: nowrap;
+}
+
+.more.moreInvalid {
+	color: var( --tmc-color-text-critical );
+}
+
+/* The measuring copy: clipped in a zero-size box, out of the flow, each item
+   at its natural width. */
+.copy {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 0;
+	height: 0;
+	overflow: hidden;
+	visibility: hidden;
+	pointer-events: none;
+}
+
+.copyLine {
+	display: flex;
+	width: max-content;
+}
+
+.copyLine > * {
+	flex: none;
+	max-width: none;
+}

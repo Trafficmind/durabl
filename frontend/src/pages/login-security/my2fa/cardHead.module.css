@@ -1,0 +1,10 @@
+/* The 2FA tab's card headers (Figma 8750:79980, 11495:321689): a 48px title
+   block — the 18px title in a 22px box (Inter's 21.8px "auto" line, rounded up
+   as Figma draws it) and the subtitle on a bare 20px line (B 16/reg/paragraph). */
+.title {
+	line-height: 22px;
+}
+
+.subtitle {
+	line-height: 20px;
+}

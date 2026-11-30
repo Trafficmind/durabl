@@ -1,0 +1,95 @@
+/* Figma 11525:324168: the count block and the new-set block, 24px apart. */
+.blocks {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+}
+
+/* The count, its bar and the note under it in an outlined box, 16px inside and
+   16px apart. */
+.summary {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 16px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: var( --tmc-radius-x4 );
+}
+
+/* "5 of 10 codes remaining": B 16/reg, the first number at 18/500, 6px apart. */
+.count {
+	color: var( --tmc-color-text-primary );
+	font-size: var( --tmc-font-body );
+	line-height: 20px;
+}
+
+.remaining {
+	margin-right: 2px;
+	font-size: 18px;
+	font-weight: 500;
+}
+
+/* None left: the number in Text/Critical. */
+.remainingNone {
+	color: var( --tmc-color-text-critical );
+}
+
+/* The 6px bar: Surface/Neutral/med under Surface/Success/Main. Two classes, so
+   they outrank ProgressBar's own 8px whatever the bundle order. */
+.summary .track {
+	height: 6px;
+	border-radius: 999px;
+	background: var( --tmc-color-surface-neutral-med );
+}
+
+.summary .fill {
+	height: 6px;
+	border-radius: 999px;
+	background: var( --tmc-color-surface-success );
+}
+
+/* The way to a new set: on Surface/Neutral/low, 16px inside and between the text
+   and its button. */
+.newSet {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 16px;
+	border-radius: var( --tmc-radius-x4 );
+	background: var( --tmc-color-bg-hover );
+}
+
+/* "New codes" while codes remain (Figma 11525:324198): the outline button on
+   Surface/Neutral/Color rather than the grey panel behind it. Doubled to hold
+   over the outline look's empty ground; its hover and disabled grounds still
+   win. */
+.newCodes.newCodes {
+	background: var( --tmc-color-bg-card );
+}
+
+.newSetText {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	font-size: var( --tmc-font-body );
+	line-height: 20px;
+}
+
+.newSetTitle {
+	color: var( --tmc-color-text-primary );
+	font-weight: 500;
+}
+
+.newSetDescription {
+	display: flex;
+	flex-direction: column;
+	color: var( --tmc-color-text-secondary );
+}
+
+@media ( max-width: 480px ) {
+	.newSet {
+		flex-wrap: wrap;
+	}
+}

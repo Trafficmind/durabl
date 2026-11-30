@@ -1,0 +1,7 @@
+/* The header's export is a desktop action; narrow screens leave it out.
+   Doubled so it outranks the Button's own `display` in either bundle order. */
+@media ( max-width: 782px ) {
+	.download.download {
+		display: none;
+	}
+}

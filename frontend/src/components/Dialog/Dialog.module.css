@@ -1,0 +1,62 @@
+/* `top`/`left` are set inline, see the component doc. */
+
+/* Scrolls itself when the card is taller than the viewport. `align-items:
+   center` cannot do that: an item taller than a centered flex line overflows
+   equally in both directions and the top half becomes unreachable even with
+   overflow set. `flex-start` + `margin: auto` on the card gives both states —
+   centered while it fits, top-aligned and scrollable once it doesn't. The card
+   itself must keep `overflow: visible` (see below), so the scroll lives here.
+   `overscroll-behavior: contain` keeps the wheel from chaining to the page
+   underneath once the backdrop hits its end. */
+.backdrop {
+	position: fixed;
+	z-index: 9999;
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding: 16px;
+
+	/* Figma specs #000000 @ 20%, but that scrim reads lighter over the live
+	   wp-admin screen (mostly #F9FAFB + white) than over Figma's dense table
+	   frame. Nudged to 30% so it visually matches the reference. */
+	background: color-mix( in srgb, var( --tmc-color-bg-inverse ) 30%, transparent );
+}
+
+.dialog {
+	width: var(--tm-dialog-width, clamp(318px, 22vw, 460px));
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+
+	/* Centres the card in the backdrop while it fits, and resolves to 0 once it
+	   is taller — which is what makes the overflow above reachable. */
+	margin: auto;
+	max-width: var(--tm-dialog-max-width, calc(100vw - 32px));
+
+	/* visible (not auto) so a Select dropdown opening near the bottom of the
+	   card isn't clipped — the menu has its own max-height + internal scroll. */
+	overflow: visible;
+	padding: 24px;
+	background: var( --tmc-color-bg-card );
+	border-radius: 16px;
+	box-shadow: var( --tmc-shadow-modal );
+}
+
+/* The card takes focus on open (`Dialog.jsx`) only to bring keyboard and screen
+   reader users inside; it is no control (`tabIndex={ -1 }`, Tab never lands on
+   it), so it draws no ring. Opened by a key press — a code submitted with Enter —
+   the browser counted that focus as keyboard focus and outlined the whole card. */
+.dialog:focus {
+	outline: none;
+}
+
+@media (max-width: 1200px) {
+
+	.dialog {
+		padding: 16px;
+		gap: 16px;
+	}
+}

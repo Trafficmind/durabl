@@ -1,0 +1,119 @@
+/**
+ * Durabl admin menu styling.
+ *
+ * Targets the top-level "Durabl" menu item (slug: durabl).
+ */
+
+#adminmenu #toplevel_page_durabl .wp-menu-image img {
+	width: auto;
+	height: 20px;
+	padding: 7px 0 0;
+	opacity: 0.6;
+	transition: opacity 0.15s ease-in-out, transform 0.15s ease-in-out;
+}
+
+#adminmenu #toplevel_page_durabl:hover .wp-menu-image img,
+#adminmenu #toplevel_page_durabl.current .wp-menu-image img,
+#adminmenu #toplevel_page_durabl.wp-has-current-submenu .wp-menu-image img {
+	opacity: 1;
+	transform: scale(1.05);
+}
+
+/* Top-level "Durabl" label — brand font (Inter). */
+#adminmenu #toplevel_page_durabl .wp-menu-name {
+	font-family: 'Inter', sans-serif;
+	font-size: 14px;
+	font-weight: 400;
+}
+
+/* Brand-tint the menu label when active. */
+#adminmenu #toplevel_page_durabl.wp-has-current-submenu .wp-menu-name,
+#adminmenu #toplevel_page_durabl.current .wp-menu-name {
+	font-weight: 600;
+}
+
+/* Submenu nav links — icon + Figma "Label/Button" type (Inter 15/400),
+   icon and label on one line. */
+#adminmenu #toplevel_page_durabl .wp-submenu a {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-family: 'Inter', sans-serif;
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 18px;
+}
+
+#adminmenu #toplevel_page_durabl .wp-submenu .tm-submenu-icon {
+	width: 18px;
+	height: 18px;
+	flex-shrink: 0;
+	opacity: 0.7;
+}
+
+#adminmenu #toplevel_page_durabl .wp-submenu a:hover .tm-submenu-icon,
+#adminmenu #toplevel_page_durabl .wp-submenu a:focus .tm-submenu-icon,
+#adminmenu #toplevel_page_durabl .wp-submenu .current a .tm-submenu-icon {
+	opacity: 1;
+}
+
+/* Section headings (TM-3405). Admin::mark_section_starts() tags the first entry
+   of each section with `tm-submenu-section` and `tm-submenu-section-{key}`; the
+   heading text is the `content` of the inline rules Admin::section_heading_css()
+   prints after this sheet. Core repeats the entry's classes on its link, so every
+   rule names the `li`. The heading is drawn outside the link, so it is not part of
+   the link's name and a click on it opens nothing. */
+#adminmenu #toplevel_page_durabl .wp-submenu li.tm-submenu-section::before {
+	display: block;
+	padding: 8px 12px 6px;
+	font-family: 'Inter', sans-serif;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 16px;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: rgba(240, 246, 252, 0.55);
+}
+
+/* A divider above every section but the first one shown. */
+#adminmenu #toplevel_page_durabl .wp-submenu li.tm-submenu-section:not(.wp-first-item) {
+	margin-top: 6px;
+	padding-top: 6px;
+	border-top: 1px solid rgba(240, 246, 252, 0.12);
+}
+
+/* The Light colour scheme is the one with a light submenu. */
+.admin-color-light #adminmenu #toplevel_page_durabl .wp-submenu li.tm-submenu-section::before {
+	color: rgba(0, 0, 0, 0.55);
+}
+
+.admin-color-light #adminmenu #toplevel_page_durabl .wp-submenu li.tm-submenu-section:not(.wp-first-item) {
+	border-top-color: rgba(0, 0, 0, 0.1);
+}
+
+/* The open submenu in the sidebar's own colour (the design's sidebar is one
+   flat colour), not core's lighter #2c3338. Default colour scheme only: the
+   value is that scheme's sidebar (#1d2327), and another scheme keeps its own. */
+.admin-color-fresh #adminmenu #toplevel_page_durabl.wp-has-current-submenu .wp-submenu {
+	background-color: #1d2327;
+}
+
+/* Light surface behind the app content on every Durabl admin page. The
+   body-class match scopes it to plugin pages only (toplevel_page_durabl
+   and durabl_page_durabl-*), and #wpcontent is in the main document
+   so it backs both shadow-DOM and plain pages.
+   #wpwrap gets it too: it always fills the viewport, so while the app is still
+   mounting (the host is ~0px tall and #wpcontent is short) the area below the
+   content shows this surface instead of wp-admin's grey — one clean colour
+   through load, no grey flash. */
+body[class*='page_durabl'] #wpwrap,
+body[class*='page_durabl'] #wpcontent {
+	background-color: #f9fafb;
+}
+
+/* 20px between the admin bar and the first card on every Durabl page.
+   Every page renders into one `.wrap` (Admin::render_page()), whose top margin
+   is wp-admin's 10px; only the top changes — the side margins stay core's. */
+body[class*='page_durabl'] #wpbody-content > .wrap {
+	margin-top: 20px;
+}

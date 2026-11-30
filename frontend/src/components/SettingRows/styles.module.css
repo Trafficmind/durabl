@@ -1,0 +1,454 @@
+.rows {
+	display: flex;
+	flex-direction: column;
+}
+
+.row {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	padding: 16px 0;
+}
+
+.body {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.titleRow {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.title {
+	font-weight: 500;
+	color: var( --tmc-color-text-primary );
+}
+
+.description {
+	color: var( --tmc-color-text-secondary );
+}
+
+/* The row's switch is on: the description reads as dark as the title. */
+.descriptionActive {
+	color: var( --tmc-color-text-primary );
+}
+
+.disabled .title,
+.disabled .description {
+	color: var( --tmc-color-text-disabled );
+}
+
+/* 12px under the description: the column's 6px gap plus 6. */
+.note {
+	display: flex;
+	margin-top: 6px;
+}
+
+
+.control {
+	display: flex;
+}
+
+.interactive {
+	position: relative;
+	isolation: isolate;
+	cursor: pointer;
+}
+
+.interactive::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	transition: background-color 0.3s ease;
+}
+
+.interactive:hover::before {
+	background: var( --tmc-color-bg-hover );
+}
+
+/* `isolation` makes each row a stacking context, so a popup opened from a row
+   (its ⋮ menu, a select) cannot rise above it, and the rows after it painted
+   over the popup: their rule and hover ground showed through, and a click on
+   the popup landed on the row underneath. The row holding an open popup is
+   lifted above its siblings. */
+.interactive:has( [aria-expanded='true'] ) {
+	z-index: 2;
+}
+
+/* The hover card of a cut description (`TruncatedLabel`) is drawn at the app
+   root, outside the row: the row keeps its hover ground while the pointer is
+   on that card. */
+.interactive:has( [data-truncated-open] )::before {
+	background: var( --tmc-color-bg-hover );
+}
+
+.ruled .interactive {
+	margin-inline: -16px;
+	padding-inline: 16px;
+}
+
+/* A clickable first row keeps 16px above its content, so its hover ground is
+   as tall as the others'; `ruleAbove` draws the rule that ground reaches. */
+.ruled .row.interactive:first-child {
+	padding-top: 16px;
+}
+
+.ruled.ruleAbove .row.interactive:first-child {
+	border-top: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+.boxed .interactive:last-child::before {
+	bottom: -12px;
+}
+
+.boxed:last-child > .interactive:last-child::before {
+	bottom: -16px;
+	border-radius: 0 0 var( --tmc-radius-x4 ) var( --tmc-radius-x4 );
+}
+
+.ruled .interactive:last-child::before {
+	bottom: -16px;
+	border-radius: 0 0 calc( var( --tmc-radius-card ) - 1px ) calc( var( --tmc-radius-card ) - 1px );
+}
+
+/* `continues`: the box goes on under the list, so its last row is not the
+   card's bottom edge and its hover ground stays square. */
+.ruled.continues .interactive:last-child::before {
+	border-radius: 0;
+}
+
+/* ── ruled (Settings design): 16px above and below each rule. The first and
+   last rows drop their outer padding: the card's own gap under its header rule
+   and its own padding at the bottom already space them. ── */
+.ruled .row {
+	gap: 16px;
+}
+
+.ruled .row:first-child {
+	padding-top: 0;
+}
+
+.ruled .row:last-child {
+	padding-bottom: 0;
+}
+
+.ruled .row + .row {
+	border-top: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+.ruled .body {
+	flex: 1 1 0;
+}
+
+/* The ruled row's tile (TM-3091): 40px round the icon at its own 24px. The
+   default tile cut down rather than `IconTile` `sm`, which scales its icon to
+   20px (the boxed rows' design). Doubled to outrank the tile's own 48px, an
+   equal-specificity class in another module. */
+.ruledTile.ruledTile {
+	width: 40px;
+	height: 40px;
+}
+
+.ruled .title {
+	font-size: 16px;
+}
+
+/* The description runs up to the control, which is as wide as its content,
+   on one line: what does not fit ends in an ellipsis. A text description is a
+   `TruncatedLabel`, whose card shows it whole. */
+.ruled .description {
+	overflow: hidden;
+	font-size: 16px;
+	line-height: 20px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* The label fills the line instead of its own 240px cap; two classes outrank
+   that cap, an equal-specificity class in another module. */
+.ruled .descriptionText {
+	display: block;
+	max-width: 100%;
+}
+
+.ruled .control {
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: flex-end;
+}
+
+/* ── boxed (Login Security settings, Figma 11292:100733): rows straight in the
+   card, run out over its side padding (`--card-pad`) so each rule and hover
+   reaches the card's edges, the content kept inset by the same amount; each
+   12px above and below its rule. The last row closes the card: no rule and no padding under it, the
+   card's own 16px is there. Between the text and the control Figma keeps
+   140px; it narrows with the row (12.5% of it) and never below 16px. ── */
+.boxed .row {
+	gap: 12px clamp( 16px, 12.5%, 140px );
+	margin-inline: calc( -1 * var( --card-pad, 16px ) );
+	padding: 12px var( --card-pad, 16px );
+	border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+.boxed .row:last-child {
+	padding-bottom: 0;
+	border-bottom: none;
+}
+
+.boxed .row.ruledTop {
+	border-top: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+/* `spacedTop`: 16px above the row rather than 12 (Figma 11314:102484). */
+.boxed .row.spacedTop {
+	padding-top: 16px;
+}
+
+/* The tile and the text, 16px apart, the tile level with the text's top. */
+.lead {
+	display: flex;
+	flex: 1 1 auto;
+	align-items: flex-start;
+	gap: 16px;
+	min-width: 0;
+}
+
+/* Title and description 16px on 20px lines, 4px apart. */
+.boxed .body {
+	flex: 1 1 auto;
+	gap: 4px;
+	font-size: 16px;
+	line-height: 20px;
+}
+
+/* 12px under the description: the column's 4px gap plus 8. */
+.boxed .note {
+	margin-top: 8px;
+}
+
+/* One width for every control, so they line up down the card. A field fills
+   the column; `align` keeps a button or a switch at its own width, and an
+   `end` one gives the column's room back to the text, as in Figma. */
+.boxed .control {
+	flex: 0 0 300px;
+	min-width: 0;
+}
+
+.boxed .control > * {
+	flex: 1 1 auto;
+	/* Never wider than the column: a long value wraps inside its control. */
+	min-width: 0;
+}
+
+.boxed .controlStart > *,
+.boxed .controlEnd > * {
+	flex: 0 0 auto;
+}
+
+.boxed .controlEnd {
+	flex-basis: auto;
+	justify-content: flex-end;
+}
+
+/* `lead`: as wide as its content, which keeps the column's 300px itself. */
+.boxed .controlLead {
+	flex-basis: auto;
+}
+
+/* The controls in the column take the design's field (Figma "Fields"): 44px
+   tall, 16px text on 20px lines 12px from the edges, a 20px chevron. Figma
+   draws the 1px border inside that 12px, so the height is set and the text
+   centred in it. Each rule outranks the control's own qualified rule; the
+   controls' defaults elsewhere stay as they are. A text field alone or in a
+   stack (General's reminder): */
+.boxed .control > input:is( [type='text'], [type='email'], [type='url'], [type='search'], [type='password'] ),
+.boxed .control > * > input:is( [type='text'], [type='email'], [type='url'], [type='search'], [type='password'] ) {
+	height: 44px;
+	padding: 0 12px;
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.boxed .control textarea {
+	font-size: 16px;
+}
+
+/* A one-line field takes the 44px of the fields beside it: the text 12px from
+   the edges with the border inside them, like the text field above. */
+.boxed .control textarea[rows='1'] {
+	padding: 11px 12px;
+}
+
+/* The shared Select's trigger and chevron, and its option rows at the same
+   44px and 16px, as a `size="lg"` Select draws them. */
+.boxed .control button[aria-haspopup='listbox'] {
+	height: 44px;
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.boxed .control button[aria-haspopup='listbox'] ~ * button {
+	height: 44px;
+	font-size: 16px;
+	line-height: 44px;
+}
+
+.boxed .control button[aria-haspopup='listbox'] > svg {
+	width: 20px;
+	height: 20px;
+}
+
+/* NumberInput: the field box, the number and its unit. */
+.boxed .control div:has( > input[type='number'] ) {
+	height: 44px;
+}
+
+.boxed .control input[type='number'],
+.boxed .control input[type='number'] + span {
+	font-size: 16px;
+}
+
+/* MultiSelect (react-select): its own rule and a caller's `styles` set the
+   floor with `!important`, so this one needs it too. */
+.boxed .control :global( .react-select__control ) {
+	min-height: 44px !important;
+	padding-left: 12px;
+}
+
+.boxed .control :global( .react-select__value-container ) {
+	font-size: 16px;
+	line-height: 20px;
+}
+
+/* Its list as a `size="lg"` Select's: 44px/16px rows, six before it
+   scrolls. */
+.boxed .control :global( .react-select__menu-list ) {
+	max-height: 274px;
+}
+
+.boxed .control :global( .react-select__option ) {
+	height: 44px;
+	font-size: 16px;
+	line-height: 44px;
+}
+
+/* Its placeholder in the fields' placeholder colour, as `TextInput`'s. */
+.boxed .control :global( .react-select__placeholder ) {
+	color: var( --tmc-color-text-disabled );
+}
+
+/* Its chevron where the shared Select's sits, 12px inside the border, and in
+   its colours; `MultiSelect.css` paints it secondary with `!important`. */
+.boxed .control :global( .react-select__dropdown-indicator ) {
+	padding: 0 12px 0 0;
+}
+
+.boxed .control :global( .react-select__dropdown-indicator ) svg {
+	color: var( --tmc-color-icon-primary ) !important;
+}
+
+.boxed .control :global( .react-select__control--is-disabled .react-select__dropdown-indicator ) svg {
+	color: var( --tmc-color-icon-disabled ) !important;
+}
+
+/* A Button alone or in a stack — not the Toggle (`role`) nor a Select's
+   trigger (`aria-haspopup`) — as Figma's 44px button: 12px above and below
+   and 16px at the sides with the border inside them, the icon 4px from the
+   label, the label 2px inside that. At least 44px: a label longer than the
+   column wraps inside it. */
+.boxed .control > button:not( [role] ),
+.boxed .control > * > button:not( [role], [aria-haspopup] ) {
+	gap: 4px;
+	height: auto;
+	min-height: 44px;
+	padding: 11px 15px;
+	font-size: 16px;
+	line-height: 20px;
+}
+
+/* The icon, and the loader that stands in for it, at Figma's 20px. */
+.boxed .control > button:not( [role] ) svg,
+.boxed .control > * > button:not( [role], [aria-haspopup] ) svg {
+	width: 20px;
+	height: 20px;
+}
+
+/* ── padded (Caching → Configuration, Figma 13084:127239): rows straight in a
+   card with no padding of its own, each 16px all round, so the rule between
+   two rows and a switch row's hover ground run to the card's edges. ── */
+.padded .row {
+	gap: 16px;
+	padding: 16px;
+}
+
+.padded .row + .row {
+	border-top: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+/* Title and description 16px on 20px lines, 4px apart. */
+.padded .body {
+	flex: 1 1 0;
+	gap: 4px;
+	font-size: 16px;
+	line-height: 20px;
+}
+
+/* The description runs up to the control on one line and ends in an ellipsis,
+   its `TruncatedLabel` card showing it whole, as in a `ruled` row. */
+.padded .description {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.padded .descriptionText {
+	display: block;
+	max-width: 100%;
+}
+
+.padded .control {
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: flex-end;
+}
+
+/* The hover ground keeps the card's 16px corners at its top and bottom. */
+.padded .interactive:first-child::before {
+	border-top-left-radius: var( --tmc-radius-x4 );
+	border-top-right-radius: var( --tmc-radius-x4 );
+}
+
+.padded .interactive:last-child::before {
+	border-bottom-left-radius: var( --tmc-radius-x4 );
+	border-bottom-right-radius: var( --tmc-radius-x4 );
+}
+
+/* On a phone the control drops under the text. */
+@media ( max-width: 600px ) {
+	.ruled .row,
+	.padded .row {
+		flex-wrap: wrap;
+	}
+
+	.ruled .control,
+	.padded .control {
+		width: 100%;
+	}
+}
+
+@media ( max-width: 700px ) {
+	.boxed .row {
+		flex-wrap: wrap;
+	}
+
+	.boxed .control {
+		flex-basis: 100%;
+	}
+}

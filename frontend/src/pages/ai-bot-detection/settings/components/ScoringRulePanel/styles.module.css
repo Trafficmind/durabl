@@ -1,0 +1,124 @@
+/* Scoring Rule card (Figma): one row — threshold, response action, action
+   duration, Enable Rule — 48px apart, each a 14px label over its control. */
+.content {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 24px 48px;
+}
+
+/* Shown for the rate limit action only: its own line under the main row. */
+.rateLimitRow {
+	display: flex;
+	flex: 1 1 100%;
+	align-items: flex-end;
+	gap: 48px;
+}
+
+/* Centred on the 36px fields beside it, on its own 16px lines: a hint that
+   wraps in a narrow window keeps its lines together instead of 36px apart. */
+.rateLimitHint {
+	display: flex;
+	align-items: center;
+	min-height: 36px;
+	margin: 0;
+	font-size: 12px;
+	line-height: 16px;
+	color: var( --tmc-color-text-secondary );
+}
+
+/* The hint turns into the error while the requests limit is out of range. */
+.rateLimitError {
+	color: var( --tmc-color-text-critical );
+}
+
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	flex: 0 0 225px;
+	min-width: 0;
+}
+
+/* The threshold takes whatever the fixed columns leave. */
+.thresholdField {
+	flex: 1 1 auto;
+}
+
+.toggleField {
+	flex: 0 0 auto;
+}
+
+/* margin: 0 kills the browser/theme default label margin-bottom — spacing
+   to the control comes only from .field's gap. */
+.fieldLabel {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 16px;
+	color: var( --tmc-color-text-primary );
+	white-space: nowrap;
+}
+
+/* The switch sits on the controls' 36px line, centred like them. */
+.toggleSlot {
+	display: flex;
+	align-items: center;
+	height: 36px;
+}
+
+.sliderRow {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	height: 36px;
+}
+
+/* Value box: a 36×36 field beside the slider (Figma). Disabled = muted. */
+.valueBox {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	flex-shrink: 0;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: var( --tmc-radius-control );
+	background: var( --tmc-color-bg-hover );
+	font-size: 15px;
+	font-weight: 400;
+	line-height: normal;
+	color: var( --tmc-color-text-disabled );
+}
+
+.valueBoxActive {
+	background: var( --tmc-color-bg-card );
+	color: var( --tmc-color-text-primary );
+}
+
+.select {
+	width: 100%;
+}
+
+/* Narrow screens: the four fields stack. */
+@media ( max-width: 960px ) {
+	.content {
+		flex-wrap: wrap;
+		gap: 16px 24px;
+	}
+
+	.field,
+	.thresholdField {
+		flex: 1 1 100%;
+	}
+
+	.toggleField {
+		flex: 0 0 auto;
+	}
+
+	.rateLimitRow {
+		flex-wrap: wrap;
+		gap: 16px 24px;
+	}
+}

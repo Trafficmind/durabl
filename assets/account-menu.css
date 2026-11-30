@@ -1,0 +1,8 @@
+/* Keep the Durabl My Account entries text-only, including in themes that add icons. */
+.woocommerce-MyAccount-navigation .woocommerce-MyAccount-navigation-link--durabl-passkeys a::before,
+.woocommerce-MyAccount-navigation .woocommerce-MyAccount-navigation-link--durabl-passkeys a::after,
+.woocommerce-MyAccount-navigation .woocommerce-MyAccount-navigation-link--durabl-2fa a::before,
+.woocommerce-MyAccount-navigation .woocommerce-MyAccount-navigation-link--durabl-2fa a::after {
+	content: none;
+	display: none;
+}

@@ -1,0 +1,49 @@
+/* Figma rounds the page header at 16px (`Radius/x4`), not the shared 12px. */
+.header.header {
+	border-radius: 16px;
+}
+
+/* Positioning context for the premium upsell modal overlay when the tab is
+   locked. A plain block, as on DNS (`pages/dns/dns.module.css`): a flex column
+   here stretched the tab's card to the height reserved below. */
+.gateWrap {
+	position: relative;
+}
+
+/* Locked-only: the modal is an absolute overlay, so on a short tab (e.g. the
+   Rules tab with no rules) it can spill past the content and over the footer.
+   Reserve enough height to hold the modal plus a 40px gap to the footer: 56px
+   overlay top padding + 496px modal (single-line subtitle, 5 features) + 20px
+   here; the Footer's own 20px margin-top makes up the remaining 20px. The
+   cards inside keep their own height; the rest stays empty page. */
+.gateWrapGated {
+	min-height: 572px;
+}
+
+/* The design's split of the row (Figma 10696:258839): How it works takes 824
+   and the side column 580 of 1425px. */
+.overviewIntro {
+	display: grid;
+	grid-template-columns: minmax( 0, 824fr ) minmax( 0, 580fr );
+	gap: 20px;
+}
+
+.overviewIntroSide {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+@media ( max-width: 1200px ) {
+	.overviewIntro,
+	.overviewIntroSide {
+		gap: 10px;
+	}
+}
+
+@media ( max-width: 1300px ) {
+	.overviewIntro {
+		grid-template-columns: minmax( 0, 1fr );
+	}
+}

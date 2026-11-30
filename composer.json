@@ -1,0 +1,52 @@
+{
+    "name": "trafficmind/durabl",
+    "description": "Durabl — WordPress security plugin",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=7.1",
+        "ext-mbstring": "*",
+        "ext-ctype": "*",
+        "ext-zlib": "*",
+        "maxmind-db/reader": "1.13.1",
+        "phpseclib/phpseclib": "^3.0",
+        "ua-parser/uap-php": "3.10.0",
+        "pragmarx/google2fa": "^9.1",
+        "paragonie/sodium_compat": "^1.21",
+        "setasign/tfpdf": "1.34"
+    },
+    "replace": {
+        "composer/ca-bundle": "*",
+        "paragonie/random_compat": "*"
+    },
+    "suggest": {
+        "ext-curl": "Recommended outbound HTTPS transport for the DB-IP Lite GeoIP refresh; WpOrg\\Requests falls back to fsockopen when cURL is unavailable."
+    },
+    "autoload": {
+        "psr-4": {
+            "Durabl\\Plugin\\": "src/"
+        }
+    },
+    "config": {
+        "platform": {
+            "php": "7.2"
+        },
+        "platform-check": false,
+        "optimize-autoloader": true
+    },
+    "extra": {
+        "strauss": {
+            "target_directory": "vendor-prefixed",
+            "namespace_prefix": "Durabl\\Plugin\\Vendor\\",
+            "classmap_prefix": "Durabl_Vendor_",
+            "constant_prefix": "DURABL_VENDOR_",
+            "update_call_sites": true,
+            "exclude_constants": {
+                "constants": [
+                    "PHP_INT_MIN"
+                ]
+            },
+            "delete_vendor_packages": true
+        }
+    }
+}

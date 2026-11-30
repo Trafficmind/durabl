@@ -1,0 +1,52 @@
+<style>
+
+
+
+.durabl-account-email-changed-actions {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.durabl-account-email-changed-action {
+    width: 269px;
+    padding: 0;
+    text-align: center;
+    direction: ltr;
+}
+
+.durabl-account-email-changed-button,
+.durabl-account-email-changed-button-secondary {
+    display: block;
+    padding: 11px 17px;
+    border-radius: 8px;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 500;
+    text-decoration: none;
+    text-align: center;
+}
+
+.durabl-account-email-changed-button {
+    border: 1px solid #1B5FFF;
+    background-color: #1B5FFF;
+    color: #FFFFFF;
+}
+
+.durabl-account-email-changed-button-secondary {
+    border: 1px solid #F0F0F0;
+    background-color: #FFFFFF;
+    color: #242528;
+}
+
+.durabl-account-email-changed-button-gap {
+    width: 12px;
+    font-size: 0;
+    line-height: 0;
+}
+</style>
+<table role="presentation" align="right" cellpadding="0" cellspacing="0" border="0" dir="rtl" class="durabl-account-email-changed-actions durabl-email-actions">
+    <tr>
+        {{#if profile_url}}<td align="center" class="durabl-account-email-changed-action durabl-email-action"><a href="{{profile_url:url}}" class="durabl-account-email-changed-button">{{profile_label}}</a></td>{{/if}}{{#if setup_url}}<td class="durabl-account-email-changed-button-gap durabl-email-action-gap">&nbsp;</td><td align="center" class="durabl-account-email-changed-action durabl-email-action"><a href="{{setup_url:url}}" class="durabl-account-email-changed-button-secondary">{{setup_action_label}}</a></td>{{/if}}
+    </tr>
+</table>

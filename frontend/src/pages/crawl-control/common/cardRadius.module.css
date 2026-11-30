@@ -1,0 +1,19 @@
+/* The 16px corners Figma gives Crawl Control's report cards and their
+   bordered tables (radius/x4), where PageCard and DataTable's `boxed` box take
+   the 12px card radius: Summary (Overview), the Crawlers table, Allowed
+   requests over time, Status code distribution, Most crawled paths and
+   Availability (Robots.txt). The KPI tiles, Overview's Crawlers section, AI
+   Referral Traffic and the Settings cards stay at 12px, as drawn. */
+
+/* The card. Doubled to outrank PageCard's own rule, an equal-specificity
+   class in another module. */
+.card.card {
+	border-radius: 16px;
+}
+
+/* A DataTable's content (its `className`): the `boxed` table reads the card
+   radius token, so re-declaring the token here rounds that box alone — not
+   the Filters panel in the card's header, which reads the token too. */
+.boxedContent {
+	--tmc-radius-card: 16px;
+}

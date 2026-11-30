@@ -1,0 +1,94 @@
+/* Tools → Database, the Preview card of Find and replace (Figma
+   10479:122679). */
+
+/* Card subtitle: 16/400/20 (the card's own line height is `normal`). */
+.subtitle {
+    display: block;
+    line-height: 20px;
+}
+
+.previewHead {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+/* "312 matches in 4 tables": 16/500/20. */
+.matches {
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 20px;
+    color: var( --tmc-color-text-primary );
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* The table is DataTable's `framed` box, which pads every cell 16px and rules
+   the head and every row but the last. Row numbers sit right, 48px in from
+   the column's end. */
+.colRow {
+    --cell-pad-end: 48px;
+    text-align: right;
+}
+
+.text {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.diff {
+    overflow-wrap: anywhere;
+}
+
+.diff mark {
+    padding: 0 2px;
+    border-radius: 3px;
+}
+
+.diff .removed {
+    background: var( --tmc-color-bg-diff-removed );
+    color: var( --tmc-color-text-diff-removed );
+    text-decoration: line-through;
+}
+
+.diff .added {
+    background: var( --tmc-color-bg-diff-added );
+    color: var( --tmc-color-text-diff-added );
+}
+
+/* The footer, 16px under the box: the count and "Show all matches" at the
+   left, Download and Replace at the right. */
+.previewFooter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+/* "Showing 5 of 312 matches": 14/400/16, primary. */
+.shown {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 16px;
+    color: var( --tmc-color-text-primary );
+}
+
+.previewActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}

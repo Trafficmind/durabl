@@ -1,0 +1,56 @@
+/* Figma rounds this card at 16px (`Radius/x4`), not the shared 12px; the
+   three columns inside it keep 12. */
+.block.block {
+	border-radius: 16px;
+}
+
+.actions {
+	display: flex;
+	align-items: center;
+	gap: var( --tmc-space-tile );
+	flex-shrink: 0;
+	flex-wrap: wrap;
+}
+
+/* Figma 10696:255765: three equal 321px columns, 16px apart, right under the
+   header (the card draws no divider). */
+.columns {
+	display: flex;
+	gap: var( --tmc-space-card );
+	align-items: stretch;
+	min-height: 321px;
+}
+
+/* Figma draws the columns flat with a 1px stroke, not raised like PageCard.
+   An inset shadow replaces PageCard's own shadow (one property for one) and,
+   unlike a border, does not take 2px from the content area. */
+.card {
+	min-height: 170px;
+	box-shadow: inset 0 0 0 1px var( --tmc-color-border-neutral-med );
+}
+
+@media ( max-width: 1200px ) {
+	.header {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 8px;
+	}
+
+	.actions {
+		width: 100%;
+		justify-content: flex-end;
+	}
+}
+
+@media ( max-width: 991.98px ) {
+	.columns {
+		display: grid;
+		grid-template-columns: 1fr;
+	}
+}
+
+@media ( max-width: 782px ) {
+	.itemsSelect {
+		width: 100%;
+	}
+}

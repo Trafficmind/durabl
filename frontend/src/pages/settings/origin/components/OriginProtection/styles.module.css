@@ -1,0 +1,86 @@
+/* "Block direct access" — the origin lock and the nginx / Apache allowlist
+   manual (Figma 11292:96830). */
+
+.subtitle {
+	font-size: 16px;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+.body {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	min-width: 0;
+}
+
+.status {
+	margin: 0;
+	color: var( --tmc-color-text-secondary );
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.controls {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+}
+
+/* A message (`OriginMessage`): the icon at the top of a wrapped text too
+   (the note keeps it there by itself once it has a description). */
+.message.message {
+	align-items: flex-start;
+}
+
+/* The precautions before the steps: a tinted panel, each note beside its icon
+   in a 40px tile (`IconTile`). */
+.precautions {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 16px;
+	border-radius: 16px;
+	background: var( --tmc-color-bg-hover );
+}
+
+.precautionsTitle {
+	margin: 0;
+	color: var( --tmc-color-text-primary );
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
+}
+
+.precautionList {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.precaution {
+	display: flex;
+	align-items: flex-start;
+	gap: 16px;
+	margin: 0;
+}
+
+.precautionText {
+	min-width: 0;
+	padding-top: 2px;
+	color: var( --tmc-color-text-secondary );
+	font-size: 16px;
+	line-height: 20px;
+}
+
+/* A step with two snippets: the command and the line it finds. */
+.snippets {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	width: 100%;
+	min-width: 0;
+}

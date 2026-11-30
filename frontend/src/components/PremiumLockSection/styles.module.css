@@ -1,0 +1,85 @@
+/* Positioning wrapper for the overlay, kept OUTSIDE the card row — the overlay
+   must not be a flex child of that row, or it becomes an extra child and breaks
+   the cards' sizing. */
+.section {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Carries the section's height down to the caller's row, so a section that is
+   itself a flex item (the Dashboard's Requests Trend, stretched to the Crawl
+   Control card beside it) still lets its cards grow. As a block the wrapper
+   would stop the stretch at its own content height. */
+.content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+}
+
+/* Locked: on hover, a solid white base fills the cards' own gaps so those
+   strips read as part of one continuous frosted surface instead of the gray
+   page background showing through (Figma's frame is one flat white rectangle
+   behind the whole group, not independent cards floating over the page). At
+   rest the row stays a plain, unremarkable card row — no white fill, no blur,
+   no lock message — matching every other row on the page. */
+.locked:hover,
+.locked:focus-within {
+    background: var( --tmc-color-bg-card );
+    border-radius: 12px;
+}
+
+/* Frosts the real cards (still mounted, fetch disabled) and surfaces a title +
+   description + upgrade CTA (Figma 183:10722), matching the scan page's
+   premium-card lock treatment. Hidden at rest — not just transparent, so it is
+   not click-reachable until shown — then the whole lock fades in on hover. */
+.overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px;
+    text-align: center;
+    background: color-mix( in srgb, var( --tmc-color-bg-card ) 90%, transparent );
+    backdrop-filter: blur( 2px );
+    -webkit-backdrop-filter: blur( 2px );
+    border-radius: 11px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+}
+
+/* Focus as well as hover: the content is inert, but the CTA inside the overlay
+   is still a tab stop, and a keyboard user must see what they have focused
+   (WCAG 2.4.7) — the feature name and the button, not an invisible link. */
+.section:hover .overlay,
+.section:focus-within .overlay {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    max-width: 389px;
+}
+
+.title {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 22px;
+    color: var( --tmc-color-text-primary );
+}
+
+.description {
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 19px;
+    color: var( --tmc-color-text-primary );
+}

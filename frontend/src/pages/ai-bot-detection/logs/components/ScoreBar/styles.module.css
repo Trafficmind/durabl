@@ -1,0 +1,15 @@
+/* Four equal segments in a 96px, 8px-tall rounded track (Figma) (overflow clips the
+   segment corners to the track radius). */
+.bar {
+	display: flex;
+	align-items: stretch;
+	width: 96px;
+	height: 8px;
+	border-radius: 8px;
+	overflow: hidden;
+}
+
+.segment {
+	flex: 1 1 0;
+	min-width: 0;
+}

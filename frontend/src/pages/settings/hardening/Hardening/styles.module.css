@@ -1,0 +1,7 @@
+/* The failed-read state above the rows; `DataUnavailable` sets no colour. */
+.status {
+	display: flex;
+	justify-content: center;
+	margin: 0;
+	color: var( --tmc-color-text-secondary );
+}

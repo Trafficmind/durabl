@@ -1,0 +1,43 @@
+/* Card chrome, title and footer come from components/PageModal; this module
+   styles the fields only. The card takes the Dialog's own sizing and padding —
+   the same as WAF's Create rule — so there are no per-modal width or backdrop
+   overrides here. */
+
+/* The title sits centred on the 28px ✕ beside it (Figma), where the shell
+   tops both; the shell owns the heading, so this reaches it by tag. */
+.dialog h2 {
+	margin-top: 3px;
+}
+
+/* Floor width for the submit, so it doesn't resize between "Add record" and
+   "Save changes". */
+.submit {
+	min-width: 136px;
+}
+
+.fields {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	width: 100%;
+}
+
+.toggleRow {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+
+.toggleLabel {
+	font-size: 16px;
+	font-weight: 400;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+@media (max-width: 550px) {
+
+	.fields {
+		gap: 12px;
+	}
+}

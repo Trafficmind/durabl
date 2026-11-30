@@ -1,0 +1,194 @@
+<style>
+.durabl-weekly-report-card {
+    margin: 0 0 24px 0;
+    padding: 16px;
+    border: 1px solid #F0F0F0;
+    border-radius: 16px;
+    background-color: #FFFFFF;
+}
+
+.durabl-weekly-report-card-title {
+    margin: 0 0 8px 0;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    font-size: 18px;
+    line-height: 22px;
+    font-weight: 600;
+    color: #242528;
+}
+
+.durabl-weekly-report-legend {
+    margin: 0 0 12px 0;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    font-size: 15px;
+    line-height: 16px;
+    font-weight: 400;
+    color: #3E3F42;
+    white-space: nowrap;
+}
+
+.durabl-weekly-report-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin: 0 8px 0 0;
+    border-radius: 4px;
+    font-size: 0;
+    line-height: 0;
+    vertical-align: middle;
+}
+
+.durabl-weekly-report-dot-accent {
+    background-color: #1B5FFF;
+}
+
+.durabl-weekly-report-dot-muted {
+    background-color: #CFCFD0;
+}
+
+.durabl-weekly-report-legend-gap {
+    display: inline-block;
+    width: 12px;
+    font-size: 0;
+    line-height: 0;
+}
+
+.durabl-weekly-report-section {
+    margin: 0 0 24px 0;
+}
+
+.durabl-weekly-report-title {
+    margin: 0 0 12px 0;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    font-size: 18px;
+    line-height: 22px;
+    font-weight: 600;
+    color: #242528;
+}
+
+.durabl-weekly-report-more {
+    margin: 12px 0 0 0;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 20px;
+}
+
+.durabl-weekly-report-link {
+    color: #1B5FFF;
+    text-decoration: none;
+}
+
+.durabl-weekly-report-actions {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.durabl-weekly-report-action {
+    width: 269px;
+    padding: 0;
+    text-align: center;
+    direction: ltr;
+}
+
+.durabl-weekly-report-action-gap {
+    width: 12px;
+    font-size: 0;
+    line-height: 0;
+}
+
+.durabl-weekly-report-button,
+.durabl-weekly-report-button-secondary {
+    display: block;
+    padding: 11px 17px;
+    border-radius: 8px;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 500;
+    text-decoration: none;
+    text-align: center;
+}
+
+.durabl-weekly-report-button {
+    border: 1px solid #1B5FFF;
+    background-color: #1B5FFF;
+    color: #FFFFFF;
+}
+
+.durabl-weekly-report-button-secondary {
+    border: 1px solid #F0F0F0;
+    background-color: #FFFFFF;
+    color: #242528;
+}
+</style>
+{{kpis:html}}
+{{#if daily_chart}}
+<div class="durabl-weekly-report-card" data-text="">
+    <h2 class="durabl-weekly-report-card-title">{{daily_chart_title}}</h2>
+    <p class="durabl-weekly-report-legend"><span class="durabl-weekly-report-dot durabl-weekly-report-dot-accent">&nbsp;</span>{{legend_requests}}{{/if}}{{#if legend_visitors}}<span class="durabl-weekly-report-legend-gap">&nbsp;</span><span class="durabl-weekly-report-dot durabl-weekly-report-dot-muted">&nbsp;</span>{{legend_visitors}}{{/if}}{{#if daily_chart}}</p>
+    {{daily_chart:html}}
+</div>
+{{/if}}
+{{#if hourly_chart}}
+<div class="durabl-weekly-report-card" data-text="">
+    <h2 class="durabl-weekly-report-card-title">{{hourly_chart_title}}</h2>
+    <p class="durabl-weekly-report-legend">{{hourly_chart_subtitle}}</p>
+    {{hourly_chart:html}}
+</div>
+{{/if}}
+{{#if top_pages}}
+<div class="durabl-weekly-report-section">
+    <h2 class="durabl-weekly-report-title">{{top_pages_title}}</h2>
+    {{top_pages:html}}
+{{/if}}
+{{#if top_pages_more_url}}
+    <p class="durabl-weekly-report-more"><a href="{{top_pages_more_url:url}}" class="durabl-weekly-report-link">{{view_all}}</a></p>
+{{/if}}
+{{#if top_pages}}
+</div>
+{{/if}}
+{{#if top_countries}}
+<div class="durabl-weekly-report-section">
+    <h2 class="durabl-weekly-report-title">{{top_countries_title}}</h2>
+    {{map:html}}
+    {{top_countries:html}}
+</div>
+{{/if}}
+{{#if top_referrers}}
+<div class="durabl-weekly-report-section">
+    <h2 class="durabl-weekly-report-title">{{top_referrers_title}}</h2>
+    {{top_referrers:html}}
+{{/if}}
+{{#if top_referrers_more_url}}
+    <p class="durabl-weekly-report-more"><a href="{{top_referrers_more_url:url}}" class="durabl-weekly-report-link">{{view_all}}</a></p>
+{{/if}}
+{{#if top_referrers}}
+</div>
+{{/if}}
+{{#if visitors_bots}}
+<div class="durabl-weekly-report-section">
+    <h2 class="durabl-weekly-report-title">{{visitors_bots_title}}</h2>
+    {{visitors_bots:html}}
+</div>
+{{/if}}
+{{#if responses}}
+<div class="durabl-weekly-report-section">
+    <h2 class="durabl-weekly-report-title">{{responses_title}}</h2>
+    {{responses:html}}
+</div>
+{{/if}}
+{{#if slowest_pages}}
+<div class="durabl-weekly-report-section">
+    <h2 class="durabl-weekly-report-title">{{slowest_pages_title}}</h2>
+    {{slowest_pages:html}}
+{{/if}}
+{{#if slowest_pages_more_url}}
+    <p class="durabl-weekly-report-more"><a href="{{slowest_pages_more_url:url}}" class="durabl-weekly-report-link">{{view_all}}</a></p>
+{{/if}}
+{{#if slowest_pages}}
+</div>
+{{/if}}
+<table role="presentation" align="right" cellpadding="0" cellspacing="0" border="0" dir="rtl" class="durabl-weekly-report-actions durabl-email-actions">
+    <tr>
+        {{#if traffic_url}}<td align="center" class="durabl-weekly-report-action durabl-email-action"><a href="{{traffic_url:url}}" class="durabl-weekly-report-button">{{traffic_label}}</a></td>{{/if}}{{#if settings_url}}<td class="durabl-weekly-report-action-gap durabl-email-action-gap">&nbsp;</td><td align="center" class="durabl-weekly-report-action durabl-email-action"><a href="{{settings_url:url}}" class="durabl-weekly-report-button-secondary">{{settings_label}}</a></td>{{/if}}
+    </tr>
+</table>

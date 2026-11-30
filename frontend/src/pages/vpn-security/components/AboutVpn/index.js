@@ -1,0 +1,1 @@
+export { AboutVpn } from './AboutVpn';

@@ -1,0 +1,23 @@
+/* The overview and the to-do list side by side, equal; stacked when narrow.
+   A size container, so the to-do card can tell side-by-side from stacked by the
+   row's own width rather than the viewport's (the admin menu changes it).
+
+   A grid, not a flex row: both cards set `min-width: 0` of their own, which a
+   flex basis cannot hold equal against the overview's content. Figma draws the
+   two at 568px each beside a 20px gap. The overview's table needs ~560px (its
+   content-sized columns, their 32px gaps, the table box's margins and padding,
+   plus room for a role name), so each column keeps that floor: below
+   560 + 20 + 560 = 1140px the two stack. */
+.row {
+	container-type: inline-size;
+	display: grid;
+	grid-template-columns: repeat( auto-fit, minmax( min( 100%, 560px ), 1fr ) );
+	align-items: stretch;
+	gap: 20px;
+}
+
+/* The cards' holder: no box of its own, so the cards stay the page column's
+   items. */
+.cards {
+	display: contents;
+}

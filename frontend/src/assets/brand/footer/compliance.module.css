@@ -1,0 +1,138 @@
+/* Hover colours of the compliance marks, ported from the dev landing's footer
+   (`.footer__compliance-*`). The marks are inline SVG (ComplianceMarks.jsx), so
+   hovering only repaints the same shapes. Brand colours: this folder is exempt
+   from the colour-token rule. */
+.mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 42px;
+}
+
+.mark svg {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 42px;
+    object-fit: contain;
+}
+
+.mark svg circle,
+.mark svg path,
+.mark svg rect,
+.mark svg stop {
+    transition:
+        fill 0.3s ease,
+        stroke 0.3s ease,
+        fill-opacity 0.3s ease,
+        stroke-opacity 0.3s ease,
+        stop-color 0.3s ease;
+}
+
+/* FADP: the tile itself turns red. */
+.card[data-compliance='fadp'] .mark svg {
+    overflow: hidden;
+    background-color: hsla( 0, 0%, 100%, 0.1 );
+    border-radius: 6.66%;
+    transition: background-color 0.3s ease;
+}
+
+.card[data-compliance='fadp'] .mark svg > rect:first-of-type {
+    fill: none;
+}
+
+.card[data-compliance='fadp'] .mark svg > rect:not( :first-of-type ) {
+    fill: #e6e6e6;
+}
+
+.card[data-compliance='fadp']:hover .mark svg {
+    background-color: #eb2321;
+}
+
+.card[data-compliance='fadp']:hover .mark svg > rect:not( :first-of-type ) {
+    fill: #fff;
+    fill-opacity: 1;
+}
+
+/* ISO 27001 */
+.card[data-compliance='iso27001']:hover .mark svg > path {
+    fill: #509fff;
+    fill-opacity: 1;
+}
+
+/* PCI DSS: the tile is a gradient (`--footer-compliance-fill`, set inline). */
+.card[data-compliance='pcidss'] .mark svg > path:nth-of-type( 2 ) {
+    fill: var( --footer-compliance-fill );
+}
+
+.card[data-compliance='pcidss']:hover .mark svg > path {
+    fill: #0d6b71;
+    fill-opacity: 1;
+}
+
+.card[data-compliance='pcidss']:hover .mark svg > path:nth-of-type( 2 ) {
+    fill: var( --footer-compliance-fill );
+}
+
+.card[data-compliance='pcidss']:hover .mark svg .pciFill stop:first-child {
+    stop-color: #0d6b71;
+}
+
+.card[data-compliance='pcidss']:hover .mark svg .pciFill stop:last-child {
+    stop-color: #7cbf42;
+}
+
+/* SOC 2 */
+.card[data-compliance='soc2'] .mark svg > path:first-of-type {
+    fill: var( --footer-compliance-fill );
+}
+
+.card[data-compliance='soc2']:hover .mark svg > path {
+    fill-opacity: 1;
+}
+
+.card[data-compliance='soc2']:hover .mark svg > path:nth-of-type( 4 ) {
+    fill: #0276bf;
+}
+
+.card[data-compliance='soc2']:hover .mark svg > path:nth-of-type( 5 ) {
+    fill: #fff;
+}
+
+.card[data-compliance='soc2']:hover .mark svg .socFill stop:first-child {
+    stop-color: #0277bf;
+}
+
+/* HIPAA */
+.card[data-compliance='hipaa']:hover .mark svg > path {
+    fill: #287db1;
+    fill-opacity: 1;
+}
+
+/* GDPR */
+.card[data-compliance='gdpr']:hover .mark svg > circle:first-of-type {
+    fill: #2c64d5;
+    fill-opacity: 1;
+}
+
+.card[data-compliance='gdpr']:hover .mark svg > circle:nth-of-type( 2 ) {
+    stroke: #124dc2;
+    stroke-opacity: 1;
+}
+
+.card[data-compliance='gdpr']:hover .mark svg > path {
+    fill-opacity: 1;
+}
+
+.card[data-compliance='gdpr']:hover .mark svg > path:first-of-type {
+    fill: #2561d9;
+}
+
+.card[data-compliance='gdpr']:hover .mark svg > path:nth-of-type( 2 ) {
+    fill: #fff;
+}
+
+.card[data-compliance='gdpr']:hover .mark svg > path:nth-of-type( 3 ) {
+    fill: #ffe26f;
+}

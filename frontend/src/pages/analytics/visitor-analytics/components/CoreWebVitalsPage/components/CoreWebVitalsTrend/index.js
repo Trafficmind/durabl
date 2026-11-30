@@ -1,0 +1,1 @@
+export { CoreWebVitalsTrend } from './CoreWebVitalsTrend';

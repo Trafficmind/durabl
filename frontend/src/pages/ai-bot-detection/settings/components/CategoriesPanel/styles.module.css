@@ -1,0 +1,101 @@
+/* The card/header/table shell lives in components/DataTable; this module holds
+   the header controls and the per-column widths + cell-content styling. */
+
+.panel {
+	height: 100%;
+}
+
+/* Header controls (Figma): bulk Disable | search | type select — 12px apart,
+   with 16px each side of the divider. */
+.actions {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-shrink: 0;
+}
+
+/* Bulk "Disable" switch — shown while rows are selected. 36px container, 8px
+   between the label and the switch (the Crawlers table's bulk Block control). */
+.bulkControl {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	height: 36px;
+}
+
+.bulkLabel {
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 17px;
+	color: var( --tmc-color-text-primary );
+	white-space: nowrap;
+}
+
+.divider {
+	width: 1px;
+	height: 18px;
+	margin: 0 4px;
+	background: var( --tmc-color-border-neutral-med );
+}
+
+/* Fixed-width sizing wrapper — the shared SearchInput (leading icon, built-in
+   debounce) fills 100% of it. */
+.search {
+	width: 160px;
+	flex-shrink: 0;
+}
+
+/* Compound selector so it outranks the select's own minimum regardless of
+   CSS bundle order. */
+.actions .typeSelect {
+	min-width: 160px;
+}
+
+/* Column heads at 500 (Figma), the Logs table's head. Doubled so it outranks
+   DataTable's `.headRow` 400 regardless of CSS bundle order. */
+.headRow.headRow {
+	font-weight: 500;
+}
+
+/* Column shares from the design's widths (Category 197, Type 180,
+   Description 492, Status 106, Count 94), so the table fills any width. */
+.colName,
+.colType,
+.colDescription,
+.colStatus,
+.colCount {
+	min-width: 0;
+}
+
+.colName {
+	flex: 197 1 0;
+}
+
+.colType {
+	flex: 180 1 0;
+}
+
+.colDescription {
+	flex: 492 1 0;
+}
+
+.colStatus {
+	flex: 106 1 0;
+}
+
+.colCount {
+	flex: 94 1 0;
+}
+
+.colDescription,
+.colStatus {
+	display: flex;
+	align-items: center;
+}
+
+/* Compound selector (specificity 0,0,2,0) so this reliably beats
+   TruncatedLabel's own `.label { max-width: 240px }` (0,0,1,0) regardless of
+   CSS bundle order — the description sizes to its column. */
+.colDescription .descriptionLabel {
+	max-width: 100%;
+}

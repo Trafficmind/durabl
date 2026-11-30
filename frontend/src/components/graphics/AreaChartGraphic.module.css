@@ -1,0 +1,7 @@
+/* The plot runs to the chart's right edge, so the hover marker on the last
+   point (and, on a chart without a Y axis, on the first) reaches past the
+   drawing, which an svg clips at its own box by default. Unclipped, the whole
+   marker shows in the card's padding. */
+.chart :global( .recharts-surface ) {
+	overflow: visible;
+}

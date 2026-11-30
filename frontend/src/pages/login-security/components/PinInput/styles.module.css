@@ -1,0 +1,87 @@
+/* Positioned: an error bubble (`errorBubble`) floats against it. */
+.wrapper {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+}
+
+/* The boxes share the row equally, 10px apart — six 64px boxes across the code
+   dialogs' 434px (Figma 11314:257053). */
+.boxes {
+	display: flex;
+	justify-content: center;
+	gap: 10px;
+	width: 100%;
+}
+
+/* Qualified with the input type, as `TextInput` is: wp-admin's forms.css styles
+   `input[type='text']` (and its `:focus`) at a specificity a lone class loses to
+   — harmless inside Login Security's shadow root, decisive on a plain-mounted
+   page (Plans), where the boxes took wp-admin's border, corners, padding and
+   focus ring and a wrong code never turned them red. */
+input[type='text'].box {
+	box-sizing: border-box;
+	width: 0;
+	min-width: 26px;
+	height: 64px;
+	flex: 1 1 0;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: var( --tmc-radius-control );
+	background: var( --tmc-color-bg-card );
+	color: var( --tmc-color-text-primary );
+	font-family: inherit;
+	/* Figma: Inter 500 at 28px, the caret in Text/Accent. */
+	font-size: 28px;
+	font-weight: 500;
+	text-align: center;
+	caret-color: var( --tmc-color-text-accent );
+	box-shadow: none;
+	transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+input[type='text'].box:focus {
+	outline: 0;
+	border-color: var( --tmc-color-border-accent );
+	box-shadow: 0 0 0 3px var( --tmc-color-bg-accent-subdued );
+}
+
+input[type='text'].box:disabled {
+	color: var( --tmc-color-text-disabled );
+}
+
+/* Refused: the critical border, kept while focused — a refused code focuses
+   the first box (`lib/focusFirstInvalid`). */
+input[type='text'].invalid,
+input[type='text'].invalid:focus {
+	border-color: var( --tmc-color-border-critical );
+}
+
+.groupStart {
+	margin-left: 12px;
+}
+
+.error {
+	color: var( --tmc-color-text-critical );
+	font-size: var( --tmc-font-small );
+}
+
+@media ( max-width: 600px ) {
+	input[type='text'].box {
+		height: 48px;
+		font-size: 18px;
+	}
+
+	.boxes {
+		gap: 4px;
+	}
+
+	.groupStart {
+		margin-left: 8px;
+	}
+}

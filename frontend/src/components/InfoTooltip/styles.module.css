@@ -1,0 +1,78 @@
+/* Info icon + CSS hover/focus tooltip (no portal → shadow-DOM safe). */
+.info {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	color: var( --tmc-color-text-secondary );
+	cursor: help;
+}
+
+/* `info.svg` is a mask, not an <img>: an <img> cannot read the colour tokens,
+   so the glyph is painted by `background-color` through the icon's shape. */
+.icon {
+	flex-shrink: 0;
+	background-color: var( --tmc-color-icon-primary );
+	mask-repeat: no-repeat;
+	mask-position: center;
+	mask-size: contain;
+	-webkit-mask-repeat: no-repeat;
+	-webkit-mask-position: center;
+	-webkit-mask-size: contain;
+}
+
+/* Figma: a 170px-wide box (8px padding), 4px under the icon and opening
+   from its right edge; 14px primary text on a 16px line. width: max-content
+   sizes a short text tightly; a longer one wraps at the max-width. */
+.tooltip {
+	position: absolute;
+	top: calc( 100% + 4px );
+	left: 100%;
+	z-index: 10;
+	display: none;
+	box-sizing: border-box;
+	width: max-content;
+	max-width: 170px;
+	padding: 8px;
+	background: var( --tmc-color-bg-card );
+	border-radius: 8px;
+	box-shadow: var( --tmc-shadow-popover );
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 16px;
+	color: var( --tmc-color-text-primary );
+	white-space: normal;
+}
+
+/* `muted`: Icon/Disabled, beside text in Text/Disabled (Performance's limit
+   counter, Figma 12600:174436). The 68% role, so the glyph renders as the
+   text beside it does; the older icon-disabled is 40%. */
+.iconMuted {
+	background-color: var( --tmc-color-icon-disabled-surface );
+}
+
+/* align="end": right edge under the icon's right edge, opening leftwards. */
+.tooltipEnd {
+	left: auto;
+	right: 0;
+}
+
+/* side="top": 6px above the icon (Figma 12600:174436), for an icon whose
+   tooltip would cover the content right below it. */
+.tooltipTop {
+	top: auto;
+	bottom: calc( 100% + 6px );
+}
+
+/* `nowrap`: a short tooltip kept on one line, as wide as its text, on the
+   single-line tooltip's 20px line (Figma 12600:174446, a 36px box). */
+.tooltipNowrap {
+	max-width: none;
+	white-space: nowrap;
+	line-height: 20px;
+}
+
+.info:hover .tooltip,
+.info:focus .tooltip,
+.info:focus-visible .tooltip {
+	display: block;
+}

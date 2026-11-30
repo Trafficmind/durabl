@@ -1,0 +1,207 @@
+/* The card/header/table shell lives in components/DataTable; this module holds
+   only the header actions (managed toggle + Filters button/panel), the
+   per-column widths, and the request-count/sparkline cell. The Filters button
+   + its dropdown panel come from the shared components/FiltersToggle. */
+
+/* 4px from the title to the subtitle (Figma 9214:111998), where PageCard puts
+   6px. Doubled to outrank PageCard's own rule, an equal-specificity class in
+   another module; above the phone width, where PageCard's 2px stays. */
+@media ( min-width: 769px ) {
+	.titleBlock.titleBlock {
+		gap: 4px;
+	}
+
+	/* Doubled to outrank the base rule further down. */
+	.policyNote.policyNote {
+		margin-top: -8px;
+	}
+
+	/* Beside the title, the actions take whatever the title leaves free.
+	   Short of room they become a column (Filters above the switch) rather
+	   than wrap the title, and only once even the column does not fit do they
+	   move under the title. */
+	.head {
+		flex-wrap: wrap;
+	}
+
+	.titleBlock {
+		max-width: 100%;
+	}
+
+	.head > :last-child {
+		flex: 1 1 0;
+	}
+}
+
+/* The header's actions: the managed switch and Filters on one line at the
+   right edge. Short of room for both they become a right-aligned column,
+   Filters above the switch: the lines stack upwards (`wrap-reverse`), so
+   Filters, wrapping last, lands on top. The policy box steps aside
+   (`display: contents`) so the switch wraps with Filters; with the list
+   unreadable there is no Filters and the policy box is this row itself. 25px
+   between the switch and Filters: 12px either side of the rule drawn after
+   the switch. */
+.head > :last-child > * {
+	display: flex;
+	flex-wrap: wrap-reverse;
+	justify-content: flex-end;
+	align-items: center;
+	column-gap: 25px;
+	row-gap: var( --tmc-space-8 );
+}
+
+/* The header clips what falls past its right edge, which is also the row's:
+   that is where the rule after the switch lands at the end of a line. The
+   clip is on the header, not on the row, because the Filters panel hangs
+   from the button towards the title and is wider than the row beside a long
+   title, so a clip on the row cut off its left part. `clip`, not
+   `clip-path`: a clip path would make the header a stacking context and let
+   later content paint over the panel.
+   The clip edge sits 11px out, which keeps Filters' focus ring and the open
+   panel's border and shadow (12px of blur): the panel ends at the header's
+   right edge, and on a phone, held between the 16px screen gutters, it
+   starts up to 6px left of the header and ends up to 8px right of it. The
+   edge stays under 12px, where the rule begins. The padding moves the edge,
+   taken back by an equal negative margin: `overflow-clip-margin` does not
+   reach the absolutely positioned panel (Chrome cut it at the padding edge
+   whatever the margin). */
+.head {
+	overflow-x: clip;
+	padding-inline: 11px;
+	margin-inline: -11px;
+}
+
+/* Figma's field (9246:81279) pads 10px inside its stroke, which CSS draws
+   outside the padding: 9px + the 1px border puts the 16px icon 10px in, 36px
+   tall. */
+.filters > button {
+	padding: 9px;
+}
+
+/* Column widths (Figma 9214:112012): a `1fr 1fr 1fr fit-content` grid whose
+   cells pad 16px on each side. These rows are flex with 12px gaps, so the
+   three fr columns grow from one basis and each starts one fr after the
+   previous one, as in Figma. Content Signals keeps the width of its head
+   (115px at 15px/500), the same in the head and in every row, so the columns
+   before it line up; a wider translation truncates. A 16px line, as in Figma,
+   keeps the head 48px tall. */
+.colHostname,
+.colRequests,
+.colStatus,
+.colSignals {
+	flex: 1 1 0;
+	min-width: 0;
+	line-height: 16px;
+}
+
+.colSignals {
+	flex: 0 0 116px;
+	white-space: nowrap;
+}
+
+/* 16px between the chart and the counts. overflow: visible so the
+   MiniChart hover tooltip renders above the sparkline and escapes the cell
+   instead of being clipped. */
+.colRequests {
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 16px;
+	overflow: visible;
+}
+
+.colStatus,
+.colSignals {
+	display: flex;
+	align-items: center;
+}
+
+/* Successful over Unsuccessful, 2px apart (Figma). */
+.requestCounts {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 2px;
+	flex-shrink: 0;
+}
+
+.unsuccessful {
+	color: var( --tmc-color-text-secondary-strong );
+}
+
+/* Content Signals align right, header included (Figma). */
+.colSignals {
+	justify-content: flex-end;
+	text-align: right;
+}
+
+.policy {
+	display: contents;
+}
+
+/* The switch's line is as tall as Filters, 36px (Figma: 8px above and below
+   the 20px switch), so the two share a centre line. */
+.policy > :first-child {
+	position: relative;
+	min-height: 36px;
+	white-space: nowrap;
+}
+
+/* The 1 × 18px rule between the switch and Filters (Figma 9214:112572),
+   centred in the gap after the switch. When the switch ends its line —
+   Filters moved under it, or not shown because the list could not be read —
+   the rule falls past the row's right edge and the clip hides it. */
+.policy > :first-child::after {
+	content: '';
+	position: absolute;
+	top: 9px;
+	left: calc( 100% + 12px );
+	width: 1px;
+	height: 18px;
+	background: var( --tmc-color-border-neutral-med );
+}
+
+/* 12px from the label to the switch (Figma 9214:112569), where InfoToggle
+   puts 8px; its own 8px stays between the info icon and the label. */
+.policy > :first-child > :last-child {
+	margin-inline-start: 4px;
+}
+
+/* The switch's prerequisite note: a line of its own under the title row
+   (DataTable's `headContent`), across the card's full width and ending at its
+   right edge, so it stays on one line wherever the card is wide enough. 8px
+   under the row, as under the switch it explains; the card's own gap is 16px
+   above the phone width. */
+.policyNote {
+	margin: 0;
+	font-size: var(--tmc-font-small);
+	color: var(--tmc-color-text-secondary);
+	text-align: right;
+}
+
+/* Phones. The header row wraps, so the title takes the card's width and the
+   actions take the full row under it: the managed switch and Filters at the
+   right edge, as on wider screens, and the note under both, as wide as the
+   card.
+   The table gets the floor its `scrollMinWidth` reads: at 920px each column
+   holds its widest content, and the bordered box scrolls sideways, like the
+   Crawlers table. Scrolled to its end, the box shows the 16px each row pads
+   itself with (`rulesToEdges`), so the right-aligned last column needs no
+   margin of its own. */
+@media ( max-width: 768px ) {
+	.head {
+		flex-wrap: wrap;
+	}
+
+	.titleBlock {
+		flex: 1 1 100%;
+	}
+
+	.head > :last-child {
+		flex-basis: 100%;
+	}
+
+	.content {
+		--availability-table-min-width: 920px;
+	}
+}

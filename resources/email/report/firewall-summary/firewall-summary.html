@@ -1,0 +1,132 @@
+<style>
+.durabl-firewall-summary-section {
+    margin: 0 0 24px 0;
+}
+
+.durabl-firewall-summary-title {
+    margin: 0 0 12px 0;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    font-size: 18px;
+    line-height: 22px;
+    font-weight: 600;
+    color: #242528;
+}
+
+.durabl-firewall-summary-more {
+    margin: 12px 0 0 0;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 20px;
+}
+
+.durabl-firewall-summary-link {
+    color: #1B5FFF;
+    text-decoration: none;
+}
+
+.durabl-firewall-summary-actions {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.durabl-firewall-summary-action {
+    width: 269px;
+    padding: 0;
+    text-align: center;
+    direction: ltr;
+}
+
+.durabl-firewall-summary-action-gap {
+    width: 12px;
+    font-size: 0;
+    line-height: 0;
+}
+
+.durabl-firewall-summary-button,
+.durabl-firewall-summary-button-secondary {
+    display: block;
+    padding: 11px 17px;
+    border-radius: 8px;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 500;
+    text-decoration: none;
+    text-align: center;
+}
+
+.durabl-firewall-summary-button {
+    border: 1px solid #1B5FFF;
+    background-color: #1B5FFF;
+    color: #FFFFFF;
+}
+
+.durabl-firewall-summary-button-secondary {
+    border: 1px solid #F0F0F0;
+    background-color: #FFFFFF;
+    color: #242528;
+}
+</style>
+{{kpis:html}}
+{{#if top_ips}}
+<div class="durabl-firewall-summary-section">
+    <h2 class="durabl-firewall-summary-title">{{top_ips_title}}</h2>
+    {{top_ips:html}}
+{{/if}}
+{{#if top_ips_more_url}}
+    <p class="durabl-firewall-summary-more"><a href="{{top_ips_more_url:url}}" class="durabl-firewall-summary-link">{{view_all}}</a></p>
+{{/if}}
+{{#if top_ips}}
+</div>
+{{/if}}
+{{#if top_countries}}
+<div class="durabl-firewall-summary-section">
+    <h2 class="durabl-firewall-summary-title">{{top_countries_title}}</h2>
+    {{map:html}}
+    {{top_countries:html}}
+{{/if}}
+{{#if top_countries_more_url}}
+    <p class="durabl-firewall-summary-more"><a href="{{top_countries_more_url:url}}" class="durabl-firewall-summary-link">{{view_all}}</a></p>
+{{/if}}
+{{#if top_countries}}
+</div>
+{{/if}}
+{{#if top_rules}}
+<div class="durabl-firewall-summary-section">
+    <h2 class="durabl-firewall-summary-title">{{top_rules_title}}</h2>
+    {{top_rules:html}}
+{{/if}}
+{{#if top_rules_more_url}}
+    <p class="durabl-firewall-summary-more"><a href="{{top_rules_more_url:url}}" class="durabl-firewall-summary-link">{{view_all}}</a></p>
+{{/if}}
+{{#if top_rules}}
+</div>
+{{/if}}
+{{#if failed_sign_ins}}
+<div class="durabl-firewall-summary-section">
+    <h2 class="durabl-firewall-summary-title">{{failed_sign_ins_title}}</h2>
+    {{failed_sign_ins:html}}
+{{/if}}
+{{#if failed_sign_ins_more_url}}
+    <p class="durabl-firewall-summary-more"><a href="{{failed_sign_ins_more_url:url}}" class="durabl-firewall-summary-link">{{view_all}}</a></p>
+{{/if}}
+{{#if failed_sign_ins}}
+</div>
+{{/if}}
+{{#if recent_requests}}
+<div class="durabl-firewall-summary-section">
+    <h2 class="durabl-firewall-summary-title">{{recent_requests_title}}</h2>
+    {{recent_requests:html}}
+{{/if}}
+{{#if recent_requests_more_url}}
+    <p class="durabl-firewall-summary-more"><a href="{{recent_requests_more_url:url}}" class="durabl-firewall-summary-link">{{view_all}}</a></p>
+{{/if}}
+{{#if recent_requests}}
+</div>
+{{/if}}
+{{paragraphs:html}}
+<table role="presentation" align="right" cellpadding="0" cellspacing="0" border="0" dir="rtl" class="durabl-firewall-summary-actions durabl-email-actions">
+    <tr>
+        {{#if firewall_url}}<td align="center" class="durabl-firewall-summary-action durabl-email-action"><a href="{{firewall_url:url}}" class="durabl-firewall-summary-button">{{firewall_label}}</a></td>{{/if}}{{#if settings_url}}<td class="durabl-firewall-summary-action-gap durabl-email-action-gap">&nbsp;</td><td align="center" class="durabl-firewall-summary-action durabl-email-action"><a href="{{settings_url:url}}" class="durabl-firewall-summary-button-secondary">{{settings_label}}</a></td>{{/if}}
+    </tr>
+</table>

@@ -1,0 +1,79 @@
+/* 4px from the title to the subtitle (Figma), where PageCard puts 6px.
+   Doubled to outrank PageCard's own rule, an equal-specificity class in
+   another module; above the phone width, where PageCard's 2px stays. */
+@media ( min-width: 769px ) {
+	.titleBlock.titleBlock {
+		gap: 4px;
+	}
+}
+
+.row {
+	display: flex;
+	gap: var( --tmc-space-card );
+	width: 100%;
+}
+
+/* A tile in the card, not a card in the card: the shared surface chrome. */
+.tile {
+	composes: surface from '../../../../../assets/surfaces.module.css';
+	box-sizing: border-box;
+	display: flex;
+	flex: 1 1 0;
+	min-width: 0;
+	flex-direction: column;
+	gap: var( --tmc-space-card );
+	padding: var( --tmc-space-tile );
+}
+
+/* The label row 12px above the total (Figma 3271:15452). */
+.tileHeader {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.labelRow {
+	display: flex;
+	align-items: center;
+	gap: var( --tmc-space-8 );
+}
+
+.iconBox {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	padding: 4px;
+	border-radius: var( --tmc-radius-control );
+	background: var( --tmc-color-bg-accent-subdued );
+	color: var( --tmc-color-icon-accent );
+}
+
+.label {
+	overflow: hidden;
+	font-size: var( --tmc-font-body );
+	font-weight: 400;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+/* The section size, not a KPI's (Figma: 18px semibold). */
+.value {
+	font-size: 18px;
+	font-weight: 600;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+	white-space: nowrap;
+}
+
+@media ( max-width: 768px ) {
+	.row {
+		flex-direction: column;
+	}
+
+	.tile {
+		flex: 0 0 auto;
+	}
+}

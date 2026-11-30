@@ -1,0 +1,13 @@
+/* Getting started's brute force step lands here (`#brute-force`). The landing
+   ring shows where focus went, so the focus outline is not drawn. */
+.target {
+	composes: target from '../../../../../assets/landing.module.css';
+}
+
+.target:focus {
+	outline: none;
+}
+
+.landed {
+	composes: landed from '../../../../../assets/landing.module.css';
+}

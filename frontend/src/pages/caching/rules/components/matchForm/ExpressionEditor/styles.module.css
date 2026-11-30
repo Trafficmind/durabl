@@ -1,0 +1,153 @@
+.editor {
+	display: flex;
+	flex-direction: column;
+	gap: var( --tmc-space-24 );
+}
+
+.builder {
+	display: flex;
+	flex-direction: column;
+	gap: var( --tmc-space-card );
+}
+
+.group {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: var( --tmc-space-card );
+	padding: var( --tmc-space-card );
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: 16px;
+	background: var( --tmc-color-surface-neutral-low );
+}
+
+.condition {
+	display: flex;
+	align-items: flex-start;
+	gap: var( --tmc-space-card );
+}
+
+.grow {
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+.menu {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	height: 44px;
+}
+
+.menuList button {
+	gap: var( --tmc-space-8 );
+	font-size: 15px;
+	line-height: 16px;
+}
+
+.menuList button:hover {
+	background: var( --tmc-color-surface-neutral-low );
+}
+
+.connector {
+	display: flex;
+	align-items: center;
+	gap: var( --tmc-space-card );
+}
+
+.connectorOr {
+	padding-inline: var( --tmc-space-card );
+}
+
+.connectorPill {
+	box-sizing: border-box;
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	height: 26px;
+	padding: 0 10px;
+	border-radius: 999px;
+	background: var( --tmc-color-surface-accent-subdued-active );
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 16px;
+	color: var( --tmc-color-text-accent );
+}
+
+.connectorOr .connectorPill {
+	background: var( --tmc-color-surface-pink-low );
+	color: var( --tmc-color-text-pink );
+}
+
+.connectorLine {
+	flex: 1 1 auto;
+	height: 1px;
+	background: var( --tmc-color-border-neutral-med );
+}
+
+.addRow {
+	display: flex;
+	gap: var( --tmc-space-tile );
+	padding-inline: var( --tmc-space-card );
+}
+
+.expression {
+	display: flex;
+	flex-direction: column;
+	gap: var( --tmc-space-tile );
+}
+
+.expressionHead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var( --tmc-space-8 );
+}
+
+.expressionLabel {
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+.lines {
+	box-sizing: border-box;
+	display: grid;
+	grid-template-columns: auto minmax( 0, 1fr );
+	align-content: start;
+	gap: 4px 12px;
+	max-height: calc( 6 * 20px + 5 * 4px + 2 * 16px + 2px );
+	overflow-y: auto;
+	padding: var( --tmc-space-card );
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: 16px;
+	background: var( --tmc-color-bg-card );
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.lineNumber {
+	text-align: right;
+	color: var( --tmc-color-text-disabled );
+	user-select: none;
+}
+
+.lineText,
+.lineTextEmpty {
+	min-width: 0;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	color: var( --tmc-color-text-primary );
+}
+
+.lineTextEmpty {
+	color: var( --tmc-color-text-disabled );
+}
+
+.manual.manual textarea {
+	padding: var( --tmc-space-card );
+	border-radius: 16px;
+	font-size: 16px;
+	line-height: 20px;
+}

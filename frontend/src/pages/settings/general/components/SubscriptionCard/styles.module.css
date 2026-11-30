@@ -1,0 +1,356 @@
+/* General's Subscription card (Settings design: Settings_Tabs boards). */
+.card {
+	composes: surface from '../../../../../assets/surfaces.module.css';
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	box-sizing: border-box;
+	min-width: 0;
+	height: 100%;
+	padding: 16px 0;
+}
+
+.card:focus {
+	outline: none;
+}
+
+/* "Activate protection →" on the activation banner lands here. */
+.landingTarget {
+	composes: target from '../../../../../assets/landing.module.css';
+}
+
+.landed {
+	composes: landed from '../../../../../assets/landing.module.css';
+}
+
+.header {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 0 16px;
+}
+
+/* The plan or domain on this site: the header sits over a rule. */
+.headerDivided {
+	padding-bottom: 16px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+.heading {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.title {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 600;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+}
+
+.subtitle {
+	margin: 0;
+	font-size: 16px;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+/* The sync note and the ⋮ menu, at the header's right. */
+.headerAside {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	gap: 16px;
+	min-height: 28px;
+}
+
+/* When the installation last synced with Trafficmind. */
+.sync {
+	font-size: 15px;
+	line-height: 16px;
+	white-space: nowrap;
+	color: var( --tmc-color-text-secondary );
+}
+
+.syncWarn {
+	color: var( --tmc-color-text-caution );
+}
+
+.body {
+	padding: 0 16px;
+}
+
+.footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 0 16px;
+}
+
+.footerActions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+}
+
+.keyLink,
+.buyLink {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	font-family: inherit;
+	font-size: 16px;
+	font-weight: 400;
+	line-height: 20px;
+	color: var( --tmc-color-text-accent );
+	cursor: pointer;
+}
+
+.keyLink:hover:not( :disabled ),
+.buyLink:hover:not( :disabled ) {
+	text-decoration: underline;
+}
+
+/* Inside the inert picker (no account connected): faded like a disabled
+   `Button` link. */
+.keyLink:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+/* ── The plan list: a radio, the plan, its seats, end date, status, menu ── */
+.list {
+	overflow-x: auto;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: var( --tmc-radius-card );
+}
+
+.row {
+	display: grid;
+	grid-template-columns: 36px minmax( 160px, 1fr ) 140px 200px 131px 60px;
+	align-items: center;
+	min-width: 720px;
+	min-height: 60px;
+	font-size: 15px;
+	line-height: 16px;
+	color: var( --tmc-color-text-primary );
+}
+
+.row > * {
+	padding: 0 16px;
+}
+
+.row > .radio {
+	justify-self: end;
+	padding: 0;
+}
+
+.row > :nth-child( 2 ) {
+	padding-left: 12px;
+}
+
+.head {
+	min-height: 48px;
+	font-weight: 500;
+}
+
+.head > :first-child {
+	display: none;
+}
+
+.noMenu .row {
+	grid-template-columns: 36px minmax( 160px, 1fr ) 140px 200px 131px;
+	min-width: 660px;
+}
+
+.head > :nth-child( 2 ) {
+	grid-column: 1 / span 2;
+	padding-left: 16px;
+}
+
+.item {
+	border-top: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+.selected {
+	background: var( --tmc-color-bg-hover );
+}
+
+.radio {
+	composes: radio from '../../../../../assets/radio.module.css';
+	cursor: pointer;
+}
+
+.radio:disabled {
+	cursor: default;
+}
+
+/* Chosen: an accent disc with a white centre (Settings design). */
+input[type='radio'].radio:checked {
+	border-color: var( --tmc-color-bg-accent ) !important;
+	background-color: var( --tmc-color-bg-accent ) !important;
+	background-image: radial-gradient( circle, var( --tmc-color-bg-card ) 3.5px, transparent 4px ) !important;
+}
+
+.plan {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	cursor: pointer;
+}
+
+/* A row that can take this site is picked by a click anywhere on it. */
+.pickable {
+	cursor: pointer;
+}
+
+.radio:disabled + .plan {
+	cursor: default;
+}
+
+.menuCell {
+	display: flex;
+	justify-content: center;
+}
+
+/* ── Status badges (Badge: 12px/600) ── */
+.badge.badge {
+	box-sizing: border-box;
+	height: 26px;
+	padding: 4px 10px 5px;
+	border-radius: 6px;
+	line-height: normal;
+	white-space: nowrap;
+}
+
+.toneSuccess {
+	background: var( --tmc-color-bg-success-subdued );
+	color: var( --tmc-color-text-success );
+}
+
+.toneCaution {
+	background: var( --tmc-color-surface-caution-low );
+	color: var( --tmc-color-text-caution );
+}
+
+.toneCritical {
+	background: var( --tmc-color-surface-critical-low );
+	color: var( --tmc-color-text-critical );
+}
+
+.toneNeutral {
+	background: var( --tmc-color-surface-neutral-low );
+	color: var( --tmc-color-text-secondary-surface );
+}
+
+/* ── The plan protecting this site ── */
+.planRow {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 0 16px;
+}
+
+.planTile {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 8px;
+	background: var( --tmc-color-surface-success-subdued-active );
+	color: var( --tmc-color-text-success-surface );
+}
+
+.planTileOff {
+	background: var( --tmc-color-bg-hover );
+	color: var( --tmc-color-text-secondary );
+}
+
+.planText {
+	display: flex;
+	flex: 1 1 0;
+	min-width: 0;
+	flex-direction: column;
+	gap: 4px;
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.planName {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.planLabel {
+	color: var( --tmc-color-text-primary );
+}
+
+.planMeta {
+	color: var( --tmc-color-text-secondary );
+}
+
+/* ── Dialogs ── */
+/* Switch subscription (Settings design): the card's 16px padding and gaps,
+   no ✕. Doubled to outrank Dialog's own padding and gap. */
+.switchDialog.switchDialog {
+	gap: 16px;
+	padding: 16px;
+}
+
+.dialogList {
+	min-width: 0;
+}
+
+.dialogText {
+	margin: 0;
+	font-size: 16px;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+}
+
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.fieldLabel {
+	font-size: 15px;
+	font-weight: 500;
+	color: var( --tmc-color-text-primary );
+}
+
+/* Positioned: a refused key's bubble floats over the field. */
+.keyInput {
+	position: relative;
+}
+
+.fieldHint,
+.fieldError {
+	font-size: 12px;
+	line-height: 16px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.fieldError {
+	color: var( --tmc-color-text-critical );
+}
+
+
+
+.fieldError:empty {
+	display: none;
+}

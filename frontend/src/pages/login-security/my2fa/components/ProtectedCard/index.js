@@ -1,0 +1,1 @@
+export { ProtectedCard } from './ProtectedCard';

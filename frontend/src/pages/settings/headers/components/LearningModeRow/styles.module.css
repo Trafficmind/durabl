@@ -1,0 +1,62 @@
+/* CSP learning mode's row, above the CSP card's directive rows (Settings
+   design, Security headers board): no tick, so its name lines up with the
+   directive names under it, and a rule like theirs below it. */
+.lead {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin: -4px -16px 0;
+	padding: 16px 16px 12px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+.row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px 140px;
+}
+
+/* The directive rows' tick is 20px with 16px after it. */
+.name {
+	display: flex;
+	flex: 1 1 320px;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	padding-left: 36px;
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.label {
+	font-weight: 500;
+	color: var( --tmc-color-text-primary );
+}
+
+.description {
+	color: var( --tmc-color-text-secondary );
+}
+
+/* Why Start waits. */
+.reason {
+	color: var( --tmc-color-text-secondary );
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+}
+
+.duration {
+	width: 240px;
+}
+
+.note.note {
+	margin-left: 36px;
+	width: auto;
+}

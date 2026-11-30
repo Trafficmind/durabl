@@ -1,0 +1,11 @@
+/* The dimension select hugs its label (Figma 10595:231340): 10px inside its
+   border (`compact`), 8px from the label to its chevron, no 146px header-select
+   floor. Tripled: `HeaderSelect`'s floor is a two-class rule in another module;
+   the element selector outranks the trigger's gap. */
+.sourceSelect.sourceSelect.sourceSelect {
+	min-width: 0;
+}
+
+.sourceSelect > button {
+	gap: 8px;
+}

@@ -1,0 +1,82 @@
+/* The shared radio, pulled in with `composes: radio from '…/assets/radio.module.css'`
+ * on a native `<input type="radio">`: the Figma radio (20px, 1px border, 10px
+ * accent dot) of RadioCard, Settings → Subscriptions and the scan mode card.
+ *
+ * Only the circle lives here. Cursor and the disabled look stay with the consumer:
+ * RadioCard dims its whole card, a list row dims its text.
+ *
+ * width/height/border/margin/shadow are !important because wp-admin's forms.css
+ * styles `input[type="radio"]` with an element+attribute selector that beats a
+ * plain class (and grows it to ~25px at its own 782px breakpoint).
+ */
+.radio {
+	appearance: none;
+	-webkit-appearance: none;
+	-moz-appearance: none;
+	flex-shrink: 0;
+	width: 20px !important;
+	height: 20px !important;
+	margin: 0 !important;
+	padding: 0;
+	border: 1px solid var( --tmc-color-border-neutral-med ) !important;
+	border-radius: 50%;
+	background: var( --tmc-color-bg-card );
+	box-shadow: none !important;
+	cursor: inherit;
+}
+
+.radio:checked {
+	border-color: var( --tmc-color-border-accent ) !important;
+	/* The dot is a background gradient rather than a ::before: a pseudo-element on a
+	   replaced <input> is not rendered consistently across browsers. A gradient
+	   rather than an SVG data URI, because only a gradient can read the colour role. */
+	background-color: var( --tmc-color-bg-card ) !important;
+	background-image: radial-gradient( circle, var( --tmc-color-bg-accent ) 4.5px, transparent 5px ) !important;
+	background-repeat: no-repeat !important;
+	background-position: center !important;
+	background-size: 20px 20px !important;
+	background-origin: border-box !important;
+}
+
+/* Suppress wp-admin's own `input[type="radio"]:checked::before` dot. */
+.radio::before {
+	content: none !important;
+	display: none !important;
+}
+
+/* Qualified like `.radio`'s own rules: wp-admin's `input[type="radio"]:focus`
+   (0,2,1) sets a transparent outline and would beat a plain `.radio:focus-visible`
+   on the plain-mounted pages, leaving keyboard focus invisible there. */
+input[type='radio'].radio:focus-visible {
+	outline: var( --tmc-focus-ring );
+	outline-offset: var( --tmc-focus-offset );
+}
+
+/* `radioSolid`: the newer designs' radio (Figma "Radio btn" — RadioCard
+ * `size="lg"`, the 2FA tab's Sign-in preference). A 12% ring at rest; chosen, a
+ * solid accent disc round an 8px white dot. Last in the file, so its `:checked`
+ * outranks `.radio:checked` (equal specificity, both !important). */
+.radioSolid {
+	composes: radio;
+	border-color: var( --tmc-color-border-neutral-high ) !important;
+}
+
+.radioSolid:checked {
+	border-color: var( --tmc-color-bg-accent ) !important;
+	background-color: var( --tmc-color-bg-accent ) !important;
+	background-image: radial-gradient( circle, var( --tmc-color-bg-card ) 3.5px, transparent 4px ) !important;
+}
+
+/* `radioSolid` disabled (Figma "Radio btn" 8765:83701, Inactive/Disabled and
+ * Active/Disabled): the 3% ground inside the 12% ring, and once chosen a dot in
+ * the ring's own 12% instead of the accent disc. After `:checked`, which it
+ * outranks at equal specificity. */
+.radioSolid:disabled {
+	background-color: var( --tmc-color-bg-hover );
+}
+
+.radioSolid:checked:disabled {
+	border-color: var( --tmc-color-border-neutral-high ) !important;
+	background-color: var( --tmc-color-bg-hover ) !important;
+	background-image: radial-gradient( circle, var( --tmc-color-border-neutral-high ) 3.5px, transparent 4px ) !important;
+}

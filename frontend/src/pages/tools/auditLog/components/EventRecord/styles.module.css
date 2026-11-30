@@ -1,0 +1,147 @@
+/* Audit Log's open record (Figma "Tools-Audit Log"): a bordered panel on the
+   low surface holding the record's header, three cards and the actions. The
+   panel follows Live Traffic's (`components/LogDetails/styles.module.css`). */
+
+.panel {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 16px;
+	width: 100%;
+	padding: 16px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: var( --tmc-radius-card );
+	background: var( --tmc-color-bg-secondary );
+}
+
+/* ── Header card: the record's number, category, method, status, time ── */
+.header {
+	composes: surface from '../../../../../assets/surfaces.module.css';
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	width: 100%;
+	padding: 12px;
+}
+
+.headerTitle,
+.time {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+.time {
+	color: var( --tmc-color-text-secondary );
+}
+
+.headerMeta {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	min-width: 0;
+}
+
+.divider {
+	flex-shrink: 0;
+	width: 1px;
+	height: 18px;
+	background: var( --tmc-color-border-neutral-med );
+}
+
+/* ── Cards (`components/DetailCard`): Request, Performed by, Events ── */
+.columns {
+	display: flex;
+	align-items: stretch;
+	gap: 16px;
+	width: 100%;
+}
+
+/* Tools is a plain mount: wp-admin styles `p`, so the line is styled through
+   two classes. */
+.columns .none {
+	margin: 0;
+	font-size: 15px;
+	line-height: 20px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.label {
+	composes: label from '../../../components/DetailCard/styles.module.css';
+}
+
+.value {
+	composes: value from '../../../components/DetailCard/styles.module.css';
+}
+
+/* ── Events: one line each, then the request's parameters ── */
+.events {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+/* Figma 10462:67815: the label and each parameter 12px apart, the values in
+   a column 220px into the card's 419px (a 199px track). A key wider than its
+   share keeps its width and moves the column right. */
+.params {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.paramList {
+	display: grid;
+	grid-template-columns: minmax( max-content, 1fr ) minmax( 0, 199px );
+	gap: 12px 24px;
+	margin: 0;
+}
+
+/* Scoped so they outrank wp-admin's bold `dt` and indented `dd`, which reach
+   a plain mount. */
+.paramList .paramKey,
+.paramList .paramValue {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 20px;
+	overflow-wrap: anywhere;
+}
+
+.paramList .paramKey {
+	color: var( --tmc-color-text-disabled );
+}
+
+.paramList .paramValue {
+	color: var( --tmc-color-text-primary );
+}
+
+/* ── Actions ── */
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 12px;
+}
+
+@media ( max-width: 782px ) {
+	.header {
+		flex-wrap: wrap;
+	}
+
+	.headerMeta {
+		flex-wrap: wrap;
+	}
+
+	.columns {
+		flex-direction: column;
+	}
+}

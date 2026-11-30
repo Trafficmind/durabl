@@ -1,0 +1,83 @@
+/* The WAF's challenge page (src/Waf/templates/challenge.php), printed through
+   WP_Styles by Waf\WafErrorPage after waf-block-page.css, which it depends
+   on. Only what the panel's challenge page draws differently is here: the
+   smaller illustration, the domain as a one-line title, and the ALTCHA
+   widget drawn as the panel's verification box. */
+.card-body-logo {
+    width: 242px;
+    height: 242px;
+}
+
+.card-body-content-title {
+    font-size: 42px;
+    margin-bottom: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.card-body-content-about {
+    margin-bottom: 20px;
+}
+
+/* ALTCHA 3 renders in the page's DOM and reads its look from these custom
+   properties, declared on :root by its own stylesheet; set on the element,
+   they apply to this widget alone. */
+altcha-widget {
+    --altcha-border-color: #D3D3D3;
+    --altcha-border-radius: 8px;
+    --altcha-color-base: #FBFBFB;
+    --altcha-color-base-content: #222222;
+    --altcha-color-primary: #4793FE;
+    --altcha-color-success: #64CF82;
+    --altcha-checkbox-border-color: #D3D3D3;
+    --altcha-checkbox-border-radius: 4px;
+    --altcha-checkbox-size: 20px;
+    --altcha-spinner-color: #4793FE;
+    --altcha-padding: 20px;
+    display: block;
+    width: max-content;
+    max-width: 100%;
+}
+
+/* Not the hidden attribute: the display rule above outranks its UA style. */
+altcha-widget.is-failed {
+    display: none;
+}
+
+altcha-widget .altcha-main {
+    min-height: 64px;
+    justify-content: center;
+}
+
+altcha-widget .altcha-spinner {
+    border-width: 2px;
+}
+
+/* Empty until the script writes to it; the height is kept so the card does
+   not move when it does. */
+.status {
+    margin: 12px 0 0;
+    font-size: 14px;
+    color: #222222;
+    min-height: 21px;
+}
+
+@media (max-width: 686px) {
+    /* Repeated from waf-block-page.css: the desktop size above comes later. */
+    .card-body-logo {
+        height: 150px;
+        width: 150px;
+    }
+
+    .card-body-content-title {
+        font-size: 36px;
+        margin-bottom: 10px;
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .card-body-content-about {
+        margin-bottom: 10px;
+    }
+}

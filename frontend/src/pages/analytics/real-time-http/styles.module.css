@@ -1,0 +1,15 @@
+/* Row layout is PageContainer's job now; this only caps the tab's width.
+   The Traffic Distribution / Visitors Online widths live on those two cards
+   themselves (the rest of the row / a fixed 274px). */
+.content {
+	max-width: 100%;
+}
+
+/* Traffic Distribution + Visitors Online. PageContainer owns the row and stacks
+   it at 768px, but Traffic Distribution gets too narrow beside the 274px card
+   well before that, so keep the 991px cutover this row had. */
+@media ( max-width: 991px ) {
+	.distRow > * {
+		flex-basis: 100%;
+	}
+}

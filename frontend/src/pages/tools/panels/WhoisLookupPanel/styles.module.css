@@ -1,0 +1,135 @@
+/* Tools design: the Whois Lookup panel. */
+.query {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 0 24px;
+}
+
+/* The search glyph sits inside the field, 12px from its edge, and a refused
+   query's bubble floats over it (`FieldBubble` `above`). */
+.input {
+	position: relative;
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.searchIcon {
+	position: absolute;
+	top: 50%;
+	left: 12px;
+	display: flex;
+	color: var( --tmc-color-icon-primary );
+	transform: translateY( -50% );
+	pointer-events: none;
+}
+
+.input input[type="text"] {
+	padding-left: 40px;
+}
+
+.result {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 0 24px;
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.holder {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding-bottom: 16px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+.holderName {
+	color: var( --tmc-color-text-primary );
+	overflow-wrap: anywhere;
+}
+
+.holderMeta {
+	color: var( --tmc-color-text-secondary );
+}
+
+/* Two columns of label over value, 32px between rows. */
+.result .fields {
+	display: grid;
+	grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	gap: 32px 24px;
+	margin: 0;
+}
+
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+/* Two classes: the Tools page is a plain mount, and wp-admin bolds `dt`. */
+.field dt {
+	font-weight: 400;
+	color: var( --tmc-color-text-secondary );
+}
+
+.field dd {
+	margin: 0;
+	color: var( --tmc-color-text-primary );
+	overflow-wrap: anywhere;
+}
+
+.raw {
+	max-height: 240px;
+	margin: 0;
+	padding: 12px;
+	overflow: auto;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: var( --tmc-radius-control );
+	font-size: 12px;
+	line-height: 18px;
+	white-space: pre-wrap;
+	color: var( --tmc-color-text-primary );
+}
+
+.footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 24px;
+	padding: 16px 24px 0;
+	border-top: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+.footer .rawToggle {
+	flex: none;
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	font-size: 15px;
+	line-height: 16px;
+	color: var( --tmc-color-text-secondary );
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+/* The buttons share the toggle's row (Tools design) and drop under it only on
+   a panel narrowed by a small screen. A fixed basis, not their own width: the
+   browser draws the labels a few pixels wider than Figma, which leaves a full
+   width panel's row 7px short. */
+.actions {
+	display: flex;
+	flex: 1 1 300px;
+	min-width: 0;
+	gap: 16px;
+}
+
+/* Show in Live Traffic takes what Block IP leaves; on a tight row its label
+   eats into its own padding rather than pushing the row apart. */
+.grow {
+	flex: 1 1 0;
+	min-width: 0;
+}

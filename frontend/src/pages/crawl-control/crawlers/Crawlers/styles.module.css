@@ -1,0 +1,253 @@
+/* Crawl Control section (Figma 78:4295). The card / header / flex-grid table
+   shell is provided by components/DataTable; this module holds only the header
+   actions (bulk Block toggle, Show inactive, Filters + panel) and the per-column
+   widths + cell-content styling ported from the old CrawlerTable/CrawlerRow. */
+
+/* 4px from the title to the subtitle (Figma 8909:97130), where PageCard puts
+   6px. Doubled to outrank PageCard's own rule, an equal-specificity class in
+   another module; above the phone width, where PageCard's 2px stays. */
+@media ( min-width: 769px ) {
+	.titleBlock.titleBlock {
+		gap: 4px;
+	}
+}
+
+/* Phones: the header row wraps, so the title takes the card's width and the
+   actions move under it, instead of squeezing the title into a narrow column.
+   The actions stay at the right edge, as on wider screens. */
+@media ( max-width: 768px ) {
+	.head {
+		flex-wrap: wrap;
+		justify-content: flex-end;
+	}
+
+	.titleBlock {
+		flex: 1 1 100%;
+	}
+
+	/* On the narrowest phones the controls wrap instead of running past the
+	   card's edge. */
+	.headerActions {
+		flex-wrap: wrap;
+		justify-content: flex-end;
+	}
+}
+
+/* ── Header actions (right side of the DataTable SectionHeader) ── */
+.headerActions {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-shrink: 0;
+}
+
+/* Label + switch pair (Figma 8909:97134) of the bulk "Block" toggle, which
+   appears when rows are selected. 36px container, 12px between the label and
+   the switch. */
+.blockControl {
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+	height: 36px;
+}
+
+.blockLabel {
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 17px;
+	color: var( --tmc-color-text-primary );
+	white-space: nowrap;
+}
+
+/* "Show inactive": the shared checkbox and its label, 8px apart, on the same
+   36px line as the Block pair. */
+.showInactive {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	height: 36px;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 17px;
+	color: var( --tmc-color-text-primary );
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+/* Dividers: Block | Show inactive | Filters, 18px tall (Figma), 12px each side
+   via the headerActions gap. */
+.divider {
+	width: 1px;
+	height: 18px;
+	background: var( --tmc-color-border-neutral-med );
+}
+
+/* The Filters button + its dropdown panel now come from the shared
+   components/FiltersToggle (this used to hand-roll its own copy). Figma's
+   field (9246:81252) pads 10px inside its stroke, which CSS draws outside the
+   padding: 9px + the 1px border puts the 16px icon 10px in, 36px tall. */
+.filters > button {
+	padding: 9px;
+}
+
+/* ── Columns (widths mirror the DataTable head/body flex-grid) ── */
+/* Column widths (Figma 8909:95639): a `1fr 1fr 1fr 240px 1fr 66px` grid whose
+   cells pad 16px on each side, so each text column starts one fr after the
+   previous one. These rows are flex with 12px gaps and the checkbox in a column
+   of its own, so each flexible column is offset from Figma's fr where its
+   start lands: Crawler fr − 44px (the checkbox and its gap sit outside it),
+   Category and Bytes fr − 12px, Block fr + 54px (its own fr plus the ⋮
+   column). Traffic is Figma's 240px less its two 16px paddings.
+   The bases are those widths in a 900px table, where the fr is 155.5px, and
+   the four columns grow by equal shares from there, as fr columns do. Below
+   900px the Block column gives way first (its `flex-shrink`), down to its
+   switch and ⋮, and only then do the three text columns narrow, each by its
+   share; the table scrolls sideways under its `scrollMinWidth`. */
+
+/* That floor: 700px, where Block is down to its 86px and the text columns to
+   90, 116 and 116px, so the table fits the card from a 1000px window up.
+   Phones (WordPress's 782px admin breakpoint) keep the 900px the bases add
+   up to: the table scrolls sideways there either way, and the text columns
+   keep their full widths. */
+.rows {
+	--crawlers-table-floor: 700px;
+}
+
+@media ( max-width: 782px ) {
+	.rows {
+		--crawlers-table-floor: 900px;
+	}
+}
+
+.colCrawler {
+	flex: 1 1 111.5px;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	/* 2px between name and company: 60px rows (Figma). */
+	gap: 2px;
+}
+
+.crawlerName {
+	display: block;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 17px;
+	color: var( --tmc-color-text-primary );
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.crawlerCompany {
+	display: block;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 17px;
+	color: var( --tmc-color-text-secondary );
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.colCategory {
+	flex: 1 1 143.5px;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+}
+
+.colBytes {
+	flex: 1 1 143.5px;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+}
+
+.bytesValue {
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 17px;
+	color: var( --tmc-color-text-primary );
+	white-space: nowrap;
+}
+
+/* 16px between the chart and the counts, as on the Dashboard's card; the
+   column is 4px wider than its 208px for it. */
+.colTraffic {
+	flex: 0 0 212px;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+
+.trafficStats {
+	display: flex;
+	flex-direction: column;
+	/* 2px, like the crawler name / company pair: 60px rows (Figma). */
+	gap: 2px;
+	align-items: flex-start;
+	min-width: 0;
+}
+
+.trafficAllowed {
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 17px;
+	color: var( --tmc-color-text-primary );
+	white-space: nowrap;
+}
+
+.trafficBlocked {
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 17px;
+	color: var( --tmc-color-text-secondary );
+	white-space: nowrap;
+}
+
+/* Figma's Block fr and its ⋮ column in one cell: the head and the switch
+   centred in the first track, the ⋮ centred in a 34px one 12px after it —
+   where Figma's 66px column, which reaches into the row's end padding, puts
+   it. Its shrink factor, far above the text columns' 1, has it give way
+   first in a narrow table, but no further than the 40px switch (and the
+   "Block" head) beside the ⋮ track: 40 + 12 + 34px. A fixed floor, the same
+   for the head and every row, so the columns stay under their heads. */
+.colBlock {
+	flex: 1 100 209.5px;
+	min-width: 86px;
+	display: grid;
+	grid-template-columns: minmax( 0, 1fr ) 34px;
+	align-items: center;
+	justify-items: center;
+	column-gap: 12px;
+}
+
+/* Row menu: Copy Agent / Copy Directive's copied check is Figma's 18px circle
+   inset 1px in the 20px icon slot every item has, so swapping the files icon
+   for it does not move the label. */
+.copied {
+	margin: 1px;
+}
+
+/* Phones: a crawler's name and company wrap instead of being cut. The table
+   already scrolls sideways there, and a cut name is shown nowhere else. */
+@media ( max-width: 768px ) {
+	.crawlerName,
+	.crawlerCompany {
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+}
+
+/* A hovered row takes Surface/Neutral/low (Figma 11714:129174) out to the
+   box's border: the rows sit 16px inside the box's padding, and the two
+   offset shadows paint those 16px strips without moving the layout. The
+   rows are addressed by the table's ARIA roles. */
+.rows [role='rowgroup'] > [role='row']:hover {
+	background: var( --tmc-color-surface-neutral-low );
+	box-shadow:
+		-16px 0 0 var( --tmc-color-surface-neutral-low ),
+		16px 0 0 var( --tmc-color-surface-neutral-low );
+}

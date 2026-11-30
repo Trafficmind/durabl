@@ -1,0 +1,25 @@
+/* The header subtitle sits on 20px lines (Figma 12056:345761). */
+.header {
+	--card-subtitle-line-height: 20px;
+}
+
+/* The header subtitle's "· Have a license key?" (Plans design), in the
+   subtitle's own 16px type. */
+.dot {
+	margin: 0 8px;
+	color: var( --tmc-color-text-disabled );
+}
+
+.licenseLink {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var( --tmc-color-text-accent );
+	font: inherit;
+	line-height: 20px;
+	cursor: pointer;
+}
+
+.licenseLink:hover {
+	color: var( --tmc-color-text-accent-hover );
+}

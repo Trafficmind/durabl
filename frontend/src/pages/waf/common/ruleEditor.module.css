@@ -1,0 +1,112 @@
+/* The Create/Edit Custom Rule (Figma 10595:222090) and Rate Limit Rule drawers
+   share one layout. The panel and its head are the shared Drawer's (`title`,
+   `spacious`); this sheet draws the fields, the sections and the footer. */
+
+.drawer.drawer h2 {
+	font-size: 18px;
+}
+
+.readonlyNote {
+	margin: 0;
+	font-size: var( --tmc-font-small );
+	line-height: 1.4;
+	color: var( --tmc-color-text-secondary );
+}
+
+.fieldsRow {
+	display: flex;
+	align-items: flex-start;
+	gap: 16px;
+}
+
+/* Positioned: a field's error (`FieldBubble` `stack`) floats under it. */
+.field {
+	position: relative;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.fieldsRow .field {
+	flex: 1;
+}
+
+.fieldLabel {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+.section {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.sectionHead {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.sectionTitle,
+.sectionSubtitle {
+	margin: 0;
+	font-size: 15px;
+	line-height: 20px;
+}
+
+.sectionTitle {
+	font-weight: 500;
+	color: var( --tmc-color-text-primary );
+}
+
+.sectionSubtitle {
+	font-weight: 400;
+	color: var( --tmc-color-text-secondary );
+}
+
+.sectionCard {
+	display: flex;
+	align-items: flex-start;
+	gap: 16px;
+	padding: 16px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: 16px;
+}
+
+.sectionCard .field {
+	flex: 1;
+}
+
+/* NumberInput at the 44px height and 16px text of the `lg` selects beside it.
+   Tripled: NumberInput's field and input rules are two-class rules in another
+   module. */
+.numberLarge.numberLarge.numberLarge {
+	height: 44px;
+}
+
+.numberLarge.numberLarge.numberLarge input {
+	font-size: 16px;
+}
+
+/* The editor's form: Enter in a field submits it. Its fields stay flex items
+   of the drawer's body. */
+.form {
+	display: contents;
+}
+
+.footer {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 12px;
+	margin-top: auto;
+	margin-inline: calc( -1 * var( --tmc-space-24 ) );
+	padding: var( --tmc-space-24 ) var( --tmc-space-24 ) 0;
+	border-top: 1px solid var( --tmc-color-border-neutral-med );
+}

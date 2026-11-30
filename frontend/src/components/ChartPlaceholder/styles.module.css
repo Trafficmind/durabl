@@ -1,0 +1,158 @@
+/* Shared empty-state placeholders for chart cards (Figma 173:9995 / 173:9971).
+   Faint skeleton geometry behind a centered "no data yet" message, framed by
+   static axes so the empty card reads like the real chart before data arrives. */
+
+.placeholder {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	min-height: 0;
+}
+
+/* Short chart areas (for example CDN Overview's bandwidth strip) cannot fit
+   the regular icon/message spacing and axis margin. */
+.compact .message {
+	gap: 4px;
+	padding: 0 8px;
+}
+
+.compact .xAxis {
+	margin-top: 4px;
+}
+
+/* The plotting area — skeleton geometry + the centered message overlay. */
+.plot {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+}
+
+/* ── Centered message overlay ─────────────────────────────────────────── */
+.message {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	padding: 0 16px;
+	color: var( --tmc-color-text-secondary );
+	text-align: center;
+	pointer-events: none;
+}
+
+.messageTitle {
+	max-width: 250px;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 17px;
+}
+
+.messageText {
+	max-width: 250px;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 17px;
+}
+
+/* ── Shared axes ──────────────────────────────────────────────────────── */
+.xAxis {
+	display: flex;
+	justify-content: space-between;
+	margin-top: 12px;
+	color: var( --tmc-color-text-disabled );
+	font-size: 12px;
+	line-height: 1;
+}
+
+/* Area and column placeholders: the app's axis style on static axes
+   (components/CLAUDE.md). The Y labels take a column as wide as the widest
+   one, right-aligned, so that one starts on the card title's line; the plot
+   and the X labels take the column after it, 16px on, so the corner under the
+   Y labels stays empty. The message spans both columns, centred over the
+   labels and the plot together. */
+.axes {
+	display: grid;
+	grid-template-columns: max-content minmax( 0, 1fr );
+	grid-template-rows: minmax( 0, 1fr ) auto;
+}
+
+.axes > .yAxis {
+	grid-area: 1 / 1;
+	padding-right: 16px;
+}
+
+.axes > .plot {
+	grid-area: 1 / 2;
+}
+
+.axes > .message {
+	position: static;
+	grid-area: 1 / 1 / 2 / 3;
+}
+
+.axes > .xAxis {
+	grid-area: 2 / 2;
+}
+
+/* ── Bar chart skeleton ───────────────────────────────────────────────── */
+.bars {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	height: 100%;
+}
+
+.bar {
+	flex-shrink: 0;
+	height: 20px;
+	border-radius: 8px;
+	background: var( --tmc-color-bg-skeleton );
+}
+
+/* ── Area chart skeleton ──────────────────────────────────────────────── */
+.yAxis {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.yLabel {
+	color: var( --tmc-color-text-disabled );
+	font-size: 12px;
+	line-height: 1;
+	text-align: right;
+	/* Keep multi-token ticks (e.g. "5 KB") on one line; the column widens to
+	   the widest label instead. */
+	white-space: nowrap;
+}
+
+/* Curve fills the plot, the column after the labels. */
+.curve {
+	position: absolute;
+	inset: 0;
+}
+
+.curveSvg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+/* ── Column (vertical-bar) chart skeleton ─────────────────────────────── */
+.columns {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+}
+
+.column {
+	flex-shrink: 0;
+	width: 20px;
+	border-radius: 8px 8px 0 0;
+	background: var( --tmc-color-bg-skeleton );
+}
+

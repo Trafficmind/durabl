@@ -1,0 +1,65 @@
+.grid {
+	display: grid;
+	grid-template-columns: repeat( 3, minmax( 0, 1fr ) );
+	gap: 16px;
+}
+
+/* A layer (Figma 11418:310583): its icon over its text, 16px apart, in a
+   16px-cornered outline. */
+.layer {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	min-width: 0;
+	padding: 16px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: 16px;
+}
+
+.disc {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	background: var( --tmc-color-surface-accent-subdued-active );
+	color: var( --tmc-color-icon-accent );
+}
+
+.disc svg {
+	display: block;
+}
+
+.text {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.title {
+	color: var( --tmc-color-text-primary );
+	font-weight: 500;
+}
+
+.line {
+	color: var( --tmc-color-text-secondary );
+}
+
+/* Column counts by the page width (see the page's container). */
+@container ( max-width: 1000px ) {
+	.grid {
+		grid-template-columns: minmax( 0, 1fr );
+		gap: 12px;
+	}
+}
+
+@media ( max-width: 782px ) {
+	.text {
+		font-size: 14px;
+	}
+}

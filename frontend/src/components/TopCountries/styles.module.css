@@ -1,0 +1,356 @@
+/* Fills the card, so when Traffic Analytics beside it is the taller card the
+   rows spread over the extra height instead of leaving it below the total. */
+.content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 175px;
+}
+
+/* The latency table's `@container` rules below are the only queries against
+   this box, so it is a size container with the table alone. Made one for the
+   plain list as well, it lost its rows on AI Bot Detection → Analytics: once a
+   resize crossed 1200px, where the KPI row's media query switches it from flex
+   to grid, the list and the total kept their computed `display` but had no
+   boxes, an empty card until the page was reloaded (Chrome 151; the card sits
+   in the page's `DisabledFieldset`, and without that fieldset it kept them). */
+.latencyContent {
+    container-type: inline-size;
+}
+
+/* Name | bar | value as one grid whose rows share the tracks through
+   `subgrid`, as the latency table does: the name column hugs the longest name
+   shown and every bar starts and ends on the same line. A per-row grid could
+   not size by content without the bars drifting apart, so it held a fixed
+   128px that cut "United States" short by a pixel. The name column stops at
+   half the row, so a long name ellipsizes before the bar loses its room. */
+.list {
+    flex: 1;
+    display: grid;
+    grid-template-columns: fit-content( 50% ) minmax( 0, 1fr ) max-content;
+    align-content: space-between;
+    column-gap: 16px;
+    row-gap: 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.listTop {
+    align-content: start;
+}
+
+.row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    margin: 0;
+}
+
+.name {
+    display: flex;
+    align-items: center;
+    gap: var( --tmc-space-tile );
+    min-width: 0;
+}
+
+.nameText {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nameText,
+.value,
+.total {
+    font-size: var( --tmc-font-small );
+    line-height: 16px;
+    color: var( --tmc-color-text-primary );
+}
+
+.value {
+    min-width: 40px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.total {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 16px;
+    border-top: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+@media ( max-width: 782px ) {
+    .list {
+        column-gap: 10px;
+        row-gap: 12px;
+    }
+}
+
+.latencyTable {
+    --name-track: max-content;
+    --cdn-track: 100px;
+
+    display: grid;
+    grid-template-columns: var( --name-track ) minmax( 0, 1fr ) max-content max-content var( --cdn-track );
+    /* The head row, then the design's 54px rows from the top however many. */
+    grid-template-rows: max-content;
+    grid-auto-rows: 46px;
+    align-content: start;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.latencyTable.noCdn {
+    grid-template-columns: var( --name-track ) minmax( 0, 1fr ) max-content max-content;
+}
+
+.latencyTable.noPing {
+    grid-template-columns: var( --name-track ) minmax( 0, 1fr ) max-content var( --cdn-track );
+}
+
+.latencyTable.noPing.noCdn {
+    grid-template-columns: var( --name-track ) minmax( 0, 1fr ) max-content;
+}
+
+.latencyTable.noCdn {
+    grid-auto-rows: auto;
+}
+
+.latencyTable.noCdn .latencyHead .latencyCell {
+    padding-top: 0;
+}
+
+.latencyTable.noCdn .latencyRow:last-child .latencyCell {
+    padding-bottom: 0;
+}
+
+.latencyRow {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    margin: 0;
+}
+
+.latencyCell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 12px 16px;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 16px;
+    color: var( --tmc-color-text-primary );
+    white-space: nowrap;
+}
+
+.latencyHead .latencyCell {
+    padding: 16px 16px 12px;
+    border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+    font-weight: 500;
+}
+
+.latencyName .nameText {
+    font-size: 15px;
+    line-height: 16px;
+}
+
+.latencyRow > .latencyCell:first-child {
+    padding-left: 0;
+}
+
+/* The last column ends at the card's content edge, as the first one starts at
+   it, so its figures line up with the neighbouring cards' (Top attacks
+   blocked). The highlighted CDN column is a tinted box of its own and keeps
+   its padding. */
+.latencyRow > .latencyCell:last-child:not( .latencyCdn ),
+.latencyTable.plainCdn .latencyRow > .latencyCdn:last-child {
+    padding-right: 0;
+}
+
+.latencyValue {
+    justify-content: flex-end;
+}
+
+.latencyTrack {
+    flex: 1;
+    box-sizing: border-box;
+    height: 8px;
+    border-radius: var( --tmc-radius-control );
+    background: var( --tmc-color-bg-hover );
+}
+
+.latencyFill {
+    display: block;
+    height: 8px;
+    border-radius: var( --tmc-radius-control );
+    background: var( --tmc-color-bg-accent );
+}
+
+.latencyCdn {
+    justify-content: center;
+    border-right: 1px solid var( --tmc-color-border-accent-high );
+    border-left: 1px solid var( --tmc-color-border-accent-high );
+    background: var( --tmc-color-surface-accent-subdued-active );
+    font-weight: 500;
+    color: var( --tmc-color-text-accent );
+}
+
+.latencyHead .latencyCdn {
+    border-top: 1px solid var( --tmc-color-border-accent-high );
+    border-bottom: 0;
+    border-radius: var( --tmc-radius-card ) var( --tmc-radius-card ) 0 0;
+}
+
+.latencyRow:last-child .latencyCdn {
+    border-bottom: 1px solid var( --tmc-color-border-accent-high );
+    border-radius: 0 0 var( --tmc-radius-card ) var( --tmc-radius-card );
+}
+
+/* With CDN as a plain value column, once the CDN is part of the plan. */
+.latencyTable.plainCdn .latencyCdn {
+    justify-content: flex-end;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font-weight: 400;
+    color: var( --tmc-color-text-primary );
+}
+
+.latencyTable.plainCdn .latencyHead .latencyCdn {
+    border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+    font-weight: 500;
+}
+
+.latencyTable.plainCdn {
+    grid-auto-rows: auto;
+}
+
+.latencyTable.plainCdn .latencyCell {
+    padding-top: 16px;
+    padding-bottom: 16px;
+}
+
+.latencyTable.plainCdn .latencyHead .latencyCell {
+    padding-top: 0;
+}
+
+.latencyTable.plainCdn .latencyRow:last-child .latencyCell {
+    padding-bottom: 0;
+}
+
+.slow {
+    font-weight: 600;
+    color: var( --tmc-color-text-critical );
+}
+
+.cdnBanner {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px;
+    border: 1px solid var( --tmc-color-border-accent-high );
+    border-radius: 16px;
+    background: var( --tmc-color-surface-accent-subdued-active );
+}
+
+.cdnBannerLead {
+    display: flex;
+    flex: 1 1 280px;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.cdnBannerIcon {
+    flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border: 1px solid var( --tmc-color-border-accent-low );
+    border-radius: var( --tmc-radius-card );
+    background: var( --tmc-color-surface-accent-subdued-active );
+}
+
+.cdnBannerIcon img {
+    display: block;
+    width: 36px;
+    height: 20px;
+}
+
+.cdnBannerText {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    font-size: 16px;
+    line-height: 20px;
+    color: var( --tmc-color-text-secondary );
+}
+
+.cdnBannerText strong {
+    font-weight: 500;
+    color: var( --tmc-color-text-primary );
+}
+
+.cdnAction {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 14px;
+    border-radius: var( --tmc-radius-control );
+    background: var( --tmc-color-bg-accent );
+    color: var( --tmc-color-text-on-color );
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 16px;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+.cdnAction:hover,
+.cdnAction:focus {
+    background: var( --tmc-color-bg-accent-hover );
+    color: var( --tmc-color-text-on-color );
+    text-decoration: none;
+}
+
+@container ( max-width: 460px ) {
+    .latencyTable {
+        --name-track: minmax( 0, max-content );
+        --cdn-track: 84px;
+    }
+
+    .latencyCell,
+    .latencyHead .latencyCell {
+        padding-right: 8px;
+        padding-left: 8px;
+    }
+}
+
+@container ( max-width: 400px ) {
+    .latencyCell.latencyBarCell,
+    .latencyHead .latencyCell.latencyBarCell {
+        padding: 0;
+    }
+
+    .latencyTrack {
+        display: none;
+    }
+
+    .latencyName {
+        gap: 8px;
+    }
+}

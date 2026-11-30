@@ -1,0 +1,16 @@
+/* No fixed height: the card is as tall as its header, rows and total need —
+   more when the subtitle wraps on a narrow screen — and, level with Traffic
+   Analytics beside it, the rows spread over any extra height the row gives
+   it.
+
+   PageCard's own `.card` is `flex: 1 1 0` — flex-basis, not height/width,
+   decides an item's size along the flex container's MAIN axis. The row here
+   switches to flex-direction: column at 768px (PageContainer's own mobile
+   rule), which makes that main axis vertical, and PageCard's own mobile rule
+   pins the basis to `0 !important` there. `auto` gives the height back to the
+   content, so the rows cannot overflow the card. */
+@media (max-width: 768px) {
+	.card {
+		flex-basis: auto !important;
+	}
+}

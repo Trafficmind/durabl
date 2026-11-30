@@ -1,0 +1,68 @@
+/* 4px from the title to the subtitle, where PageCard puts 6px. Doubled to
+   outrank PageCard's own rule, an equal-specificity class in another module;
+   above the phone width, where PageCard's 2px stays. */
+@media ( min-width: 769px ) {
+	.titleBlock.titleBlock {
+		gap: 4px;
+	}
+}
+
+/* Phones: the header row wraps, so the title keeps the card's width and the
+   Source/Destinations tabs move under it, across the full row like every
+   header switcher on a phone. */
+@media ( max-width: 768px ) {
+	.head {
+		flex-wrap: wrap;
+	}
+
+	.actions {
+		width: 100%;
+	}
+}
+
+/* Source/Destinations tabs (Figma 2628:6225): the tabs touch, with no gap
+   between them. Figma draws the active tab's stroke inside its 12px padding,
+   while the shared tabs give every tab a 1px border outside it, so 11px puts
+   each label 12px in. Active and inactive tabs keep one width, so selecting
+   a tab does not move the others. */
+.actions [role='tablist'] {
+	gap: 0;
+}
+
+.actions [role='tab'] {
+	padding-inline: 11px;
+}
+
+.cardsRow {
+	display: grid;
+	grid-template-columns: repeat( 3, 1fr );
+	align-items: start;
+	gap: 16px;
+}
+
+@media ( max-width: 1200px ) {
+	.cardsRow {
+		gap: 8px;
+		grid-template-columns: repeat( 2, 1fr );
+	}
+}
+
+@media ( max-width: 768px ) {
+	.cardsRow {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* The source cards sit inside this card, so they are outlined rather than
+   raised (Figma 10914:83614): a Border/Neutral/med line and no shadow.
+   Doubled to outrank PageCard's own rule, an equal-specificity class in
+   another module. */
+.card.card {
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	box-shadow: none;
+}
+
+/* Spans the full row instead of just the first grid column. */
+.emptyState {
+	grid-column: 1 / -1;
+}

@@ -1,0 +1,15 @@
+.tabContent {
+    position: relative;
+}
+
+/* When locked, the upsell modal overlays the (often short) tab content as an
+   absolute layer, so it can spill past the content and over the footer. Reserve
+   enough height to hold the modal plus a 40px gap to the footer. The modal is
+   524px tall here (measured: its subtitle wraps to two lines, five features):
+   56px overlay top padding + 524px modal + 20px here; the Footer's own 20px
+   margin-top makes up the remaining 20px. Applied only while the modal is
+   shown. */
+.tabContentGated {
+    min-height: 600px;
+    flex-basis: 100%;
+}

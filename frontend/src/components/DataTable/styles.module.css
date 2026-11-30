@@ -1,0 +1,576 @@
+/* Shared card-table shell (Figma WAF/analytics tables). Owns the card, header
+   toolbar, and the flex-grid head/rows; consumers supply per-column width
+   classes + cell renderers, so only this one copy of the shell exists. */
+.card {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+/* `frameless`: the card frame dropped, for a table nested in a caller's own card
+   or dialog. Doubled to outrank PageCard's own card rule, which sits in another
+   module at equal specificity. */
+.bareShell.bareShell {
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+}
+
+/* `bare`: the inner box without its own chrome; the card stays. */
+.bareCard {
+	box-sizing: border-box;
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	overflow: visible;
+}
+
+.header {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+.table {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+}
+
+/* Optional horizontal-scroll wrapper (enabled by `scrollMinWidth`): the inner
+   .table gets a min-width and this scrolls it on screens narrower than that,
+   instead of letting the columns squish. */
+.tableScroll {
+	width: 100%;
+	overflow-x: auto;
+}
+
+/* With `isRowActive` the scroll box reaches the card's edges (its padding put
+   back inside), so the active row's tint can run edge to edge instead of being
+   clipped at the table's width. */
+.tableScroll.tableScrollBleed {
+	width: auto;
+	margin-inline: calc( -1 * var( --card-pad, 0px ) );
+	padding-inline: var( --card-pad, 0px );
+}
+
+.body {
+	display: flex;
+	flex-direction: column;
+}
+
+/* Nothing follows the table — the last row sits straight on the card's own
+   padding, so drop both the separator (otherwise a stray grey line under the
+   table) and the row's bottom padding (otherwise 12px of dead space stacked on
+   the card's 16px). Only `padding-bottom`: the 12px above keeps the row's text
+   aligned with every other row. Last row only — the rule between rows stays.
+   Both selectors are child-scoped, because with `renderExpanded` every row sits
+   in a wrapper of its own: a descendant `.row:last-child` would then match EVERY
+   row and strip the whole table's separators. The second reaches into the last
+   wrapper, where `.row:last-child` holds only while that row is collapsed — an
+   expanded one is followed by its panel, so its separator is a real divider and
+   stays. */
+/* `boxed`: head + rows in a bordered box of their own, 16px in from its sides
+   (Figma: Crawl Control's tables, Bot Detection Logs). The box closes the
+   table, so the last row drops its separator but keeps its padding — it stays
+   as tall as the rows above it. The Crawlers table's newer metrics are the
+   `relaxed` variant's, at the end of this file. */
+.boxed {
+	composes: surface from '../../assets/surfaces.module.css';
+	padding: 16px 16px 0;
+}
+
+/* `rounded`: the box's 16px corners (Login Security's users tables, Figma
+   11314:252798). Two classes, so it outranks the composed `surface` corners. */
+.boxed.rounded {
+	border-radius: var( --tmc-radius-x4 );
+}
+
+/* Header row 48px in the box: 16 above, a 20px checkbox, 12 below. */
+.boxed .headRow {
+	padding-bottom: 12px;
+}
+
+.boxed .body > .row:last-child,
+.boxed .body > :last-child > .row:last-child {
+	border-bottom: none;
+}
+
+.bodyFlush > .row:last-child,
+.bodyFlush > :last-child > .row:last-child {
+	padding-bottom: 0;
+	border-bottom: none;
+}
+
+/* `plain` in a box (Figma 10531:229650, LCP Elements): a 48px head ruled
+   across the whole box, then 48px unruled rows. */
+.boxed .plain .headRow {
+	margin-inline: -16px;
+	padding: 0 16px 16px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-med );
+	line-height: 16px;
+}
+
+/* A boxed table's box has no bottom padding of its own (`.boxed`), so with no
+   pager under it the last row keeps its 12px — otherwise its text sits on the
+   box's border. */
+.boxed .bodyFlush > .row:last-child,
+.boxed .bodyFlush > :last-child > .row:last-child {
+	padding-bottom: 12px;
+}
+
+/* `pagerInset` with no pager (Tools → Audit Log and Live Traffic on one page):
+   the rows have no rule between them but fill on hover and while open, so the
+   last row keeps its bottom padding — its fill stays as tall as every other
+   row's. Without it the fill stopped under the text, and a cell of stacked
+   lines (20px lines on a 16px step, the IP column) overhung the row by 2px,
+   which `.tableScroll` turned into a vertical scrollbar. */
+.bodyFlush.bodyInset > .row:last-child,
+.bodyFlush.bodyInset > :last-child > .row:last-child {
+	padding-bottom: 12px;
+}
+
+/* `--table-column-gap` widens the space between a flex table's columns from a
+   caller's subtree (WAF's tables). A variable rather than a `[role='row']`
+   override: an empty table drops its ARIA roles, so a role selector loses the
+   spacing and the head row jumps whenever a search matches nothing. */
+.headRow {
+	display: flex;
+	align-items: center;
+	gap: var( --table-column-gap, 12px );
+	padding-bottom: 8px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+	/* 14px regular, near-black (Figma: LCP Elements table). */
+	font-size: 15px;
+	font-weight: 400;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	gap: var( --table-column-gap, 12px );
+	padding: 12px 0;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+	font-size: 15px;
+	font-weight: 400;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+}
+
+/* `isRowActive`: the row an inline edit is open on. The two shadows carry the
+   tint over the card's side padding, edge to edge as in the design. */
+.row.rowActive {
+	background: var( --tmc-color-bg-accent-subdued );
+	box-shadow:
+		calc( -1 * var( --card-pad, 0px ) ) 0 0 var( --tmc-color-bg-accent-subdued ),
+		var( --card-pad, 0px ) 0 0 var( --tmc-color-bg-accent-subdued );
+}
+
+/* `onRowClick`: the whole row opens it. */
+.rowClickable {
+	cursor: pointer;
+	transition: background-color 0.3s ease;
+}
+
+.rowClickable button[aria-expanded] {
+	transition: background-color 0.3s ease;
+}
+
+.rowClickable:not( .rowActive ):hover,
+.rowClickable.rowOpen:not( .rowActive ) {
+	background: var( --tmc-color-bg-hover );
+}
+
+.rowClickable:hover button[aria-expanded],
+.rowClickable.rowOpen button[aria-expanded] {
+	background: var( --tmc-color-bg-hover );
+}
+
+/* The pager's own rule replaces the last row's separator (see `.pager`). Both
+   selectors for the same reason as `.bodyFlush`. */
+.bodyPaged > .row:last-child,
+.bodyPaged > :last-child > .row:last-child {
+	border-bottom: none;
+}
+
+/* The footer under the rows: a light rule with 16px above the controls. The
+   negative top margin cancels the card's 16px gap, so the rule sits right under
+   the last row. `.pagerBleed` stretches the rule to the card's edges, like
+   PageCard's header divider; a `bare` table stops it at its own width, since
+   its parent's padding is not the card's. */
+.pager {
+	margin-top: -16px;
+	padding-top: 16px;
+	border-top: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+.pagerBleed {
+	margin-inline: calc( -1 * var( --card-pad, 0px ) );
+	padding-inline: var( --card-pad, 0px );
+}
+
+/* `pagerInset` (Tools → Audit Log and Live Traffic): a table with no rule
+   between its rows draws the pager's rule in the medium border. Like every
+   other pager's, the rule sits right under the last row and runs to the
+   card's edges. */
+.pager.pagerInset {
+	border-top-color: var( --tmc-color-border-neutral-med );
+}
+
+/* `boxed`: the rows already sit in their own bordered box, so the pager is
+   just 16px under it (the card's gap) — no rule, no pulled-up margin (Figma:
+   Crawl Control's Crawlers table). */
+.pager.pagerBoxed {
+	margin-top: 0;
+	padding-top: 0;
+	border-top: none;
+}
+
+/* Ellipsis utility for single-line text cells (headers, and body cells that
+   opt in with `truncate`). */
+.cell {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* A sortable head cell is not clipped: its label clips itself (`.sortLabel`),
+   and the cell, as tall as the sort button, cut away the button's whole focus
+   ring. The zero minimum keeps what `hidden` gave it in the row. */
+.cell:has( > .sortBtn ) {
+	min-width: 0;
+	overflow: visible;
+}
+
+/* A `truncate` cell's plain value, and a head cell's string label: the label
+   fills the cell and is the box that clips, so `TruncatedLabel` can tell the
+   text was cut. A 16px line (a head row of the newer designs) is shorter than
+   the font's glyph box, so the clip would cut the descenders: a 2px padding
+   widens it past the glyphs, the matching negative margin keeps the height. */
+.cellLabel {
+	display: block;
+	max-width: 100%;
+	margin-block: -2px;
+	padding-block: 2px;
+}
+
+/* Leading selection column (optional `selection` prop). Not clipped like a
+   text cell: the cell is the checkbox's own size, so `.cell`'s overflow cut
+   away the whole focus ring drawn outside it. */
+.colSelect {
+	flex: 0 0 20px;
+	display: flex;
+	align-items: center;
+	overflow: visible;
+}
+
+.checkbox {
+	flex-shrink: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: 4px;
+	background: none;
+	color: var( --tmc-color-text-accent );
+	cursor: pointer;
+}
+
+/* Ticked: solid accent box, white check (Figma). */
+.checkboxActive {
+	border-color: var( --tmc-color-bg-accent );
+	background: var( --tmc-color-bg-accent );
+	color: var( --tmc-color-text-on-color );
+}
+
+/* Sort-button header (optional per-column `sortable`). */
+.sortBtn {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	max-width: 100%;
+	padding: 0;
+	border: none;
+	background: none;
+	font: inherit;
+	color: inherit;
+	cursor: pointer;
+}
+
+/* A sortable column's label: it gives way to the chevron beside it and is
+   the box that clips, widened past the descenders as `.cellLabel` is. */
+.sortLabel {
+	min-width: 0;
+	margin-block: -2px;
+	padding-block: 2px;
+}
+
+/* Every sortable label's chevron (Figma 12776:217517): 14px, 4px after the
+   label, pointing up on the column sorted ascending. */
+.sortChevron {
+	flex: none;
+	color: var( --tmc-color-icon-primary );
+	transition: transform 0.2s ease;
+}
+
+.sortChevronUp {
+	transform: rotate( 180deg );
+}
+
+/* Applied to the scroll wrapper, the table and the body only while the table has
+   no rows, so the empty state fills the height its card actually has. Without it
+   the body stops at `emptyHeight` and a card carrying a Figma `min-height` (the
+   Dashboard's Crawl Control once had an 832px one) shows its footer stranded above a stretch
+   of white. `min-height: 0` is the usual flex-child escape so the box can also
+   shrink below its content in a cramped card. */
+.grow {
+	flex: 1;
+	min-height: 0;
+	/* Also a column container, not just a growing child. The chain from the
+	   card down to the empty state is only as strong as its weakest link, and
+	   `.tableScroll` is a plain block box (`overflow-x: auto`) — so `flex: 1`
+	   on `.table` inside it resolved against nothing and the body stopped at
+	   its floor height, printing the message a third of the way down a tall
+	   card. Redundant on `.table` and `.body`, which are already column
+	   containers; harmless there and it keeps this one rule the whole answer. */
+	display: flex;
+	flex-direction: column;
+}
+
+/* And the empty state itself has to grow inside the body, or it collapses to
+   its own content height and prints at the top of a box it was meant to centre
+   in: `NoData` sizes itself with `height: 100%`, which cannot resolve against a
+   parent whose own height comes from `flex: 1` rather than from a definite
+   value. Scoped to `.body` — `.grow` is also on the table, where a `> *` rule
+   would stretch the head row with it — and only ever matches the single child
+   an empty body has. */
+.body.grow > * {
+	flex: 1;
+	min-height: 0;
+}
+
+/* An empty table that scrolls sideways (a head wider than the box) keeps its
+   message in the visible part of the box rather than centred in the full
+   scroll width, off screen on a phone: the box is the size container, and the
+   message is at most one box wide (`cqi`, the box's content width) and pinned
+   to the box's left content edge as the head scrolls. A cap, not a width: a
+   width would count toward the grid's own `max-content` and scroll a table
+   that fits. Only while empty, so a populated table is not a size container. */
+.tableScroll.grow {
+	container-type: inline-size;
+}
+
+.tableScroll .body.grow > * {
+	position: sticky;
+	left: 0;
+	max-width: 100cqi;
+}
+
+/* `plain` and `ruled` — the newer designs' tables. One grid for the whole
+   table — the head, the body and each row take its column tracks through
+   `subgrid` — so a column sized to its content is as wide on every row and every
+   value sits under its header. Last in the file: `.grow` turns the table and the
+   body into flex columns while the table is empty, and these must win. */
+.grid {
+	display: grid;
+	column-gap: 12px;
+}
+
+.grid .headRow,
+.grid .body,
+.grid .row {
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
+	/* The table's gap, not `.row`'s own 12px: a subgrid with a gap of its own
+	   widens each cell by half the difference, and the text drifts off its
+	   column (`ruled`'s 16px, a `columnGap`). */
+	column-gap: inherit;
+}
+
+/* The empty state spans every column like a row does. */
+.grid .body > * {
+	grid-column: 1 / -1;
+}
+
+/* An empty grid table grows to the room its card has (`.grow`), and a grid
+   hands free space to every `auto` row alike: the head row grew with the body,
+   and its labels, centred in it, dropped well below the card's line (the
+   Dashboard's Firewall Events). The body sits in a `1fr` second row, so the
+   room goes to it alone; with no head (`hideHeadWhenEmpty`) the first row is
+   empty and takes none. */
+.grid.grow {
+	grid-template-rows: auto 1fr;
+}
+
+.grid.grow > .body {
+	grid-row: 2;
+}
+
+.grid .headRow {
+	font-size: 15px;
+	font-weight: 500;
+}
+
+/* `plain` — no rules, and 48px rows with their content centred (a height, not
+   padding, so a 26px badge and a line of text give the same row). */
+.plain .headRow {
+	border-bottom: none;
+	line-height: 20px;
+}
+
+.plain .row {
+	min-height: 48px;
+	padding: 0;
+	border-bottom: none;
+	line-height: 20px;
+}
+
+/* `compact` — no rules, 16px lines with 12px around them (Figma 8807:101938:
+   Threat Sources by Country). */
+.compact .headRow {
+	padding-bottom: 12px;
+	border-bottom: none;
+	line-height: 16px;
+}
+
+.compact .row {
+	padding: 12px 0;
+	border-bottom: none;
+	line-height: 16px;
+}
+
+/* `ruled` — DNS tables: a small secondary head 8px above a
+   rule, then 14px rows 10px around their tallest cell (a 32px avatar or menu
+   button), each closed by a rule, with 16px between columns. */
+.grid.ruled {
+	column-gap: 16px;
+}
+
+.ruled .headRow {
+	padding: 0 0 8px;
+	border-bottom-color: var( --tmc-color-border-neutral-med );
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 16px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.ruled .row {
+	padding: 10px 0;
+	border-bottom-color: var( --tmc-color-border-neutral-med );
+	font-size: 15px;
+	line-height: 20px;
+}
+
+/* `relaxed` — Crawl Control → Crawlers (Figma 8909:95639): the card table's
+   flex rows with 16px above and below the head and every row, a rule under the
+   head only, and a 14px/500 head. In a `boxed` table the box's own 16px is the
+   head's top, so the head rule sits 53px down and each row is 68px. After the
+   `.boxed` rules, which match at the same specificity; the last-row pair
+   mirrors `.boxed .bodyFlush`, which would otherwise give it back 12px. */
+.relaxed .headRow {
+	padding-bottom: 16px;
+	font-weight: 500;
+}
+
+.relaxed .row,
+.relaxed .bodyFlush > .row:last-child,
+.relaxed .bodyFlush > :last-child > .row:last-child {
+	padding: 16px 0;
+	border-bottom: none;
+}
+
+/* `rowsDivided`: a `relaxed` table that keeps the card table's rule under each
+   row but the last (Performance's tables, WAF's). One class more than `.relaxed
+   .row`. In a `boxed` table the last row drops it through `.boxed .body >
+   .row:last-child`, which is more specific again; above a pager the pair
+   below drops it, since the pager draws its own rule. */
+.relaxed.rowsDivided .row {
+	border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+.relaxed.rowsDivided .bodyPaged > .row:last-child,
+.relaxed.rowsDivided .bodyPaged > :last-child > .row:last-child {
+	border-bottom: none;
+}
+
+/* `rulesToEdges` (any variant but `framed`): in a box the head's
+   rule, and the rows' where the table draws them (`card`, or `relaxed` with
+   `rowsDivided`), run to the box's sides, the box's 16px moved inside each row
+   (WAF, Figma 10595:225573; Crawl Control's Crawlers and Availability, whose
+   rows are unruled; AI Bot Detection's and Performance's tables; Caching →
+   Cache headers; DNS → Records; Login Security's grid tables). The rows move
+   with the head either way, so the columns stay under their headers; a grid
+   row is a subgrid, whose own margin and padding cancel out in the tracks. `.table` and `.body` keep the row selector as specific as
+   `.relaxed .bodyFlush > :last-child > .row:last-child`, whose `padding: 16px
+   0` would otherwise take the last row's sides back. */
+.boxed .table.rulesToEdges .headRow,
+.boxed .table.rulesToEdges .body .row {
+	margin-inline: -16px;
+	padding-inline: 16px;
+}
+
+/* `headDivided={ false }`: no rule under the head (Crawl Control → Metrics'
+   Most crawled paths, Figma 9214:111617). The rule is dropped, not made
+   transparent, so a `relaxed` + `boxed` head over a 16px line is the design's
+   48px: 16 above, the line, 16 below. Last in the file, so it outranks every
+   variant's head rule at the same specificity. */
+.headRow.headUndivided {
+	border-bottom: none;
+}
+
+/* `framed` — CDN → Tracked files (Figma 10951:85145) and Tools → Database:
+   head and rows in an outlined box with 16px corners and no inner padding,
+   16px around every cell (a column widens both sides through `--cell-pad-x`,
+   or one through `--cell-pad-start` / `--cell-pad-end`), a 14px/500 head and
+   a light rule under the head and every row but the last. One grid, so the
+   columns line up; the cells carry the spacing, not the gaps. Last in the
+   file, so it outranks `.boxed` and `.grid` at the same specificity. */
+.boxed.boxFramed {
+	padding: 0;
+	border-radius: 16px;
+}
+
+.grid.framed {
+	column-gap: 0;
+}
+
+.framed .headRow,
+.framed .row {
+	gap: 0;
+	padding: 0;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+	line-height: 16px;
+}
+
+.framed .headRow {
+	font-weight: 500;
+}
+
+.framed .headRow > *,
+.framed .row > * {
+	box-sizing: border-box;
+	padding-block: 16px;
+	padding-inline: var( --cell-pad-start, var( --cell-pad-x, 16px ) )
+		var( --cell-pad-end, var( --cell-pad-x, 16px ) );
+}
+
+.boxed .framed .body > .row:last-child {
+	border-bottom: none;
+}
+
+/* With nothing under the box the last row keeps its cells' 16px alone:
+   `.boxed .bodyFlush` gives a flex table's last row 12px of its own, which
+   here would sit under the cells' padding. */
+.boxed .framed .bodyFlush > .row:last-child,
+.boxed .framed .bodyFlush > :last-child > .row:last-child {
+	padding-bottom: 0;
+}

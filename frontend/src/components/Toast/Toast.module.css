@@ -1,0 +1,131 @@
+/* Toast notifications. Class names are prefixed (tmToast*) because this repo's
+   css-loader keeps module class names literal (localIdentName=[local]) — i.e.
+   unscoped/global — so generic names like `.toast` would collide.
+   All colours/spacing/radii/fonts come from assets/tokens.css (--tmc-*). */
+
+/* Fixed stack, top-right, below the wp-admin bar (top offset is measured and
+   set inline as --tm-toast-top). pointer-events:none lets clicks fall through
+   the gaps; each toast re-enables them. */
+.tmToastViewport {
+	position: fixed;
+	top: var( --tm-toast-top, 48px );
+	right: 24px;
+	z-index: 999999;
+	display: flex;
+	flex-direction: column;
+	gap: var( --tmc-space-8, 8px );
+	width: 360px;
+	max-width: calc( 100vw - 48px );
+	pointer-events: none;
+}
+
+.tmToast {
+	pointer-events: auto;
+	display: flex;
+	align-items: flex-start;
+	gap: var( --tmc-space-tile, 12px );
+	box-sizing: border-box;
+	padding: var( --tmc-space-tile, 12px ) var( --tmc-space-card, 16px );
+	background: var( --tmc-color-bg-card );
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-left: 3px solid var( --tm-toast-accent, var( --tmc-color-border-accent ) );
+	border-radius: var( --tmc-radius-control, 8px );
+	box-shadow: var( --tmc-shadow-modal );
+	font-family: 'Inter', sans-serif;
+	animation: tmToastIn 160ms ease-out;
+}
+
+/* Per-type accent drives the left border + icon colour. */
+.tmToastSuccess {
+	--tm-toast-accent: var( --tmc-color-icon-success );
+}
+.tmToastError {
+	--tm-toast-accent: var( --tmc-color-icon-critical );
+}
+.tmToastWarning {
+	--tm-toast-accent: var( --tmc-color-icon-caution );
+}
+.tmToastInfo {
+	--tm-toast-accent: var( --tmc-color-icon-accent );
+}
+
+.tmToastIcon {
+	flex: 0 0 auto;
+	display: flex;
+	margin-top: 1px;
+	color: var( --tm-toast-accent );
+}
+
+.tmToastBody {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.tmToastMessage {
+	margin: 0;
+	font-size: var( --tmc-font-small, 14px );
+	font-weight: 600;
+	line-height: 1.4;
+	color: var( --tmc-color-text-primary );
+	word-break: break-word;
+}
+
+.tmToastDescription {
+	margin: 2px 0 0;
+	font-size: var( --tmc-font-label, 12px );
+	line-height: 1.4;
+	color: var( --tmc-color-text-secondary );
+	word-break: break-word;
+}
+
+.tmToastAction {
+	margin-top: var( --tmc-space-8, 8px );
+	padding: 0;
+	border: 0;
+	background: none;
+	font-size: var( --tmc-font-label, 12px );
+	font-weight: 600;
+	color: var( --tm-toast-accent );
+	cursor: pointer;
+}
+.tmToastAction:hover {
+	text-decoration: underline;
+}
+
+.tmToastClose {
+	flex: 0 0 auto;
+	display: flex;
+	padding: 2px;
+	margin: -2px -4px 0 0;
+	border: 0;
+	border-radius: var( --tmc-radius-badge, 6px );
+	background: none;
+	color: var( --tmc-color-text-secondary );
+	cursor: pointer;
+	transition: background-color 0.3s ease, color 0.3s ease;
+}
+.tmToastClose:hover {
+	color: var( --tmc-color-text-primary );
+	background: var( --tmc-color-bg-hover );
+}
+
+@keyframes tmToastIn {
+	from {
+		opacity: 0;
+		transform: translateX( 12px );
+	}
+	to {
+		opacity: 1;
+		transform: translateX( 0 );
+	}
+}
+
+/* Full-width on mobile so long messages don't get squeezed. */
+@media ( max-width: 782px ) {
+	.tmToastViewport {
+		right: 12px;
+		left: 12px;
+		width: auto;
+		max-width: none;
+	}
+}

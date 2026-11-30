@@ -1,0 +1,29 @@
+/* Self-hosted plugin fonts — see TM-1841. No external CDNs (CLAUDE.md rule).
+   Declared document-level (enqueued in Admin.php) so the @font-face set also
+   resolves for text inside Shadow DOM admin pages.
+
+   The woff2 URLs below carry no ?ver=, and deliberately: this file is static, so
+   a version here could only be hardcoded and would go stale by hand. Every other
+   plugin asset is versioned (Admin::asset_version() where the server resolves the
+   path, window.durabl.assetVersion where the app builds the URL) — a font is
+   the exception because it is immutable by convention. **To change a font, change
+   its filename** (Inter-v5.woff2, …) rather than replacing the bytes under this
+   name: the old one is cacheable indefinitely and nothing here can evict it. The
+   file this rule protects is fonts.css itself, which IS versioned by mtime, so a
+   renamed font reaches every browser on the next release. A rename also has to
+   reach waf-block-page.css, which declares Inter itself for the WAF's block
+   pages.
+
+   Inter.woff2 and Inter-Italic.woff2 are Inter 4.001 with the base serif taken
+   off the tabular one (`one.tf`, what 'tnum' and tabular-nums draw for "1"): the
+   design's tabular figures have a plain 1, and no font feature removes it. A new
+   Inter build needs the same edit: the glyph's separate base contour removed,
+   its advance kept. */
+/* Inter ships as a single variable font (weight axis 100-900). */
+@font-face { font-family:'Inter';   src:url('fonts/Inter.woff2')            format('woff2'); font-weight:100 900; font-style:normal; font-display:swap; }
+@font-face { font-family:'Inter';   src:url('fonts/Inter-Italic.woff2')     format('woff2'); font-weight:400;     font-style:italic; font-display:swap; }
+/* Roboto Mono, 400 and 500, Latin subset (Google Fonts' static cuts): the 400 for the
+   My 2FA recovery codes and the monospace fields, the 500 for the VPN redeem codes.
+   Anything outside the range falls back to the system monospace. */
+@font-face { font-family:'Roboto Mono'; src:url('fonts/RobotoMono-Regular.woff2') format('woff2'); font-weight:400; font-style:normal; font-display:swap; unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family:'Roboto Mono'; src:url('fonts/RobotoMono-Medium.woff2') format('woff2'); font-weight:500; font-style:normal; font-display:swap; unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }

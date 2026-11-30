@@ -1,0 +1,8 @@
+/* The Subscription and Domain cards, side by side (Settings design: 20px
+   apart), stacked when narrow. Both show at every setup stage. */
+.account {
+	display: grid;
+	grid-template-columns: repeat( auto-fit, minmax( min( 100%, 440px ), 1fr ) );
+	gap: 20px;
+	align-items: stretch;
+}

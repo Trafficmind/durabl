@@ -1,0 +1,6 @@
+/* The reminder's role, URL and button, one above the other, 12px apart. */
+.stack {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}

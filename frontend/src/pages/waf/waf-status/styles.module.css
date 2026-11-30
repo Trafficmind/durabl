@@ -1,0 +1,16 @@
+/* The sentence takes the line; an action sits at its end. */
+.text {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+/* The link of `DomainLinkNotice`, the notice that precedes this one in the setup. */
+.link {
+	color: var( --tmc-color-text-accent );
+	font-weight: 500;
+	text-decoration: underline;
+}
+
+.action {
+	flex-shrink: 0;
+}

@@ -1,0 +1,21 @@
+/* Shared card shell for the Settings page, using the dashboard/analytics design
+   tokens. Section modules pull it in via `composes: … from` so the card look
+   stays defined in one place. */
+.card {
+    composes: surface from '../../assets/surfaces.module.css';
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+}
+
+/* One tab's content: its cards 20px apart (Settings design, tabbed board). */
+.panel {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+.panel[hidden] {
+	display: none;
+}

@@ -1,0 +1,101 @@
+/* 28px: the 18px ⋮ in Figma's 28px hover box (8909:95971, "icon-hover"): Text/
+   Secondary at rest, Text/Primary on the 3% ground while hovered or open, 40%
+   while disabled. */
+.trigger {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 5px;
+	border: none;
+	border-radius: 8px;
+	background: none;
+	color: var( --tmc-color-text-secondary );
+	cursor: pointer;
+	transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.trigger.large {
+	padding: 4px;
+}
+
+.trigger:hover:not( :disabled ),
+.trigger.open {
+	background: var( --tmc-color-bg-hover );
+	color: var( --tmc-color-text-primary );
+}
+
+.trigger:disabled {
+	cursor: not-allowed;
+	color: var( --tmc-color-icon-disabled );
+}
+
+/* ── Menu (Figma 153px, 4px padding, 36px items 4px apart) ── */
+/* Positioning (right-aligned to the ⋮ trigger) is handled by Dropdown's
+   fixedMenu+align="right" — this class sizes the menu and drops it 6px below
+   the trigger (Figma 8947:74277). 153px is the floor; a longer label
+   ("Remove passkey") widens the menu to fit it. */
+.menu {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	width: max-content;
+	min-width: 153px;
+	margin-top: 6px;
+	padding: 4px;
+}
+
+.item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	height: 36px;
+	padding: 7px 12px 8px;
+	border: none;
+	border-radius: 8px;
+	background: none;
+	color: var( --tmc-color-text-primary );
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 17px;
+	white-space: nowrap;
+	cursor: pointer;
+	text-align: left;
+}
+
+.item:hover {
+	background: var( --tmc-color-bg-hover );
+}
+
+/* The ring inside the item, so the menu's edge does not clip it. */
+.item:focus-visible {
+	outline-offset: var( --tmc-focus-inset );
+}
+
+/* A destructive action (Login Security's "Reset 2FA"). */
+.item.danger {
+	color: var( --tmc-color-text-critical );
+}
+
+/* pointer-events: an item may swap its icon on click (keepOpen); Dropdown
+   would read a click on the now-detached icon as an outside click and close.
+   With the icon out of hit-testing the click lands on the button. */
+.item svg {
+	flex-shrink: 0;
+	pointer-events: none;
+}
+
+/* `hug`: the newer menu (Figma 11025:268579, "Selects" 10595:71867) — as wide
+   as its longest item (105px for Edit/Delete), 12px corners and the "Select"
+   shadow, its labels 15/16 and 8px from their 20px icon. */
+.menu.hug {
+	min-width: 0;
+	border-radius: 12px;
+	box-shadow: var( --tmc-shadow-quick-actions );
+}
+
+.hug .item {
+	gap: 8px;
+	font-size: 15px;
+	line-height: 16px;
+}

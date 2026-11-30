@@ -1,0 +1,1 @@
+export { SecurityScanRow } from './SecurityScanRow';

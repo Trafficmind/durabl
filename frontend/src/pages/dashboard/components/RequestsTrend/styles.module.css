@@ -1,0 +1,19 @@
+/* Card height from Figma 5:280 (Dashboard). min-height rather than a fixed
+   height so a card can still grow if its content does — the row equalises
+   anyway via the container's default align-items: stretch. The `auto` basis
+   keeps the content's own height as the floor: PageCard's zero basis with an
+   explicit min-height let the chart spill out of a full-width card. */
+.card.card {
+    flex-basis: auto;
+    min-height: 330px;
+}
+
+/* Phones: PageCard forces a zero basis (`!important`), so the 330px would be
+   the card's height, not its floor, and a subtitle on two lines pushed the
+   time labels out under the card. The card stands alone there, with no
+   neighbour to match: its content is the floor. */
+@media (max-width: 768px) {
+    .card.card {
+        min-height: auto;
+    }
+}

@@ -1,0 +1,35 @@
+/* Lock around Bandwidth Saved, sized like the card it replaced. */
+.savedSection {
+    flex: 1 1 372px;
+    min-width: 0;
+}
+
+/* Bandwidth Saved: the donut fills the card's content height. */
+.content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Failed read: the "Data unavailable" block takes the donut's room. */
+.unavailable {
+    position: relative;
+    flex: 1;
+    min-height: 200px;
+}
+
+.fill {
+    position: absolute;
+    inset: 0;
+}
+
+@media (max-width: 768px) {
+    .savedSection {
+        flex-basis: auto;
+    }
+
+    .content {
+        gap: 8px;
+    }
+}

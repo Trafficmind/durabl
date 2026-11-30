@@ -1,0 +1,291 @@
+/* Element baseline for every plugin page, both mount types.
+ *
+ * Scoped with `:where( .tmRoot )`, which confines these bare element selectors
+ * to our own subtree while contributing ZERO specificity: `p` here still weighs
+ * 0,0,1 exactly as an unscoped selector would, so any component's module class
+ * still wins. A plain `.tmRoot p` would weigh 0,1,1 and start beating module
+ * rules — that is the trap this avoids.
+ *
+ * The scoping is what lets one file serve both mounts. Shadow pages get it from
+ * the stylesheet linked inside their shadow root; the three plain-mounted pages
+ * from the same stylesheet in the document head, where an unscoped reset would
+ * have restyled the whole of wp-admin. `lib/mountApp.js` and
+ * `lib/mountShadowApp.js` both put `tmRoot` on the element they render into.
+ *
+ * `html`/`body` rules are not reproduced: they cannot match inside a shadow
+ * tree, and document-level they are not ours to set. Inherited typography comes
+ * from `global.css`; colours are `assets/tokens.css` roles.
+ */
+
+/* Load-bearing: every module stylesheet sizes elements assuming border-box. */
+.tmRoot,
+:where( .tmRoot ) *,
+:where( .tmRoot ) *::before,
+:where( .tmRoot ) *::after {
+	box-sizing: border-box;
+}
+
+/* `:host` reaches the shadow host; `.tmRoot` the plain-mounted root. Both are
+   the element the app renders into, so they carry the same text rendering. */
+:host,
+.tmRoot {
+	-webkit-text-size-adjust: 100%;
+	-webkit-tap-highlight-color: transparent;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Block flow ──────────────────────────────────────────────── */
+
+:where( .tmRoot ) p {
+	margin-top: 0;
+	margin-bottom: 1rem;
+}
+
+:where( .tmRoot ) ul,
+:where( .tmRoot ) ol,
+:where( .tmRoot ) dl {
+	margin-top: 0;
+	margin-bottom: 1rem;
+}
+
+:where( .tmRoot ) ul,
+:where( .tmRoot ) ol {
+	padding-left: 2rem;
+}
+
+:where( .tmRoot ) ul ul,
+:where( .tmRoot ) ol ol,
+:where( .tmRoot ) ul ol,
+:where( .tmRoot ) ol ul {
+	margin-bottom: 0;
+}
+
+:where( .tmRoot ) dt {
+	font-weight: 700;
+}
+
+:where( .tmRoot ) dd {
+	margin-bottom: 0.5rem;
+	margin-left: 0;
+}
+
+:where( .tmRoot ) hr {
+	margin: 1rem 0;
+	border: 0;
+	border-top: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+/* ── Headings ────────────────────────────────────────────────── */
+
+/* Weight 500, not the UA's bold — headings mostly set their own styles. */
+:where( .tmRoot ) h1,
+:where( .tmRoot ) h2,
+:where( .tmRoot ) h3,
+:where( .tmRoot ) h4,
+:where( .tmRoot ) h5,
+:where( .tmRoot ) h6 {
+	margin-top: 0;
+	margin-bottom: 0.5rem;
+	color: var( --tmc-color-text-primary );
+	font-weight: 500;
+	line-height: 1.2;
+}
+
+:where( .tmRoot ) h1 {
+	font-size: 2.48832rem;
+}
+
+:where( .tmRoot ) h2 {
+	font-size: 2.0736rem;
+}
+
+:where( .tmRoot ) h3 {
+	font-size: 1.728rem;
+}
+
+:where( .tmRoot ) h4 {
+	font-size: 1.44rem;
+}
+
+:where( .tmRoot ) h5 {
+	font-size: 1.2rem;
+}
+
+:where( .tmRoot ) h6 {
+	font-size: 0.8333333333rem;
+}
+
+:where( .tmRoot ) b,
+:where( .tmRoot ) strong {
+	font-weight: 800;
+}
+
+/* ── Links and media ─────────────────────────────────────────── */
+
+/* Links take the surrounding colour; every real link styles itself — including
+   any hover decoration. There is deliberately no `a:hover` rule here: `:where()`
+   zeroes the scope but the `:hover` pseudo-class still weighs a class unit, so
+   `a:hover` lands at 0,1,1 and beats a plain module class (0,1,0). A blanket
+   underline here therefore won every link the app styles as a button, card
+   action or breadcrumb, and could only be undone by each of them adding a
+   `:hover` rule of its own. */
+:where( .tmRoot ) a {
+	color: inherit;
+	text-decoration: none;
+}
+
+:where( .tmRoot ) img,
+:where( .tmRoot ) svg {
+	vertical-align: middle;
+}
+
+/* ── Tables ──────────────────────────────────────────────────── */
+
+:where( .tmRoot ) table {
+	caption-side: bottom;
+	border-collapse: collapse;
+}
+
+:where( .tmRoot ) th {
+	text-align: inherit;
+}
+
+:where( .tmRoot ) thead,
+:where( .tmRoot ) tbody,
+:where( .tmRoot ) tfoot,
+:where( .tmRoot ) tr,
+:where( .tmRoot ) td,
+:where( .tmRoot ) th {
+	border-color: inherit;
+	border-style: solid;
+	border-width: 0;
+}
+
+/* ── Forms ───────────────────────────────────────────────────── */
+
+:where( .tmRoot ) label {
+	display: inline-block;
+}
+
+/* Without this, form controls fall back to the UA's own font stack and figures
+   (its `font` resets them to `normal`) instead of inheriting Inter and the
+   root's tabular figures from the host. */
+:where( .tmRoot ) input,
+:where( .tmRoot ) button,
+:where( .tmRoot ) select,
+:where( .tmRoot ) textarea {
+	margin: 0;
+	font-family: inherit;
+	font-size: inherit;
+	font-variant-numeric: inherit;
+	line-height: inherit;
+}
+
+/* Weightless, unlike the rest of this section: the focus rule below gives a
+   focused button with no radius of its own the ring's corners. */
+:where( .tmRoot button ) {
+	border-radius: 0;
+}
+
+:where( .tmRoot ) button:focus:not( :focus-visible ) {
+	outline: 0;
+}
+
+/* ── Focus ───────────────────────────────────────────────────── */
+
+/* One keyboard focus ring for the whole app, in place of the browser's own:
+   every element that takes focus from the keyboard draws `--tmc-focus-ring`,
+   so a control no module styles still shows ours. Wrapped whole in `:where()`
+   so it weighs nothing (a bare `:focus-visible` would weigh 0,1,0 and tie the
+   modules): a module only says where its focus differs: the ring moved inside
+   (`--tmc-focus-inset`), on a wrapper (`Checkbox`), or a text field's accent
+   border instead. A mouse click draws nothing; text fields match
+   `:focus-visible` on a click too, which is why they show focus as a border.
+   The outline follows the element's corners, so an element with no radius of
+   its own — a text link, a link-styled button — takes `--tmc-focus-radius`
+   while focused; one with its own keeps it. */
+:where( .tmRoot :focus-visible ) {
+	outline: var( --tmc-focus-ring );
+	outline-offset: var( --tmc-focus-offset );
+	border-radius: var( --tmc-focus-radius );
+}
+
+/* The three plain-mounted pages also get wp-admin's own rules, which a
+   weightless rule cannot outrank: common.css draws its ring on links (`a:focus`,
+   0,1,1: a box-shadow in the admin colour scheme over a transparent outline)
+   and takes the outline off every link and `div` (`a, div { outline: 0 }`,
+   0,0,1), the focusable ones a scroller or a `role="button"` card is drawn as.
+   Matched at their weight; this sheet comes after wp-admin's, so it wins the
+   tie. A module's own `.x:focus-visible` (0,2,0) still outranks both. Fields,
+   checkboxes and radios are qualified in their own modules. `a:focus` also
+   sets a 2px radius there, over a link's own; the ring's corners replace it. */
+:where( #durabl-settings-root, #durabl-tools-root, #durabl-plans-root ) a:focus {
+	box-shadow: none;
+	border-radius: var( --tmc-focus-radius );
+}
+
+:where( #durabl-settings-root, #durabl-tools-root, #durabl-plans-root ) :is( a, div ):focus-visible {
+	outline: var( --tmc-focus-ring );
+	outline-offset: var( --tmc-focus-offset );
+}
+
+:where( .tmRoot ) button,
+:where( .tmRoot ) [type='button'],
+:where( .tmRoot ) [type='reset'],
+:where( .tmRoot ) [type='submit'] {
+	-webkit-appearance: button;
+}
+
+:where( .tmRoot ) button,
+:where( .tmRoot ) select {
+	text-transform: none;
+}
+
+:where( .tmRoot ) select {
+	word-wrap: normal;
+}
+
+:where( .tmRoot ) textarea {
+	resize: vertical;
+}
+
+:where( .tmRoot ) ::-moz-focus-inner {
+	padding: 0;
+	border-style: none;
+}
+
+:where( .tmRoot ) ::placeholder {
+	opacity: 1;
+	color: var( --tmc-color-text-secondary );
+}
+
+/* ── Code ────────────────────────────────────────────────────── */
+
+:where( .tmRoot ) pre,
+:where( .tmRoot ) code {
+	font-family: 'SFMono-Regular', Menlo, Monaco, Consolas, 'Liberation Mono',
+		'Courier New', monospace;
+	-webkit-font-smoothing: auto;
+	-moz-osx-font-smoothing: auto;
+}
+
+:where( .tmRoot ) pre {
+	display: block;
+	margin-top: 0;
+	margin-bottom: 1rem;
+	overflow: auto;
+	font-size: 75%;
+}
+
+:where( .tmRoot ) code {
+	color: var( --tmc-color-text-primary );
+	font-size: 75%;
+	word-wrap: break-word;
+}
+
+:where( .tmRoot ) pre code {
+	color: inherit;
+	font-size: inherit;
+	word-break: normal;
+}

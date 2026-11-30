@@ -1,0 +1,183 @@
+*,*::before,*::after {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+
+body {
+	font-family: Inter, Arial, sans-serif;
+	font-size: 13px;
+	background: #f2f4f7;
+	color: #1d1d1b;
+	min-height: 100vh;
+}
+
+/* ── Navbar ── */
+.tm-nav {
+	background: #fff;
+	border-bottom: 1px solid #e5e7eb;
+	height: 54px;
+	display: flex;
+	align-items: center;
+	padding: 0 20px;
+	gap: 14px;
+	position: sticky;
+	top: 0;
+	z-index: 10;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, .07);
+}
+
+.tm-nav img {
+	display: block;
+	flex-shrink: 0;
+}
+
+.tm-nav-sep {
+	width: 1px;
+	height: 20px;
+	background: #d1d5db;
+	flex-shrink: 0;
+}
+
+.tm-nav-label {
+	font-size: 14px;
+	font-weight: 500;
+	color: #6b7280;
+	white-space: nowrap;
+}
+
+/* ── Layout ── */
+.tm-wrap {
+	max-width: 1400px;
+	margin: 0 auto;
+	padding: 20px;
+}
+
+/* ── Info card ── */
+.tm-info {
+	background: #fff;
+	border: 1px solid #e5e7eb;
+	border-radius: 8px;
+	padding: 18px 20px;
+	margin-bottom: 16px;
+}
+
+.tm-error {
+	color: #dc2626;
+	font-size: 14px;
+	margin: 0;
+}
+
+.tm-path {
+	font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+	font-size: 14px;
+	font-weight: 600;
+	color: #000;
+	word-break: break-all;
+	line-height: 1.5;
+	padding-bottom: 14px;
+	margin-bottom: 14px;
+	border-bottom: 1px solid #eef0f3;
+}
+
+.tm-fields {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px 36px;
+}
+
+.tm-field-label {
+	font-size: 11px;
+	font-weight: 600;
+	color: #000;
+	text-transform: uppercase;
+	letter-spacing: .05em;
+	display: block;
+	margin-bottom: 3px;
+}
+
+.tm-field-value {
+	font-size: 13px;
+	font-weight: 400;
+	color: #000;
+	font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+}
+
+/* ── Code card ── */
+.tm-code {
+	background: #fff;
+	border: 1px solid #e5e7eb;
+	border-radius: 8px;
+	overflow: hidden;
+}
+
+/* Prism highlighted code */
+.tm-code pre[class*="language-"],
+.tm-code pre[class*="language-"] > code[class*="language-"] {
+	font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+	font-size: 13px;
+	line-height: 1.7;
+}
+
+.tm-code pre[class*="language-"] {
+	margin: 0;
+	border-radius: 0 0 8px 8px;
+	background: #fff;
+}
+
+/* Strip vertical padding from pre so the gutter has nothing to bridge;
+   breathing room lives on code and is mirrored on the gutter instead */
+.tm-code pre[class*="language-"].line-numbers {
+	padding: 0 1em 0 4.8em;
+}
+
+.tm-code pre[class*="language-"].line-numbers > code {
+	display: block;
+	padding-top: 1em;
+	padding-bottom: 1em;
+}
+
+/* Line number column — matches diff viewer style */
+.tm-code .line-numbers-rows {
+	background: #f8f9fb;
+	border-right: 1px solid #eef0f3;
+	width: 4em;
+	left: -4.8em;
+	padding-top: 1em;
+	padding-bottom: 1em;
+}
+
+.tm-code .line-numbers-rows > span::before {
+	color: #9ca3af;
+}
+
+/* Plain text fallback */
+.tm-plain {
+	font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+	font-size: 13px;
+	line-height: 1.7;
+	padding: 18px 20px;
+	margin: 0;
+	white-space: pre-wrap;
+	word-break: break-word;
+	color: #1d1d1b;
+}
+
+/* ── Mobile ── */
+@media (max-width: 600px) {
+	.tm-nav {
+		padding: 0 10px;
+	}
+
+	.tm-wrap {
+		padding: 10px;
+	}
+
+	.tm-info {
+		padding: 14px 10px;
+	}
+
+	.tm-plain {
+		padding: 14px 10px;
+	}
+}

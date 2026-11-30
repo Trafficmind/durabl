@@ -1,0 +1,130 @@
+.tabContent {
+	flex-basis: 100%;
+	position: relative;
+}
+
+.lockScope {
+	display: contents;
+}
+
+.tabContentGated {
+	min-height: 572px;
+}
+
+.tabContentGated.tabContentGated {
+	flex: 0 0 auto;
+}
+
+/* A PageCard drawn inside another card (a setting tile, a settings section):
+   the bordered surface, not a second raised card. The shadow reset is doubled
+   to outrank PageCard's own, which sits in another module at equal
+   specificity. */
+.inset {
+	composes: surface from "../../assets/surfaces.module.css";
+}
+
+.inset.inset {
+	box-shadow: none;
+}
+
+.page {
+	--card-title-line-height: 22px;
+	--card-subtitle-line-height: 20px;
+	--card-divider-offset: -1px;
+}
+
+.header.header {
+	--card-title-line-height: normal;
+	border-radius: 16px;
+}
+
+.header.header > :first-child {
+	padding-bottom: 16px;
+}
+
+/* The period select, the rule and the account 16px apart while they share a
+   line beside the title. */
+.headerActions.headerActions {
+	gap: 16px;
+}
+
+.headerActions.headerActions > div > div:first-child > button {
+	justify-content: space-between;
+	min-width: 160px;
+	padding: 0 11px;
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.iconTile.iconTile {
+	width: 40px;
+	height: 40px;
+}
+
+.searchInput.searchInput > span {
+	left: 11px;
+}
+
+.searchInput.searchInput svg {
+	width: 16px;
+	height: 16px;
+}
+
+.searchInput.searchInput input {
+	padding-left: 34px;
+}
+
+.tabs.tabs {
+	background: var(--tmc-color-bg-scan-tabs-track);
+}
+
+.tabs.tabs > * {
+	height: 40px;
+	padding: 0 24px;
+	line-height: 20px;
+}
+
+.tabs.tabs > [aria-selected="true"],
+.tabs.tabs > [aria-selected="false"]:hover:not(:disabled) {
+	border-color: var(--tmc-color-border-neutral-low);
+	box-shadow: var(--tmc-shadow-tab);
+}
+
+.controlIntro {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+/* Wide enough for both (Figma 10786:201531), How it works and Ping by visitor
+   location sit side by side at one height. */
+@media ( min-width: 1600px ) {
+	.controlIntro {
+		flex-direction: row;
+		align-items: stretch;
+	}
+
+	.controlIntro.controlIntro > :nth-child( n ) {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+}
+
+/* The status badges of the Control tab's tiles and tables (Figma 8283:64010):
+   10px sides and the Surface tints. Doubled to outrank Badge's own tones,
+   which sit in another module at equal specificity. */
+.badge.badge {
+	padding: 4px 10px 5px;
+	height: 26px;
+	line-height: normal;
+}
+
+.badgeSuccess.badgeSuccess {
+	background: var(--tmc-color-surface-success-subdued-active);
+	color: var(--tmc-color-text-success-strong);
+}
+
+.badgeCritical.badgeCritical {
+	background: var(--tmc-color-surface-critical-low);
+	color: var(--tmc-color-text-critical);
+}

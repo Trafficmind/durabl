@@ -1,0 +1,40 @@
+/* Tools design, Database: the card parts Files on disk and Database storage share. */
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* A card's headline figure (18px/600) and the note beside it (14px/400/20,
+   secondary), 8px apart. The note sits 5px lower, as the design draws it.
+   Scoped so it outranks wp-admin's `p`. */
+p.figure {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 8px;
+    margin: 0;
+}
+
+.figureValue {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: normal;
+    color: var( --tmc-color-text-primary );
+    white-space: nowrap;
+}
+
+.figureNote {
+    padding-top: 5px;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 20px;
+    color: var( --tmc-color-text-secondary );
+}
+
+.headActions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 12px;
+}

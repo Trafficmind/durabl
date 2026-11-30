@@ -1,0 +1,363 @@
+/* Security Tasks (Figma 10406:63257); the scanner's Progress (Figma 10406:63259 + 10406:63296). */
+/* 12px under the list. Doubled to outrank PageCard's padding variant, an
+   equal-specificity class from another module. */
+.frame.frame {
+  padding-bottom: 12px;
+}
+
+.card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1 1 auto;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var( --tmc-color-text-primary );
+  white-space: nowrap;
+}
+
+.titleGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.titleCount,
+.percent {
+  font-size: 16px;
+  line-height: 20px;
+  color: var( --tmc-color-text-primary );
+  white-space: nowrap;
+}
+
+.percent strong {
+  font-weight: 500;
+  color: var( --tmc-color-text-primary );
+}
+
+.track {
+  position: relative;
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var( --tmc-color-bg-hover );
+}
+
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 8px;
+  background: var( --tmc-color-bg-accent );
+  transition: width 0.3s ease;
+}
+
+.tiles {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var( --tmc-color-surface-critical-low );
+}
+
+.tile {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 14px;
+  border: none;
+  border-radius: 8px;
+  background: var( --tmc-color-bg-card );
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px transparent;
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+/* Keyboard focus draws the app's ring alone, as on KpiCard: with this line
+   inside it the tile showed two. */
+.tile:hover:not( :focus-visible ),
+.tileActive:not( :focus-visible ) {
+  box-shadow: inset 0 0 0 1px var( --tmc-color-border-accent );
+}
+
+.tileIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+}
+
+.tileCritical {
+  background: var( --tmc-color-surface-critical-low );
+}
+
+.tileCaution {
+  background: var( --tmc-color-surface-caution-low );
+}
+
+.tileAccent {
+  background: var( --tmc-color-surface-accent-subdued-active );
+}
+
+.tileValue {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var( --tmc-color-text-primary );
+}
+
+.tileLabel {
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 20px;
+  color: var( --tmc-color-text-primary );
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.section {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.empty {
+  flex: 1 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 0;
+  font-size: 15px;
+  color: var( --tmc-color-text-disabled );
+  text-align: center;
+}
+
+.listHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.listTitle {
+  overflow: hidden;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var( --tmc-color-text-primary );
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viewAllLink {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  line-height: 20px;
+  color: var( --tmc-color-text-accent );
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.viewAllLink:hover,
+.viewAllLink:focus-visible {
+  color: var( --tmc-color-text-accent-hover );
+}
+
+.list {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  margin: 0 -16px;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+
+/* Nine 41px rows, the last without its 1px rule. */
+.scanner .list {
+  flex: 1 1 0;
+  min-height: calc( 9 * 41px - 1px );
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 12px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 6px 16px;
+  border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.row:hover {
+  background: var( --tmc-color-bg-hover );
+}
+
+.rowLink {
+  cursor: pointer;
+}
+
+.badge {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 74px;
+  height: 26px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.badgeCritical {
+  background: var( --tmc-color-bg-scan-severity-critical );
+  color: var( --tmc-color-text-on-color );
+}
+
+.badgeHigh {
+  background: var( --tmc-color-bg-scan-severity-high );
+  color: var( --tmc-color-text-on-color );
+}
+
+.badgeMedium {
+  background: var( --tmc-color-bg-severity-medium );
+  color: var( --tmc-color-text-primary );
+}
+
+.badgeLow {
+  background: var( --tmc-color-bg-accent );
+  color: var( --tmc-color-text-on-color );
+}
+
+.badgeTodo {
+  background: var( --tmc-color-bg-accent-subdued );
+  color: var( --tmc-color-text-accent );
+}
+
+.badgeDone {
+  background: var( --tmc-color-bg-success-subdued );
+  color: var( --tmc-color-text-success-strong );
+}
+
+.text {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var( --tmc-color-text-primary );
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.textMuted {
+  color: var( --tmc-color-text-secondary );
+}
+
+/* A linked title's text: fills the link, which keeps its own ellipsis rules,
+   and is the box that clips (TruncatedLabel measures it). */
+.textLabel {
+  display: block;
+}
+
+.textLink {
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.held {
+  cursor: not-allowed;
+}
+
+.menu {
+  flex-shrink: 0;
+  display: inline-flex;
+  justify-content: flex-end;
+  width: 28px;
+  height: 28px;
+}
+
+.menu :global( .tm-dropdown-container ) > div:not( :global( .tm-dropdown-menu ) ) > button {
+  padding: 4px;
+  color: var( --tmc-color-icon-disabled );
+}
+
+.menu :global( .tm-dropdown-container ) > div:not( :global( .tm-dropdown-menu ) ) > button:hover:not( :disabled ),
+.menu :global( .tm-dropdown-container ) > div:not( :global( .tm-dropdown-menu ) ) > button[aria-expanded='true'] {
+  color: var( --tmc-color-icon-primary );
+}
+
+.menu :global( .tm-dropdown-container ) > div:not( :global( .tm-dropdown-menu ) ) > button svg {
+  width: 20px;
+  height: 20px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect( 0, 0, 0, 0 );
+  white-space: nowrap;
+  border: 0;
+}
+
+@media ( max-width: 600px ) {
+  .tiles {
+    flex-direction: column;
+  }
+}

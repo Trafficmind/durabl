@@ -1,0 +1,139 @@
+.body {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+}
+
+.header {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.centered {
+	align-items: center;
+	text-align: center;
+}
+
+.title {
+	margin: 0;
+	color: var( --tmc-color-text-primary );
+	font-size: 24px;
+	font-weight: 600;
+	line-height: normal;
+}
+
+.description {
+	margin: 0;
+	color: var( --tmc-color-text-primary );
+	font-size: var( --tmc-font-body );
+	line-height: 20px;
+}
+
+/* `icon` (Figma 11639:104709): the tile 16px over the title, the title 6px over
+   the subtitle. */
+.withIcon {
+	gap: 6px;
+}
+
+.headIcon {
+	display: flex;
+	margin-bottom: 10px;
+}
+
+/* A centred header's ✕ ("2FA is enabled"): at the dialog's top right, where the
+   `md` header has it, out of the flow so the title stays centred. */
+.cornerClose {
+	position: absolute;
+	top: 0;
+	right: 0;
+}
+
+/* `descriptionTone="secondary"` (Figma: the code and QR dialogs); the others keep
+   Text/Primary. */
+.descriptionSecondary {
+	color: var( --tmc-color-text-secondary );
+}
+
+/* The dialog's own blocks, 24px under the header and 16px apart. */
+.content {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	margin-top: 24px;
+}
+
+/* The line between the content and the buttons, across the whole dialog over its own
+   24px padding (16px below 1200px, `components/Dialog`). Figma draws it inside the
+   24px under the content, so 23px above it and 24px below. */
+.separator {
+	flex-shrink: 0;
+	margin: 23px -24px 24px;
+	border-top: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+@media ( max-width: 1200px ) {
+	.separator {
+		margin-inline: -16px;
+	}
+}
+
+/* The buttons share the row in equal columns, as Figma's footers draw them
+   (11314:255721: each button fills half). */
+.footer {
+	display: grid;
+	grid-auto-columns: minmax( 0, 1fr );
+	grid-auto-flow: column;
+	gap: 16px;
+}
+
+@media ( max-width: 768px ) {
+	.title {
+		font-size: 20px;
+	}
+}
+
+/* `separator="top"`: the line sits under the header as the bottom one sits under
+   the content — 23px below it and across the whole dialog (Figma 11639:104469) —
+   the content keeps its own 24px below it, and the buttons follow the content 24px
+   later with no line. */
+.separatorTop {
+	margin-bottom: 0;
+}
+
+.footerAfterContent {
+	margin-top: 24px;
+}
+
+/* `footerAlign="end"`: the buttons hug their labels at the right, 16px apart. */
+.footerEnd {
+	display: flex;
+	justify-content: flex-end;
+}
+
+/* `size="md"` (Figma 11525:324168, Backup codes): an 18/500 title on a 20px line,
+   4px above the subtitle, and the ✕ at the header's right. Two classes, so it
+   outranks the mobile title rule. */
+.headRow {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.md .header {
+	gap: 4px;
+}
+
+.md .title {
+	font-size: 18px;
+	font-weight: 500;
+	line-height: 20px;
+}
+
+/* Its line tops the footer (Figma 11525:324168): the full 24px above it. */
+.md .separator {
+	margin-top: 24px;
+}
+

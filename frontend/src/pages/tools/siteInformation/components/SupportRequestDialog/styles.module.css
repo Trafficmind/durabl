@@ -1,0 +1,77 @@
+/* The support request dialog's fields, summary and fallback block. */
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.label {
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 18px;
+}
+
+.counter {
+	color: var( --tmc-color-text-secondary );
+	font-size: 13px;
+	line-height: 18px;
+}
+
+.error {
+	color: var( --tmc-color-text-critical );
+	font-size: 13px;
+	line-height: 18px;
+}
+
+.error:empty {
+	display: none;
+}
+
+.summary {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 12px 16px;
+	border-radius: 8px;
+	background: var( --tmc-color-bg-hover );
+}
+
+.summaryTitle {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 18px;
+}
+
+.summaryList {
+	margin: 0;
+	padding-left: 18px;
+	font-size: 13px;
+	line-height: 18px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.confirm {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	font-size: 14px;
+	line-height: 20px;
+	cursor: pointer;
+}
+
+.fallback {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 8px;
+	padding: 12px 16px;
+	border-radius: 8px;
+	border: 1px solid var( --tmc-color-text-critical );
+}
+
+.fallbackText {
+	margin: 0;
+	font-size: 14px;
+	line-height: 20px;
+}

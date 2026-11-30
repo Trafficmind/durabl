@@ -1,0 +1,102 @@
+/* OWASP Rules table — Figma 111:6394. The card/header/table shell lives in
+   components/DataTable; this module holds only the header controls' layout and
+   the per-column widths. */
+
+/* The search and the status select share the header with the title; on a
+   narrow card they stack at the right rather than squeezing the title down to
+   one word per line. */
+.filters {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: var( --tmc-space-tile );
+}
+
+.search {
+	width: 160px;
+}
+
+/* The status select hugs its label (Figma 10595:208369): 10px inside its
+   border (`compact`), 8px from the label to its 16px chevron, and no 146px
+   header-select floor. Tripled class: `HeaderSelect`'s floor is a two-class
+   rule in another module; the element selector outranks the trigger's gap. */
+.statusSelect.statusSelect.statusSelect {
+	min-width: 0;
+}
+
+.statusSelect > button {
+	gap: 8px;
+}
+
+/* The table shares `.rulesRow` (a flex row) with the fixed 260px groups
+   sidebar, so its card must flex to fill the remaining width — DataTable's card
+   is width:100% by default, which would wrap it below the sidebar. Every cell
+   is padded 16px on each side in the design (Figma 10595:208371), so 32px
+   separate the columns, through DataTable's `--table-column-gap` so an empty
+   table keeps them too. */
+.card {
+	flex: 1 1 0;
+	min-width: 0;
+	--table-column-gap: 32px;
+}
+
+/* Column widths as percentages of the Figma row's 796px of content (cells of
+   87 / 426 / 196 / 119 px less their padding: 55 / flex / 164 / 87 →
+   6.9 / flex / 20.6 / 10.9 %), so they scale with the card instead of staying
+   fixed. Description takes the remainder. Status keeps a min-width so its
+   Disabled|Enabled pill never crushes on narrow screens, and Rule ID one so its
+   six tabular figures (9.73px each at 15px) stay whole. */
+.colId {
+	flex: 0 0 6.9%;
+	min-width: 59px;
+}
+
+.colDesc {
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+/* Compound selector (0,0,2,0) so it reliably beats TruncatedLabel's own
+   `.label { max-width: 240px }` (0,0,1,0) regardless of CSS bundle order —
+   the description should fill this column and only truncate (with its hover
+   tooltip) when the column is genuinely too narrow. */
+.colDesc .descriptionLabel {
+	max-width: 100%;
+}
+
+.colState {
+	flex: 0 0 20.6%;
+	min-width: 150px;
+	display: flex;
+	justify-content: center;
+}
+
+.colEvents {
+	flex: 0 0 10.9%;
+	text-align: center;
+}
+
+/* The description with the "Edge only" badge of a rule this server does not run. */
+.description {
+	display: flex;
+	align-items: center;
+	gap: var( --tmc-space-tile );
+	min-width: 0;
+}
+
+.edgeOnly {
+	flex: none;
+}
+
+.srOnly {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}

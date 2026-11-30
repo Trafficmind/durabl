@@ -1,0 +1,113 @@
+/* One source's screen in the Detected sources panel (Settings design,
+   Detected sources → source pages): the head and the source's heading, a body
+   that scrolls and the actions pinned under it, as the panel's list screen
+   lays them out. */
+.head {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 24px 24px 0;
+}
+
+/* The link back to the list, level with the close button. */
+.back {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin-left: -4px;
+	padding: 0;
+	border: none;
+	background: none;
+	font: inherit;
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
+	color: var( --tmc-color-text-accent );
+	cursor: pointer;
+}
+
+.back:hover {
+	color: var( --tmc-color-text-accent-hover );
+}
+
+.body {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 16px;
+	min-height: 0;
+	padding: 16px 24px 24px;
+	overflow-y: auto;
+}
+
+/* The source and "Requested by…" stay in sight while the pages scroll. */
+.heading {
+	display: flex;
+	flex-shrink: 0;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+	padding: 16px 24px 0;
+}
+
+.heading .title {
+	margin: 0;
+	min-width: 0;
+	font-size: 28px;
+	font-weight: 600;
+	line-height: 34px;
+	color: var( --tmc-color-text-primary );
+}
+
+.titleText {
+	display: block;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.heading .requested {
+	margin: 0;
+	font-size: 16px;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+.pages {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	border-radius: 8px;
+	background: var( --tmc-color-surface-neutral-low );
+}
+
+.page {
+	margin: 0;
+	padding: 12px 14px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-inverse );
+	font-size: 16px;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+.page:last-child {
+	border-bottom: none;
+}
+
+.pageText {
+	display: block;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.footer {
+	display: flex;
+	flex-shrink: 0;
+	justify-content: flex-end;
+	gap: 12px;
+	padding: 16px 24px;
+	border-top: 1px solid var( --tmc-color-border-neutral-med );
+}

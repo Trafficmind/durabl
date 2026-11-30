@@ -1,0 +1,1 @@
+export { CoreWebVitalsSummary } from './CoreWebVitalsSummary';

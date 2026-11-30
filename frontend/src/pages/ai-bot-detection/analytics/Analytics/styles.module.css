@@ -1,0 +1,19 @@
+.trendCol {
+	flex: 2 1 666px;
+	min-width: 0;
+}
+
+.scoreCol {
+	flex: 1 1 470px;
+	min-width: 370px;
+}
+
+@media (max-width: 768px) {
+	.trendCol {
+		flex-basis: 0;
+	}
+
+	.scoreCol {
+		flex-basis: 0;
+	}
+}

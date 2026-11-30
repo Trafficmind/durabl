@@ -1,0 +1,8 @@
+/* The source selector beside its sentence. The page header's note slot is a
+   block, where the selector would otherwise take a line of its own above the
+   text; 12px is the header's gap between its controls. */
+.note {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+}

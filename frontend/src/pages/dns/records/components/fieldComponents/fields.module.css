@@ -1,0 +1,49 @@
+/* Layout of the record form's fields (Figma 11025:268658). The controls
+   themselves are the shared TextInput, TextArea, NumberInput and Select, all
+   44px with 16px text, each 6px under its label. Positioned: a field's error
+   (`FieldBubble` `stack`) floats under it. */
+.field {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	width: 100%;
+}
+
+.label {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 16px;
+	color: var( --tmc-color-text-primary );
+}
+
+/* NumberInput at the TextInput `xl` size. Tripled to outrank the shared
+   field's own rules, an equal-specificity class in another module. */
+.number.number.number {
+	height: 44px;
+}
+
+.number.number input[type='number'] {
+	font-size: 16px;
+}
+
+.group {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	width: 100%;
+}
+
+.groupTitle {
+	font-size: 15px;
+	font-weight: 600;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+}
+
+.grid2 {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 12px;
+}

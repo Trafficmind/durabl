@@ -1,0 +1,164 @@
+/* Five rows set the card's height; Requests Trend beside it stretches to
+   match (the row's default align-items: stretch). */
+.card {
+    min-width: 0;
+}
+
+/* ── Table ── */
+/* DataTable owns its own card chrome (border/background/padding/radius),
+   which would double up inside this component's already-chromed .card
+   wrapper — strip it back to a plain flex container so DataTable supplies
+   only the head row / body rows / footer, not a second nested card. */
+.dataTable {
+    flex: 1;
+    min-height: 0;
+}
+
+/*.dataTable [role='table'],*/
+/*.dataTable [role='row'] {*/
+/*    column-gap: 0;*/
+/*}*/
+
+/*.dataTable [role='rowgroup'] {*/
+/*    border-bottom: 1px solid var( --tmc-color-border-neutral-low );*/
+/*}*/
+
+/*.dataTable [role='table'] > [role='row'] {*/
+/*    padding-bottom: 12px;*/
+/*    border-bottom: 1px solid var( --tmc-color-border-neutral-low );*/
+/*    line-height: 16px;*/
+/*}*/
+
+/*.dataTable [role='rowgroup'] > [role='row'] {*/
+/*    min-height: 0;*/
+/*    padding: 12px 0;*/
+/*}*/
+
+/* A hovered row takes Surface/Neutral/low (Figma 11714:129174) out to the
+   card's edges, as on Crawl Control → Crawlers. DataTable's scroll box (the
+   table's parent) would clip anything past the rows, so it is pulled over the
+   card's side padding (`--card-pad`: 16px, 12px on phones) and gives it back
+   as its own; the two offset
+   shadows then paint those strips without moving the layout. The rows are
+   addressed by the table's ARIA roles. */
+.dataTable div:has( > [role='table'] ) {
+    width: auto;
+    margin-inline: calc( -1 * var( --card-pad, 0px ) );
+    padding-inline: var( --card-pad, 0px );
+}
+
+.dataTable [role='rowgroup'] > [role='row'] {
+    box-shadow:
+        calc( -1 * var( --card-pad, 0px ) ) 0 0 transparent,
+        var( --card-pad, 0px ) 0 0 transparent;
+    transition:
+        background-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.dataTable [role='rowgroup'] > [role='row']:hover {
+    background: var( --tmc-color-surface-neutral-low );
+    box-shadow:
+        calc( -1 * var( --card-pad, 0px ) ) 0 0 var( --tmc-color-surface-neutral-low ),
+        var( --card-pad, 0px ) 0 0 var( --tmc-color-surface-neutral-low );
+}
+
+.headCell {
+    font-weight: 500;
+    line-height: 16px;
+}
+
+/* 16px from the labels to the head's rule (DataTable's is 8px). Through
+   `headRowClassName`, which an empty table keeps; two classes to outrank
+   DataTable's own `.headRow`. */
+.dataTable .headRow {
+    padding-bottom: 16px;
+}
+
+/* ── Column: Crawler ── */
+.colCrawler {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.crawlerName {
+    display: block;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+    color: var( --tmc-color-text-primary );
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.crawlerCompany {
+    display: block;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 16px;
+    color: var( --tmc-color-text-secondary );
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ── Column: Category ── */
+.colCategory {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+}
+
+/* ── Column: Traffic ── */
+/* A larger share: it holds the sparkline and the Allowed/Blocked pair. */
+.colTraffic {
+    flex: 1.2 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.trafficStats {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    align-items: flex-start;
+    min-width: 0;
+}
+
+.trafficAllowed {
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 16px;
+    color: var( --tmc-color-text-primary );
+    white-space: nowrap;
+}
+
+.trafficBlocked {
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 16px;
+    color: var( --tmc-color-text-secondary );
+    white-space: nowrap;
+}
+
+/* ── Column: Action (Toggle) ── */
+.colAction {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+/* ── Footer ── */
+
+@media ( max-width: 768px ) {
+	.card {
+        width: 100%;
+    }
+
+}

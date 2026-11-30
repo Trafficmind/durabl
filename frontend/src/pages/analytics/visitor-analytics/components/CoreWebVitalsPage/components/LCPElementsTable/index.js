@@ -1,0 +1,1 @@
+export { LCPElementsTable } from './LCPElementsTable';

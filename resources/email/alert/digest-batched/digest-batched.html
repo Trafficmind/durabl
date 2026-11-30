@@ -1,0 +1,112 @@
+<style>
+.durabl-digest-batched-section {
+    margin: 0 0 24px 0;
+}
+
+.durabl-digest-batched-title {
+    margin: 0 0 12px 0;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    font-size: 18px;
+    line-height: 22px;
+    font-weight: 600;
+    color: #242528;
+}
+
+.durabl-digest-batched-note {
+    margin: 12px 0 0 0;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 400;
+    color: #3E3F42;
+}
+
+.durabl-digest-batched-actions {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.durabl-digest-batched-actions-cell {
+    text-align: right;
+}
+
+.durabl-digest-batched-action {
+    width: 269px;
+    padding: 0;
+    text-align: center;
+    direction: ltr;
+}
+
+.durabl-digest-batched-action-gap {
+    width: 12px;
+    font-size: 0;
+    line-height: 0;
+}
+
+.durabl-digest-batched-button,
+.durabl-digest-batched-button-secondary {
+    display: block;
+    padding: 11px 17px;
+    border-radius: 8px;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 500;
+    text-decoration: none;
+    text-align: center;
+}
+
+.durabl-digest-batched-button {
+    border: 1px solid #1B5FFF;
+    background-color: #1B5FFF;
+    color: #FFFFFF;
+}
+
+.durabl-digest-batched-button-secondary {
+    border: 1px solid #F0F0F0;
+    background-color: #FFFFFF;
+    color: #242528;
+}
+
+.durabl-digest-batched-button-single {
+    display: inline-block;
+    white-space: nowrap;
+}
+</style>
+{{#if summary}}
+<div class="durabl-digest-batched-section">
+    {{summary:html}}
+</div>
+{{/if}}
+{{#if alerts}}
+<div class="durabl-digest-batched-section">
+    <h2 class="durabl-digest-batched-title">{{alerts_title}}</h2>
+    {{alerts:html}}
+{{/if}}
+{{#if note}}
+    <p class="durabl-digest-batched-note">{{note}}</p>
+{{/if}}
+{{#if alerts}}
+</div>
+{{/if}}
+{{#if both_buttons}}
+<table role="presentation" align="right" cellpadding="0" cellspacing="0" border="0" dir="rtl" class="durabl-digest-batched-actions durabl-email-actions">
+    <tr>
+        <td align="center" class="durabl-digest-batched-action durabl-email-action"><a href="{{lockouts_url:url}}" class="durabl-digest-batched-button">{{lockouts_label}}</a></td><td class="durabl-digest-batched-action-gap durabl-email-action-gap">&nbsp;</td><td align="center" class="durabl-digest-batched-action durabl-email-action"><a href="{{blocked_url:url}}" class="durabl-digest-batched-button-secondary">{{blocked_label}}</a></td>
+    </tr>
+</table>
+{{/if}}
+{{#if blocked_only}}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="durabl-digest-batched-actions">
+    <tr>
+        <td align="right" class="durabl-digest-batched-actions-cell"><a href="{{blocked_url:url}}" class="durabl-digest-batched-button durabl-digest-batched-button-single">{{blocked_label}}</a></td>
+    </tr>
+</table>
+{{/if}}
+{{#if lockouts_only}}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="durabl-digest-batched-actions">
+    <tr>
+        <td align="right" class="durabl-digest-batched-actions-cell"><a href="{{lockouts_url:url}}" class="durabl-digest-batched-button durabl-digest-batched-button-single">{{lockouts_label}}</a></td>
+    </tr>
+</table>
+{{/if}}

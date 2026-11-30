@@ -1,0 +1,25 @@
+/* Figma rounds this card at 16px (`Radius/x4`), not the shared 12px. */
+.block.block {
+	border-radius: 16px;
+}
+
+.chartWrap {
+	min-width: 0;
+	min-height: 0;
+}
+
+.chartWrap :focus:not( :focus-visible ) {
+	outline: none;
+}
+
+.card {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+@media ( max-width: 1200px ) {
+	.card {
+		gap: 8px;
+	}
+}

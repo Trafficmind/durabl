@@ -1,0 +1,1 @@
+export { CdnStorageDelete } from './CdnStorageDelete';

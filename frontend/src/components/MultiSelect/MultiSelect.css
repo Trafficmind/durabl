@@ -1,0 +1,107 @@
+/*
+ * Global (non-module) overrides for react-select's own `classNamePrefix`
+ * classes, kept in sync with the platform's _react-select.scss. Not a CSS
+ * module: those class names are already globally unique and must stay
+ * un-mangled. Injected into the shadow root via `lib/mountShadowApp.js`.
+ *
+ * No fallbacks on the var()s: this is a raw <style>, but custom properties
+ * resolve at computed-value time, so the tokens on `:host` apply whichever
+ * stylesheet lands first.
+ */
+
+.react-select__control {
+	min-height: unset !important;
+	padding-left: 1rem;
+	background-color: var( --tmc-color-bg-card ) !important;
+	border: 1px solid var( --tmc-color-border-neutral-med ) !important;
+}
+
+/* Focus is the accent border alone, as on every text field of the app; the
+   platform's 3px halo around it is left out. */
+.react-select__control.react-select__control--is-focused {
+	border-color: var( --tmc-color-border-accent ) !important;
+	border-width: 1px !important;
+	outline: 0;
+}
+
+/* `.is-invalid`: the `invalid` prop puts it on the select's wrapper (Tools →
+   Database's Find and replace scope), as the platform's port has it. */
+.is-invalid .react-select__control {
+	border-color: var( --tmc-color-border-critical ) !important;
+}
+
+.is-invalid .react-select__control.react-select__control--is-focused {
+	border-color: var( --tmc-color-border-critical ) !important;
+}
+
+.react-select__control .react-select__value-container {
+	padding: 0;
+}
+
+.react-select__control .react-select__value-container.react-select__value-container--has-value {
+	padding-top: 4px;
+	padding-bottom: 4px;
+}
+
+.react-select__control .react-select__placeholder {
+	color: var( --tmc-color-text-secondary );
+	margin: 0;
+}
+
+.react-select__control .react-select__input-container {
+	margin: 0;
+}
+
+/* On the plain mounts (Settings, Tools, Plans) wp-admin's
+   `input[type="text"]:focus` (0,2,1) outranks react-select's own class and
+   rings the few pixels wide search input with its 1.5px focus shadow: two
+   bars beside the value. The control's frame is the focus here. Its
+   `input[type="text"]` gives the input a minimum height too (40px since
+   WordPress 7.0), taller than the value area of a 44px field: the empty
+   field's grid row grows from the top past the bottom, and the placeholder
+   and the caret sit 3px below the centre. */
+.react-select__control .react-select__input-container .react-select__input {
+	min-height: 0;
+	border: 0;
+	box-shadow: none;
+}
+
+.react-select__control .react-select__multi-value {
+	border-radius: var( --tmc-radius-badge, 6px );
+	background-color: var( --tmc-color-border-neutral-med ) !important;
+}
+
+/* react-select ships no cursor on the chip's remove control, so it reads as
+   plain text until clicked. */
+.react-select__control .react-select__multi-value .react-select__multi-value__remove {
+	border-radius: 0 2px 2px 0 !important;
+	cursor: pointer;
+}
+
+.react-select__control .react-select__multi-value .react-select__multi-value__remove:hover {
+	background-color: unset !important;
+	color: var( --tmc-color-text-primary ) !important;
+}
+
+.react-select__control .react-select__multi-value__label {
+	color: var( --tmc-color-text-primary ) !important;
+	font-size: 12px;
+}
+
+.react-select__control .react-select__single-value {
+	color: var( --tmc-color-text-primary ) !important;
+}
+
+.react-select__indicator-separator {
+	display: none;
+}
+
+/* Same omission as the chip's remove control: the clear-all and dropdown
+   indicators are buttons that react-select leaves with the default cursor. */
+.react-select__indicator {
+	cursor: pointer;
+}
+
+.react-select__indicator.react-select__dropdown-indicator svg {
+	color: var( --tmc-color-text-secondary ) !important;
+}

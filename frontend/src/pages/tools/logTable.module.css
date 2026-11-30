@@ -1,0 +1,122 @@
+/* The table Live Traffic and Audit Log's Recent events share (Figma
+   "Tools-Live Traffic", "Tools-Audit Log"): the card, its header's actions,
+   the rows' and cells' chrome, the expand column and the open row. Each tab's
+   own module composes these classes and adds its columns. */
+
+.card {
+	width: auto;
+}
+
+/* ── Section header actions ── */
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 12px;
+}
+
+.search {
+	width: 200px;
+}
+
+@media ( max-width: 600px ) {
+	.actions {
+		justify-content: flex-start;
+	}
+
+	.search {
+		width: 100%;
+	}
+}
+
+/* ── Table ──
+   The shell (card, scroll box, head row, rows, pager) is the shared DataTable.
+   The design pads every cell 12px 16px with no gap between cells, so the
+   rows drop DataTable's 12px column gap and each cell pads itself; the rows
+   run out over the card's 16px padding, which pads the outer cells' outer
+   side, so their hover and tint reach the card's edges. The rows are
+   addressed by the table's ARIA roles, the one structure DataTable documents —
+   but the head by `headRowClassName`, since the roles are left out while it is
+   empty. */
+.content [role='row'] {
+	gap: 0;
+	margin-inline: calc( -1 * var( --card-pad, 16px ) );
+	padding-inline: var( --card-pad, 16px );
+}
+
+/* The head row, loading and empty alike (`headRowClassName`, which an empty
+   table's dropped roles cannot reach): the rows' full width, no gap, 12px
+   above and under the labels to its rule (DataTable's is 8px under). */
+.content .headRow {
+	gap: 0;
+	margin-inline: calc( -1 * var( --card-pad, 16px ) );
+	padding: 12px var( --card-pad, 16px );
+}
+
+/* No rule between the rows: the head's rule and the pager's frame the table. */
+.content [role='rowgroup'] [role='row'] {
+	border-bottom: none;
+}
+
+/* The open row takes the low surface, across the whole row. DataTable draws
+   the tint of an `isRowActive` row in the accent, carried over the card's side
+   padding by two shadows; this rule repaints it and drops the shadows. */
+.content [role='row']:has( .rowExpanded ) {
+	background: var( --tmc-color-bg-secondary );
+	box-shadow: none;
+}
+
+.headCell {
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 16px;
+	color: var( --tmc-color-text-primary );
+}
+
+.cellText {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	margin-block: -2px;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+.cellSecondary {
+	composes: cellText;
+	color: var( --tmc-color-text-secondary );
+}
+
+/* Figma's 68px expand cell, 16px either side of 36px: the card's padding is
+   its outer 16px, so the column is the rest, padded 16px on its inner side
+   only. */
+.colExpand {
+	box-sizing: border-box;
+	flex: 0 0 52px;
+	min-width: 0;
+	padding: 0 16px 0 0;
+}
+
+/* The wrapper of the expand control (`components/RowExpander`) carries the
+   row's state for the tint rules. */
+.expandCell {
+	display: flex;
+	align-items: center;
+}
+
+/* ── Expanded row ── no rule under the open row, as under the rows, and no
+   padding under its panel: the next row starts right below it. */
+.expandedWrap {
+	box-sizing: border-box;
+	width: 100%;
+	padding: 16px 0 0;
+}
+
+/* The last row's panel keeps 16px under it, so it does not run into the end
+   of the table. Each row and its panel share one wrapper in the row group. */
+.content [role='rowgroup'] > :last-child .expandedWrap {
+	padding-bottom: 16px;
+}

@@ -1,0 +1,71 @@
+/* Login Security's users tables (Figma 11314:252795: 2FA and Passkeys tabs):
+   16px corners, the box 16px under the title. */
+.card {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 16px;
+	box-sizing: border-box;
+	border-radius: var( --tmc-radius-x4 );
+	background: var( --tmc-color-bg-card );
+	box-shadow: var( --tmc-shadow-elevated );
+	color: var( --tmc-color-text-primary );
+}
+
+.title {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 600;
+	line-height: normal;
+}
+
+/* The 40px avatar 12px before the name over the email: B 14/reg 14/base lines
+   2px apart, the name in Text/Primary, the email in Text/Secondary. */
+.user {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+}
+
+.avatar {
+	flex: 0 0 auto;
+	border-radius: 50%;
+}
+
+.identity {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+	line-height: 16px;
+}
+
+.email,
+.name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.email {
+	color: var( --tmc-color-text-secondary );
+}
+
+.actions {
+	justify-content: flex-end;
+}
+
+/* The row's ⋮ menu (Figma 11525:326597, "Selects"): as wide as its items, 12px
+   corners and the design's "Select" shadow. Doubled: RowActionsMenu's own menu
+   rule is an equal-specificity class in another module. */
+.rowMenu.rowMenu {
+	min-width: 0;
+	border-radius: var( --tmc-radius-x3 );
+	box-shadow: var( --tmc-shadow-menu );
+}
+
+/* The column heads on Figma's 16px lines (B 14/med 14/base). */
+.headCell {
+	line-height: 16px;
+}

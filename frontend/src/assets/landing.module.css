@@ -1,0 +1,38 @@
+/* A section a link can land on (`hooks/useScrollToHash`), pulled in with
+ * `composes`. `.target` keeps the scrolled-to title clear of the fixed WP admin
+ * bar; `.landed` shows it is the place the link meant — an accent ring with a
+ * faint wash that eases in once the scroll has landed and fades out on its own.
+ */
+
+.target {
+	scroll-margin-top: 48px;
+}
+
+.landed {
+	animation: tm-landed 2.4s ease-out 0.5s both;
+}
+
+@keyframes tm-landed {
+	0% {
+		box-shadow: 0 0 0 0 transparent;
+		background-color: var(--tmc-color-bg-card);
+	}
+	15%,
+	60% {
+		box-shadow:
+			0 0 0 2px var(--tmc-color-border-accent),
+			0 0 0 6px var(--tmc-color-bg-accent-subdued);
+		background-color: var(--tmc-color-bg-accent-subdued);
+	}
+	100% {
+		box-shadow: 0 0 0 0 transparent;
+		background-color: var(--tmc-color-bg-card);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.landed {
+		animation: none;
+		box-shadow: 0 0 0 2px var(--tmc-color-border-accent);
+	}
+}

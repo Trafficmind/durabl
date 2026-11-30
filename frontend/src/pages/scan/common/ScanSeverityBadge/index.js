@@ -1,0 +1,1 @@
+export { ScanSeverityBadge } from './ScanSeverityBadge';

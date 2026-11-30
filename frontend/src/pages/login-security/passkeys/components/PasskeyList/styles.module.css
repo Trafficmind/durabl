@@ -1,0 +1,114 @@
+/* Figma 11525:326551: a 48px title block — the 18px title in a 22px box (Inter's
+   21.8px "auto" line, rounded up as Figma draws it) and the subtitle on a bare
+   20px line (B 16/reg/paragraph). "Add passkey" (44px) sits at its top. */
+.title {
+	line-height: 22px;
+}
+
+.subtitle {
+	line-height: 20px;
+}
+
+/* In place of "Add passkey" where this page's host cannot run a ceremony. */
+.addNotice {
+	max-width: 360px;
+	margin: 0;
+	color: var( --tmc-color-text-secondary );
+	font-size: var( --tmc-font-small );
+}
+
+.list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* 16px above and below each row, a 1px line between rows inset to the card's
+   padding. The first row starts on the card's own 16px gap under the header's
+   line and the last ends on its bottom padding instead. */
+.item {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+	padding: 16px 0;
+	/* Figma Border/Neutral/low (3%). */
+	border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+.item:first-child {
+	padding-top: 0;
+}
+
+.item:last-child {
+	padding-bottom: 0;
+	border-bottom: none;
+}
+
+/* The name over the usage line, 4px apart (Figma x1): a 44px row. */
+.details {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+/* Figma B 16/med/paragraph, Text/Primary. */
+.label {
+	color: var( --tmc-color-text-primary );
+	font-size: var( --tmc-font-body );
+	font-weight: 500;
+	line-height: 20px;
+	overflow-wrap: anywhere;
+}
+
+/* Figma B 16/reg/paragraph, Text/Secondary. */
+.meta {
+	color: var( --tmc-color-text-secondary );
+	font-size: var( --tmc-font-body );
+	font-weight: 400;
+	line-height: 20px;
+}
+
+/* No passkeys yet (Figma): a tile, a title, what a passkey is and how to add one. */
+.empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	box-sizing: border-box;
+	min-height: 196px;
+	padding: 28px 16px 12px;
+	text-align: center;
+}
+
+.emptyTile {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	border-radius: var( --tmc-radius-card );
+	color: var( --tmc-color-icon-accent );
+	background: var( --tmc-color-bg-accent-subdued );
+}
+
+.emptyTitle {
+	font-size: 16px;
+	font-weight: 600;
+	color: var( --tmc-color-text-primary );
+}
+
+.emptyText {
+	max-width: 520px;
+	font-size: 15px;
+	line-height: 20px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.emptyHint {
+	font-size: 13px;
+	line-height: 18px;
+	color: var( --tmc-color-text-secondary );
+}

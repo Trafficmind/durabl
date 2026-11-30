@@ -1,0 +1,84 @@
+/* Four tiles in a row, two by two below 1200px, one column on a phone (where
+   PageContainer stacks the row). The 340px tile basis is what keeps a third
+   tile off the first row just under 1200px. `!important` because
+   PageContainer sets `flex-wrap` inline. */
+@media ( max-width: 1200px ) {
+	.cardRow {
+		flex-wrap: wrap !important;
+	}
+}
+
+/* The body of each KpiCard (Figma 10914:83459): the label row with the trend
+   at its end, the value, then the chart across the card. The card itself
+   (12px padding, raised shadow) is KpiCard's; it drops the right padding for
+   its own bleeding sparkline, which this chart does not do, so the body puts
+   it back. 118px is Figma's 142px card less the padding. */
+.body {
+	display: flex;
+	flex-direction: column;
+	gap: var( --tmc-space-8 );
+	height: 118px;
+	padding-right: var( --card-pad, 12px );
+}
+
+/* The trend keeps its width (it cannot shrink below its content); a long
+   label is cut with an ellipsis instead. */
+.head {
+	display: flex;
+	align-items: center;
+	gap: var( --tmc-space-8 );
+}
+
+.labelRow {
+	display: flex;
+	flex: 1 1 auto;
+	align-items: center;
+	gap: var( --tmc-space-8 );
+	min-width: 0;
+}
+
+.iconBox {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	padding: 4px;
+	border-radius: var( --tmc-radius-control );
+	/* Figma binds the Surface collection's tint here, not the older group's. */
+	background: var( --tmc-color-surface-accent-subdued-active );
+	color: var( --tmc-color-icon-accent );
+}
+
+.label {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	font-size: var( --tmc-font-body );
+	font-weight: 400;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Figma's value box is the font's normal line (29px at 24px), not a 24px
+   one: the chart's height below it depends on that. */
+.value {
+	font-size: var( --tmc-font-kpi );
+	font-weight: 600;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+	white-space: nowrap;
+}
+
+/* The rest of the body, across the card. */
+.chart {
+	flex: 1 1 auto;
+	min-width: 0;
+	min-height: 0;
+}
+
+/* No recharts focus ring when the chart is clicked. */
+.chart :focus:not( :focus-visible ) {
+	outline: none;
+}

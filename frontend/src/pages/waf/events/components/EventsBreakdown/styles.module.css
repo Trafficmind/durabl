@@ -1,0 +1,36 @@
+/* Events "Activity Breakdown" — the PageCard draws the card and its header;
+   this is the responsive grid of BreakdownCards inside it (Threat Detection
+   Summary first, then one per traffic dimension): three cards per row on
+   desktop, cards in a row stretched to equal height. */
+.grid {
+	display: grid;
+	grid-template-columns: repeat( 3, minmax( 0, 1fr ) );
+	gap: var( --tmc-space-card );
+	align-items: stretch;
+}
+
+/* Figma: 321px cards, rows spread over the height (the Threat Detection
+   Summary keeps its rows at the top). */
+.card {
+	min-height: 321px;
+}
+
+.itemsSelect.itemsSelect.itemsSelect {
+	min-width: 0;
+}
+
+.itemsSelect > button {
+	gap: 8px;
+}
+
+@media ( max-width: 991px ) {
+	.grid {
+		grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	}
+}
+
+@media ( max-width: 640px ) {
+	.grid {
+		grid-template-columns: minmax( 0, 1fr );
+	}
+}

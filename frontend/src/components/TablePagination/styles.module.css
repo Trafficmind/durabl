@@ -1,0 +1,71 @@
+/* The `leading` control (or the built-in page-size picker) on the left, range
+   + buttons pinned right (`margin-left: auto` keeps them there when there is
+   neither). */
+.pagination {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	width: 100%;
+}
+
+.perPage {
+	flex-shrink: 0;
+	min-width: 103px;
+}
+
+.perPage > button {
+	gap: 8px;
+}
+
+.pager {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	margin-left: auto;
+}
+
+.rangeText {
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+	white-space: nowrap;
+}
+
+.pagerButtons {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+/* 36px round, outlined (Figma: two buttons + 8px gap = 80 × 36): the button
+   set's neutral outline in its circle role with a 16px chevron (8660:71130) —
+   a Border/Neutral/med stroke on no ground; on hover the stroke gives way to
+   Surface/Neutral/med. */
+.pagerBtn {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: 50%;
+	background: none;
+	color: var( --tmc-color-icon-primary );
+	cursor: pointer;
+	transition: background-color 0.15s ease;
+}
+
+.pagerBtn:hover:not( :disabled ) {
+	border-color: transparent;
+	background: var( --tmc-color-surface-neutral-med );
+}
+
+/* Disabled as the set draws it: the stroke stays, the chevron turns
+   Icon/Disabled. */
+.pagerBtn:disabled {
+	color: var( --tmc-color-icon-disabled-surface );
+	cursor: default;
+}

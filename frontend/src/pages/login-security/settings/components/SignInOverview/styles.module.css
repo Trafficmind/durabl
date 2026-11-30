@@ -1,0 +1,155 @@
+/* Figma (11314:247264): 16px padding all round, the title, 16px, then the
+   table in a box of its own — 1px border, 16px corners, rows inset 16px. */
+.card {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	padding: 16px;
+	box-sizing: border-box;
+	border-radius: var( --tmc-radius-x4 );
+	background: var( --tmc-color-bg-card );
+	box-shadow: var( --tmc-shadow-elevated );
+	color: var( --tmc-color-text-primary );
+}
+
+.title {
+	margin: 0 0 16px;
+	font-size: 18px;
+	font-weight: 600;
+	line-height: 22px; /* Figma's 22px title box */
+	color: var( --tmc-color-text-primary );
+}
+
+/* One grid for the whole table: the header row and each role row take its
+   column tracks through `subgrid`, so a column sized to its content (a count,
+   the widest policy label) is as wide on every row and every value sits under
+   its header — the shared DataTable's `ruled` layout. The role takes what is
+   left. 32px between columns is Figma's 16px padding on each side of a cell. */
+.table {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax( 0, 1fr ) repeat( 4, max-content );
+	column-gap: 32px;
+	padding: 0 16px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: var( --tmc-radius-x4 );
+}
+
+.header,
+.row {
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
+	align-items: center;
+	margin-inline: -16px;
+	padding: 16px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+	font-size: 15px;
+	line-height: 16px;
+	color: var( --tmc-color-text-primary );
+}
+
+.header {
+	font-weight: 500;
+}
+
+.row {
+	font-weight: 400;
+}
+
+/* The header row keeps its rule over an empty table. */
+.row:last-child {
+	border-bottom: none;
+}
+
+/* Figma's role cell is as narrow as ours at the reference width (1358px
+   screen: the role keeps ~80px beside four content-sized columns and their
+   32px gutters) and its name simply runs into the gutter before the 2FA count.
+   The cell borrows half that gutter instead, so "Administrator" fits whole and
+   a longer custom role still ends in an ellipsis 16px clear of the count. */
+.role {
+	margin-right: -16px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.number {
+	text-align: right;
+}
+
+/* The design's policy select: 36px tall, 10px padding (the Select's `compact`,
+   which also draws Figma's 16px chevron), a 14px/16px value 8px from the
+   chevron. Every select in a column is as wide as the column. The trigger is
+   the Select's direct child, so this needs no change to the component; the
+   font size is set so the Select's own phone step does not shrink it below the
+   rest of the card. */
+.policy > button {
+	gap: 8px;
+	font-size: 15px;
+	line-height: 16px;
+}
+
+.empty {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 120px;
+	padding: 0 16px;
+	font-size: 15px;
+	color: var( --tmc-color-text-secondary );
+}
+
+/* Doubled to outrank the Note's own classes (its documented contract). */
+.note.note {
+	margin: 16px 0 0;
+}
+
+/* Shown only in the stacked phone layout. */
+.cellLabel {
+	display: none;
+}
+
+/* Five columns do not fit a phone, and a scrolling table would clip an open
+   select. Each role stacks instead: its name, then one line per method with the
+   count and the select; the header row steps aside (the selects keep naming
+   themselves through it). */
+@media ( max-width: 700px ) {
+	.table {
+		grid-template-columns: minmax( 0, 1fr ) max-content;
+		column-gap: 20px;
+	}
+
+	/* Visually hidden, not removed: screen readers still pair each count
+	   with its column. */
+	.header {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		overflow: hidden;
+		clip-path: inset( 50% );
+		white-space: nowrap;
+	}
+
+	.row {
+		row-gap: 8px;
+		padding: 12px 16px;
+	}
+
+	.role {
+		grid-column: 1 / -1;
+		margin-right: 0;
+		font-weight: 500;
+	}
+
+	.number {
+		text-align: left;
+	}
+
+	.cellLabel {
+		display: inline;
+		margin-right: 8px;
+		color: var( --tmc-color-text-secondary );
+	}
+}

@@ -1,0 +1,210 @@
+.card {
+    /* The Vulnerability Scanner's cards (Figma 9727:112688): borderless and
+       raised. Not `composes: surface`, whose border would then have to be
+       outranked by an equal-specificity class from another module. */
+    background: var( --tmc-color-bg-card );
+    border-radius: var( --tmc-radius-card );
+    box-shadow: var( --tmc-shadow-elevated );
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* `nested`: a card inside a card — outlined, not raised (Figma 2421:4907). */
+.card.nested {
+    border: 1px solid var( --tmc-color-border-neutral-med );
+    box-shadow: none;
+}
+
+/* `--card-pad` mirrors each variant's padding so the header divider can bleed
+   out to the card's edges. */
+.padding-large {
+    --card-pad: 20px;
+    padding: var( --card-pad );
+}
+
+.padding-standard {
+    --card-pad: 16px;
+    padding: var( --card-pad );
+}
+
+.padding-compact {
+    --card-pad: 12px;
+    padding: var( --card-pad );
+}
+
+/* For cards whose children own the insets — e.g. a full-bleed gradient card
+   whose header and list pad themselves differently. */
+.padding-none {
+    --card-pad: 0px;
+    padding: 0;
+}
+
+/* `surface`: a card inside another card (Caching → Rules' rule cards, the
+   scanner settings' Scan Mode and Scan Checks) — bordered and flat. Figma strokes inside, so the
+   border comes out of the padding and the content keeps its inset. After the
+   padding variants, which it outranks. */
+.surface {
+    composes: surface from '../../assets/surfaces.module.css';
+    box-shadow: none;
+    padding: calc( var( --card-pad ) - 1px );
+}
+
+.head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+/* Full-width line between the header and the content, pulled out over the
+   card's side padding. The card's own gap puts it midway between the two.
+   A caller that overrides the card's padding through `className` must set
+   `--card-pad` to match, or the line stops short of (or overshoots) the edges. */
+.divider {
+    flex-shrink: 0;
+    margin-top: var( --card-divider-offset, 0px );
+    margin-inline: calc( -1 * var( --card-pad, 0px ) );
+    border-top: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+/* `surface` draws its 1px border inside `--card-pad`, so its line stops at the
+   border instead of running over it. */
+.surface > .divider {
+    margin-inline: calc( 1px - var( --card-pad, 0px ) );
+}
+
+.headWithIcon {
+    gap: 12px;
+    justify-content: flex-start;
+}
+
+.headWithIcon .actions {
+    margin-left: auto;
+}
+
+.icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    border-radius: var(--tmc-radius-control);
+    background: var( --tmc-color-bg-accent-subdued );
+    color: var( --tmc-color-text-accent );
+    flex-shrink: 0;
+}
+
+.title {
+    font-size: 18px;
+    line-height: var( --card-title-line-height, normal );
+    font-weight: 600;
+    color: var( --tmc-color-text-primary );
+}
+
+.subtitle {
+    font-size: 16px;
+    line-height: var( --card-subtitle-line-height, normal );
+    font-weight: 400;
+    color: var( --tmc-color-text-primary );
+}
+
+/* 6px title → subtitle (Figma spacing "x1,5", 1.5 × the 4px unit). */
+.titleContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+/* `size="lg"`: Figma Inter 600 24px (a 29px line box), 8px to the subtitle. */
+.lg .title {
+    font-size: 24px;
+}
+
+.lg .titleContainer {
+    gap: 8px;
+}
+
+/* `flush` (Figma 11292:100733): the card's gap stays above the header's line
+   only, so the content starts right under it — rows that pad themselves. The
+   design rounds these cards by 16px. */
+.flush,
+.rounded {
+    border-radius: var( --tmc-radius-x4 );
+}
+
+.flush > .divider {
+    margin-bottom: -16px;
+}
+
+/* Figma draws the title and the subtitle in 22px boxes: the 18px title's own
+   line (Inter's 21.8px "auto", rounded up) and the subtitle's 20px line with
+   2px under it. Without them the header is 3px shorter than the design's 50. */
+.flush .title {
+    line-height: 22px;
+}
+
+.flush .subtitle {
+    min-height: 22px;
+    line-height: 20px;
+}
+
+@media (max-width: 768px) {
+    .card {
+        gap: 8px;
+        flex-basis: 0 !important;
+    }
+
+    .padding-large {
+        --card-pad: 16px;
+    }
+    
+    .padding-standard {
+        --card-pad: 12px;
+    }
+    
+    .padding-compact {
+        --card-pad: 8px;
+    }
+
+    .head {
+        gap: 8px;
+    }
+
+    .title {
+        font-size: 16px;
+    }
+    
+    .subtitle {
+        font-size: 14px;
+    }
+
+    .titleContainer {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .lg .title {
+        font-size: 20px;
+    }
+
+    .lg .titleContainer {
+        gap: 4px;
+    }
+
+    /* The card's gap is 8px here. */
+    .flush > .divider {
+        margin-bottom: -8px;
+    }
+}
+/* Only when a card has both kinds of header control (see `persistentActions`):
+   one row that does not shrink or wrap — exactly the callers' own wrappers it
+   replaced (Robots.txt's toggle + filters, Visit Sources' two selects). */
+.actionsRow {
+    display: flex;
+    align-items: center;
+    gap: var( --tmc-space-tile );
+    flex-shrink: 0;
+}

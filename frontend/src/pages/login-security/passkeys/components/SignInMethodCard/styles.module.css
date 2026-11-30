@@ -1,0 +1,37 @@
+/* Figma 11525:327332: a 48px title block — the 18px title in a 22px box (Inter's
+   21.8px "auto" line, rounded up as Figma draws it) and the subtitle on a bare
+   20px line — with Continue (44px) at its top. */
+.title {
+	line-height: 22px;
+}
+
+.subtitle {
+	line-height: 20px;
+}
+
+/* Two equal cards, 16px apart; stacked on mobile. */
+.options {
+	display: flex;
+	gap: 16px;
+}
+
+.options > * {
+	flex: 1 1 0;
+}
+
+/* Figma 11525:327873: the confirmation's message on 20px lines (B 16/reg/paragraph)
+   — ConfirmModal's own body leaves the line height to the font. */
+.message {
+	line-height: 20px;
+}
+
+@media ( max-width: 782px ) {
+	.options {
+		flex-direction: column;
+	}
+}
+
+/* One column wherever the account sections are mounted stacked (`lib/mountAccountApp`). */
+:global( .tmStacked ) .options {
+	flex-direction: column;
+}

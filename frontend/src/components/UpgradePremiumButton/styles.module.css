@@ -1,0 +1,28 @@
+/* Figma 108:6237 — purple-to-blue gradient pill; the label is the upsell
+   card's (4342:25149): 16px medium, 6px from the 20px glyph. */
+.button {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	height: 44px;
+	padding: 12px 24px;
+	border-radius: 8px;
+	background: linear-gradient( 236deg, var( --tmc-color-bg-pink ) 5.868%, var( --tmc-color-bg-accent ) 94.132% );
+	color: var( --tmc-color-text-on-color );
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
+	white-space: nowrap;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background 0.15s;
+}
+
+.button:hover,
+.button:focus {
+	background: linear-gradient( 262.43deg, var( --tmc-color-bg-pink-hover ) 5.87%, var( --tmc-color-bg-accent-hover ) 94.13% );
+	color: var( --tmc-color-text-on-color );
+	text-decoration: none;
+}

@@ -1,0 +1,65 @@
+/* Sizes to its own content, capped by max-width; truncates past the cap. Being
+   content-sized (not a stretched flex track) means whatever follows it sits
+   right after the ellipsis with no slack. */
+.label {
+    display: inline-block;
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+/* `bare`: the ellipsis alone. Display, width and alignment come from the
+   caller's class, which is the box that clips — so nothing here can fight it
+   across CSS modules. */
+.bare {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Full value on hover — matches the shared ChartTooltip (white card, soft
+   shadow, no coloured dot). position: fixed (anchored via inline top/left) so
+   it escapes the legend row's overflow clipping. Short labels stay one line;
+   long URLs wrap within the max-width. Drawn at the app root, so it sits over
+   the overlays a label can be in: a Dialog or a Drawer (9999) and a Dropdown
+   menu (99999). */
+.tooltip {
+    position: fixed;
+    z-index: 100000;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: 230px;
+    padding: 8px;
+    background: var( --tmc-color-bg-card );
+    border-radius: 8px;
+    box-shadow: var( --tmc-shadow-popover );
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 15px;
+    color: var( --tmc-color-text-primary );
+    text-align: start;
+    text-transform: none;
+    letter-spacing: normal;
+    white-space: normal;
+    overflow-wrap: break-word;
+    pointer-events: none;
+}
+
+/* A note heads the card in a heavier weight, above the full value when the
+   label cuts it. */
+.note {
+    display: block;
+    font-weight: 500;
+}
+
+.noteAbove {
+    margin-bottom: 4px;
+}
+
+.tooltipInteractive {
+    pointer-events: auto;
+    user-select: text;
+    cursor: text;
+}

@@ -1,0 +1,29 @@
+/* Browser cards (Figma 8807:102513): the browser and its share; the
+   card/header/table shell is owned by DataTable. `className` reaches the
+   card's content wrapper, so this floor and stretch are the content's: the
+   card keeps the height of Threat Sources by Country beside it. */
+.content {
+    height: 100%;
+    min-height: 240px;
+}
+
+.colBrowser {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.colBrowser img {
+    flex-shrink: 0;
+}
+
+.colShare {
+    text-align: right;
+}
+
+.name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

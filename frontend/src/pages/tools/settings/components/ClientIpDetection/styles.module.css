@@ -1,0 +1,145 @@
+/* Tools design, Tools-Settings board: Client IP detection — two rows of two
+   fields, ruled off from each other. */
+.content {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.grid {
+	display: grid;
+	grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	gap: 16px;
+}
+
+/* The rule between the two rows: a grid row of its own across both columns,
+   run out over the card's side padding (`--card-pad`) to its edges, as the
+   line under the card's header. The grid's 16px gap spaces it from both rows. */
+.rowRule {
+	grid-column: 1 / -1;
+	margin-inline: calc( -1 * var( --card-pad, 0px ) );
+	border-top: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+/* Heading over control, on the grid's own rows (a subgrid, taking its 16px
+   gap): the two headings of a row share one height, so the controls under
+   them line up when one heading wraps. */
+.field {
+	display: grid;
+	grid-row: span 2;
+	grid-template-rows: subgrid;
+	align-items: start;
+	min-width: 0;
+}
+
+.fieldHead {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.fieldTitle {
+	font-weight: 500;
+	color: var( --tmc-color-text-primary );
+}
+
+.fieldSubtitle {
+	color: var( --tmc-color-text-secondary );
+}
+
+.landingTarget {
+	composes: target from '../../../../../assets/landing.module.css';
+	border-radius: var( --tmc-radius-card );
+}
+
+.landed {
+	composes: landed from '../../../../../assets/landing.module.css';
+}
+
+.detectedBody {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	min-width: 0;
+	container-type: inline-size;
+}
+
+/* Figma 10421:59591: the address (and its badge) on the left, the last check
+   and Test again on the right, in one row; the address wraps first. */
+.detected {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 16px;
+	border: 1px solid var( --tmc-color-border-neutral-low );
+	border-radius: var( --tmc-radius-card );
+	background: var( --tmc-color-bg-secondary );
+}
+
+.detectedText {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 12px;
+	min-width: 0;
+}
+
+.detectedValue {
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
+	overflow-wrap: anywhere;
+	color: var( --tmc-color-text-primary );
+}
+
+.detectedActions {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	gap: 12px;
+}
+
+.checked {
+	font-size: 15px;
+	line-height: 20px;
+	color: var( --tmc-color-text-secondary );
+	white-space: nowrap;
+}
+
+/* Figma 10421:59591 draws Test again on a white ground (Surface/Neutral/color)
+   over the grey box; the outline look has none. Doubled to outrank that look's
+   `background: none`, an equal-specificity class from another module; its
+   hover and disabled rules are more specific and still apply. */
+.testAgain.testAgain {
+	background: var( --tmc-color-bg-card );
+}
+
+/* Too narrow for the address beside the actions: the actions go under it. */
+@container ( max-width: 539px ) {
+	.detected,
+	.detectedActions {
+		flex-wrap: wrap;
+	}
+}
+
+.disclosure {
+	font-size: 15px;
+	line-height: 20px;
+	color: var( --tmc-color-text-secondary );
+}
+
+@media ( max-width: 900px ) {
+	.grid {
+		grid-template-columns: minmax( 0, 1fr );
+	}
+
+	/* One column: only the rule after the first pair is left. */
+	.grid > :nth-child( 1 ) {
+		padding-bottom: 0;
+		border-bottom: 0;
+	}
+}

@@ -1,0 +1,82 @@
+.content {
+    flex: 1;
+    min-width: 0;
+}
+
+.content [role='rowgroup'] > [role='row']:last-child {
+    padding-bottom: 0;
+}
+
+.nowrap {
+    white-space: nowrap;
+}
+
+/* The IP track grows to its widest address, and the rule column takes what is
+   left: an IPv6 address (up to 39 characters) took it all, down to one letter.
+   The cap holds the column at about an IPv4 address's width, which never
+   reaches it, and a longer address ends in an ellipsis; its hover card
+   (`TruncatedLabel`) has it whole. */
+.ip {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 200px;
+    white-space: nowrap;
+}
+
+.ipText {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.col {
+    padding: 0 10px;
+}
+
+.colFirst {
+    padding-right: 10px;
+}
+
+.colLast {
+    padding-left: 10px;
+}
+
+.ruleCell {
+    min-width: 0;
+    padding: 0 10px;
+}
+
+.content [role='rowgroup'] > [role='row'] {
+    min-height: 0;
+    padding: 12px 0;
+    line-height: 16px;
+}
+
+/* The column-head row, loading and empty alike: through `headRowClassName`,
+   since an empty table drops its ARIA roles and a role selector then left the
+   empty head on DataTable's own 8px and 20px lines. Doubled to outrank
+   `.plain .headRow`, another module's class pair. */
+.content .headRow.headRow {
+    padding-bottom: 12px;
+    line-height: 16px;
+}
+
+/* A block, so the cell's width clips it: on an inline box `overflow` and the
+   ellipsis do nothing, and a long rule name ran over the IP address. */
+.ruleText {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.card.card {
+    min-height: 438px;
+}
+
+@media ( max-width: 768px ) {
+    .card.card {
+        min-height: 405px;
+    }
+}

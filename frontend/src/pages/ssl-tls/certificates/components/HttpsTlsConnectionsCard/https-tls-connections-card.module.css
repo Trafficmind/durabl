@@ -1,0 +1,34 @@
+/* The card shell, title and description all come from PageToggle/PageCard.
+   The Select needs a width cap of its own; each switch card sits in a `.tile`
+   that takes the card's place in the row and makes the whole card clickable. */
+.firstToggle {
+	min-width: 380px;
+}
+
+.tile {
+	display: flex;
+	flex: 1 1 280px;
+	min-width: 0;
+}
+
+.tile[data-switch-row] {
+	cursor: pointer;
+}
+
+.tileCard {
+	transition: background-color 0.3s ease;
+}
+
+.tile[data-switch-row]:hover .tileCard {
+	background: var( --tmc-color-bg-hover );
+}
+
+.select {
+	max-width: 160px;
+}
+
+@media ( max-width: 768px ) {
+	.firstToggle {
+		min-width: 100%;
+	}
+}

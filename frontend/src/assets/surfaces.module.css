@@ -1,0 +1,17 @@
+/* Shared surface treatments, pulled in with `composes`.
+ *
+ * Use `components/PageCard` when the thing is a card. These are for elements
+ * that only look like one — a tile inside a card, a panel, a drawer row —
+ * where wrapping in PageCard would nest a card in a card.
+ *
+ * No 8px variant on purpose: the blocks that pair this ground with
+ * `--tmc-radius-control` are form fields, which want an input primitive with
+ * focus/invalid/disabled states, not a surface.
+ */
+
+/* Chrome only — padding, gap and layout stay with the consumer. */
+.surface {
+	background: var( --tmc-color-bg-card );
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: var( --tmc-radius-card );
+}

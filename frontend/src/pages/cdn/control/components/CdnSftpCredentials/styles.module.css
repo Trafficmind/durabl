@@ -1,0 +1,150 @@
+.card {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.subtitle {
+	line-height: 20px;
+}
+
+/* Figma "Fields" (10786:201186): 16px between the fields, each label 8px
+   over its box. */
+.fields {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	width: 100%;
+}
+
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	width: 100%;
+}
+
+.fieldCopyable,
+.command {
+	cursor: pointer;
+}
+
+.fieldLabel {
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 16px;
+	color: var(--tmc-color-text-primary);
+}
+
+/* A read-only input: 36px high, the value and the field's control 10px from
+   its edges (the 1px border included). */
+.fieldBox {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	height: 36px;
+	padding: 0 9px;
+	border: 1px solid var(--tmc-color-border-neutral-med);
+	border-radius: var(--tmc-radius-control);
+	background: var(--tmc-color-bg-card);
+}
+
+/* B 15/reg 15/base. The password's dots take the same size: Figma sets them
+   at 14px, which the admin UI raised to 15px everywhere (TM-3265). */
+.value {
+	min-width: 0;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 16px;
+	color: var(--tmc-color-text-primary);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* The box's 16px glyph in Icon/Disabled, with no ground of its own (the
+   field is the target); it darkens while the pointer is on the field or on
+   the eye. Scoped to the box to outrank the shared buttons' own hover. */
+.fieldBox .iconAction.iconAction {
+	flex-shrink: 0;
+	padding: 0;
+	border-radius: 2px;
+	background: none;
+	color: var(--tmc-color-icon-disabled-surface);
+}
+
+.fieldBox .iconAction.iconAction:hover,
+.fieldCopyable:hover .fieldBox .iconAction.iconAction {
+	background: none;
+	color: var(--tmc-color-icon-primary);
+}
+
+.command {
+	overflow: hidden;
+	border: 1px solid var(--tmc-color-border-neutral-med);
+	border-radius: 16px;
+}
+
+.commandHead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 8px 12px;
+	border-bottom: 1px solid var(--tmc-color-border-neutral-low);
+	background: var(--tmc-color-bg-secondary);
+}
+
+.commandTitle {
+	font-size: 15px;
+	line-height: 20px;
+	color: var(--tmc-color-text-disabled);
+}
+
+/* Figma "icon-hover": a 16px glyph in Icon/Disabled, 2px inside a 20px box
+   that takes Surface/Neutral/low under the pointer (on the box or anywhere on
+   the example). */
+.commandCopy.commandCopy {
+	width: 20px;
+	height: 20px;
+	padding: 2px;
+	border-radius: 4px;
+	color: var(--tmc-color-icon-disabled-surface);
+}
+
+.commandCopy.commandCopy:hover,
+.command:hover .commandCopy.commandCopy {
+	background: var(--tmc-color-surface-neutral-low);
+	color: var(--tmc-color-icon-disabled-surface);
+}
+
+.commandLine {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 16px;
+	line-height: 20px;
+}
+
+.commandPrompt {
+	flex-shrink: 0;
+	font-size: 16px;
+	color: var(--tmc-color-text-disabled);
+}
+
+.commandText {
+	flex: 1;
+	min-width: 0;
+	font-size: 15px;
+	color: var(--tmc-color-text-primary);
+	overflow-wrap: anywhere;
+}
+
+@media (max-width: 1200px) {
+	.card {
+		gap: 8px;
+	}
+}

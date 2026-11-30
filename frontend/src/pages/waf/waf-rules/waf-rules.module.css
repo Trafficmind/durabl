@@ -1,0 +1,30 @@
+.rulesSection {
+	display: flex;
+	flex-direction: column;
+	scroll-margin-top: 48px;
+}
+
+/* Opts out of the row's default stretch — this column always keeps its own
+   natural (full group-list) height; the rules-table card is the one that
+   stretches to match it, never the other way around. As wide as one of the
+   four setting cards above it, so the two rows line up (Figma 11025:266279:
+   274px each at 20px gaps). */
+.groupsCol {
+	flex: 0 0 calc( ( 100% - 3 * 20px ) / 4 );
+	align-self: flex-start;
+}
+
+@media ( max-width: 991.98px ) {
+	.groupsCol {
+		flex-basis: 100%;
+	}
+}
+
+/* Phones stack the row into a column, where `flex-start` would shrink the
+   list to its widest label; there it spans the full width. */
+@media ( max-width: 768px ) {
+	.groupsCol {
+		flex-basis: auto;
+		align-self: stretch;
+	}
+}

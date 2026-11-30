@@ -1,0 +1,92 @@
+/* ── Description inside the info card ── */
+.tm-log-desc {
+	font-size: 14px;
+	color: #000;
+	line-height: 1.6;
+	margin: 14px 0 0;
+	padding-top: 14px;
+	border-top: 1px solid #eef0f3;
+}
+
+/* ── Log wrap ── */
+.tm-log-wrap {
+	background: #fff;
+	border: 1px solid #e5e7eb;
+	border-radius: 8px;
+	overflow: auto;
+}
+
+.tm-empty {
+	padding: 24px 20px;
+	font-size: 14px;
+	color: #6b7280;
+	margin: 0;
+}
+
+/* ── Table ── */
+.tm-log-table {
+	width: 100%;
+	min-width: 480px;
+	border-collapse: collapse;
+	font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+	font-size: 13px;
+	line-height: 1.6;
+}
+
+.tm-log-table thead th {
+	background: #f8f9fb;
+	border-bottom: 2px solid #e5e7eb;
+	padding: 10px 12px;
+	font-size: 12px;
+	font-weight: 600;
+	color: #374151;
+	text-align: left;
+	white-space: nowrap;
+}
+
+.tm-log-table tbody td {
+	border-bottom: 1px solid #eef0f3;
+	padding: 7px 12px;
+	vertical-align: top;
+	color: #374151;
+}
+
+.tm-log-table tbody tr:last-child td {
+	border-bottom: 0;
+}
+
+.tm-log-time {
+	color: #6b7280;
+	white-space: nowrap;
+}
+
+.tm-log-message {
+	min-width: 280px;
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.tm-log-level-error td {
+	background: #fff7f7;
+}
+
+.tm-log-level-summary td {
+	background: #f3f8ff;
+	font-weight: 500;
+}
+
+/* ── Mobile ── */
+@media (max-width: 600px) {
+	.tm-empty {
+		padding: 16px 10px;
+	}
+
+	.tm-log-table {
+		font-size: 12px;
+	}
+
+	.tm-log-table thead th,
+	.tm-log-table tbody td {
+		padding: 7px 10px;
+	}
+}

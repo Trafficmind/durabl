@@ -1,0 +1,9 @@
+/*
+ * The height of Top countries holding five countries and "Other" with no CDN
+ * offer (Figma 11418:308407), so a full list ends at the card's bottom.
+ */
+.card.card {
+	flex: 1 1 464px;
+	min-width: 0;
+	min-height: 454px;
+}

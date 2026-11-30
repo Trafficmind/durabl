@@ -1,0 +1,18 @@
+/* Traffic Distribution (Figma 862×309). Card chrome, padding and the
+   title/subtitle row now come from PageCard; this card takes what the 274px
+   Visitors Online card leaves of the row (PageCard's own `flex: 1 1 0`). */
+.card {
+    /* min-height (not fixed) so the card grows when the legend wraps onto extra
+       rows on narrow screens, instead of clipping the labels. */
+    min-height: 309px;
+}
+
+
+/* Stacked below 768px: PageCard's `flex-basis: 0 !important` lets the column
+   size the card to its 309px min-height, so the wrapped legend pushed the
+   chart past the bottom edge. The card sizes to its content instead. */
+@media (max-width: 768px) {
+	.card {
+		flex-basis: auto !important;
+	}
+}

@@ -1,0 +1,19 @@
+/* The shadow host of the account's own sections on a front-end page — this entry only,
+ * so no admin page changes.
+ *
+ * `global.css` gives every shadow root the admin's Inter and tabular figures. On a theme's
+ * page that reads as foreign: the type, its figures and the base text colour are the theme's, inherited across the shadow
+ * boundary from the element the sections are printed in. Imported after `global.css`, so
+ * this wins at the same specificity. Components keep their own colours and fonts.
+ *
+ * The host matches `:focus` whenever focus is inside its shadow tree, so a theme's
+ * focus ring (Twenty Twenty-Five's `:where(.wp-site-blocks :focus)`) would frame the
+ * whole section; the focused control draws its own. A page's rule outranks a `:host`
+ * one unless the `:host` one is `!important`.
+ */
+:host {
+	font-family: inherit;
+	font-variant-numeric: inherit;
+	color: inherit;
+	outline: none !important;
+}

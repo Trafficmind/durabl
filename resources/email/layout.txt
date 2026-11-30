@@ -1,0 +1,14 @@
+{{#if test}}{{test_banner}}
+
+{{/if}}{{heading}}
+
+{{#if subsite_text}}{{subsite_text}}
+
+{{/if}}{{#if intro}}{{intro}}{{intro_strong}}{{intro_after}}
+
+{{/if}}{{content:html}}
+
+{{#if footer_text}}{{footer_text}}
+{{/if}}{{#if manage_url}}{{manage_label}}: {{manage_url:url}}
+{{/if}}{{#if unsubscribe_url}}{{unsubscribe_label}}: {{unsubscribe_url:url}}
+{{/if}}© {{year}} Durabl · {{brand_url:url}}

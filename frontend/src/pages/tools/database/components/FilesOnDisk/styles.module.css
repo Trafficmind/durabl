@@ -1,0 +1,25 @@
+/* "Last calculated …": 15px/400/20 in the disabled grey (Figma 10462:80283). */
+.stamp {
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 20px;
+    color: var( --tmc-color-text-disabled );
+    white-space: nowrap;
+}
+
+/* On a narrow card the time moves under the total, so the title keeps its
+   width beside Recalculate. */
+.stampBody {
+    display: none;
+}
+
+@media ( max-width: 768px ) {
+    .stampHead {
+        display: none;
+    }
+
+    .stampBody {
+        display: block;
+        margin-top: -8px;
+    }
+}

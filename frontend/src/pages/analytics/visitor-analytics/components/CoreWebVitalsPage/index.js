@@ -1,0 +1,1 @@
+export { CoreWebVitalsPage } from './CoreWebVitalsPage';

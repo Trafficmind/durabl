@@ -1,0 +1,51 @@
+
+
+/* PageCard wraps children in a content div; the header + list column (and the
+   gap between them) used to sit directly on the card. */
+.body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 1;
+    min-height: 0;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+}
+
+.title {
+    margin: 0;
+    padding: 0;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 19px;
+    color: var( --tmc-color-text-primary );
+}
+
+/* Mobile: match PageCard's own gap step (16px → 8px at its 768px breakpoint);
+   padding comes from PageCard. */
+@media ( max-width: 768px ) {
+    .body {
+        gap: 8px;
+    }
+}
+
+/* Font step keeps the original 782px breakpoint (the wp-admin mobile cutover). */
+@media ( max-width: 782px ) {
+    .title {
+        font-size: 14px;
+    }
+}

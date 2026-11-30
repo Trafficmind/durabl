@@ -1,0 +1,74 @@
+/* Tools design: the floating Whois Lookup, Password Generator and Maintenance
+   Mode panels. */
+.panel {
+	position: fixed;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+	width: 532px;
+	max-width: calc( 100vw - 16px );
+	max-height: calc( 100vh - 48px );
+	padding: 24px 0;
+	overflow-y: auto;
+	border-radius: 16px;
+	background: var( --tmc-color-bg-card );
+	box-shadow: var( --tmc-shadow-panel );
+}
+
+/* The panel takes focus on open (`useToolPanel`) only to bring keyboard users
+   inside; it is no control (`tabIndex={ -1 }`), so it draws no ring, as
+   `Dialog` does — opened from its header button with a key press, the browser
+   counts that focus as keyboard focus. */
+.panel:focus {
+	outline: none;
+}
+
+/* The header is the drag handle. */
+.head {
+	display: flex;
+	flex-shrink: 0;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 24px;
+	padding: 0 24px 24px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-med );
+	cursor: grab;
+	touch-action: none;
+	user-select: none;
+}
+
+.head:active {
+	cursor: grabbing;
+}
+
+.headText {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+/* Two classes: the Tools page is a plain mount, and wp-admin styles `h2`, `p`. */
+.headText .title {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 500;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+.headText .subtitle {
+	margin: 0;
+	font-size: 16px;
+	line-height: 20px;
+	color: var( --tmc-color-text-secondary );
+}
+
+/* The sections, 24px apart; each brings its own 24px side padding so a rule
+   across the panel can run edge to edge. */
+.body {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+}

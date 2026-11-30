@@ -1,0 +1,9 @@
+/* Below 768px the row stacks (PageContainer's mobile rule), and PageCard's
+   mobile `flex-basis: 0 !important` would make the basis decide the card's
+   height on that column axis. `auto` gives it back to the content: the header
+   and the 300px chart floor. */
+@media (max-width: 768px) {
+	.card {
+		flex-basis: auto !important;
+	}
+}

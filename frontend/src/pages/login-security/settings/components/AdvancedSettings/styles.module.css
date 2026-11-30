@@ -1,0 +1,53 @@
+/* Ruled off from the rows above, as one more row of the list (Figma
+   11292:101771): 12px under the last row's text, the rule, the heading 19px
+   under it, and its rows 7px under the heading — the first row's own
+   12px above its text brings that to 19. */
+.section {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 7px;
+	margin-top: 12px;
+	padding-top: 20px;
+}
+
+.section::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	right: calc( -1 * var( --card-pad, 16px ) );
+	left: calc( -1 * var( --card-pad, 16px ) );
+	height: 1px;
+	background: var( --tmc-color-border-neutral-low );
+}
+
+.heading {
+	margin: 0;
+}
+
+/* The whole heading opens and closes the rows, the chevron on the right. */
+.toggle {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	font-size: 18px;
+	font-weight: 600;
+	line-height: 22px;
+	color: var( --tmc-color-text-primary );
+	text-align: left;
+	cursor: pointer;
+}
+
+.toggle svg {
+	flex-shrink: 0;
+	color: var( --tmc-color-icon-primary );
+}
+
+.chevronOpen {
+	transform: rotate( 180deg );
+}

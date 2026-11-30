@@ -1,0 +1,53 @@
+/* The total, then the three figures, each behind a 1px × 42px rule, 32px
+   apart and bottom-aligned (Figma 10462:80494). */
+.summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 16px 32px;
+}
+
+.divider {
+    flex-shrink: 0;
+    width: 1px;
+    height: 42px;
+    background: var( --tmc-color-border-neutral-med );
+}
+
+.stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.statLabel {
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 16px;
+    color: var( --tmc-color-text-secondary );
+}
+
+.statValue {
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 20px;
+    color: var( --tmc-color-text-primary );
+}
+
+/* The refresh glyph turns while a measurement runs. */
+.spin {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate( 360deg );
+    }
+}
+
+@media ( prefers-reduced-motion: reduce ) {
+    .spin {
+        animation: none;
+    }
+}

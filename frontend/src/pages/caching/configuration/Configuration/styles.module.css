@@ -1,0 +1,21 @@
+/* The Edge cache and Page caching cards side by side (Figma 13084:127240),
+   as tall as each other; one under the other on narrower screens, with the
+   page's narrower gap. */
+.pair {
+	display: grid;
+	grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	gap: var( --tmc-space-columns );
+}
+
+/* Custom purge and Full purge at their own widths, 12px apart. */
+.purgeActions {
+	display: flex;
+	gap: var( --tmc-space-tile );
+}
+
+@media ( max-width: 1200px ) {
+	.pair {
+		grid-template-columns: minmax( 0, 1fr );
+		gap: 10px;
+	}
+}

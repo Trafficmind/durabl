@@ -1,0 +1,11 @@
+.tab {
+	display: flex;
+	flex-direction: column;
+	gap: var( --tmc-gap-page );
+	width: 100%;
+}
+
+/* Figma: the masked email address in Text/Primary inside a Text/Secondary sentence. */
+.address {
+	color: var( --tmc-color-text-primary );
+}

@@ -1,0 +1,6 @@
+/* Pink/12 (`bg-pink-subdued-active`) is stronger than the ground of Badge's
+   `pink` tone, so this one action keeps a class of its own. */
+.rateLimit {
+	background: var( --tmc-color-bg-pink-subdued-active );
+	color: var( --tmc-color-text-pink );
+}

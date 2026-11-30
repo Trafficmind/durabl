@@ -1,0 +1,19 @@
+/* Positioned: a field's error (`FieldBubble` `stack`) floats under it. */
+.field {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: var( --tmc-space-8 );
+	min-width: 0;
+}
+
+.label {
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+.field.section {
+	gap: var( --tmc-space-tile );
+}

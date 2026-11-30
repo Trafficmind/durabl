@@ -1,0 +1,139 @@
+/* `asForm`: the content and the footer stay the dialog's own flex items. */
+.form {
+	display: contents;
+}
+
+/* Title + message as one block (the Dialog's own 24px gap separates it from
+   the footer). */
+.content {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	width: 100%;
+}
+
+/* The title and its close ✕ (the default look). */
+.head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.title {
+	margin: 0;
+	padding: 0;
+	font-size: 18px;
+	font-weight: 500;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+/* A flex column so each line/block is a row: the "cannot be undone" note gets
+   its own line without a stray <br>, and callers passing block content (a code
+   path, notices) stack evenly. Their default margins are zeroed — the gap here
+   owns the spacing, so browser/wp-admin `p` margins can't leak in. */
+.body {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 4px;
+	margin: 0;
+	font-size: 16px;
+	font-weight: 400;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+}
+
+.body > * {
+	margin: 0;
+}
+
+.footer {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+}
+
+/* Both actions share the row evenly — the confirm label is usually longer
+   ("Delete record" vs "Cancel"), so equal flex keeps the pair balanced
+   instead of letting the confirm dominate. */
+.action {
+	flex: 1;
+}
+
+/* `size="lg"` (Login Security's earlier confirmations): 24px title (KPI
+   style), 16/20 body in the primary text colour 12px below it, then a
+   divider between the message and the buttons. The Cancel cap
+   is dropped too (in the component), so the pair splits the row evenly. */
+.contentLg {
+	gap: 12px;
+}
+
+/* `spaced` (Figma 11418:312815): 24px between the title and the message. */
+.contentSpaced {
+	gap: 24px;
+}
+
+.titleLg {
+	font-size: 24px;
+	font-weight: 600;
+	line-height: normal;
+}
+
+.bodyLg {
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+/* Two equal columns: `flex: 1` splits only the free space, so Cancel's 1px
+   border made it 2px wider than the borderless confirm. */
+.footerLg {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 16px;
+}
+
+/* `actionsAlign="end"`: the pair hugs its labels at the right edge, 16px apart. */
+.footerEnd {
+	justify-content: flex-end;
+	gap: 16px;
+}
+
+/* The line between the message and the buttons — its own dialog child, so the
+   dialog's 24px gap sits on both sides of it. At `lg` it spans the content
+   width only. */
+.divider {
+	flex-shrink: 0;
+	width: 100%;
+	border-top: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+/* The default look runs it across the whole dialog, over the Dialog's padding
+   (24px, 16px at 1200px and below). */
+.dividerFull {
+	width: auto;
+	margin: 0 -24px;
+}
+
+@media ( max-width: 1200px ) {
+	.dividerFull {
+		margin: 0 -16px;
+	}
+}
+
+@media ( max-width: 550px ) {
+	.title {
+		font-size: 16px;
+	}
+
+	.body,
+	.action {
+		font-size: 14px;
+	}
+
+	.titleLg {
+		font-size: 20px;
+	}
+}

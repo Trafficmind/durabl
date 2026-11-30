@@ -1,0 +1,148 @@
+/* The KPI row's 115px card (Figma 8807:104332): 12px padding, the title over
+   three bar rows. */
+.card {
+    min-width: 0;
+    min-height: 115px;
+}
+
+/* Clickable/active states mirror the shared KpiCard. PageCard is borderless,
+   so they are drawn as outlines; compound selectors outrank PageCard's own
+   class from the other module. The ring's colour rests transparent, so the
+   hover ring fades in from nothing rather than from the text colour. */
+.clickable {
+    cursor: pointer;
+    outline-color: transparent;
+    transition: outline-color 0.15s ease;
+}
+
+.card.clickable:not( .cardActive ):not( :focus-visible ):hover {
+    outline: 1px solid color-mix( in srgb, var( --tmc-color-border-accent ) 40%, transparent );
+    outline-offset: -1px;
+}
+
+.card.cardActive {
+    outline: 1px solid var( --tmc-color-border-accent );
+    outline-offset: -1px;
+}
+
+.card.clickable:focus-visible {
+    outline: var( --tmc-focus-ring );
+    outline-offset: var( --tmc-focus-offset );
+}
+
+/* The active card is the current selection — no pointer cursor on it. */
+.clickable.cardActive {
+    cursor: default;
+}
+
+.title {
+    margin: 0;
+    padding: 0;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 19px;
+    color: var( --tmc-color-text-primary );
+}
+
+/* The rest of the card under the title; the three 20px rows spread over it
+   (Figma: 64px in the 115px card). */
+.body {
+    flex: 1 1 auto;
+    min-height: 64px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+/* 20px per row (Figma). */
+.row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+}
+
+/* Fixed 27px column (Figma) keeps every bar starting at the same x; no ellipsis
+   — the labels are known 3-char metrics and must never truncate. */
+.label {
+    flex-shrink: 0;
+    width: 27px;
+    white-space: nowrap;
+    font-size: 15px;
+    line-height: 20px;
+    color: var( --tmc-color-text-disabled );
+}
+
+/* Segmented bar: a rounded 8px track holding good/needs/poor segments whose
+   widths are the percentages (Figma 71:4423). */
+.track {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    height: 8px;
+    border-radius: 8px;
+    background: var( --tmc-color-border-neutral-med );
+}
+
+.seg {
+    position: relative;
+    height: 8px;
+    min-width: 0;
+}
+
+/* 1px white divider between adjacent segments; pill-rounded outer ends. */
+.seg:not( :last-child ) {
+    border-right: 1px solid var( --tmc-color-bg-card );
+}
+
+.seg:first-child {
+    border-top-left-radius: 8px;
+    border-bottom-left-radius: 8px;
+}
+
+.seg:last-child {
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+
+.segGood {
+    background: var( --tmc-color-bg-success );
+}
+
+.segNeeds {
+    background: var( --tmc-color-bg-caution );
+}
+
+.segPoor {
+    background: var( --tmc-color-bg-critical );
+}
+
+/* Rating shown on hover (matches the shared ChartTooltip: white card, soft
+   shadow), below the segment. */
+.segTip {
+    position: absolute;
+    top: calc( 100% + 6px );
+    left: 50%;
+    transform: translateX( -50% );
+    z-index: 20;
+    display: none;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: var( --tmc-color-bg-card );
+    box-shadow: var( --tmc-shadow-popover );
+    font-size: 12px;
+    line-height: 15px;
+    color: var( --tmc-color-text-primary );
+    white-space: nowrap;
+    pointer-events: none;
+}
+.content {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.seg:hover .segTip {
+    display: block;
+}

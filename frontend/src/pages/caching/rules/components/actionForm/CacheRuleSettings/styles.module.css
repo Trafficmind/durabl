@@ -1,0 +1,50 @@
+.ttlRow {
+	display: flex;
+	align-items: flex-start;
+	gap: var( --tmc-space-card );
+}
+
+.grow {
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+.ttl {
+	width: 162px;
+	flex-shrink: 0;
+}
+
+.setting {
+	display: flex;
+	flex-direction: column;
+	gap: var( --tmc-space-tile );
+}
+
+.settingTitle {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+.toggleList {
+	display: flex;
+	flex-direction: column;
+	gap: var( --tmc-space-tile );
+}
+
+.toggleRow {
+	display: flex;
+	align-items: center;
+	gap: var( --tmc-space-8 );
+	width: fit-content;
+	cursor: pointer;
+}
+
+.toggleLabel {
+	font-size: var( --tmc-font-body );
+	font-weight: 400;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}

@@ -1,0 +1,94 @@
+/* 12px/600/15 semibold pill: 5px top + 15px line-height + 6px bottom = 26px
+   badge height (matches the Figma frame height exactly). */
+.badge {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 5px 8px 6px;
+	border-radius: 6px;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 15px;
+	white-space: nowrap;
+}
+
+/* `size="sm"` (Figma 11314:254561): 3px + 15px + 4px = 22px tall, 6px sides. */
+.sm {
+	padding: 3px 6px 4px;
+}
+
+/* Tones (BadgeTones). Subdued: a tinted ground with the tone's text colour. */
+/* The grey badge (Figma 10359:172486): a neutral ground, Text/Secondary and
+   10px sides (6 + 4 on the board). */
+.silver {
+	padding-inline: 10px;
+	background: var( --tmc-color-surface-neutral-low );
+	color: var( --tmc-color-text-secondary-surface );
+}
+
+.success {
+	background: var( --tmc-color-bg-success-subdued );
+	color: var( --tmc-color-text-success );
+}
+
+.successSurface {
+	background: var( --tmc-color-surface-success-subdued-active );
+	color: var( --tmc-color-text-success-deep );
+}
+
+.cautionSurface {
+	background: var( --tmc-color-surface-caution-low );
+	color: var( --tmc-color-text-caution );
+}
+
+.criticalSurface {
+	background: var( --tmc-color-surface-critical-low );
+	color: var( --tmc-color-text-critical );
+}
+
+.accent {
+	background: var( --tmc-color-bg-accent-subdued );
+	color: var( --tmc-color-text-accent );
+}
+
+.caution {
+	background: var( --tmc-color-bg-caution-subdued );
+	color: var( --tmc-color-text-caution );
+}
+
+.critical {
+	background: var( --tmc-color-bg-critical-subdued );
+	color: var( --tmc-color-text-critical );
+}
+
+.pink {
+	background: var( --tmc-color-bg-pink-subdued );
+	color: var( --tmc-color-text-pink );
+}
+
+.teal {
+	background: var( --tmc-color-bg-teal-subdued );
+	color: var( --tmc-color-text-teal );
+}
+
+/* The scanner's severity scale: solid grounds. */
+.severityCritical {
+	background: var( --tmc-color-bg-severity-critical );
+	color: var( --tmc-color-text-on-color );
+}
+
+.severityHigh {
+	background: var( --tmc-color-bg-severity-high );
+	color: var( --tmc-color-text-on-color );
+}
+
+.severityMedium {
+	background: var( --tmc-color-bg-severity-medium );
+	color: var( --tmc-color-text-primary );
+}
+
+.severityLow {
+	background: var( --tmc-color-bg-accent );
+	color: var( --tmc-color-text-on-color );
+}

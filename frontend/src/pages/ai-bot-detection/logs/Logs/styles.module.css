@@ -1,0 +1,289 @@
+/* The card/header/table shell lives in components/DataTable; this module holds
+   only the header controls, the filters dropdown, the per-column widths, and
+   the cell-content styling. */
+
+/* ── Header actions: search + filters button + Add Action ── */
+/* Right-aligned (justify-content: flex-end) since the title/subtitle that
+   used to sit to its left (space-between) moved to the page-level header.
+   flex: 1 so it fills DataTable's toolbar (.header) row and the flex-end
+   alignment keeps the controls pinned to the right. */
+.actions {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 12px;
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.headRow.headRow {
+	font-weight: 500;
+	line-height: 16px;
+}
+
+/* Fixed-width sizing wrapper — the shared SearchInput fills 100% of it. */
+.search,
+.mode {
+	width: 160px;
+	flex-shrink: 0;
+}
+
+/* The Filters button + its dropdown panel come from the shared
+   components/FiltersToggle. This wrapper only supplies the panel's own
+   internal layout (matches the shared HeaderFilters menu: a row of fields
+   with Reset/Apply right-aligned beneath, 16px under them — Figma 2160:2724). */
+.filtersPanelBody {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 16px;
+	width: 100%;
+}
+
+/* A fixed 4-column grid rather than a wrapping flex row: with `flex-wrap` the
+   field that spilled onto the last line kept its `flex-grow` and stretched to
+   the panel's full width (the "End date" input ended up three times wider than
+   "Start date"). Spans make every row add up exactly, in both modes. 12px
+   between the fields, as in every Filters panel (Figma 2160:2724). */
+.filtersRow {
+	display: grid;
+	grid-template-columns: repeat( 4, 1fr );
+	align-items: flex-end;
+	gap: 12px;
+	width: 100%;
+}
+
+.filterField {
+	grid-column: span 2;
+	min-width: 0;
+}
+
+.dateField {
+	grid-column: span 1;
+	min-width: 0;
+}
+
+/* Below ~680px the panel (610px) is clamped to 90vw, where a quarter slot no
+   longer fits a date: drop to two columns and give every field a full one —
+   including the mode switch, so the panel's controls stay the same width as
+   each other here too. */
+@media ( max-width: 680px ) {
+	.filtersRow {
+		grid-template-columns: repeat( 2, 1fr );
+	}
+
+	.dateField {
+		grid-column: span 2;
+	}
+}
+
+/* The two score bounds share one field slot so the panel keeps its one-row
+   layout in both modes. */
+.scoreRange {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.scoreInput {
+	flex: 1 1 0;
+	min-width: 0;
+	height: 36px;
+	padding: 0 10px;
+	border: 1px solid var( --tmc-color-border-neutral-high );
+	border-radius: 8px;
+	background: var( --tmc-color-bg-card );
+	font-size: 15px;
+	color: var( --tmc-color-text-primary );
+	transition: border-color 0.3s ease;
+}
+
+.scoreInput:focus {
+	border-color: var( --tmc-color-border-accent );
+	outline: none;
+	box-shadow: none;
+}
+
+/* Reset and Apply 12px apart (Figma 2160:2558). */
+.filtersActions {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+/* ── Table columns ── */
+/* Columns grow to fill the container, keeping the Figma width proportions
+   (164/164/150/178/164/159/53) instead of clustering at fixed px on a wide
+   viewport. */
+/* Fixed lead column for the score-breakdown expander. Rows without a breakdown
+   leave it empty, so the rest of the grid stays aligned either way. */
+.colExpand {
+	flex: 0 0 28px;
+	min-height: 28px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: visible;
+}
+
+.colIp {
+	flex: 228 1 0;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	overflow: visible;
+}
+
+.colAction {
+	flex: 132 1 0;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	overflow: visible;
+}
+
+.colScore {
+	flex: 166 1 0;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	overflow: visible;
+}
+
+/* The two dates, in tabular figures, stay whole: the other columns give way. */
+.colStarted {
+	flex: 189 1 0;
+	min-width: max-content;
+}
+
+.colStarted .startedLabel {
+	max-width: 100%;
+}
+
+.colEnd {
+	display: flex;
+	justify-content: flex-end;
+	text-align: right;
+}
+
+.colEnded {
+	flex: 190 1 0;
+	min-width: max-content;
+}
+
+/* The label caps itself at 240px by default; here it may use the whole cell,
+   and only past that does it clip and reveal the full timestamp on hover. */
+.colEnded .endedLabel {
+	max-width: 100%;
+}
+
+.colStatus {
+	flex: 81 1 0;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	overflow: visible;
+}
+
+/* Left-aligned, vertically centered on the same line as the rest of the
+   row (matches .row's own align-items: center) — a separate column, 19px
+   away from Status via the row's own gap. */
+.colRemove {
+	flex: 0 0 26px;
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	overflow: visible;
+}
+
+/* RemoveIcon's stroke is `currentColor`, so this `color` IS the icon
+   color — no separate svg/path selector needed. Default: dark, subdued.
+   Hover/focus: neutral grey wash (not a red background) with the bin glyph
+   itself turning red — only the icon signals the destructive action.
+   border-radius: 8px (not 50%) matches the same squircle badge shape as the
+   other icon badges (Total Requests/Blocked/Challenged) — an 8px corner
+   radius on a 26x26 box, not a true circle. */
+.removeBtn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	padding: 0;
+	border: none;
+	border-radius: 8px;
+	background: none;
+	color: var( --tmc-color-text-secondary );
+	cursor: pointer;
+}
+
+/* :not(:disabled) — a disabled button still matches :hover, so the red
+   highlight has to be excluded explicitly. */
+.removeBtn:not( :disabled ):hover,
+.removeBtn:not( :disabled ):focus-visible {
+	background: var( --tmc-color-bg-hover );
+	color: var( --tmc-color-text-critical );
+}
+
+/* Deleted rows (and the row mid-unlock) have nothing to remove. */
+.removeBtn:disabled {
+	color: var( --tmc-color-text-disabled );
+	cursor: default;
+}
+
+.ipAddress {
+	min-width: 0;
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 16px;
+	color: var( --tmc-color-text-primary );
+}
+
+.scoreValue {
+	flex-shrink: 0;
+	/* Right-aligned in a fixed slot, so the bars after it line up. */
+	min-width: 36px;
+	text-align: right;
+	font-size: 15px;
+	font-weight: 400;
+	color: var( --tmc-color-text-primary );
+}
+
+@media ( max-width: 768px ) {
+	.actions {
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+}
+.colDomain {
+	flex: 150 1 0;
+	min-width: 0;
+}
+
+.colDomain .domainLabel {
+	max-width: 100%;
+}
+
+/* The expanded row's detail (Figma 12120:376166) — Decision, then the score
+   breakdown, each a white card — in a tinted panel with 16px corners. The row
+   cells are nowrap/ellipsis, so the panel restores normal text flow for
+   everything inside it. */
+.detail {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	width: 100%;
+	margin: 16px 0;
+	padding: 16px;
+	border: 1px solid var( --tmc-color-border-neutral-low );
+	border-radius: 16px;
+	background: var( --tmc-color-surface-neutral-low );
+	white-space: normal;
+}

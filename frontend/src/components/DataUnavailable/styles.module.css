@@ -1,0 +1,15 @@
+/* Glyph above the label, tight 4px pairing — stacked so it reads as a state of
+   the card rather than a decorated sentence.
+
+   No colour and no positioning: the host owns both (see the component header).
+   The type is stated here so all three surfaces match — the chart and map
+   titles were 500 against the table's 400 before this was shared. */
+.state {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 17px;
+}

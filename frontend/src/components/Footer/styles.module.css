@@ -1,0 +1,466 @@
+/* Layout follows Figma 12935:223595: 24px padding, 48px between the menu and
+   the lower block, 24px inside it, 16px/20px 500 column links, 98px tiles. */
+.footer {
+    container-type: inline-size;
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 20px;
+    overflow: hidden;
+    background: var( --tmc-color-bg-card );
+    border: 1px solid var( --tmc-color-border-neutral-med );
+    border-radius: 16px;
+    font-family: 'Inter', sans-serif;
+}
+
+/* ── Dark body ── */
+.body {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+    padding: 24px;
+    background: var( --tmc-color-bg-inverse );
+    color: var( --tmc-color-text-inverse-secondary );
+    font-size: 15px;
+    line-height: 20px;
+}
+
+/* Columns line up on their last link, so the Trafficmind row and the
+   ApexGuard logo sit on one line. */
+.columns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px 32px;
+    padding-right: 48px;
+}
+
+.column {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+}
+
+/* Figma's column widths: with space-between they leave equal gaps. */
+.docsColumn {
+    min-width: 188px;
+}
+
+.companyColumn {
+    min-width: 176px;
+}
+
+.partnersColumn {
+    min-width: 235px;
+}
+
+.apexColumn {
+    min-width: 117px;
+}
+
+.columnTitle {
+    margin: 0;
+    padding: 0;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 20px;
+    text-transform: uppercase;
+    color: var( --tmc-color-text-inverse-muted );
+}
+
+/* The Docs heading is a link to the docs home and turns white under the
+   pointer, like the links under it. */
+.columnTitleLink,
+.columnTitleLink:focus {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.columnTitleLink:hover,
+.columnTitleLink:focus-visible {
+    color: var( --tmc-color-text-inverse );
+}
+
+.links {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.links li {
+    min-width: 0;
+    margin: 0;
+}
+
+/* Every link opens a new tab and keeps the focus afterwards, so `:focus`
+   restates the resting colour: on the plain-mounted pages (Plans, Settings,
+   Tools) wp-admin's `a:focus` (0,1,1) would otherwise outrank the class and
+   paint the link dark blue. Hover and `:focus-visible` come later and win. */
+.link,
+.link:focus,
+.legalLink,
+.legalLink:focus,
+.choices,
+.choices:focus,
+.status,
+.status:focus {
+    color: var( --tmc-color-text-inverse-secondary );
+    text-decoration: none;
+    transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.vat:focus {
+    color: inherit;
+}
+
+.link {
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 20px;
+}
+
+.link:hover,
+.link:focus-visible,
+.legalLink:hover,
+.legalLink:focus-visible,
+.choices:hover,
+.choices:focus-visible,
+.status:hover,
+.status:focus-visible,
+.vat:hover,
+.vat:focus-visible {
+    color: var( --tmc-color-text-inverse );
+}
+
+/* ── Partner logos ── */
+.partner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* The partner logos are white SVGs dimmed here to Text/Secondary's 68%, so
+   they turn white on hover like the text links. */
+.partnerLogo {
+    display: flex;
+    align-items: center;
+    opacity: 0.68;
+    transition: opacity 0.2s ease;
+}
+
+.partnerLogo:hover,
+.partnerLogo:focus-visible {
+    opacity: 1;
+}
+
+/* Figma sets the Trafficmind logo in a 142px frame before the pill. */
+.partner .partnerLogo {
+    flex: 0 0 142px;
+}
+
+.partnerLogo img {
+    display: block;
+    height: auto;
+}
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px;
+    border: 1px solid var( --tmc-color-border-inverse-strong );
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 20px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.statusDot {
+    flex-shrink: 0;
+    width: 6px;
+    height: 6px;
+    background: var( --tmc-color-surface-success );
+    border-radius: 999px;
+}
+
+/* ── Compliance tiles ── */
+.badges {
+    display: grid;
+    grid-template-columns: repeat( 6, minmax( 0, 1fr ) );
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.badge {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 98px;
+    margin: 0;
+    padding: 16px;
+    background: var( --tmc-color-bg-inverse-subtle );
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.badgeLabel {
+    font-size: 15px;
+    line-height: 16px;
+    text-align: center;
+    color: var( --tmc-color-text-inverse-secondary );
+    white-space: nowrap;
+}
+
+/* ── Lower block: tiles, then logos + address | legal + social ── */
+.lower {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px 32px;
+    padding-top: 24px;
+    border-top: 1px solid var( --tmc-color-border-inverse );
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.company {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.logo,
+.trafficmind {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.logo {
+    padding-right: 10px;
+    border-right: 1px solid var( --tmc-color-border-inverse-low );
+}
+
+.logoImage {
+    display: block;
+    height: auto;
+    max-width: 100%;
+}
+
+.address {
+    margin: 0;
+    color: var( --tmc-color-text-inverse-secondary );
+    font-style: normal;
+    font-weight: 500;
+}
+
+.vat {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    white-space: nowrap;
+}
+
+.meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    min-width: 0;
+    padding-top: 6px;
+}
+
+.legal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px 16px;
+}
+
+.copyright,
+.legalLink,
+.choices {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+}
+
+.choices {
+    gap: 8px;
+}
+
+.choicesIcon {
+    flex-shrink: 0;
+}
+
+.social {
+    display: flex;
+    gap: 16px;
+}
+
+.socialLink {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    color: var( --tmc-color-text-inverse-secondary );
+    opacity: 0.68;
+    transition: opacity 0.2s ease;
+}
+
+.socialLink:focus {
+    color: var( --tmc-color-text-inverse-secondary );
+}
+
+/* The colour is restated for wp-admin's `a:hover` (0,1,1) on the plain-mounted
+   pages, which would otherwise paint the `currentColor` icons admin blue. */
+.socialLink:hover,
+.socialLink:focus-visible {
+    color: var( --tmc-color-text-inverse-secondary );
+    opacity: 1;
+}
+
+.socialLink svg {
+    display: block;
+}
+
+@media ( max-width: 1209px ) {
+    .bottom {
+        flex-direction: column-reverse;
+        align-items: center;
+        text-align: center;
+    }
+
+    .company,
+    .meta {
+        align-items: center;
+    }
+
+    .meta {
+        padding-top: 0;
+    }
+
+    .legal {
+        justify-content: center;
+    }
+}
+
+/* Two blocks a row: Docs | Company over Partners | ApexGuard. Also as soon
+   as the footer is too narrow for the four columns (716px + gaps + padding),
+   which the admin sidebar makes happen above 1024px, so they never wrap 3 + 1. */
+@container ( max-width: 927px ) {
+    .columns {
+        display: grid;
+        grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+        align-items: end;
+        gap: 48px 24px;
+        padding-right: 0;
+    }
+
+    .column {
+        min-width: 0;
+    }
+
+    .partner {
+        flex-wrap: wrap;
+    }
+}
+
+@media ( max-width: 1024px ) {
+    .columns {
+        display: grid;
+        grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+        align-items: end;
+        gap: 48px 24px;
+        padding-right: 0;
+    }
+
+    .column {
+        min-width: 0;
+    }
+
+    .partner {
+        flex-wrap: wrap;
+    }
+
+    .badges {
+        grid-template-columns: repeat( 3, minmax( 0, 1fr ) );
+    }
+}
+
+/* ── Small screens: WordPress's own mobile breakpoint ── */
+@media ( max-width: 782px ) {
+    .footer {
+        margin-top: 8px;
+    }
+
+    .body {
+        gap: 32px;
+        padding: 16px 16px 24px;
+    }
+
+    .columns {
+        gap: 24px 16px;
+    }
+
+    .column,
+    .links {
+        gap: 12px;
+    }
+
+    .lower {
+        gap: 16px;
+    }
+
+    .bottom {
+        gap: 16px;
+        padding-top: 16px;
+    }
+
+    .link {
+        font-size: 14px;
+    }
+
+    .badges {
+        gap: 12px;
+    }
+
+    .brand {
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .logo {
+        padding: 0;
+        border: 0;
+    }
+}

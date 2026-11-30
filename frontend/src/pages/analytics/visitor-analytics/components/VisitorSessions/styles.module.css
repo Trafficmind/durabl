@@ -1,0 +1,39 @@
+/* Header right cluster: Data Collection toggle | dimension select, the
+   divider 12px from each (Figma 8807:103685). */
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.divider {
+    flex-shrink: 0;
+    width: 1px;
+    height: 18px;
+    background: var( --tmc-color-border-neutral-med );
+}
+
+/* Below 1200px the controls go under the title and subtitle. `div.` so it
+   outweighs the card's own head and actions in either bundle order. */
+@media ( max-width: 1200px ) {
+    div.head {
+        flex-direction: column;
+    }
+
+    div.headerActions {
+        align-self: flex-start;
+        max-width: 100%;
+    }
+}
+
+/* Narrow screens: the toggle and the select wrap onto separate lines, and the
+   divider between them goes. */
+@media ( max-width: 768px ) {
+    .actions {
+        flex-wrap: wrap;
+    }
+
+    .divider {
+        display: none;
+    }
+}

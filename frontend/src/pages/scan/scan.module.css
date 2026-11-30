@@ -1,0 +1,2036 @@
+/* The cards above Scan Results (Figma 10406:60385): 470 + 666 columns, two
+   rows. A row's cells share its height, which is what lines Scan Type up with
+   Progress and Malware Scan up with the reputation cards. The design rounds
+   these cards 16px, over the shared 12px card radius. */
+.scanGrid {
+  --tmc-radius-card: 16px;
+  display: grid;
+  grid-template-columns: minmax( 0, 470fr ) minmax( 0, 666fr );
+  gap: 20px;
+}
+
+.scanGridCell {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Below 1230px the 666fr column is too narrow for the three reputation
+   cards beside Malware Scan: the second row splits in two full-width rows,
+   Malware Scan above the reputation cards. Scan Type and Progress keep their
+   columns. */
+@media ( max-width: 1230px ) {
+  .scanGridCell {
+    grid-column: 1 / -1;
+  }
+}
+
+@media ( max-width: 1200px ) {
+  .scanGrid {
+    gap: 10px;
+  }
+}
+
+@media ( max-width: 1100px ) {
+  .scanGrid {
+    grid-template-columns: minmax( 0, 1fr );
+  }
+}
+
+.scanTypeCard {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* The Scan type card is one design on the scanner and the Dashboard (Figma
+   11714:152398 / 10356:98106). The header's rule runs from edge to edge of the
+   card: the header is pulled out over the card's side padding and pads its
+   content back by the same amount. */
+.scanTypeHeader {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin: 0 calc( var( --card-pad ) * -1 );
+  padding: 0 var( --card-pad ) 16px;
+  /* Inset shadow, not border-bottom, so the divider adds 0 layout height:
+     header = 97px gauge + 16px pad = exactly 113px. */
+  box-shadow: inset 0 -1px 0 0 var( --tmc-color-border-neutral-med );
+}
+
+.scanGauge {
+  position: relative;
+  flex-shrink: 0;
+  width: 97px;
+  height: 97px;
+}
+
+.scanGaugeValue {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var( --tmc-color-text-primary );
+}
+
+.scanTypeHeaderBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.scanTypeTitle {
+  margin: 0;
+  padding: 0;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: normal;
+  color: var( --tmc-color-text-primary );
+}
+
+.scanTypeLinks {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.scanTypeLinkDivider {
+  width: 1px;
+  height: 12px;
+  background: var( --tmc-color-bg-secondary );
+}
+
+.scanTypeLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 15px;
+  line-height: 20px;
+  color: var( --tmc-color-text-accent );
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.scanTypeLink:hover,
+.scanTypeLink:focus-visible {
+  color: var( --tmc-color-text-accent-hover );
+}
+
+.scanTypeActionsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.scanTypeLastRun {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  line-height: normal;
+  color: var( --tmc-color-text-primary );
+}
+
+/* 47px rows 16px apart. The list fills whatever height the card is given and
+   spreads its rows over it, but never shrinks below them: `flex: 1` alone has
+   a zero basis, which let the rows spill out of the card. */
+.stageList {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  justify-content: space-between;
+  gap: 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.stageRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+}
+
+/* Hover tooltip — last-scan result (issue count + worst severity, or "no
+   issues") for the stage. CSS-only, so it needs no portal/overlay. Popover
+   above the icon with a downward arrow. */
+.stageTooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 30px;
+  z-index: 5;
+  padding: 7px 10px;
+  background: var( --tmc-color-bg-card );
+  border: 1px solid var( --tmc-color-border-neutral-med );
+  border-radius: 8px;
+  /* drop-shadow (not box-shadow) so the arrow casts the shadow too */
+  filter: drop-shadow( var( --tmc-shadow-popover ) );
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var( --tmc-color-text-primary );
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(3px);
+  transition: opacity 0.12s ease, transform 0.12s ease, visibility 0.12s ease;
+}
+
+.stageTooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 14px;
+  width: 0;
+  height: 0;
+  border: 5px solid transparent;
+  border-top-color: var( --tmc-color-bg-card );
+}
+
+.stageRow:hover .stageTooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+/* Figma 10406:60432: a 40px dark circle, the glyph in white. */
+.stageIconBadge {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var( --tmc-color-bg-scan-stage );
+  color: var( --tmc-color-icon-on-color );
+}
+
+/* Accounts and settings: 2px right of where its box centres (Figma centres the
+   box, 11714:152496), so the glyph reads centred in the circle. */
+.stageIconUsers {
+  transform: translateX( 2px );
+}
+
+.stageText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  justify-content: center;
+  flex: 1 1 0;
+  min-width: 0;
+  padding-top: 3px;
+}
+
+.stageTitle {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var( --tmc-color-text-primary );
+}
+
+.stageDesc {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var( --tmc-color-text-secondary );
+}
+
+.stageBadge {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 84px;
+  height: 26px;
+  padding: 4px 10px 5px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.premiumCard {
+  box-sizing: border-box;
+  position: relative;
+}
+
+.cardTitle.cardTitle {
+  line-height: 22px;
+}
+
+.premiumCardContent {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+}
+
+/* Locked (no subscription) overlay — frosts the real content and surfaces the
+   title + description + upgrade CTA (Figma 167:10763). Hidden at rest (not
+   just transparent, so it isn't keyboard/click-reachable until shown) — the
+   card reads as plain/unblurred until hovered, then the whole lock fades in. */
+.lockOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 16px;
+  text-align: center;
+  background: color-mix( in srgb, var( --tmc-color-bg-card ) 90%, transparent );
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  border-radius: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+.premiumCard:hover .lockOverlay {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.lockText {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.lockTitle {
+  color: var( --tmc-color-text-primary );
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.lockDesc {
+  color: var( --tmc-color-text-primary );
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 19px;
+}
+
+/* Brand purple→blue gradient text (compose alongside a font class). */
+.gradientText {
+  background: linear-gradient(197.7deg, var( --tmc-color-bg-gradient-start ), var( --tmc-color-bg-accent ) 83.333%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ── Domain Status / Server IP Reputation (Figma 10406:63703 / 10406:64277) ── */
+.repRow2 {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+@media ( max-width: 1200px ) {
+  .repRow2 {
+    gap: 10px;
+  }
+}
+
+.repCard {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+@media ( max-width: 782px ) {
+  .repRow2 {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  .repRow2 .repCard {
+    flex: 0 0 auto;
+  }
+
+  .repCard .repBody,
+  .repCard .repEmpty {
+    min-height: 0;
+  }
+}
+
+.repBody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1 1 auto;
+  min-height: 200px;
+}
+
+/* Holds the room of the design's six provider rows (6 × 38px), so a card with
+   no result is as tall as one with, and centres the message in it. */
+.repEmpty {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 228px;
+  font-size: 15px;
+  line-height: 17px;
+  color: var( --tmc-color-text-secondary );
+}
+
+.repList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var( --tmc-space-tile );
+}
+
+.repRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 32px;
+  margin: 0;
+}
+
+.repMark {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+}
+
+.repMark img {
+  display: block;
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.repMarkFull img {
+  width: 32px;
+  height: 32px;
+}
+
+.repInitials {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin: 0 3px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  letter-spacing: 0.22px;
+  color: var( --tmc-color-text-on-color );
+}
+
+.repText {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.repName {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var( --tmc-color-text-primary );
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.repVerdict {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: var( --tmc-color-icon-on-color );
+}
+
+.repVerdict[data-tone='clean'] {
+  background: var( --tmc-color-surface-success );
+}
+
+.repVerdict[data-tone='pending'] {
+  background: var( --tmc-color-bg-disabled );
+  color: var( --tmc-color-icon-disabled );
+}
+
+/* A provider the plan does not cover: muted name, a bare padlock. */
+.repRow[data-tone='locked'] .repName {
+  color: var( --tmc-color-text-secondary );
+}
+
+.repVerdict[data-tone='locked'],
+.repVerdict[data-tone='off'] {
+  background: none;
+  color: var( --tmc-color-icon-disabled );
+}
+
+.intelText {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.intelTitle {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var( --tmc-color-text-primary );
+}
+
+/* Domain Status's note under the locked rows (Figma 10406:64419): the note,
+   then a full-width "Unlock All Checks". */
+.repUpsell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: auto;
+  padding: 16px;
+  border: 1px solid var( --tmc-color-border-accent );
+  border-radius: 16px;
+  background: var( --tmc-color-surface-accent-subdued-active );
+}
+
+.repUpsell + .repUpsell {
+  margin-top: 0;
+}
+
+/* Firewall threat intelligence (Figma 10951:92819) keeps 14px between its
+   text and the button, where the other boxes keep 12px. */
+.repUpsell.intelUpsell {
+  gap: 14px;
+}
+
+.repUpsellText {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 16px;
+  color: var( --tmc-color-text-secondary );
+}
+
+/* The box's button is the button set's s, 15/16 medium (Figma 10406:64422):
+   two classes, after `.scanButton.scanButton`, so its 14px loses here. */
+.repUpsell .repUpsellAction {
+  width: 100%;
+  font-size: 15px;
+}
+
+/* A row's verdict pills (Figma 12580:180965): shared `Badge`s, never shrunk —
+   the provider name truncates instead. */
+.repPills {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: var( --tmc-space-8 );
+}
+
+/* "+N": focusable, with the folded categories in a CSS tooltip (no portal,
+   shadow-DOM safe) under its right edge — InfoTooltip's box. */
+.repPillMore {
+  position: relative;
+  display: inline-flex;
+  cursor: default;
+  border-radius: 6px;
+}
+
+.repPillMore:focus-visible {
+  outline: 2px solid var( --tmc-color-border-accent );
+  outline-offset: 2px;
+}
+
+.repPillMoreTip {
+  position: absolute;
+  top: calc( 100% + 4px );
+  right: 0;
+  z-index: 10;
+  display: none;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 220px;
+  padding: 8px;
+  background: var( --tmc-color-bg-card );
+  border-radius: 8px;
+  box-shadow: var( --tmc-shadow-popover );
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 16px;
+  color: var( --tmc-color-text-primary );
+  white-space: normal;
+}
+
+.repPillMore:hover .repPillMoreTip,
+.repPillMore:focus .repPillMoreTip {
+  display: block;
+}
+
+.rowKebab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  padding: 4px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: var( --tmc-color-icon-primary );
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.rowKebab:hover:not( :disabled ),
+.rowKebab[data-open='true'] {
+  border-radius: 8px;
+  background: var( --tmc-color-bg-secondary );
+}
+
+.rowKebab:focus-visible {
+  outline-offset: var( --tmc-focus-inset );
+}
+
+.rowKebab:disabled {
+  color: var( --tmc-color-icon-disabled );
+  cursor: default;
+}
+
+div.rowMenu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 150px;
+  margin-top: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  box-shadow: var( --tmc-shadow-row-menu );
+}
+
+.rowMenuItem {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 36px;
+  padding: 7px 12px 8px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 16px;
+  color: var( --tmc-color-text-primary );
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.rowMenuItem svg {
+  flex-shrink: 0;
+  color: var( --tmc-color-icon-primary );
+}
+
+.rowMenuItem:hover {
+  background: var( --tmc-color-bg-secondary );
+}
+
+/* The ring inside the item, so the menu's edge does not clip it. */
+.rowMenuItem:focus-visible {
+  outline-offset: var( --tmc-focus-inset );
+}
+
+/* ── Stat footer (Figma 10406:63471): 16px further in than the card body,
+   the stats at their own width, spread with a divider between each. ── */
+.cardStats {
+  box-sizing: border-box;
+  width: 100%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 16px;
+}
+
+.cardStat {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.cardStatIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var( --tmc-color-bg-accent );
+  color: var( --tmc-color-icon-on-color );
+}
+
+.cardStatText {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+}
+
+.cardStatValue {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: normal;
+  color: var( --tmc-color-text-primary );
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardStatLabel {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: normal;
+  color: var( --tmc-color-text-disabled );
+  text-align: center;
+}
+
+.cardStatDivider {
+  flex-shrink: 0;
+  width: 1px;
+  height: 28px;
+  background: var( --tmc-color-border-neutral-med );
+}
+
+/* ── Malware Scan card (Figma 10406:63456) ── */
+/* The card fills its grid row so it matches Domain Status and Server IP
+   Reputation, and the chart takes the height the row leaves (207px at the
+   least). Doubled class: PageCard's own `.card` (`flex: 1 1 0`) is an
+   equal-specificity rule from another module, and a zero basis would let the
+   row squeeze the card below its content. */
+.malwareCard.malwareCard {
+  flex: 1 1 auto;
+}
+
+.malwareHead.malwareHead {
+  align-items: center;
+  min-height: 27px;
+}
+
+.malwareBody {
+  flex: 1 1 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: -1px;
+}
+
+.malwareTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.malwareStatTop {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.malwarePercent {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var( --tmc-color-text-primary );
+}
+
+.malwareStatLabel {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var( --tmc-color-text-secondary );
+}
+
+.malwareFiles {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var( --tmc-color-text-secondary );
+  white-space: nowrap;
+}
+
+.malwareChartCol {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+/* Figma: at least 207px, and as tall as the card's row leaves it. */
+.malwareChartArea {
+  flex: 1 1 207px;
+  min-height: 207px;
+}
+
+.malwareChartArea :global( .recharts-surface ) {
+  overflow: visible;
+}
+
+.malwareXLabels {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+}
+
+.malwareXLabel {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: normal;
+  color: var( --tmc-color-text-secondary );
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.malwareXLabelFirst {
+  text-align: left;
+}
+
+.malwareXLabelLast {
+  text-align: right;
+}
+
+/* ═══ Scan Results (Figma 10595:70665) ═══════════════════════════════════ */
+
+.srCard {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  background: var( --tmc-color-bg-card );
+  border-radius: var( --tmc-radius-card );
+  box-shadow: var( --tmc-shadow-elevated );
+}
+
+/* The severity pill (Figma 10595:71186): 26px tall and 74px wide, 14px/500 on
+   a 16px line. Qualified by the element so it outranks Badge's own class
+   whatever order the two modules load in. */
+span.srSevBadge {
+  min-width: 74px;
+  height: 26px;
+  padding: 5px 4px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+/* Severity pill tones (shared Badge base + these solid fills, Figma
+   9727:111835). Also the dot/fill of every severity mark on the page. */
+.srSevCritical {
+  background: var( --tmc-color-bg-scan-severity-critical );
+  color: var( --tmc-color-text-on-color );
+}
+
+.srSevHigh {
+  background: var( --tmc-color-bg-scan-severity-high );
+  color: var( --tmc-color-text-on-color );
+}
+
+.srSevMedium {
+  background: var( --tmc-color-bg-severity-medium );
+  color: var( --tmc-color-text-primary );
+}
+
+.srSevLow {
+  background: var( --tmc-color-bg-accent );
+  color: var( --tmc-color-text-on-color );
+}
+
+/* ── Header (45px block) ── */
+.srHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+}
+
+/* Figma: 4px title → subtitle. */
+.srTitleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.srTitle {
+  margin: 0;
+  padding: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var( --tmc-color-text-primary );
+}
+
+/* Same as every PageCard subtitle: 16px, primary (Figma). */
+.srSubtitle {
+  margin: 0;
+  padding: 0;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 19px;
+  color: var( --tmc-color-text-primary );
+}
+
+.srHeaderActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+div.srSeverity.srSeverity {
+  min-width: 0;
+}
+
+div.srSeverity button[aria-haspopup='listbox'],
+div.srPager button[aria-haspopup='listbox'] {
+  gap: 8px;
+}
+
+div.srSeverity button[aria-haspopup='listbox'] svg,
+div.srPager button[aria-haspopup='listbox'] svg,
+div.srPager button[aria-label] svg {
+  width: 16px;
+  height: 16px;
+}
+
+.srCard [role='tablist'] {
+  gap: 0;
+  background: var( --tmc-color-bg-scan-tabs-track );
+}
+
+/* ── Results by area (Figma 10595:71070) ── */
+.areaTiles {
+  display: grid;
+  grid-template-columns: repeat( 4, minmax( 0, 1fr ) );
+  gap: 16px;
+}
+
+.areaTile {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 11px;
+  border: 1px solid var( --tmc-color-border-neutral-med );
+  border-radius: 16px;
+  background: var( --tmc-color-bg-card );
+  box-shadow: var( --tmc-shadow-hairline );
+}
+
+.areaTile {
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.3s ease, background-color 0.3s ease;
+}
+
+.areaTile:hover,
+.areaTileSelected {
+  border-color: var( --tmc-color-border-accent );
+}
+
+.areaTile:focus-visible {
+  outline: var( --tmc-focus-ring );
+  outline-offset: var( --tmc-focus-offset );
+}
+
+
+.areaCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 20px;
+  height: 20px;
+  margin-left: 10px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 16px;
+}
+
+.areaCount[data-wide='true'] {
+  padding: 0 10px;
+}
+
+.areaCount.srSevCritical,
+.areaCount.srSevHigh {
+  background: var( --tmc-color-bg-critical );
+  color: var( --tmc-color-text-on-color );
+}
+
+/* Figma: green for an area with no open finding; otherwise the severity
+   badge colour of its most serious one (`.srSev*`). */
+.clean {
+  background: var( --tmc-color-bg-success-progress );
+  color: var( --tmc-color-text-on-color );
+}
+
+.areaIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var( --tmc-color-surface-success );
+  color: var( --tmc-color-icon-on-color );
+}
+
+.areaIcon[data-tone='php'] {
+  background: var( --tmc-color-bg-pink );
+}
+
+.areaTileSelected .areaLabel {
+  font-weight: 400;
+}
+
+.areaLabel {
+  display: flex;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var( --tmc-color-text-primary );
+}
+
+/* ── Area summary strip (Figma 10595:71131) ── */
+.areaSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 8px;
+  background: var( --tmc-color-bg-secondary );
+}
+
+.areaSummaryText {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.areaSummaryTitle {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var( --tmc-color-text-primary );
+}
+
+.areaLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.areaLegend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var( --tmc-color-text-secondary );
+  white-space: nowrap;
+}
+
+.areaDot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.areaDot[data-severity='critical'] {
+  background: var( --tmc-color-bg-scan-severity-critical );
+}
+
+.areaDot[data-severity='high'] {
+  background: var( --tmc-color-bg-scan-severity-high );
+}
+
+.areaDot[data-severity='medium'] {
+  background: var( --tmc-color-bg-severity-medium );
+}
+
+.areaDot[data-severity='low'] {
+  background: var( --tmc-color-bg-accent );
+}
+
+@media ( max-width: 782px ) {
+  .areaTiles {
+    grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+    gap: 12px;
+  }
+
+  .areaSummary {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.areaSummaryHead {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.areaSummarySub {
+  font-size: 16px;
+  line-height: 20px;
+  color: var( --tmc-color-text-secondary );
+}
+
+/* ── Plugin / theme list (Figma "Scan Results by area") ── */
+.compList,
+.srTable {
+  display: flex;
+  flex-direction: column;
+  margin: 0 -16px;
+}
+
+.compHeadRow,
+.compToggle {
+  display: grid;
+  grid-template-columns: 28px minmax( 0, 1fr );
+  column-gap: 4px;
+  align-items: center;
+}
+
+.compHeadRow,
+.compRow {
+  border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+.compHeadRow {
+  grid-template-columns: 28px minmax( 0, 1fr ) auto;
+  padding: 0 16px 7px;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var( --tmc-color-text-primary );
+}
+
+.compRow {
+  transition: background-color 0.3s ease;
+  display: flex;
+  padding: 0 16px;
+  align-items: center;
+  gap: 4px;
+}
+
+.srRowMain:hover,
+.srRowMain:has( .srChevronOpen ),
+.compRow:hover,
+.compRow:has( .srChevronOpen ) {
+  background: var( --tmc-color-bg-hover );
+}
+
+.compRow:hover .compToggle:not( :disabled ) .srChevron,
+.srRowMain:hover .srChevron {
+  border-radius: 8px;
+  background: var( --tmc-color-bg-secondary );
+}
+
+.compToggle {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 46px;
+  padding: 4px 0 3px;
+  border: none;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.compToggle:disabled {
+  cursor: default;
+}
+
+.compName {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* Name and version, then the findings' severity counts (Pages Edits 4, p. 8):
+   the name truncates, the badges never shrink. */
+.compTitleLine {
+  display: flex;
+  align-items: center;
+  gap: var( --tmc-space-8 );
+  min-width: 0;
+}
+
+.compTitleLine > :not( .compTitle ) {
+  flex-shrink: 0;
+}
+
+/* The severity counts (the design's AFTER board): 6px apart, each 24px tall
+   and at least 62px wide. Doubled to outrank the shared Badge's padding,
+   whatever the stylesheets' order. */
+.compCounts {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.compCount.compCount {
+  min-width: 62px;
+  height: 24px;
+  padding-block: 0;
+}
+
+.compTitle {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: normal;
+  color: var( --tmc-color-text-primary );
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compVersion {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: normal;
+  color: var( --tmc-color-text-secondary );
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compNote {
+  margin-left: 8px;
+  color: var( --tmc-color-text-critical );
+}
+
+.compExpanded {
+  --comp-expanded-inset: 46px;
+  --comp-expanded-bottom: 16px;
+  --comp-expanded-radius: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 16px var( --comp-expanded-bottom ) var( --comp-expanded-inset );
+  border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+/* A finding inside a plugin or theme fills on hover, and while open, across
+   the list's whole width like the rows around it, and 6px above and below its
+   38px row: half the 12px between two findings, so the fills of neighbouring
+   findings meet with no gap between them. The fill reaches out over the
+   panel's padding and pads the content back by as much, so nothing in the
+   panel moves. */
+.compExpanded .srRowNested {
+  margin: -6px -16px -6px calc( var( --comp-expanded-inset ) * -1 );
+  padding: 6px 16px 6px var( --comp-expanded-inset );
+}
+
+.compExpanded:has( > :first-child > .srRowNested ) {
+  padding-top: 6px;
+}
+
+.compExpanded:has( > :nth-last-child( 2 ) > .srRowNested:last-child ):has( > .compActions:last-child:empty ) {
+  --comp-expanded-bottom: 6px;
+}
+
+.compExpanded:has( > :nth-last-child( 2 ) > .srExpandedNested:last-child ):has( > .compActions:last-child:empty ) {
+  --comp-expanded-bottom: 12px;
+}
+
+/* The last finding's fill, with nothing after it in the panel (no open
+   details), takes the panel's padding below it too, down to the panel's bottom
+   edge, so no strip of the panel shows under it. */
+.compExpanded > :last-child > .srRowNested:last-child {
+  margin-bottom: calc( var( --comp-expanded-bottom ) * -1 );
+  padding-bottom: var( --comp-expanded-bottom );
+  border-radius: 0 0 var( --comp-expanded-radius ) var( --comp-expanded-radius );
+}
+
+/* The finding after an open one starts its fill 12px under the details' card,
+   the same 12px as between the open finding's fill and that card. The last
+   finding's details keep the panel's padding under them. */
+.compExpanded > :has( + * > .srRowNested ) > .srExpandedNested {
+  margin-bottom: 6px;
+}
+
+/* An open nested finding's details keep their 12px under its row, which now
+   reaches 6px into them. */
+.compExpanded .srExpandedNested {
+  padding-top: 18px;
+}
+
+/* Carries the reason an update button is disabled, without changing its box. */
+.updateHint {
+  display: inline-flex;
+}
+
+@media ( max-width: 782px ) {
+  .compExpanded {
+    --comp-expanded-inset: 24px;
+  }
+}
+
+/* ── Table ── */
+.srTable > div:last-child > .srRowMain:last-child,
+.compList > div:last-child > .compRow:last-child,
+.compList > div:last-child > .compExpanded {
+  border-bottom: none;
+}
+
+.compList:last-child > div:last-child > .compRow:last-child {
+  padding-bottom: 1px;
+}
+
+.srTable:last-child > div:last-child > .srRowMain:last-child {
+  padding-bottom: 4px;
+}
+
+/* Only while the list closes the card: a pager after it draws its own rule. */
+.compList:last-child > div:last-child > .compExpanded {
+  --comp-expanded-radius: var( --tmc-radius-card );
+  margin-bottom: -16px;
+}
+
+.srTable:last-child > div:last-child > .srExpanded:last-child {
+  margin-bottom: -16px;
+}
+
+
+.srHeadRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px 7px 46px;
+  border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var( --tmc-color-text-primary );
+}
+
+.srHeadSeverity {
+  flex-shrink: 0;
+  width: 63px;
+}
+
+.srHeadFinding {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.srHeadActions {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.srEmpty {
+  padding: 24px 0 8px;
+  font-size: 15px;
+  color: var( --tmc-color-text-disabled );
+  text-align: center;
+}
+
+/* ── Deleted Files: a finding row (`srRowMain`) without the severity pill and the
+   chevron — nothing to expand — so the text starts at the row's own padding and the
+   column header sits over it, not over the pill. ── */
+.dfHeadRow {
+  padding: 0 16px 7px;
+}
+
+.dfRow {
+  cursor: default;
+}
+
+.srTable > .dfRow:last-child {
+  border-bottom: none;
+}
+
+.dfFinding {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* ── Finding row (46px = 4 + 38 + 4, Figma 10595:70679) ── */
+/* The rule sits under the row itself, so an expanded finding's detail panel
+   hangs below it rather than inside it. */
+.srRowMain {
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 16px 3px;
+  border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+.srChevron {
+  flex-shrink: 0;
+  transition: background-color 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  padding: 4px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: var( --tmc-color-icon-primary );
+  cursor: pointer;
+}
+
+.srChevron svg {
+  transition: transform 0.15s ease;
+}
+
+.srChevronOpen {
+  border-radius: 8px;
+  background: var( --tmc-color-bg-secondary );
+}
+
+.srChevronOpen svg {
+  transform: rotate(90deg);
+}
+
+.srRowBody {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.srSeverityCol {
+  flex-shrink: 0;
+  width: 74px;
+}
+
+.srFinding {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.srAiBadge {
+  margin-right: 8px;
+  padding: 2px 6px;
+  color: var( --tmc-color-text-accent );
+  background: var( --tmc-color-bg-accent-subdued );
+}
+
+.srFindingTitle {
+  max-width: 100%;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: normal;
+  color: var( --tmc-color-text-primary );
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.srFindingSub {
+  max-width: 100%;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: normal;
+  color: var( --tmc-color-text-secondary );
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.srRowNested {
+  min-height: 38px;
+  padding: 0;
+  border-bottom: none;
+}
+
+.srTrailingCol {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.srUpgradeCol {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.srActionsCol {
+  flex-shrink: 0;
+  width: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The pager's rule sits right under the table's last row (or its open
+   details, which keep their own 16px below) and runs to the card's edges, as
+   the rows do: the negative margins take back the card's 16px gap above it and
+   its 16px padding at the sides, and the pager pads its controls back in. Its
+   width is the card's plus that padding — TablePagination's own `width: 100%`
+   would leave the right margin unused. Doubled to outrank that class, from
+   another module at the same specificity. */
+.srPager.srPager {
+  box-sizing: border-box;
+  width: calc( 100% + 32px );
+  margin: -16px -16px 0;
+  padding: 16px 16px 0;
+  border-top: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+/* ── Expanded panel ── */
+.srExpanded {
+  padding: 16px 16px 16px 46px;
+}
+
+.srExpandedNested {
+  padding: 12px 0 0 32px;
+}
+
+/* ── Affected CVEs section + cards (Figma 115:6354, ~172px) ── */
+.cveSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cveSectionTitle {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var( --tmc-color-text-primary );
+}
+
+.cveList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cveCard {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 15px;
+  background: var( --tmc-color-bg-secondary );
+  border: 1px solid var( --tmc-color-border-neutral-low );
+  border-radius: 12px;
+}
+
+.cveBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.cveHeadRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.cveTitle {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: normal;
+  color: var( --tmc-color-text-primary );
+}
+
+.cveTitle a {
+  color: var( --tmc-color-text-accent );
+  text-decoration: none;
+}
+
+.cveTitle a:hover {
+  text-decoration: underline;
+}
+
+.cveSubtitle {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: normal;
+  color: var( --tmc-color-text-secondary );
+}
+
+.cveMetaList {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cveMeta {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 100px;
+  background: var( --tmc-color-surface-neutral-low );
+  font-size: 12px;
+  font-weight: 400;
+  line-height: normal;
+  color: var( --tmc-color-text-secondary-surface );
+  white-space: nowrap;
+}
+
+.cveMetaKev {
+  background: var( --tmc-color-bg-critical-subdued );
+  color: var( --tmc-color-text-critical );
+}
+
+.cveDescBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cveDesc {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: normal;
+  color: var( --tmc-color-text-primary );
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cveDescOpen {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+
+.cveShowMore {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var( --tmc-color-text-primary );
+  cursor: pointer;
+}
+
+.cveShowMore svg {
+  transition: transform 0.15s ease;
+}
+
+.cveChevronOpen {
+  transform: rotate(180deg);
+}
+
+.issue-details {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.srDetailCard {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 15px;
+  border: 1px solid var( --tmc-color-border-neutral-low );
+  border-radius: 12px;
+  background: var( --tmc-color-bg-secondary );
+}
+
+.srDetailFields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+/* ── IssueDetails panel ── */
+.issue-details-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 15px;
+}
+
+.issue-details-label {
+  flex: 0 0 180px;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var( --tmc-color-text-secondary );
+}
+
+.srLockedDetails {
+  display: inline-flex;
+  align-items: center;
+}
+
+.issue-details-value {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var( --tmc-color-text-primary );
+  word-break: break-word;
+}
+
+/* On a phone the 180px label column leaves the value a sliver, so the label
+   sits above its value instead. */
+@media ( max-width: 782px ) {
+  .issue-details-row {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .issue-details-label {
+    flex: 0 0 auto;
+  }
+}
+
+.issue-details-link {
+  color: var( --tmc-color-text-accent );
+  text-decoration: none;
+}
+
+.issue-details-link:hover {
+  text-decoration: underline;
+}
+
+.issue-details-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.srActionDivider {
+  width: 1px;
+  height: 18px;
+  background: var( --tmc-color-border-neutral-med );
+}
+
+/* ── Repair dialog ── */
+.repair-dialog-intro {
+  margin: 0;
+}
+
+.repair-dialog-path {
+  margin: 8px 0 0;
+}
+
+.repair-dialog-action {
+  margin: 12px 0 0;
+}
+
+.download-backup-btn {
+  background: none;
+  color: var( --tmc-color-text-accent );
+  border: 1px solid var( --tmc-color-border-accent );
+  border-radius: 4px;
+  padding: 4px 12px;
+  font-family: Inter, sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.download-backup-btn:hover:not(:disabled) {
+  background: var( --tmc-color-bg-accent );
+  color: var( --tmc-color-text-on-color );
+}
+
+.download-backup-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.dialogSnippet {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  border-radius: 6px;
+  background: var( --tmc-color-bg-input );
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: pre;
+  text-align: left;
+}
+
+.renameIntro {
+  margin: 0 0 12px;
+}
+
+.renameNote {
+  margin: 0 0 12px;
+}
+
+/* Positioned and as wide as the dialog: a refusal floats over the field
+   (`FieldBubble` `above`). */
+.renameField {
+  position: relative;
+  align-self: stretch;
+}
+
+.dialog-notice {
+  margin-top: 12px;
+}
+
+.ip-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ip-item {
+  padding: 12px;
+  border-radius: 6px;
+  background: var( --tmc-color-bg-secondary );
+  border: 1px solid var( --tmc-color-border-neutral-high );
+}
+
+.ip-address {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.ip-status {
+  margin-top: 6px;
+}
+
+.blacklisted {
+  color: var( --tmc-color-text-critical );
+  font-weight: bold;
+}
+
+.not-blacklisted {
+  color: var( --tmc-color-text-success );
+  font-weight: bold;
+}
+
+.ip-details {
+  margin-top: 8px;
+  padding-left: 12px;
+  border-left: 3px solid color-mix( in srgb, var( --tmc-color-border-critical ) 20%, transparent );
+}
+
+.ip-detail {
+  margin-bottom: 4px;
+  font-size: 15px;
+}
+
+.listing-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.listing-item {
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: var( --tmc-color-bg-card );
+  border: 1px solid var( --tmc-color-border-neutral-high );
+  border-left: 3px solid var( --tmc-color-border-neutral-high );
+}
+
+.listing-item--listed {
+  border-left-color: var( --tmc-color-border-critical );
+}
+
+.listing-item--clean {
+  border-left-color: var( --tmc-color-border-success );
+  background: var( --tmc-color-bg-secondary );
+}
+
+.listing-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+.listing-status--listed {
+  background: var( --tmc-color-bg-critical-subdued );
+  color: var( --tmc-color-text-critical );
+}
+
+.listing-status--clean {
+  background: var( --tmc-color-bg-success-subdued );
+  color: var( --tmc-color-text-success );
+}
+
+.listing-score {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var( --tmc-color-bg-accent-subdued );
+  color: var( --tmc-color-text-accent );
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.listing-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.listing-source {
+  font-weight: 600;
+  font-size: 15px;
+  color: var( --tmc-color-text-primary );
+}
+
+.listing-list-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var( --tmc-color-bg-critical-subdued );
+  color: var( --tmc-color-text-critical );
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.listing-category {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var( --tmc-color-bg-secondary );
+  color: var( --tmc-color-text-secondary );
+  font-size: 12px;
+  line-height: 1.4;
+  text-transform: capitalize;
+}
+
+.listing-desc {
+  margin: 8px 0 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var( --tmc-color-text-secondary );
+}
+
+.listing-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var( --tmc-color-text-secondary );
+}
+
+.listing-link {
+  color: var( --tmc-color-text-accent );
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.listing-link:hover {
+  text-decoration: underline;
+}
+
+.listing-added {
+  color: var( --tmc-color-text-secondary );
+}

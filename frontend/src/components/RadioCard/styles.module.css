@@ -1,0 +1,132 @@
+/* Option card: 16px / 24px padding, 1px border, accent border once chosen.
+   Figma draws the stroke inside its padding, so the CSS padding is 1px less to
+   land on the design's 78px card. */
+.card {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	min-width: 0;
+	padding: 15px 23px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: var( --tmc-radius-card );
+	background: var( --tmc-color-bg-card );
+	cursor: pointer;
+	transition:
+		border-color 0.15s,
+		background-color 0.3s ease;
+}
+
+.card:not( .disabled ):not( .lg ):not( .checked ):hover {
+	background: var( --tmc-color-bg-hover );
+}
+
+/* While the card has keyboard focus the ring stands for it alone: the chosen
+   card's accent border inside it read as a second ring (the dot still says
+   which is chosen), as on Security Tasks' tiles. */
+.checked:not( :has( input:focus-visible ) ) {
+	border-color: var( --tmc-color-border-accent );
+}
+
+/* Keyboard focus rings the whole card, the radio's label, as CDN Settings' file
+   type tiles do, rather than the circle inside it. The circle's own ring
+   (`assets/radio.module.css`, qualified to 0,3,1 against wp-admin) is outranked
+   by the doubled class. */
+.card:has( input:focus-visible ) {
+	outline: var( --tmc-focus-ring );
+	outline-offset: var( --tmc-focus-offset );
+}
+
+.card.card input[type='radio']:focus-visible {
+	outline: none;
+}
+
+/* With an icon the tile sits 16px from the edge (the plain card keeps 24px) and
+   12px before the text. */
+.withIcon {
+	gap: 12px;
+	padding-left: 15px;
+}
+
+/* `size="lg"` (Figma 8750:79980): 16px corners and the stroke outside a 16px
+   inset — an 82px card round the 48px tile — with 24px before the radio. After
+   `.withIcon`, which it outranks by order. */
+.lg {
+	padding: 16px 24px;
+	border-radius: var( --tmc-radius-x4 );
+}
+
+.lg.withIcon {
+	padding-left: 16px;
+}
+
+.disabled {
+	cursor: not-allowed;
+	opacity: 0.5;
+}
+
+/* `lg` disabled (Figma 11639:104469): the card keeps its colours and its text
+   turns Text/Disabled (the icon tile takes its disabled tone, the radio its own
+   disabled look). */
+.lg.disabled {
+	opacity: 1;
+}
+
+.lg.disabled .title,
+.lg.disabled .description {
+	color: var( --tmc-color-text-disabled );
+}
+
+.text {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+/* `iconSize="sm"`: 4px between the title and the description. */
+.iconSm .text {
+	gap: 4px;
+}
+
+/* Figma B 16/med/paragraph, Text/Primary. */
+.title {
+	color: var( --tmc-color-text-primary );
+	font-size: var( --tmc-font-body );
+	font-weight: 400;
+	line-height: 20px;
+}
+
+/* `lg`: Figma B 16/med/paragraph at its own weight. */
+.lg .title {
+	font-weight: 500;
+}
+
+/* Figma B 16/reg/paragraph, Text/Secondary. */
+.description {
+	color: var( --tmc-color-text-secondary );
+	font-size: var( --tmc-font-body );
+	font-weight: 400;
+	line-height: 20px;
+}
+
+/* `descriptionTone="primary"`: the 2FA tab's method cards set the line in Text/Primary. */
+.descriptionPrimary {
+	color: var( --tmc-color-text-primary );
+}
+
+/* The shared radio (assets/radio.module.css); the card sets the cursor. */
+.radio {
+	composes: radio from '../../assets/radio.module.css';
+}
+
+.radioSolid {
+	composes: radioSolid from '../../assets/radio.module.css';
+}
+
+/* The solid radio's hover (Figma "Radio btn" Hover): the 3% ground, while the
+   pointer is anywhere on a card that can still be chosen. */
+.lg:not( .disabled ):hover .radioSolid:not( :checked ) {
+	background-color: var( --tmc-color-bg-hover );
+}

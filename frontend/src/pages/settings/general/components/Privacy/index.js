@@ -1,0 +1,1 @@
+export { SettingsPrivacy } from './SettingsPrivacy';

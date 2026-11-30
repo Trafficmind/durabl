@@ -1,0 +1,70 @@
+/* Rules list card is content-height (the shared Card stretches by default). */
+.listCard {
+	height: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.toolbar {
+	display: flex;
+	align-items: center;
+	gap: var( --tmc-space-tile );
+}
+
+.search {
+	width: 148px;
+}
+
+.actionFilter {
+	width: 146px;
+}
+
+/* Create rule (Figma 10696:258984), the button set's s at 164px, pinned to
+   the right edge. */
+.createButton {
+	min-width: 164px;
+	margin-left: auto;
+}
+
+.grid {
+	display: grid;
+	grid-template-columns: repeat( 4, minmax( 0, 1fr ) );
+	gap: var( --tmc-space-card );
+}
+
+@media ( max-width: 1200px ) {
+	.listCard {
+		gap: 8px;
+	}
+
+	.grid {
+		grid-template-columns: repeat( 3, minmax( 0, 1fr ) );
+	}
+}
+
+@media ( max-width: 992px ) {
+	.grid {
+		grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	}
+}
+
+@media ( max-width: 600px ) {
+	.grid {
+		grid-template-columns: minmax( 0, 1fr );
+	}
+
+	.toolbar {
+		flex-wrap: wrap;
+	}
+
+	.search,
+	.actionFilter {
+		flex: 1 1 auto;
+	}
+
+	/* The wrapped Create rule button takes its own full-width row. */
+	.createButton {
+		width: 100%;
+	}
+}

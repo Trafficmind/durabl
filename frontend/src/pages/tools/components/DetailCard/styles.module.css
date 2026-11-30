@@ -1,0 +1,98 @@
+/* The titled cards of an open Live Traffic request and an open Audit Log
+   record (Figma "Tools-Live Traffic", "Tools-Audit Log"). */
+
+.card {
+	composes: surface from '../../../../assets/surfaces.module.css';
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	flex: 1 1 0;
+	min-width: 0;
+	padding: 11px;
+}
+
+/* A card across the whole panel (Firewall decision), above the columns:
+   the panel aligns its children right, so the width is set. */
+.cardWide {
+	flex: none;
+	width: 100%;
+}
+
+/* Tools is a plain mount: wp-admin styles `h4`, so the title is styled
+   through two classes. */
+.card .cardTitle {
+	margin: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+.fields {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+/* One row of a card, ruled off from the next — whatever the row holds. */
+.fields > :not( :last-child ) {
+	box-sizing: border-box;
+	padding-bottom: 12px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+/* A label over its value. */
+.field,
+.pairItem {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.field {
+	align-items: flex-start;
+}
+
+/* Two fields on one row, the second against the card's right edge. */
+.fieldPair {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.pairItemEnd {
+	align-items: flex-end;
+	text-align: right;
+}
+
+/* Two fields side by side, the second left-aligned in a column of its own
+   (Figma 10462:66235: 280px into the card's 419px, a 139px track). The first
+   takes the rest, never under 100px. */
+.fieldColumns {
+	display: grid;
+	grid-template-columns: minmax( 100px, 1fr ) minmax( 0, 139px );
+	column-gap: 16px;
+}
+
+.label,
+.value {
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 20px;
+	overflow-wrap: anywhere;
+}
+
+.label {
+	color: var( --tmc-color-text-disabled );
+}
+
+.value {
+	max-width: 100%;
+	color: var( --tmc-color-text-primary );
+}

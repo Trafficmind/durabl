@@ -1,0 +1,50 @@
+/* 4px from the title to the subtitle (Figma), where PageCard puts 6px.
+   Doubled to outrank PageCard's own rule, an equal-specificity class in
+   another module; above the phone width, where PageCard's 2px stays. */
+@media ( min-width: 769px ) {
+	.titleBlock.titleBlock {
+		gap: 4px;
+	}
+}
+
+.grid {
+	display: grid;
+	grid-template-columns: repeat( 3, minmax( 0, 1fr ) );
+	gap: var( --tmc-space-card );
+	width: 100%;
+}
+
+/* A tile in the card, not a card in the card: the shared surface chrome. */
+.tile {
+	composes: surface from '../../../../../assets/surfaces.module.css';
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: var( --tmc-space-card );
+	/* Figma 3271:14346: 321px, which five rows at their 16px gap fill exactly.
+	   Rows stay at that gap and keep to the top of a taller tile (a neighbour
+	   with more rows stretches the grid row) rather than spreading down it. */
+	min-height: 321px;
+	padding: var( --tmc-space-card );
+}
+
+/* The list's heading, 16px over its first row (no rule, Figma). */
+.title {
+	margin: 0;
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 19px;
+	color: var( --tmc-color-text-primary );
+}
+
+@media ( max-width: 1200px ) {
+	.grid {
+		grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	}
+}
+
+@media ( max-width: 768px ) {
+	.grid {
+		grid-template-columns: minmax( 0, 1fr );
+	}
+}

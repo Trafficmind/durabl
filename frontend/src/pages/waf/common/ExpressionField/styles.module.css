@@ -1,0 +1,68 @@
+.head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+/* Tripled: Button's `.link.sm` is a two-class rule in another module. */
+.toggle.toggle.toggle {
+	height: auto;
+	padding: 0;
+	font-size: 15px;
+	line-height: 16px;
+	color: var( --tmc-color-text-accent );
+	text-decoration: none;
+}
+
+.preview {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	max-height: 172px;
+	overflow-y: auto;
+	padding: 16px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: 16px;
+	background: var( --tmc-color-bg-card );
+	font-family: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
+		monospace;
+	font-size: 16px;
+	line-height: 20px;
+}
+
+/* A refused or missing expression: the critical border, as a field's. */
+.preview.invalid {
+	border-color: var( --tmc-color-border-critical );
+}
+
+.line {
+	display: flex;
+	gap: 12px;
+}
+
+.number {
+	flex-shrink: 0;
+	min-width: 1ch;
+	text-align: right;
+	color: var( --tmc-color-text-disabled );
+	user-select: none;
+}
+
+.text {
+	min-width: 0;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	color: var( --tmc-color-text-primary );
+}
+
+.placeholder {
+	font-family: 'Inter', sans-serif;
+	color: var( --tmc-color-text-disabled );
+}
+
+.editor.editor textarea {
+	padding: 16px;
+	border-radius: 16px;
+}

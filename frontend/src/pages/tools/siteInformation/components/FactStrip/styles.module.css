@@ -1,0 +1,65 @@
+/* A strip of facts: the shared surface split into cells, each a label over
+   its value. Sizes are the shared tokens. The cells share a line equally while
+   each one's label fits on one line; a cell whose label would not moves to
+   the next line, so a label is never cut short. A long value still wraps
+   inside its cell. */
+.strip {
+	composes: surface from "../../../../../assets/surfaces.module.css";
+	display: flex;
+	flex-wrap: wrap;
+	margin: 0;
+	overflow: hidden;
+}
+
+.cell {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	gap: var( --tmc-space-8 );
+
+	/* A flex item's own minimum, its one-line label: a cell narrower than
+	   that moves to the next line instead. */
+	min-width: auto;
+
+	/* A rule on every cell's left and top; the surface's own border hides the
+	   outer ones, so a wrapped strip stays ruled. */
+	margin: -1px 0 0 -1px;
+	padding: var( --tmc-space-tile ) var( --tmc-space-card );
+	border-top: 1px solid var( --tmc-color-border-neutral-med );
+	border-left: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+/* Two classes: wp-admin makes `dt` bold and indents `dd`. */
+.cell .label {
+	overflow: hidden;
+	font-size: var( --tmc-font-small );
+	font-weight: 400;
+	color: var( --tmc-color-text-secondary );
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.cell .value {
+	margin: 0;
+	overflow-wrap: anywhere;
+	font-size: var( --tmc-font-body );
+	font-weight: 500;
+	color: var( --tmc-color-text-primary );
+}
+
+.note {
+	margin-left: var( --tmc-space-8 );
+	font-size: var( --tmc-font-small );
+	font-weight: 400;
+	color: var( --tmc-color-text-secondary );
+}
+
+/* Two classes, as `.cell .value`, and after it: a tone colours a value with
+   no note as well as a note. */
+.cell .success {
+	color: var( --tmc-color-text-success );
+}
+
+.cell .caution {
+	color: var( --tmc-color-text-caution );
+}

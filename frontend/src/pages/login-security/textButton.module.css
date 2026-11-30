@@ -1,0 +1,22 @@
+/* The tab's blue text actions — "Didn't receive a code?", "Copy codes", "New codes".
+   One definition so they cannot drift: no box, Text/Accent, Text/Accent-hover on hover
+   (no underline), Text/Disabled while inert. Each caller composes it and adds only its
+   own size and icon spacing. */
+.textButton {
+	display: inline-flex;
+	align-items: center;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var( --tmc-color-text-accent );
+	cursor: pointer;
+}
+
+.textButton:hover:not( :disabled ) {
+	color: var( --tmc-color-text-accent-hover );
+}
+
+.textButton:disabled {
+	color: var( --tmc-color-text-disabled );
+	cursor: default;
+}

@@ -1,0 +1,4 @@
+/* Figma rounds this card at 16px (`Radius/x4`), not the shared 12px. */
+.card.card {
+	border-radius: 16px;
+}

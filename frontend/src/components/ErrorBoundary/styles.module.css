@@ -1,0 +1,33 @@
+/* Centre the card; the exact fill height is set inline by ErrorBoundary
+   (fills to the footer, no scroll). The min-height here is just a fallback. */
+.wrap {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px;
+    padding: 48px 16px;
+}
+
+.card {
+    max-width: 440px;
+    padding: 48px 32px;
+    text-align: center;
+    background: var( --tmc-color-bg-card );
+    border: 1px solid var( --tmc-color-border-neutral-high );
+    border-radius: 8px;
+    box-shadow: var( --tmc-shadow-hairline );
+    font-family: system-ui, sans-serif;
+    color: var( --tmc-color-text-primary );
+}
+
+.title {
+    font-size: 20px;
+    margin-bottom: 8px;
+}
+
+.message {
+    margin-bottom: 20px;
+    color: var( --tmc-color-text-secondary );
+}
+

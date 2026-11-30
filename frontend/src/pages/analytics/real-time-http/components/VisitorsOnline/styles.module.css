@@ -1,0 +1,134 @@
+/* Visitors online (Figma 274 wide): an 82px blue header (count, label, per-
+   minute bars) over the Most Active Pages list on the card's own surface.
+   `padding="none"` because the header bleeds to the card's edges and the list
+   pads itself. */
+.card {
+    /* Fixed at the design's width; Traffic Distribution takes the rest. */
+    flex: 0 0 274px;
+    min-height: 309px;
+    overflow: hidden;
+}
+
+/* The row stacks here (see the tab's `.distRow`): full width. */
+@media ( max-width: 991px ) {
+    .card {
+        flex: 1 1 100%;
+    }
+}
+
+/* Stacked in a column below 768px, where PageCard's `flex-basis: 0 !important`
+   held the card at its min-height and clipped the list: size to the content. */
+@media ( max-width: 768px ) {
+    .card {
+        flex-basis: auto !important;
+    }
+}
+
+/* PageCard wraps children in a content div; the header/list column lives here. */
+.body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+/* ── Header ── */
+.header {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: 82px;
+    padding: 16px;
+    background: linear-gradient( 119.58deg, color-mix( in srgb, var( --tmc-color-bg-accent ) 80%, var( --tmc-color-bg-card ) ) 0%, var( --tmc-color-bg-accent ) 102.99% );
+    color: var( --tmc-color-text-on-color );
+}
+
+.headerText {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.value {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 22px;
+}
+
+.title {
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 20px;
+    white-space: nowrap;
+}
+
+/* Eight per-minute bars (10px + 6px gap = 122px), 49px tall. */
+.bars {
+    flex-shrink: 0;
+    width: 122px;
+    height: 49px;
+}
+
+.bars :focus:not( :focus-visible ) {
+    outline: none;
+}
+
+/* ── Most Active Pages list ── */
+.list {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    padding: 16px;
+}
+
+/* 14px medium near-black head, 12px over a light rule (Figma). */
+.listHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 16px;
+    color: var( --tmc-color-text-primary );
+}
+
+.rows {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+/* 40px rows, unruled: 16px line, 12px above and below (Figma). */
+.row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 0;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 16px;
+    color: var( --tmc-color-text-secondary );
+}
+
+.row:last-child {
+    padding-bottom: 0;
+}
+
+.path {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.views {
+    flex-shrink: 0;
+}

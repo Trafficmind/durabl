@@ -1,0 +1,283 @@
+/* Figma 12600:174469: 12px inside the 1px border, 70px tall. */
+.tile {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 12px;
+	transition: background-color 0.3s ease;
+}
+
+.tile[data-switch-row] {
+	cursor: pointer;
+}
+
+.tile[data-switch-row]:hover {
+	background: var( --tmc-color-bg-hover );
+}
+
+.titleBlock {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+/* On one line: on a tile just wide enough for the longest pill it runs a few
+   pixels into its gap rather than breaking in two (see the query below). */
+.title {
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+	white-space: nowrap;
+}
+
+.subtitle {
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tileFrame {
+	container: cdn-custom-host / inline-size;
+}
+
+/* Change domain and the status pill, before the switch on a wide tile. */
+.status {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	gap: 12px;
+}
+
+.switch {
+	display: flex;
+	flex: 0 0 auto;
+}
+
+.body {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.form {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.formLabel {
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 16px;
+	color: var( --tmc-color-text-primary );
+}
+
+.formRow {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.labelInput {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.domain {
+	flex: 0 1 auto;
+	min-width: 0;
+	margin-right: 8px;
+	font-size: 16px;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.form .hint {
+	margin-top: 4px;
+}
+
+/* The DNS record panel (Figma 12600:174641): a grey ground, the title and
+   Check DNS above a rule, then the three cells. */
+.record {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 16px;
+	border-radius: var( --tmc-radius-x4 );
+	background: var( --tmc-color-surface-neutral-low );
+}
+
+.recordHead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding-bottom: 16px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+/* Check DNS: the outline button on Surface/Neutral/Color, since it sits on
+   the panel's grey rather than a card. Doubled to hold over the outline
+   look's empty ground; its hover and disabled grounds still win (as the
+   Performance report downloads). */
+.check.check {
+	background: var( --tmc-color-bg-card );
+}
+
+.recordTitle {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 600;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+}
+
+/* Each cell as wide as its text, 64px apart as drawn on the 702px card; a
+   narrower card closes the gaps first, then cuts the values (the short
+   name keeps its width, the long target gives way). */
+.recordFields {
+	display: grid;
+	grid-template-columns: auto minmax( 0, max-content ) minmax( 0, max-content );
+	justify-content: start;
+	column-gap: clamp( 24px, 10%, 64px );
+}
+
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+}
+
+.fieldLabel {
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 20px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.fieldRow {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+.value {
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Figma "icon-hover": the 16px glyph in a 20px box, Icon/Disabled at rest.
+   The panel is already the hover ground, so the glyph darkens instead.
+   Doubled to outrank CopyButton's own padding and colour. */
+.copy.copy {
+	width: 20px;
+	height: 20px;
+	padding: 2px;
+	border-radius: 4px;
+	color: var( --tmc-color-icon-disabled-surface );
+}
+
+.copy.copy:hover {
+	color: var( --tmc-color-icon-primary );
+}
+
+.expiry {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	font-size: 15px;
+	line-height: 20px;
+	color: var( --tmc-color-text-disabled );
+}
+
+.expiry svg {
+	flex: 0 0 auto;
+	color: var( --tmc-color-icon-disabled-surface );
+}
+
+.hint {
+	margin: 0;
+	font-size: 15px;
+	line-height: 17px;
+	color: var( --tmc-color-text-disabled );
+}
+
+.error {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 0;
+	font-size: 15px;
+	line-height: 17px;
+	color: var( --tmc-color-text-critical );
+}
+
+.detail {
+	overflow-wrap: anywhere;
+}
+
+/* Too narrow for the title, Change domain, the status pill and the switch on
+   one line: in the bundled Inter the longest pill ("Certificate issuance
+   failed") takes 557px of tile, so from 552px the title runs at most 5px into
+   its 12px gap and nothing meets, and the 556px tile of a 1440px screen keeps
+   one line. Below that the switch stays beside the title, and the status
+   takes a line of its own under the title, wrapping the pill under the link
+   if it must. The title block starts from no width, or its long subtitle
+   would push the switch onto the next line. */
+@container cdn-custom-host ( max-width: 551.98px ) {
+	.tile {
+		flex-wrap: wrap;
+		row-gap: 8px;
+	}
+
+	.titleBlock {
+		flex-basis: 0;
+	}
+
+	.title {
+		white-space: normal;
+	}
+
+	.switch {
+		order: 1;
+	}
+
+	.status {
+		flex-wrap: wrap;
+		order: 2;
+		flex-basis: 100%;
+		row-gap: 8px;
+		box-sizing: border-box;
+		padding-left: 52px;
+	}
+}
+
+@media ( max-width: 782px ) {
+	.recordFields {
+		grid-template-columns: minmax( 0, 1fr );
+		row-gap: 12px;
+	}
+
+	.subtitle {
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+}

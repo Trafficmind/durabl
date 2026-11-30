@@ -1,0 +1,515 @@
+/* Plans design, the checkout boards (Figma 12065:110989): the step's card and
+   the order summary share the row 666 : 470, 20px apart. */
+.checkout {
+	display: grid;
+	grid-template-columns: minmax( 0, 666fr ) minmax( 0, 470fr );
+	align-items: start;
+	gap: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+/* The step's card over the feature grid, 20px apart. */
+.main {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	min-width: 0;
+}
+
+/* The step's card (Figma 12065:112993): 32px in and between its parts; the
+   heading centres, the fields take the width. */
+.step {
+	display: flex;
+	flex-direction: column;
+	gap: 32px;
+	padding: 32px;
+}
+
+.backRow {
+	padding-bottom: 16px;
+}
+
+/* Back (Figma 13251:128627): an arrow 8px from its 16px label, in the
+   secondary text. */
+.back {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var( --tmc-color-text-secondary );
+	font: inherit;
+	font-size: 16px;
+	line-height: 20px;
+	cursor: pointer;
+}
+
+.back:hover:not( :disabled ) {
+	color: var( --tmc-color-text-primary );
+}
+
+.back:disabled {
+	cursor: default;
+}
+
+/* The progress row (Figma 13251:128631): 16px between the steps and the rules
+   that stretch between them, 16px over the heading's own 16px. */
+.progress {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	margin: 0;
+	padding: 0 0 16px 4px;
+	list-style: none;
+}
+
+.progressStep {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+	font-size: 16px;
+	line-height: 20px;
+	white-space: nowrap;
+}
+
+/* Every step after the first takes the room left and draws the rule before
+   it there: 12px from the disc plus 4px makes the board's 16px. */
+.progressStep:not( :first-child ) {
+	flex: 1 1 0;
+}
+
+.progressStep:not( :first-child )::before {
+	content: '';
+	flex: 1 1 auto;
+	height: 1px;
+	margin-right: 4px;
+	background: var( --tmc-color-surface-neutral-high );
+}
+
+/* A 24px disc: green with a white check once done, the accent with its number
+   while current, grey ahead. */
+.progressDisc {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	color: var( --tmc-color-text-on-color );
+	font-size: 15px;
+	line-height: 16px;
+}
+
+.done {
+	background: var( --tmc-color-surface-success );
+}
+
+.current {
+	background: var( --tmc-color-bg-accent );
+}
+
+.ahead {
+	background: var( --tmc-color-surface-neutral-high );
+	color: var( --tmc-color-text-secondary );
+}
+
+/* The step's heading (Figma 13251:128643): the 26px semibold title 8px over
+   its 16px line, centred, 16px under the progress row. */
+.heading {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	padding-top: 16px;
+	text-align: center;
+}
+
+.heading h2 {
+	margin: 0;
+	font-size: 26px;
+	font-weight: 600;
+	line-height: normal;
+}
+
+.heading p {
+	margin: 0;
+	font-size: 16px;
+	line-height: 20px;
+}
+
+/* A field (Figma "Fields", 13251:128647): its label 8px over it, in the
+   medium 15px on a 16px line. */
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.label {
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 16px;
+}
+
+/* "(optional)" after a label, in the secondary text. */
+.optional {
+	color: var( --tmc-color-text-secondary );
+}
+
+/* A field a `FieldBubble` stands beside. */
+.bubbleAnchor {
+	position: relative;
+}
+
+/* The payment step's form (Figma 12120:116864): its parts 24px apart. */
+.paymentForm {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+}
+
+/* The parts signing up disables: a fieldset, laid out as the form is. */
+.lockable {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+/* Until the buyer signed up those parts are shown, faded, and take no input. */
+.locked {
+	opacity: 0.5;
+	pointer-events: none;
+}
+
+/* The sign-up's email and code fields, 24px apart. */
+.signIn {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+}
+
+/* The email beside "Send code", 12px apart. */
+.inline {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.grow {
+	flex: 1;
+	min-width: 0;
+}
+
+/* The sent-to address with Edit inside its right edge. */
+.emailBox {
+	position: relative;
+}
+
+.emailBox .inlineLink {
+	position: absolute;
+	top: 50%;
+	right: 16px;
+	transform: translateY( -50% );
+}
+
+/* Edit and "Resend code": the accent 15px text as a link. */
+.inlineLink {
+	align-self: flex-start;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var( --tmc-color-text-accent );
+	font: inherit;
+	font-size: 15px;
+	line-height: 16px;
+	cursor: pointer;
+}
+
+.inlineLink:hover:not( :disabled ) {
+	color: var( --tmc-color-text-accent-hover );
+}
+
+.inlineLink:disabled {
+	color: var( --tmc-color-text-disabled );
+	cursor: default;
+}
+
+/* The six boxes and Verify on one line, 12px apart. */
+.codeRow {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 12px;
+}
+
+/* The six boxes at the height of the button beside them, not the code
+   dialogs' 64px. */
+.codeBoxes {
+	width: 314px;
+}
+
+.codeRow .codeBoxes input[type='text'] {
+	height: 44px;
+	font-size: 20px;
+}
+
+.resend {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.hint {
+	color: var( --tmc-color-text-secondary );
+	font-size: 14px;
+}
+
+.error {
+	color: var( --tmc-color-text-critical );
+	font-size: 14px;
+}
+
+.error:empty {
+	display: none;
+}
+
+/* The card a change is charged to, with Change beside it. */
+/* A change's saved card (Figma 13306:128057): its logo and name, Change at
+   the right, in one bordered box. */
+.savedCard {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 12px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: var( --tmc-radius-x3 );
+}
+
+.cardFace {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+/* The logo in its 48×32 bordered box (Figma 13306:128040). */
+.cardLogo {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 48px;
+	height: 32px;
+	overflow: hidden;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: var( --tmc-radius-control );
+}
+
+.cardLogo img {
+	display: block;
+	flex-shrink: 0;
+}
+
+.card {
+	overflow: hidden;
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 16px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.cardChange {
+	align-self: center;
+	font-weight: 500;
+}
+
+/* A change's billing details (Figma 13306:128082): the country and the VAT ID
+   in one bordered line. */
+.billing {
+	margin: 0;
+	padding: 12px;
+	overflow: hidden;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: var( --tmc-radius-x3 );
+	background: var( --tmc-color-bg-card );
+	font-size: 16px;
+	line-height: 20px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* A change's "Plan change" (Figma 13306:128161): the rows 32px apart in one
+   bordered box. */
+.planChange {
+	display: flex;
+	flex-direction: column;
+	gap: 32px;
+	margin: 0;
+	padding: 12px;
+	list-style: none;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: var( --tmc-radius-x3 );
+}
+
+.planStep {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 0;
+}
+
+/* The rule from a row's dot down to the next one's (Figma 13306:128171): 8px
+   under the dot, 2px over the next row. */
+.planStep:not( :last-child )::after {
+	content: "";
+	position: absolute;
+	top: 22px;
+	bottom: -30px;
+	left: 3.5px;
+	width: 1px;
+	background: var( --tmc-color-border-neutral-high );
+}
+
+.planStepHead {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+
+.planDot {
+	flex-shrink: 0;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var( --tmc-color-border-neutral-high );
+}
+
+.starts .planDot {
+	background: var( --tmc-color-bg-accent );
+}
+
+.planStepTitle {
+	flex: 1;
+	min-width: 0;
+	font-size: 18px;
+	font-weight: 500;
+	line-height: 20px;
+}
+
+.planCredit {
+	color: var( --tmc-color-text-success-deep );
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.planNote {
+	padding-left: 26px;
+	color: var( --tmc-color-text-secondary-strong );
+	font-size: 16px;
+	line-height: 20px;
+}
+
+/* Why a card typed in place was refused, under Stripe's form. */
+.cardError {
+	margin: 0;
+	color: var( --tmc-color-text-critical );
+	font-size: 14px;
+	line-height: 20px;
+}
+
+/* Add to your plan (Figma 12120:117442): the add-ons in one bordered box,
+   12px either side of the faint rule between them. */
+.addOns {
+	display: flex;
+	flex-direction: column;
+	padding: 12px 16px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: 8px;
+}
+
+.addOn {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.addOn:not( :last-child ) {
+	padding-bottom: 12px;
+}
+
+.addOn + .addOn {
+	padding-top: 12px;
+	border-top: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+.addOnText {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	color: var( --tmc-color-text-secondary );
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.addOnText b {
+	color: var( --tmc-color-text-primary );
+	font-weight: 500;
+}
+
+.addOnAction {
+	display: flex;
+	flex-shrink: 0;
+}
+
+.country {
+	width: 100%;
+}
+
+/* "+ Add VAT ID" (Figma 12068:117226): the accent 15px on a 16px line, a
+   16px plus 4px from it. */
+.vatLink {
+	display: inline-flex;
+	align-self: flex-start;
+	align-items: center;
+	gap: 4px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var( --tmc-color-text-accent );
+	font: inherit;
+	font-size: 15px;
+	line-height: 16px;
+	cursor: pointer;
+}
+
+.vatLink:hover {
+	color: var( --tmc-color-text-accent-hover );
+}
+
+@media ( max-width: 1100px ) {
+	.checkout {
+		grid-template-columns: minmax( 0, 1fr );
+	}
+}
+
+.changeNote {
+	margin: 0;
+	color: var( --tmc-color-text-secondary );
+	font-size: 14px;
+}

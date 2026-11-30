@@ -1,0 +1,387 @@
+/* Shared select. The root sizes to its parent (consumers set width/flex via
+   `className`); the menu matches the trigger width on every page. */
+.select {
+    position: relative;
+    min-width: 0;
+}
+
+.trigger {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    height: 36px;
+    padding: 0 12px;
+    background: var( --tmc-color-bg-card );
+    border: 1px solid var( --tmc-color-border-neutral-med );
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: normal;
+    color: var( --tmc-color-text-primary );
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+/* `lg` — the page header's size (Figma): 44 tall, 16px label. Inside a page
+   the select stays at the 36px default. */
+.lg .trigger {
+    height: 44px;
+    font-size: 16px;
+}
+
+/* `compact` — the table pager's rows-per-page select. */
+.compact .trigger {
+    padding-inline: 10px;
+}
+
+/* `chipLabel` — the page header's WAF chips: an 8px-radius chip, its name and
+   the medium-weight value, sized to its content. */
+.chip {
+    width: auto;
+}
+
+.chip .trigger {
+    gap: 4px;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: none;
+    line-height: 16px;
+}
+
+.chip .label {
+    overflow: visible;
+    font-weight: 500;
+}
+
+.chipLabel {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.chip .chevron {
+    margin-left: 4px;
+}
+
+.chip .listScrollable {
+    padding-right: 0;
+}
+
+/* Figma states: hover and open fill the trigger grey with the border kept;
+   disabled is the same grey with the label and chevron dimmed. */
+.trigger:hover:not( :disabled ),
+.trigger[aria-expanded='true'] {
+    background: var( --tmc-color-bg-hover );
+}
+
+.trigger:disabled {
+    /*background: var( --tmc-color-bg-hover );*/
+    color: var( --tmc-color-text-disabled );
+    cursor: not-allowed;
+}
+
+.trigger:disabled .chevron {
+    color: var( --tmc-color-icon-disabled );
+}
+
+/* Error: a critical border, the chevron dimmed, and the message (when there
+   is one) in a bubble beside the trigger. */
+.error .trigger {
+    border-color: var( --tmc-color-border-critical );
+}
+
+.error .chevron {
+    color: var( --tmc-color-icon-disabled );
+}
+
+.errorBubble {
+    position: absolute;
+    top: 50%;
+    left: calc( 100% + 8px );
+    /* As `FieldBubble`: over the page, under every open list (the menus
+       are 20) and the VPN promo banner (31). */
+    z-index: 7;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var( --tmc-color-bg-card );
+    box-shadow: var( --tmc-shadow-popover );
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 20px;
+    color: var( --tmc-color-text-primary );
+    white-space: nowrap;
+    transform: translateY( -50% );
+    animation: errorBubbleIn 0.15s ease-out;
+}
+
+/* Opening: as `FieldBubble`'s, the bubble fades in while it moves 4px away
+   from the trigger. It unmounts with the error, so only the opening is drawn. */
+@keyframes errorBubbleIn {
+    from {
+        opacity: 0;
+        translate: -4px 0;
+    }
+}
+
+/* The bubble's arrow, pointing at the trigger. */
+.errorBubble::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 100%;
+    border: 6px solid transparent;
+    border-right-color: var( --tmc-color-bg-card );
+    transform: translateY( -50% );
+}
+
+/* Optional leading icon, in the label's colour and 8px from it (the trigger's
+   4px gap plus 4px). */
+.leadingIcon {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    margin-right: 4px;
+}
+
+/* Optional trailing icon, in place of the chevron (calendar on the period
+   select) — in the label's colour, like the leading icon. */
+.trailingIcon {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+/* `fit`: the trigger hugs its label (header selects, Figma) but never drops
+   below the 146px Figma pill; on a short label the label takes the spare room,
+   so the chevron stays on the right edge. The width is `:where()` — zero
+   specificity — so a caller's own width (e.g. full width on a phone) still
+   wins; the 146px floor and the no-shrink are this rule's own. */
+:where( .select.fit ) {
+    width: auto;
+}
+
+.select.fit {
+    flex-shrink: 0;
+    min-width: 146px;
+}
+
+/* `hug` — no minimum: as wide as the label, 8px from it to the chevron. */
+.select.fit.hug {
+    min-width: 0;
+}
+
+.hug .trigger {
+    gap: 8px;
+}
+
+.fit .label {
+    flex: 1 0 auto;
+}
+
+.label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Nothing chosen yet: the placeholder in the disabled grey, as a text field's
+   (Figma: the WAF rule drawers' selects). */
+.label.placeholder {
+    color: var( --tmc-color-text-disabled );
+}
+
+.trigger svg {
+	flex-shrink: 0;
+}
+
+.chevron {
+	transition: transform 0.15s ease;
+}
+
+.trigger[aria-expanded='true'] .chevron {
+	transform: rotate(180deg);
+}
+
+/* Menu — same width as the trigger. Left-aligned by default; `.menuRight`
+   anchors it to the right edge so it opens leftward (analytics). */
+.menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 20;
+    box-sizing: border-box;
+    min-width: 100%;
+    padding: 4px;
+    background: var( --tmc-color-bg-card );
+    border-radius: 8px;
+    box-shadow: var( --tmc-shadow-select );
+    animation: menuIn 0.15s ease-out;
+}
+
+/* Opening: the menu fades in while it drops 4px into place. It unmounts on
+   closing, so only the opening is drawn. `translate`, not `transform`, so a
+   caller's own transform is kept. */
+@keyframes menuIn {
+    from {
+        opacity: 0;
+        translate: 0 var( --select-menu-from, -4px );
+    }
+}
+
+@media ( prefers-reduced-motion: reduce ) {
+    .menu,
+    .errorBubble {
+        animation: none;
+    }
+}
+
+.menuRight {
+    left: auto;
+    right: 0;
+}
+
+/* Opened upward (no room under the trigger, room over it): the list's bottom
+   4px above the trigger, rising 4px into place. */
+.menuUp {
+    top: auto;
+    bottom: calc(100% + 4px);
+    --select-menu-from: 4px;
+}
+
+/* Scrollable list — native bar hidden; the custom thumb is drawn in the 9px
+   right gutter (reserved only when scrollable, so short lists don't clip their
+   labels against an empty gutter). */
+.list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: 226px; /* 6 × 36px rows + 5 × 2px gaps, then scroll */
+    overflow-y: auto;
+    scrollbar-width: none; /* Firefox */
+}
+
+.listScrollable {
+    padding-right: 9px;
+}
+
+.list::-webkit-scrollbar {
+    display: none; /* WebKit */
+}
+
+/* Custom scrollbar — always visible, fixed 5 × 48 thumb (Figma), 4px inset. */
+.scrollTrack {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    bottom: 4px;
+    width: 5px;
+    pointer-events: none;
+}
+
+.scrollThumb {
+    display: block;
+    width: 5px;
+    height: 48px;
+    border-radius: 999px;
+    background: color-mix( in srgb, var( --tmc-color-bg-inverse ) 20%, transparent );
+    will-change: transform;
+}
+
+.item {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 36px;
+    flex-shrink: 0;
+    line-height: 36px; /* vertically center the single line */
+    padding: 0 12px;
+    background: none;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 400;
+    color: var( --tmc-color-text-primary );
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+/* A plain option's text fills the row and is the box that clips, so the
+   label can tell it was cut and show it whole on hover. */
+.itemText {
+    display: block;
+}
+
+/* `lg`: the list matches its 44px/16px trigger — 44px rows, still six before
+   it scrolls. */
+.lg .list {
+    max-height: 274px; /* 6 × 44px rows + 5 × 2px gaps */
+}
+
+.lg .item {
+    height: 44px;
+    line-height: 44px;
+    font-size: 16px;
+}
+
+/* Hover, keyboard focus and the chosen option: Figma Surface/Neutral/low. */
+.listDescribed {
+    gap: 4px;
+    max-height: 360px;
+}
+
+.item.itemDescribed {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    height: auto;
+    padding: 12px;
+    line-height: 16px;
+}
+
+/* The 16px lines are shorter than the font's glyph box, so `overflow: hidden`
+   (kept for the ellipsis) would cut the descenders. A 2px padding widens the
+   clip box past the glyphs; the matching negative margin keeps the row height. */
+.itemLabel,
+.itemDescription {
+    margin-block: -2px;
+    padding-block: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.itemDescription {
+    color: var( --tmc-color-text-secondary );
+}
+
+.itemCritical {
+    color: var( --tmc-color-text-critical );
+}
+
+.item:hover,
+.itemActive {
+    background: var( --tmc-color-bg-hover );
+}
+
+/* The arrow keys move focus through the options: the ring, inside the row so
+   the list does not clip it, sets the focused one apart from the hovered one. */
+.item:focus-visible {
+    outline-offset: var( --tmc-focus-inset );
+}
+
+/* Mobile: fonts −2px. */
+@media ( max-width: 782px ) {
+    .trigger {
+        font-size: 12px;
+    }
+
+    .item {
+        font-size: 12px;
+    }
+}

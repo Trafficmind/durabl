@@ -1,0 +1,84 @@
+<style>
+.durabl-scan-issues-section {
+    margin: 0 0 24px 0;
+}
+
+.durabl-scan-issues-title {
+    margin: 0 0 12px 0;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    font-size: 18px;
+    line-height: 22px;
+    font-weight: 600;
+    color: #242528;
+}
+
+.durabl-scan-issues-note {
+    margin: 12px 0 0 0;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+    color: #6A6B6D;
+}
+
+.durabl-scan-issues-actions {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.durabl-scan-issues-action {
+    width: 269px;
+    padding: 0;
+    text-align: center;
+    direction: ltr;
+}
+
+.durabl-scan-issues-action-gap {
+    width: 12px;
+    font-size: 0;
+    line-height: 0;
+}
+
+.durabl-scan-issues-button,
+.durabl-scan-issues-button-secondary {
+    display: block;
+    padding: 11px 17px;
+    border-radius: 8px;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 500;
+    text-decoration: none;
+    text-align: center;
+}
+
+.durabl-scan-issues-button {
+    border: 1px solid #1B5FFF;
+    background-color: #1B5FFF;
+    color: #FFFFFF;
+}
+
+.durabl-scan-issues-button-secondary {
+    border: 1px solid #F0F0F0;
+    background-color: #FFFFFF;
+    color: #242528;
+}
+</style>
+<div class="durabl-scan-issues-section">
+    {{summary:html}}
+</div>
+{{#if issues}}
+<div class="durabl-scan-issues-section">
+    <h2 class="durabl-scan-issues-title">{{issues_title}}</h2>
+    {{issues:html}}
+</div>
+{{/if}}
+{{#if issues_note}}
+<div class="durabl-scan-issues-section">
+    <p class="durabl-scan-issues-note">{{issues_note}}</p>
+</div>
+{{/if}}
+<table role="presentation" align="right" cellpadding="0" cellspacing="0" border="0" dir="rtl" class="durabl-scan-issues-actions durabl-email-actions">
+    <tr>
+        {{#if issues_url}}<td align="center" class="durabl-scan-issues-action durabl-email-action"><a href="{{issues_url:url}}" class="durabl-scan-issues-button">{{issues_label}}</a></td>{{/if}}{{#if settings_url}}<td class="durabl-scan-issues-action-gap durabl-email-action-gap">&nbsp;</td><td align="center" class="durabl-scan-issues-action durabl-email-action"><a href="{{settings_url:url}}" class="durabl-scan-issues-button-secondary">{{settings_label}}</a></td>{{/if}}
+    </tr>
+</table>

@@ -1,0 +1,40 @@
+<style>
+.durabl-unlock-access-section {
+    margin: 0 0 24px 0;
+}
+
+.durabl-unlock-access-primary {
+    margin: 0;
+}
+
+.durabl-unlock-access-button-block {
+    display: block;
+    padding: 11px 17px;
+    border: 1px solid #1B5FFF;
+    border-radius: 8px;
+    background-color: #1B5FFF;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 500;
+    color: #FFFFFF;
+    text-align: center;
+    text-decoration: none;
+}
+
+.durabl-unlock-access-note {
+    margin: 16px 0 0 0;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 400;
+    color: #3E3F42;
+}
+</style>
+<div class="durabl-unlock-access-section">
+    {{details:html}}
+</div>
+<div class="durabl-unlock-access-primary">
+    <a href="{{unlock_url:url}}" class="durabl-unlock-access-button-block">{{unlock_label}}</a>
+    <p class="durabl-unlock-access-note">{{note}}</p>
+</div>

@@ -1,0 +1,239 @@
+.body {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 0 16px 16px;
+	line-height: normal;
+	container-type: inline-size;
+}
+
+/* A note standing alone in the card sits in the middle of its height. */
+.centered {
+	margin-block: auto;
+}
+
+.lead {
+	margin: 0;
+	font-size: var( --tmc-font-small );
+	color: var( --tmc-color-text-secondary );
+}
+
+.empty {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 12px;
+}
+
+.empty > :last-child {
+	align-self: stretch;
+}
+
+.empty > button:last-child {
+	align-self: flex-start;
+}
+
+.disclosure {
+	margin: 0;
+	font-size: 12px;
+	line-height: 18px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.messages {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 12px;
+	line-height: 18px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.disclosure a,
+.messages a {
+	color: var( --tmc-color-text-accent );
+}
+
+/* Doubled to outrank PageCard's own padding and gap in either bundle order;
+   the gap stays 16px on phones too, where PageCard narrows it to 8px. */
+.card.card {
+	gap: 16px;
+	padding-top: 16px;
+	border-radius: 16px;
+}
+
+.head {
+	align-items: center;
+	padding: 0 16px;
+}
+
+.checkAgain {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var( --tmc-color-text-accent-hover );
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 20px;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.checkAgain:hover:not( :disabled ) {
+	color: var( --tmc-color-text-accent-hover );
+}
+
+.checkAgain:disabled {
+	cursor: default;
+	opacity: 0.6;
+}
+
+.summary {
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	min-width: 0;
+}
+
+.ring {
+	position: relative;
+	flex-shrink: 0;
+	width: 112px;
+	height: 112px;
+}
+
+.ring svg {
+	display: block;
+}
+
+.ringTrack {
+	stroke: var( --tmc-color-bg-score-track );
+}
+
+.ringArc {
+	stroke: var( --tmc-color-bg-accent );
+	transition: stroke-dashoffset 0.4s ease;
+}
+
+.ringValue {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 18px;
+	font-weight: 600;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+}
+
+.scores {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	margin: 0;
+}
+
+/* A label too long for its row wraps rather than pushing the value out of
+   the card. */
+.scoreRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	font-size: 15px;
+	line-height: 16px;
+}
+
+.scoreRow dt {
+	font-weight: 400;
+	color: var( --tmc-color-text-secondary );
+}
+
+.scoreRow dd {
+	flex-shrink: 0;
+	margin: 0;
+	white-space: nowrap;
+	color: var( --tmc-color-text-primary );
+}
+
+.protocols {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.protocolsLabel {
+	font-size: 15px;
+	line-height: 16px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.chips {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+/* A Badge with 10px sides. Doubled to outrank Badge's own padding, which sits
+   in another module at equal specificity. */
+.chip.chip {
+	padding-inline: 10px;
+}
+
+.footer {
+	margin: 0;
+	padding-top: 16px;
+	border-top: 1px solid var( --tmc-color-border-neutral-low );
+	font-size: 15px;
+	line-height: 20px;
+	color: var( --tmc-color-text-secondary );
+	overflow-wrap: anywhere;
+}
+
+.footer a {
+	color: var( --tmc-color-text-accent );
+	text-decoration: none;
+}
+
+.footer a:hover {
+	color: var( --tmc-color-text-accent-hover );
+}
+
+.footer a.reportLink {
+	color: inherit;
+	text-decoration: none;
+}
+
+.footer a.reportLink:hover {
+	color: var( --tmc-color-text-primary );
+}
+
+/* The card narrows with the page grid, not the viewport (a third of the page
+   at 1101px, the whole page on a phone), so the rows move under the ring only
+   once they no longer fit beside it: in English the rows need about 290px
+   together with the ring. */
+@container ( max-width: 299.98px ) {
+	.summary {
+		flex-direction: column;
+		align-items: stretch;
+	}
+}
+
+@media ( max-width: 768px ) {
+	.card {
+		min-width: 100%;
+	}
+
+	.fields {
+		grid-template-columns: 1fr;
+	}
+}

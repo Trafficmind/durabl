@@ -1,0 +1,18 @@
+.ip {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+}
+
+/* Unknown-country fallback globe, as in Live Traffic. */
+.globe {
+	flex-shrink: 0;
+	color: var( --tmc-color-text-accent );
+}
+
+.text {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}

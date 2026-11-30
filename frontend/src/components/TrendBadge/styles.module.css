@@ -1,0 +1,41 @@
+.badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+}
+
+.percent {
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 17px;
+}
+
+@media (max-width: 1199.98px) {
+	.percent {
+		font-size: 12px;
+	}
+}
+
+/* `size="lg"` (Figma 10914:83459): the 20px arrow and a 20px line, top-aligned,
+   with no gap — the glyph's own inset is the space before the figure. The
+   figure is Regular, in the same figures as the counts beside it. */
+.lg {
+	align-items: flex-start;
+	gap: 0;
+}
+
+.lg .percent {
+	line-height: 20px;
+}
+
+.percentUp {
+	color: var( --tmc-color-text-success );
+}
+
+.percentDown {
+	color: var( --tmc-color-text-critical );
+}
+
+.percentSame {
+	color: var( --tmc-color-text-secondary );
+}

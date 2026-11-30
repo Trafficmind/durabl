@@ -1,0 +1,29 @@
+/* Sits bare in the page header's actions slot (Figma 10686:234292): the info
+   icon and label, then the switch. */
+.control {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.title {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 16px;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+	white-space: nowrap;
+}
+
+.control[data-switch-row] {
+	margin: -6px -8px;
+	padding: 6px 8px;
+	border-radius: var( --tmc-radius-control );
+	cursor: pointer;
+	transition: background-color 0.3s ease;
+}
+
+.control[data-switch-row]:hover {
+	background: var( --tmc-color-bg-hover );
+}

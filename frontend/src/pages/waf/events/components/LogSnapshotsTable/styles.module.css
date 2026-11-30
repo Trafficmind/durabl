@@ -1,0 +1,97 @@
+/* Event log table (Figma 10595:231564). The card/header/table shell lives in
+   components/DataTable and the toolbar and the 32px between cells in
+   `common/ruleTable.module.css`; this module holds the country filter, the
+   column widths, the country cell and the row controls. */
+
+/* The searchable country filter at the compact header selects' look: 36px,
+   10px in, sized to its label. Doubled: SearchableSelect's root and trigger
+   are equal-specificity classes in another module. */
+.filterSelect.filterSelect {
+	width: auto;
+}
+
+.filterSelect.filterSelect > button {
+	padding: 0 10px;
+	gap: 8px;
+}
+
+/* The chevron (28px), Date, Action, Country and IP sharing the rest, Service
+   (197px less its padding). Date is wider than Figma's 179px cell less its
+   padding (147px): that fitted "12 Oct 2026 10:33:25", while the shared
+   timestamp's widest value, "May 30, 2026, 04:44:44" in Inter 14px, is
+   162px. */
+.colChevron {
+	flex: 0 0 28px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+/* The widest date in tabular figures, "May 28, 2026, 23:59:59" (175px), whole. */
+.colDate {
+	flex: 0 0 176px;
+	min-width: 0;
+}
+
+.colAction,
+.colCountry {
+	flex: 1 1 0;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+}
+
+.colIp {
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+.colService {
+	flex: 0 0 165px;
+	min-width: 0;
+}
+
+/* The chevron: a 20px icon 4px inside a 28px box with 8px corners. The
+   element selector outranks ExpandToggle's own single-class rules. */
+.colChevron > button {
+	width: 28px;
+	height: 28px;
+	padding: 4px;
+	border-radius: 8px;
+	color: var( --tmc-color-text-secondary );
+}
+
+/* The whole row opens it, so the whole row lights its chevron. */
+[role='row']:hover > .colChevron > button {
+	background: var( --tmc-color-bg-hover );
+}
+
+/* Figma's 1.3px stroke in a 20px glyph: 1.56 in the icon's 24-unit box. */
+.colChevron > button svg {
+	width: 20px;
+	height: 20px;
+	stroke-width: 1.56;
+}
+
+/* Action pills 10px in from their sides (Badge's own is 8px). */
+.colAction > span {
+	padding-inline: 10px;
+}
+
+/* Country cell — a 22px flag 12px before the name. */
+.country {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+}
+
+.country > :first-child {
+	flex-shrink: 0;
+}
+
+.countryName {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}

@@ -1,0 +1,548 @@
+/* Figma 10696:257884: 24px insets and 24px between the sections. The intro
+   row stretches the card to the side column's height; the flow takes that
+   slack (`.flow`), so the gaps stay 24px instead of growing between sections. */
+.card {
+	min-width: 0;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+	padding: 24px;
+	background: var( --tmc-color-bg-accent-low );
+	border: 1px solid var( --tmc-color-border-accent );
+	border-radius: 16px;
+	color: var( --tmc-color-text-primary );
+}
+
+/* The logos and the intro text: 32px apart in a 710px column. */
+.head {
+	max-width: 710px;
+	display: flex;
+	flex-direction: column;
+	gap: 32px;
+}
+
+.brands {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+/* Both marks 24px high: Durabl about 86px wide, Trafficmind 137px. */
+.logo {
+	display: block;
+	width: auto;
+	height: 24px;
+}
+
+.separator {
+	display: flex;
+	color: var( --tmc-color-icon-secondary );
+}
+
+.intro {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.title {
+	margin: 0;
+	font-size: 26px;
+	font-weight: 600;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+}
+
+.text {
+	margin: 0;
+	font-size: 16px;
+	line-height: 20px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.steps {
+	display: grid;
+	grid-template-columns: repeat( 4, minmax( 0, 1fr ) );
+	column-gap: 18px;
+	align-items: start;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* The number sits above the title, 12px apart (Figma 10696:256774). */
+.step {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 12px;
+	margin: 0;
+}
+
+.stepNumber {
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	background: var( --tmc-color-bg-accent );
+	color: var( --tmc-color-text-on-color );
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 16px;
+}
+
+.stepBody {
+	align-self: stretch;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+/* Wraps rather than `nowrap`: beside the other column of the intro row (1301px
+   up) a step column can be narrower than "Cache refreshed", and a title that
+   cannot wrap runs into the next step and the card's edge. */
+.stepTitle {
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
+}
+
+.stepText {
+	font-size: 15px;
+	line-height: 20px;
+	color: var( --tmc-color-text-secondary );
+}
+
+/* Figma 10696:257738: a 139px row, then 48px to the bottom of the frame,
+   where the rule is an inside stroke (47px of padding and the 1px border
+   here), and 24px (the card's gap) above the benefits. The boxes keep their
+   Figma widths and space-between spreads them, so the browser starts at the
+   card's left inset and the refresh box ends at the right one; on a narrower
+   card each box gives up the same share of its width. */
+.flow {
+	flex: 1 0 auto;
+	min-height: 187px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding-bottom: 47px;
+	border-bottom: 1px solid var( --tmc-color-border-accent-high );
+}
+
+.cell {
+	flex: 0 1 151px;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.cellBrowser {
+	flex-basis: 124px;
+}
+
+/* Figma pads the rules box 12px from both arrows. */
+.cellRules {
+	flex-basis: 175px;
+	padding: 0 12px;
+}
+
+.arrow {
+	flex: 0 0 28px;
+	display: flex;
+	align-items: center;
+	padding: 0 1px;
+	color: var( --tmc-color-icon-secondary );
+}
+
+.arrowLine {
+	flex: 1;
+	height: 1.3px;
+	background: currentColor;
+}
+
+.arrowHead {
+	width: 0;
+	height: 0;
+	border-top: 3.5px solid transparent;
+	border-bottom: 3.5px solid transparent;
+	border-left: 6px solid currentColor;
+}
+
+.browser {
+	box-sizing: border-box;
+	width: 100%;
+	height: 96px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 8px 10px;
+	/* Figma: the accent at 50%. */
+	border: 1px solid color-mix( in srgb, var( --tmc-color-border-accent ) 50%, transparent );
+	border-radius: 8px;
+	background: var( --tmc-color-bg-card );
+	box-shadow: var( --tmc-shadow-diagram-browser );
+}
+
+.dots {
+	display: flex;
+	gap: 4px;
+}
+
+.dots > span {
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+}
+
+.dotCritical {
+	background: var( --tmc-color-bg-severity-high );
+}
+
+.dotCaution {
+	background: var( --tmc-color-bg-caution );
+}
+
+.dotSuccess {
+	background: var( --tmc-color-bg-success-progress );
+}
+
+.visitor {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.avatar {
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	background: var( --tmc-color-bg-accent-subdued-active );
+	color: var( --tmc-color-icon-accent );
+}
+
+.lines {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+}
+
+.line {
+	display: block;
+	width: 100%;
+	height: 4px;
+	border-radius: 2px;
+	background: var( --tmc-color-border-neutral-high );
+}
+
+.lineShort {
+	width: 70%;
+}
+
+.lineWide {
+	width: 85%;
+}
+
+/* Figma draws the box 3px past the row at the top and the bottom. */
+.rules {
+	box-sizing: border-box;
+	width: 100%;
+	margin: -3px 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	padding: 12px 12px 14px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: 10px;
+	background: var( --tmc-color-bg-card );
+	box-shadow: var( --tmc-shadow-diagram-box );
+}
+
+/* Figma's lucide shield-check: an accent outline, 1.3px at 20px. */
+.shield {
+	display: block;
+	color: var( --tmc-color-icon-accent );
+}
+
+/* Figma insets the list 1px more than the box's padding. */
+.ruleList {
+	align-self: stretch;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding: 0 1px;
+	list-style: none;
+}
+
+/* Wraps rather than `nowrap`: at 14px "Query strings" is wider than the box
+   on the narrower desktop widths. */
+.rule {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	margin: 0;
+	font-size: 15px;
+	line-height: 16px;
+}
+
+.ruleCheck {
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 15px;
+	height: 15px;
+	border-radius: 50%;
+	background: var( --tmc-color-bg-accent-subdued-active );
+	color: var( --tmc-color-icon-accent );
+}
+
+.edge {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+}
+
+.cloud {
+	display: block;
+	width: 124px;
+	height: auto;
+}
+
+.nodes {
+	display: grid;
+	grid-template-columns: repeat( 3, auto );
+	gap: 5px;
+}
+
+.node {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	gap: 3px;
+	width: 34px;
+	height: 12px;
+	padding: 0 4px;
+	border-radius: 3px;
+	background: var( --tmc-color-bg-disabled );
+}
+
+.nodeLed {
+	width: 3px;
+	height: 3px;
+	border-radius: 50%;
+	background: var( --tmc-color-icon-disabled );
+}
+
+.nodeBar {
+	flex: 1;
+	height: 2px;
+	border-radius: 1px;
+	background: var( --tmc-color-border-neutral-high );
+}
+
+.cachedPage {
+	position: absolute;
+	top: calc( 100% + 10px );
+	left: 50%;
+	transform: translateX( -50% );
+	padding: 6px 10px;
+	border-radius: 8px;
+	background: var( --tmc-color-bg-accent-subdued-active );
+	color: var( --tmc-color-text-accent );
+	font-size: 15px;
+	line-height: 16px;
+	white-space: nowrap;
+}
+
+.refresh {
+	position: relative;
+	box-sizing: border-box;
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	padding: 10px 10px 12px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: 10px;
+	background: var( --tmc-color-bg-card );
+	box-shadow: var( --tmc-shadow-diagram-box );
+}
+
+.refreshLines {
+	position: absolute;
+	top: 10px;
+	right: 15px;
+	left: 15px;
+	display: flex;
+	flex-direction: column;
+	gap: 9px;
+}
+
+.refreshLine {
+	display: block;
+	width: 100%;
+	height: 5px;
+	border-radius: 3px;
+	background: var( --tmc-color-bg-disabled );
+}
+
+.refreshLineMid {
+	width: 77%;
+}
+
+.refreshLineShort {
+	width: 64%;
+}
+
+/* A 3px white ring round the 38px circle, 44px across: Figma's 3px stroke
+   is drawn over its 3px padding, not outside it. */
+.refreshBadge {
+	position: relative;
+	display: flex;
+	margin-top: 10px;
+	padding: 3px;
+	border-radius: 50%;
+	background: var( --tmc-color-bg-card );
+}
+
+.refreshIcon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 38px;
+	height: 38px;
+	border-radius: 50%;
+	background: var( --tmc-color-bg-accent );
+	box-shadow: var( --tmc-shadow-diagram-button );
+	color: var( --tmc-color-icon-on-color );
+}
+
+/* Wraps for the reason `.rule` does. */
+.refreshLabel {
+	position: relative;
+	margin-top: 2px;
+	font-size: 15px;
+	line-height: 16px;
+	text-align: center;
+}
+
+.benefits {
+	display: flex;
+	gap: 16px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* The icon sits above the text, 12px apart (Figma 10696:257886). */
+.benefit {
+	flex: 1 1 0;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 12px;
+	margin: 0;
+}
+
+.benefitIcon {
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+}
+
+/* Figma strokes the zap in Text/Success (#009e4f), darker than Icon/Success. */
+.benefitSuccess {
+	background: var( --tmc-color-bg-success-subdued-active );
+	color: var( --tmc-color-text-success-strong );
+}
+
+.benefitAccent {
+	background: var( --tmc-color-bg-accent-med );
+	color: var( --tmc-color-icon-accent );
+}
+
+.benefitPink {
+	background: var( --tmc-color-bg-pink-subdued-active );
+	color: var( --tmc-color-text-pink );
+}
+
+.benefitCritical {
+	background: var( --tmc-color-bg-critical-subdued-active );
+	color: var( --tmc-color-icon-critical );
+}
+
+.benefitBody {
+	align-self: stretch;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+/* Wraps for the reason `.stepTitle` does: unwrapped, "Improved Core Web Vitals"
+   runs into the next benefit's icon on the narrower desktop widths. */
+.benefitTitle {
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
+}
+
+.benefitText {
+	font-size: 16px;
+	line-height: 20px;
+	color: var( --tmc-color-text-secondary );
+}
+
+@media ( max-width: 782px ) {
+	.card {
+		padding: 16px;
+	}
+
+	.title {
+		font-size: 20px;
+		line-height: 24px;
+	}
+
+	.steps {
+		grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+		row-gap: 16px;
+		column-gap: 16px;
+	}
+
+	.flow {
+		display: none;
+	}
+
+	/* The flow carries the rule on desktop; without it the benefits do. */
+	.benefits {
+		flex-wrap: wrap;
+		padding-top: 16px;
+		border-top: 1px solid var( --tmc-color-border-accent-high );
+	}
+
+	.benefit {
+		flex: 1 1 40%;
+	}
+}

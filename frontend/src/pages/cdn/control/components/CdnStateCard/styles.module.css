@@ -1,0 +1,78 @@
+/* PageCard owns the card, its padding and its shadow; this is the row inside. */
+.row {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+
+.icon {
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 64px;
+	height: 64px;
+	border-radius: 50%;
+}
+
+.accent {
+	background: var( --tmc-color-bg-accent-subdued );
+	color: var( --tmc-color-icon-accent );
+}
+
+.caution {
+	background: var( --tmc-color-bg-caution-subdued );
+	color: var( --tmc-color-icon-caution );
+}
+
+.critical {
+	background: var( --tmc-color-bg-critical-subdued );
+	color: var( --tmc-color-icon-critical );
+}
+
+.body {
+	flex: 1 1 auto;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.title {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 600;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+}
+
+.text {
+	margin: 0;
+	font-size: 15px;
+	line-height: 20px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.action {
+	flex: 0 0 auto;
+}
+
+@media ( max-width: 782px ) {
+	.row {
+		flex-wrap: wrap;
+		gap: 12px;
+	}
+
+	.icon {
+		width: 48px;
+		height: 48px;
+	}
+
+	.body {
+		flex-basis: calc( 100% - 60px );
+	}
+
+	.title {
+		font-size: 16px;
+	}
+}

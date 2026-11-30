@@ -1,0 +1,1 @@
+export { VpnPromoBanner } from './VpnPromoBanner';

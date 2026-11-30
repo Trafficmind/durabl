@@ -1,0 +1,15 @@
+/* Title and footer come from components/PageModal; this module styles the
+   modal's own body — the tabs row. */
+
+.tabsRow {
+	display: flex;
+}
+
+/* Compact the shared Dialog card on mobile (doubled selector so it
+   outranks the Dialog's own padding regardless of bundle order). */
+@media ( max-width: 782px ) {
+	.dialog.dialog {
+		padding: var( --tmc-space-card );
+		gap: var( --tmc-space-card );
+	}
+}

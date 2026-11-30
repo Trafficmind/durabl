@@ -1,0 +1,1 @@
+export { CdnPingByLocation } from './CdnPingByLocation';

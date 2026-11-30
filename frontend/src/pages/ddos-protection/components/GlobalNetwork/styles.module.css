@@ -1,0 +1,255 @@
+/* The edge network (Figma 11418:310325): the pitch beside the map, then the
+   figures, 16px apart. */
+.network {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	min-width: 0;
+}
+
+.lead {
+	display: flex;
+	align-items: center;
+	gap: 24px;
+	min-width: 0;
+}
+
+.intro {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	gap: 16px;
+	min-width: 0;
+}
+
+.pitch {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.title {
+	margin: 0;
+	color: var( --tmc-color-text-primary );
+	font-size: 26px;
+	font-weight: 600;
+	line-height: normal;
+}
+
+.text {
+	margin: 0;
+	color: var( --tmc-color-text-secondary );
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.features {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 17px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.feature {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	padding: 8px 12px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: 999px;
+	background: var( --tmc-color-bg-card );
+	color: var( --tmc-color-text-primary );
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 20px;
+	white-space: nowrap;
+}
+
+.feature svg {
+	display: block;
+	flex-shrink: 0;
+	color: var( --tmc-color-icon-accent );
+}
+
+/* ── The map: the design's fixed 689 × 292 panel ──────────────── */
+
+.map {
+	flex: 0 0 auto;
+	overflow: hidden;
+	border-radius: 16px;
+	background: var( --tmc-color-surface-accent-subdued-active );
+}
+
+.mapCanvas {
+	position: relative;
+	width: 689px;
+	height: 292px;
+}
+
+.mapLayer {
+	position: absolute;
+	top: 0;
+	left: 0;
+	display: block;
+}
+
+.edgeCloud {
+	position: absolute;
+	top: 78px;
+	left: 308px;
+	display: block;
+}
+
+/* The edge's label and the region pins: white pills on the map. */
+.edgeLabel,
+.region {
+	position: absolute;
+	padding: 8px 12px;
+	border-radius: 999px;
+	background: var( --tmc-color-bg-card );
+	box-shadow: var( --tmc-shadow-float-tile );
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 20px;
+	white-space: nowrap;
+}
+
+.edgeLabel {
+	top: 165px;
+	left: 308.5px;
+	color: var( --tmc-color-text-accent-hover );
+}
+
+.region {
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+	color: var( --tmc-color-text-primary );
+}
+
+.regionDot {
+	flex-shrink: 0;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var( --tmc-color-bg-accent );
+	box-shadow: 0 0 0 3px color-mix( in srgb, var( --tmc-color-bg-accent ) 18%, transparent );
+}
+
+/* ── Figures ──────────────────────────────────────────────────── */
+
+.stats {
+	display: grid;
+	grid-template-columns: repeat( 4, minmax( 0, 1fr ) );
+	gap: 16px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.stat {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	min-width: 0;
+	margin: 0;
+	padding: 16px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: 16px;
+}
+
+.disc {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	background: var( --tmc-color-surface-accent-subdued-active );
+	color: var( --tmc-color-icon-accent );
+}
+
+.disc svg {
+	display: block;
+}
+
+.statText {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.statValue {
+	color: var( --tmc-color-text-primary );
+	font-size: 18px;
+	font-weight: 600;
+	line-height: normal;
+	white-space: nowrap;
+}
+
+.statLabel {
+	color: var( --tmc-color-text-secondary );
+	font-size: 16px;
+	line-height: 20px;
+}
+
+/* By the page width (see the page's container). Below 1100px the map no
+   longer fits beside a readable pitch: the two stack, and narrower still the
+   whole map is drawn smaller, never rearranged. */
+@container ( max-width: 1100px ) {
+	.lead {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 16px;
+	}
+
+	.intro {
+		flex-basis: auto;
+	}
+
+	.map {
+		display: flex;
+		justify-content: center;
+	}
+
+	.stats {
+		grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	}
+}
+
+@container ( max-width: 760px ) {
+	.mapCanvas {
+		zoom: 0.75;
+	}
+}
+
+@container ( max-width: 560px ) {
+	.mapCanvas {
+		zoom: 0.5;
+	}
+
+	.stats {
+		grid-template-columns: minmax( 0, 1fr );
+		gap: 12px;
+	}
+}
+
+@media ( max-width: 782px ) {
+	.title {
+		font-size: 22px;
+	}
+
+	.text,
+	.statLabel {
+		font-size: 14px;
+	}
+
+	.features {
+		gap: 8px;
+	}
+}

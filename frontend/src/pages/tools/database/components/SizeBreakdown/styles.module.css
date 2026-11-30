@@ -1,0 +1,165 @@
+/* Tools design, Database: the stacked bar and its legend (Figma 10462:80492). */
+.breakdown {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* 8px, its outer ends rounded; the segments are parted by a 1px white line. */
+.bar {
+    display: flex;
+    height: 8px;
+    overflow: hidden;
+    border-radius: 8px;
+}
+
+.segment {
+    display: block;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    min-width: 3px;
+    height: 100%;
+    border-right: 1px solid var( --tmc-color-border-neutral-inverse );
+}
+
+.segment:last-child {
+    border-right: none;
+}
+
+/* The bar's tooltip, fixed beside the pointer and never in its way
+   (Analytics → Core Web Vitals' summary bar). */
+.tip {
+    position: fixed;
+    z-index: 1000;
+    pointer-events: none;
+}
+
+/* The legend: entries 60px apart, each closed by a rule 60px past its text
+   but the last. Scoped so it outranks wp-admin's `ul`/`li`. */
+ul.legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 60px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+li.item {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    margin: 0;
+    padding-right: 60px;
+    border-right: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+/* The last drawn entry ends with neither the rule nor its inset: nothing
+   follows it, and the room it would hold is what decides how many fit. */
+li.item:last-child {
+    padding-right: 0;
+    border-right: none;
+}
+
+/* Measured (`hooks/useSizeBreakdown`): one row, the parts it has no room for
+   behind "+N More", instead of a second line opening after a stray rule. */
+ul.legend.oneRow {
+    flex-wrap: nowrap;
+}
+
+/* "+N More" at the names' 15px on their 16px line, its summed size under it.
+   The trigger sits on a line inside the dropdown's block wrapper, which
+   inherits wp-admin's 18px: held to the names' 16px, top-aligned, so the entry
+   is as tall as the others and its size lines up with theirs. */
+.moreFace {
+    --tmc-font-small: 15px;
+    --tmc-legend-line: 16px;
+    line-height: 16px;
+}
+
+.moreFace button {
+    vertical-align: top;
+}
+
+/* The measuring copy of every part: laid out at its natural width but never
+   seen. Clipped in a zero-size box, so it widens no scroll area, out of flow,
+   and outside the list, so the last drawn part stays its last child. Each
+   line keeps its own width (`flex-start`): a stretched one would measure the
+   entry, not its text. */
+.fitCopy {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.fitRow {
+    display: flex;
+    width: max-content;
+}
+
+.fitEntry {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 16px;
+    color: var( --tmc-color-text-secondary );
+    white-space: nowrap;
+}
+
+.dot {
+    display: block;
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+/* Under the label, past the dot and its gap. */
+.size {
+    padding-left: 16px;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 20px;
+    color: var( --tmc-color-text-primary );
+    white-space: nowrap;
+}
+
+/* The design's Surface main colours, in SERIES order. Neutral/high has no
+   surface token, so the grey takes the border role of the same value. */
+.blue {
+    background: var( --tmc-color-bg-accent );
+}
+
+.purple {
+    background: var( --tmc-color-bg-pink );
+}
+
+.orange {
+    background: var( --tmc-color-bg-caution );
+}
+
+.teal {
+    background: var( --tmc-color-bg-turquoise );
+}
+
+.grey {
+    background: var( --tmc-color-border-neutral-high );
+}

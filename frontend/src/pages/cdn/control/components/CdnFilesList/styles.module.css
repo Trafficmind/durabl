@@ -1,0 +1,115 @@
+.card.card {
+	border-radius: 16px;
+}
+
+.sourceTabs.sourceTabs {
+	gap: 0;
+}
+
+.sourceTabs.sourceTabs > * {
+	line-height: 20px;
+}
+
+.filters {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.search {
+	width: 148px;
+}
+
+.subtitle {
+	line-height: 20px;
+}
+
+.cellText {
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 16px;
+	color: var( --tmc-color-text-primary );
+}
+
+/* The columns are the mockup's at its width alone (Figma 10951:85145: a
+   1392px box, File 406, Source 232, Size 257, Last synced 406, Status 89) and
+   no page of rows moves them. Narrower, Source, Size, Last synced and Status
+   shrink first, their gaps with them, down to their narrowest at a 995px box,
+   while File keeps 406px; narrower still, File gives way. Wider, they keep the
+   mockup's widths and File takes the rest. `--grow` is how far the box is past
+   995px, up to the mockup's 397px more. The narrowest widths hold the widest
+   value with 16px sides: "WordPress core", "1023.99 MB", the Status head, and
+   for Last synced a date with a two-digit day plus the room a badge wider than
+   Status reaches into. The box is the container the widths are measured on. */
+.dataTable {
+	container-type: inline-size;
+	--grow: clamp( 0px, 100cqi - 995px, 397px );
+	--track-source: calc( 145px + var( --grow ) * 87 / 397 );
+	--track-size: calc( 122px + var( --grow ) * 135 / 397 );
+	--track-synced: calc( 240px + var( --grow ) * 166 / 397 );
+	--track-status: calc( 80px + var( --grow ) * 9 / 397 );
+}
+
+/* Source and Last synced start 60px into their column, Size ends 100px
+   before the end of its own, at the mockup's width, and 16px at the narrowest;
+   the other sides keep the cells' 16px, so the text stands where the mockup
+   draws it. */
+.colSource,
+.colSynced {
+	--cell-pad-start: calc( 16px + var( --grow ) * 44 / 397 );
+}
+
+.colSize {
+	--cell-pad-end: calc( 16px + var( --grow ) * 84 / 397 );
+	text-align: right;
+}
+
+/* The badge ends 16px before the box, where the mockup's centred "Active"
+   ends; a wider one reaches left into Last synced's free end rather than
+   widening the column. No start side, so the sortable head fits the
+   mockup's 89px. */
+.colStatus {
+	--cell-pad-start: 0;
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+}
+
+@media ( max-width: 1200px ) {
+	.dataTable {
+		padding: 10px;
+		gap: 8px;
+	}
+}
+
+/* Once the title and the filters no longer fit one row, the filters move
+   under the title on a row of their own, the three sharing it equally; on a
+   phone the search takes a row and the selects split the next. Doubled to outrank PageCard's own header row. */
+@media ( max-width: 1100px ) {
+	.head.head {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.filters {
+		flex: 1;
+		flex-wrap: nowrap;
+	}
+
+	.filters.filters > * {
+		flex: 1 1 0;
+		width: auto;
+		min-width: 0;
+	}
+}
+
+@media ( max-width: 600px ) {
+	.filters {
+		flex-wrap: wrap;
+	}
+
+	.filters.filters > :first-child {
+		flex-basis: 100%;
+	}
+}

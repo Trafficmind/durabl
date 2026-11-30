@@ -1,0 +1,90 @@
+/* The card takes its content's height: the status rows and the 135px chart.
+   CDN Activity beside it stretches to match. */
+.card {
+    box-sizing: border-box;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    gap: 16px;
+}
+
+/* ── Status rows ── */
+.stats {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var( --tmc-color-border-neutral-med );
+    flex-shrink: 0;
+}
+
+.statRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.statLabelWrap {
+    display: flex;
+    align-items: center;
+    /* Figma spacing/space-8 between the dot and its label. */
+    gap: 8px;
+    min-width: 0;
+}
+
+.statLabel {
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 16px;
+    color: var( --tmc-color-text-primary );
+    white-space: nowrap;
+}
+
+/* The values end on the card's right edge, so the four rows align whatever
+   their width. min-width (not width) + nowrap: 64px is the Figma column, but
+   a wider value than its sample ("148.57 MB" vs "1.8 TB") must widen the
+   column rather than run past the card's edge, where the card clips it. */
+.statValue {
+    flex-shrink: 0;
+    min-width: 64px;
+    text-align: right;
+    white-space: nowrap;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 16px;
+    color: var( --tmc-color-text-primary );
+}
+
+/* ── Bandwidth chart ── */
+.bandwidthSection {
+    display: flex;
+    flex-direction: column;
+    /* 16px from the title to the chart (Figma). */
+    gap: 16px;
+}
+
+.bandwidthTitle {
+    margin: 0;
+    padding: 0;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 22px;
+    color: var( --tmc-color-text-primary );
+    flex-shrink: 0;
+}
+
+/* 135px (Figma), the bars and the `compact` placeholder alike. */
+.chartWrap {
+    position: relative;
+    flex-shrink: 0;
+    height: 135px;
+}
+
+/* Absolutely positioned so the chart's 100% height resolves against a
+   laid-out box rather than an indefinite flex child. */
+.chartFill {
+    position: absolute;
+    inset: 0;
+}

@@ -1,0 +1,1 @@
+export { ScanStageIcon } from './ScanStageIcon';

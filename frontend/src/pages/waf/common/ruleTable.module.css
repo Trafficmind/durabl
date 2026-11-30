@@ -1,0 +1,136 @@
+/* The Custom Rules (Figma 10595:219670) and Rate Limiting (Figma
+   10595:223015) tables share one layout: the card/header/table shell lives in
+   components/DataTable; this module holds the toolbar, the column layout and
+   the row menu. */
+
+/* Search and the action select at the left, 12px apart; Create rule at the
+   right edge. */
+.filters {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+}
+
+.search {
+	width: 160px;
+}
+
+/* The action select hugs its label: 10px inside its border (`compact`), 8px
+   from the label to its chevron, no 146px header-select floor. Tripled class:
+   `HeaderSelect`'s floor is a two-class rule in another module; the element
+   selector outranks the trigger's gap. */
+.actionSelect.actionSelect.actionSelect {
+	min-width: 0;
+}
+
+.actionSelect > button {
+	gap: 8px;
+}
+
+/* Create rule (Figma 10595:219678, 10595:222311, 10595:225581) is the button
+   set's accent main at its s size — Button's default `md` — pushed to the
+   toolbar's right edge. */
+.create {
+	margin-left: auto;
+}
+
+/* Every cell is padded 16px on each side in the design, so 32px separate the
+   columns, through DataTable's `--table-column-gap` so an empty table keeps
+   them too. */
+.card {
+	--table-column-gap: 32px;
+}
+
+/* The card (DataTable's `cardClassName`) is the size container the column
+   layout answers to, so the layout follows the table's own width whether the
+   admin menu is open or folded. Its content box is the table's width plus
+   34px: the box's 16px padding and 1px border on each side.
+   `--rule-table-floor` is the table's `scrollMinWidth`: below it the rows
+   scroll sideways. */
+.ruleCard {
+	--rule-table-floor: 900px;
+	container: rule-table / inline-size;
+}
+
+/* Name, Action, Type and Events share the row equally (243.75px cells in the
+   design); Enabled is 55px of content, the ⋮ menu 28px. */
+.colName,
+.colAction,
+.colType {
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+.colAction {
+	display: flex;
+	align-items: center;
+}
+
+/* The sparkline row is the tallest: 6px around the cell and 12px around the
+   36px line in the design, 2px more than the `relaxed` row's 16px — 72px rows.
+   The line fills the cell beside its count (`EventsCell`'s `fill`). */
+.colEvents {
+	flex: 1 1 0;
+	min-width: 170px;
+	display: flex;
+	align-items: center;
+}
+
+.colEventsCell {
+	padding-block: 2px;
+}
+
+.colEnabled {
+	flex: 0 0 64px;
+	display: flex;
+	align-items: center;
+}
+
+/* The row's ⋮ menu (Edit, Delete). */
+.colActions {
+	flex: 0 0 28px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+/* A narrow table, under the design's 900px (a container under 934px: from a
+   1000px window up to about 1170px with the admin menu open). The design's
+   columns would push the switch and the ⋮ out of the card there, behind a
+   sideways scroll, so the columns change instead: 16px between them, Action
+   hugs its badges (Challenge, the widest, is 72px), Events keeps 130px for the
+   line and a six-character count ("12.35K"), and the room left goes to Name
+   and Type, Name taking twice Type's share. A 1000px window's 732px table then
+   gets a 231px Name and a 115px Type, and the 700px floor a 209px Name.
+   Phones (WordPress's 782px admin breakpoint) keep the design's columns and
+   their 900px: the table scrolls sideways there either way. */
+@media ( min-width: 783px ) {
+	@container rule-table ( width < 934px ) {
+		.card {
+			--table-column-gap: 16px;
+			--rule-table-floor: 700px;
+		}
+
+		.colName {
+			flex-grow: 2;
+		}
+
+		.colAction {
+			flex: 0 0 84px;
+		}
+
+		.colEvents {
+			min-width: 130px;
+		}
+	}
+}
+
+/* The ⋮ menu (Figma 10595:220896): as wide as its items, 12px corners and the
+   design's "Select" shadow. Doubled: RowActionsMenu's own menu rule is an
+   equal-specificity class in another module. */
+.rowMenu.rowMenu {
+	min-width: 0;
+	border-radius: 12px;
+	box-shadow: var( --tmc-shadow-menu );
+}

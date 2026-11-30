@@ -1,0 +1,1 @@
+export { SettingsOrigin } from './Origin';

@@ -1,0 +1,51 @@
+/* The page is the query container its sections lay out against: what decides
+   a column count is the width the cards actually get, which the viewport does
+   not tell (the admin menu takes 160px, 36px folded, or none).
+   The design sets no line height where it does not give one; wp-admin's body
+   would otherwise hand every such text its computed 18.2px (1.4em of 13px),
+   squeezing a 22px figure and stretching a 13px label. */
+.page {
+	container-type: inline-size;
+	line-height: normal;
+}
+
+.titleRow {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+}
+
+/* The edge serves the site (design: "Header (protection enabled)"). */
+.active {
+	display: inline-flex;
+	padding: 3px 8px;
+	border-radius: 6px;
+	background: color-mix( in srgb, var( --tmc-color-text-success ) 12%, transparent );
+	color: var( --tmc-color-text-success-high );
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 16px;
+	white-space: nowrap;
+}
+
+/* The CTA is the shared Button; it only keeps to the header slot's width. */
+.cta {
+	max-width: 100%;
+}
+
+/* The button keeps to the right edge, on phones too. Doubled, so it outranks
+   PageHeader's phone rule pinning its controls to the left. Where it no longer
+   fits beside the account, PageHeader wraps it under the account. */
+.actionsSlot.actionsSlot > * {
+	flex-wrap: wrap;
+	justify-content: flex-end;
+}
+
+/* Where PageHeader stacks the header (520px), the actions keep to the right
+   edge instead of its left. */
+@media ( max-width: 520px ) {
+	.head .actionsSlot {
+		align-self: flex-end;
+	}
+}

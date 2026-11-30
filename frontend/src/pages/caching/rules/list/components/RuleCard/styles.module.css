@@ -1,0 +1,64 @@
+/* 8px from the header's line to the actions (PageCard's own gap is 16px). */
+.switchCard {
+	display: contents;
+}
+
+.card {
+	gap: 8px;
+	transition: background-color 0.3s ease;
+}
+
+.switchCard[data-switch-row] > .card {
+	cursor: pointer;
+}
+
+.switchCard[data-switch-row]:hover > .card.card {
+	background: var( --tmc-color-bg-hover );
+}
+
+/* The line under the name and toggle (Figma: a 1px inside stroke at the
+   bottom of a 14px padding). Figma paints the stroke inside the padding and
+   CSS adds the border below it, so 13px + the 1px line = Figma's 14px. */
+.head {
+	padding-bottom: 13px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+.text {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	font-size: var( --tmc-font-small );
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+}
+
+.name {
+	font-weight: 500;
+}
+
+.name,
+.summary {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: var( --tmc-font-small );
+}
+
+/* The name and the summary inside those boxes: each fills its box and is the
+   box that clips, so TruncatedLabel can tell it was cut. */
+.fill {
+	display: block;
+}
+
+/* The rule is off: two classes, so it beats PageCard's own (dark) subtitle colour. */
+.summary.summaryOff {
+	color: var( --tmc-color-text-secondary );
+}
+
+.actions {
+	display: flex;
+	align-items: center;
+	gap: var( --tmc-space-8 );
+}

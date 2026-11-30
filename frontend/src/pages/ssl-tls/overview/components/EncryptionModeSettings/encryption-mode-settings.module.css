@@ -1,0 +1,44 @@
+.card {
+	min-width: 420px;
+	border-radius: 16px;
+}
+
+.body {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+/* As tall as the Certificates card's header beside it (title and subtitle,
+   22 + 4 + 20px), not just the 36px select, so the lines under the two headers
+   sit at one level. */
+.head {
+	min-height: 46px;
+}
+
+/* PageCard sets the title's size and weight. */
+.title {
+	white-space: nowrap;
+}
+
+.select {
+	width: 190px;
+	flex: 0 0 auto;
+}
+
+@media ( max-width: 768px ) {
+	.card {
+		width: 100% !important;
+		min-width: auto;
+	}
+
+	.select {
+		width: auto;
+	}
+
+	/* Doubled to outrank PageCard's own title size, which sits in another
+	   module at equal specificity. */
+	.title.title {
+		font-size: 16px;
+	}
+}

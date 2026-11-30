@@ -1,0 +1,88 @@
+/* The Origin protection manual's steps (Figma 11292:96830): a numbered
+   accent badge, the title and text beside it, the step's snippets under the
+   text, and a line joining each badge to the next. */
+.stepper {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+}
+
+/* Each step is its own row (badge column + text column) stretched to that
+   row's own content height — see Instructions.jsx for why this can't be one
+   shared badges column spanning every step. */
+.step {
+	display: flex;
+	align-items: stretch;
+	gap: 10px;
+	width: 100%;
+}
+
+.badgeColumn {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	width: 24px;
+	flex-shrink: 0;
+}
+
+.badge {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	flex-shrink: 0;
+	border-radius: 999px;
+	background: var( --tmc-color-bg-accent );
+	color: var( --tmc-color-text-on-color );
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 16px;
+}
+
+/* Fills what is left of the badge column below the badge, which the row's
+   stretch makes as tall as the step — so it reaches the next badge. */
+.line {
+	flex: 1 1 0;
+	width: 1px;
+	min-height: 12px;
+	background: var( --tmc-color-border-neutral-med );
+}
+
+.stepContent {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	gap: 12px;
+	min-width: 0;
+}
+
+/* The gap to the next step lives inside the stretched column, so the line
+   runs through it. */
+.step:not( :last-child ) .stepContent {
+	padding-bottom: 16px;
+}
+
+.stepText {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding-top: 2px;
+}
+
+.stepTitle {
+	margin: 0;
+	color: var( --tmc-color-text-primary );
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
+}
+
+.stepDescription {
+	margin: 0;
+	color: var( --tmc-color-text-primary );
+	font-size: 16px;
+	font-weight: 400;
+	line-height: 20px;
+}

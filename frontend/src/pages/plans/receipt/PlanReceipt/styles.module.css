@@ -1,0 +1,154 @@
+/* Plans design, "Payment successful" (Figma 12120:369348): one 532px card in
+   the middle of the page, 32px in and between its parts, which centre. */
+.wrap {
+	display: flex;
+	justify-content: center;
+}
+
+/* It grows up to the design's 532px: `PageCard` zeroes its basis at 768px and
+   under, where a card that did not grow would have no width. */
+.wrap > * {
+	flex: 1 1 532px;
+	max-width: 532px;
+}
+
+.card {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 32px;
+	padding: 32px;
+	color: var( --tmc-color-text-primary );
+}
+
+.top {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 24px;
+	padding-top: 8px;
+}
+
+/* A 48px green disc with a white check, on a 64px halo of the same green (an
+   8px ring, which takes no room: the top's 8px padding keeps it clear). */
+.ok {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+	background: var( --tmc-color-surface-success );
+	box-shadow: 0 0 0 8px var( --tmc-color-surface-success-med );
+	color: var( --tmc-color-text-on-color );
+}
+
+.heading {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	text-align: center;
+}
+
+.heading h2 {
+	margin: 0;
+	font-size: 26px;
+	font-weight: 600;
+	line-height: normal;
+}
+
+.heading p {
+	margin: 0;
+	color: var( --tmc-color-text-disabled );
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.host {
+	color: var( --tmc-color-text-primary );
+}
+
+/* The order in a grey box (Figma 12120:369717): labels in the secondary text,
+   values primary, a rule under the total. */
+.rows {
+	align-self: stretch;
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 16px;
+	border-radius: 16px;
+	background: var( --tmc-color-surface-neutral-low );
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 8px 0;
+}
+
+.row dt {
+	color: var( --tmc-color-text-secondary );
+	font-weight: 400;
+}
+
+.row dd {
+	margin: 0;
+	text-align: right;
+	white-space: nowrap;
+}
+
+.discount dt,
+.discount dd,
+dd.discount {
+	color: var( --tmc-color-text-success-deep );
+}
+
+.total {
+	padding-bottom: 16px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+.total dt {
+	color: var( --tmc-color-text-primary );
+	font-weight: 500;
+}
+
+.total dd {
+	font-size: 18px;
+	font-weight: 600;
+	line-height: normal;
+}
+
+.method {
+	padding: 16px 0 6px;
+}
+
+.next {
+	padding: 6px 0;
+}
+
+/* Open Dashboard over Download receipt, both across the card. */
+.actions {
+	align-self: stretch;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.actions > * {
+	width: 100%;
+}
+
+/* What a change left as account credit, under the rows. */
+.creditNote {
+	align-self: stretch;
+	margin: 0;
+	font-size: 14px;
+	line-height: 20px;
+	color: var( --tmc-color-text-secondary );
+}

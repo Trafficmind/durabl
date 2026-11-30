@@ -1,0 +1,240 @@
+.select {
+	position: relative;
+	min-width: 0;
+}
+
+.trigger {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	height: 36px;
+	padding: 7px 12px 8px;
+	background: var( --tmc-color-bg-card );
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: 8px;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+	cursor: pointer;
+	text-align: left;
+	transition: border-color 0.3s ease;
+}
+
+/* `lg`: 44px rows and 16px text for the field, its search and its options. */
+.lg .trigger {
+	height: 44px;
+	padding: 0 12px;
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.lg .searchInput,
+.lg .empty {
+	font-size: 16px;
+}
+
+.lg .item {
+	height: 44px;
+	padding: 0 12px;
+	font-size: 16px;
+	line-height: 20px;
+}
+
+/* Hover: matches PageHeader's Filters button / the shared Select component —
+   one neutral darker-border hover for every select-style trigger. Suppressed
+   while the menu is open — that state gets its own accent-blue border below,
+   not the neutral hover color. */
+.trigger:not( [aria-expanded='true'] ):hover:not( :disabled ) {
+	border-color: var( --tmc-color-border-neutral-high );
+}
+
+/* Active (open): accent-blue border, regardless of hover — matches Select. */
+.trigger[aria-expanded='true'] {
+	border-color: var( --tmc-color-border-accent );
+}
+
+/* Error: the critical border, kept under the pointer and while open (as a
+   text field keeps it while focused). */
+.error .trigger,
+.error .trigger:not( [aria-expanded='true'] ):hover:not( :disabled ) {
+	border-color: var( --tmc-color-border-critical );
+}
+
+.trigger:disabled {
+	background: var( --tmc-color-bg-hover );
+	color: var( --tmc-color-text-disabled );
+	cursor: not-allowed;
+}
+
+.triggerIcon {
+	display: inline-flex;
+	align-items: center;
+	flex-shrink: 0;
+}
+
+.label {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.placeholder {
+	color: var( --tmc-color-text-disabled );
+}
+
+.trigger svg {
+	flex-shrink: 0;
+}
+
+/* Popover — matches the trigger width (Figma drop-shadow 0 0 6px). */
+.menu {
+	position: absolute;
+	top: calc( 100% + 4px );
+	left: 0;
+	z-index: 20;
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 148px;
+	padding: 4px;
+	background: var( --tmc-color-bg-card );
+	border-radius: 8px;
+	box-shadow: var( --tmc-shadow-popover );
+	animation: menuIn 0.15s ease-out;
+}
+
+/* Opening: the popover fades in while it drops 4px into place. It unmounts on
+   closing, so only the opening is drawn. */
+@keyframes menuIn {
+	from {
+		opacity: 0;
+		translate: 0 var( --searchable-menu-from, -4px );
+	}
+}
+
+/* Opened upward (no room under the trigger, room over it): the popover's
+   bottom 4px above the trigger, rising 4px into place. */
+.menuUp {
+	top: auto;
+	bottom: calc( 100% + 4px );
+	--searchable-menu-from: 4px;
+}
+
+@media ( prefers-reduced-motion: reduce ) {
+	.menu {
+		animation: none;
+	}
+}
+
+/* Search row (icon + input), 36px tall. */
+.searchRow {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	height: 36px;
+	padding: 7px 12px 8px;
+	color: var( --tmc-color-text-secondary );
+}
+
+/* Qualified with the input type, as `TextInput` and `PinInput` are: wp-admin's
+   forms.css styles `input[type='text']` and its `:focus` (a grey border, 4px
+   corners, padding, a 30px min-height, a blue focus ring) at a specificity a
+   lone class loses to — harmless inside a shadow root, but on a plain-mounted
+   page (Plans → Country) the search box took all of it. */
+input[type='text'].searchInput,
+input[type='text'].searchInput:focus {
+	flex: 1;
+	min-width: 0;
+	min-height: 0;
+	height: auto;
+	margin: 0;
+	padding: 0;
+	border: none;
+	border-radius: 0;
+	outline: none;
+	background: transparent;
+	box-shadow: none;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+}
+
+.searchInput::placeholder {
+	color: var( --tmc-color-text-secondary );
+}
+
+/* The scroll list + the thumb are reused from components/Select
+   (selectStyles.list / .scrollThumb) so the two dropdowns share one scrollbar.
+   This wrapper gives the track a context spanning the list only — not the search
+   row above it. */
+.listWrap {
+	position: relative;
+}
+
+/* Track is positioned locally (not selectStyles.scrollTrack): because .listWrap
+   already sits inside the menu's 4px padding, `right: 0` here lands the thumb the
+   same distance from the menu edge — with the same option/scrollbar gutter — as
+   the plain Select, where the track is relative to the (unpadded-context) menu. */
+.scrollTrack {
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	width: 5px;
+	pointer-events: none;
+}
+
+.item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	box-sizing: border-box;
+	width: 100%;
+	height: 36px;
+	flex-shrink: 0;
+	padding: 7px 12px 8px;
+	background: none;
+	border: none;
+	border-radius: 8px;
+	font-size: 15px;
+	font-weight: 400;
+	color: var( --tmc-color-text-secondary );
+	text-align: left;
+	cursor: pointer;
+}
+
+.item:hover,
+.itemActive {
+	background: var( --tmc-color-bg-hover );
+	color: var( --tmc-color-text-primary );
+}
+
+/* The arrows move the focus through the options: the ring, inside the row so
+   the scrolling list does not clip it, as on `Select`. */
+.item:focus-visible {
+	outline-offset: var( --tmc-focus-inset );
+}
+
+.itemIcon {
+	display: inline-flex;
+	align-items: center;
+	flex-shrink: 0;
+}
+
+.itemLabel {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.empty {
+	padding: 8px 12px;
+	font-size: 15px;
+	color: var( --tmc-color-text-disabled );
+}

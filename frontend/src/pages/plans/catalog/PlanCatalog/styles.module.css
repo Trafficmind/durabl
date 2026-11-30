@@ -1,0 +1,254 @@
+/* Plans design (Figma 12056:345733): four plan cards right under the page
+   header, the "Compare plans" link. */
+.catalog {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+.unavailable {
+	display: flex;
+	justify-content: center;
+	padding: 16px;
+	color: var( --tmc-color-text-secondary );
+}
+
+/* One equal column per card across the row, never scrolled (design
+   `.plans4`: `repeat( 4, 1fr )`): `minmax( 0, 1fr )` lets a card narrower than
+   its longest line wrap that line instead of widening the row. */
+.planTrack {
+	display: grid;
+	grid-auto-columns: minmax( 0, 1fr );
+	grid-auto-flow: column;
+	gap: 20px;
+}
+
+/* Below Checkout's breakpoint a card would be narrower than its price and
+   button, so the cards wrap into rows of equal columns at least 220px wide
+   instead (two, then one on a phone): still nothing scrolls sideways. */
+@media ( max-width: 1100px ) {
+	.planTrack {
+		grid-template-columns: repeat( auto-fit, minmax( min( 220px, 100% ), 1fr ) );
+		grid-auto-flow: row;
+	}
+}
+
+/* A plan card (Figma 12056:345782): white and raised, 24px in.
+   Figma strokes inside, so every card reserves a 1px border inside that inset
+   and only Premium's is drawn — the outline moves no content.
+   Its four parts — head, price, buttons, features — take four of the row's
+   tracks as its own (`subgrid`), so each part is as tall as the tallest one in
+   the row: a shorter description or a one-line price note leaves room under
+   it, and the prices, the buttons and the rule under them line up from card to
+   card. The parts keep their spacing in their own padding; the gap is 0. */
+.plan {
+	display: grid;
+	grid-row: span 4;
+	grid-template-rows: subgrid;
+	row-gap: 0;
+	padding: 23px;
+	box-sizing: border-box;
+	border: 1px solid transparent;
+	border-radius: var( --tmc-radius-x4 );
+	background: var( --tmc-color-bg-card );
+	box-shadow: var( --tmc-shadow-elevated );
+}
+
+.featured {
+	border-color: var( --tmc-color-border-accent );
+}
+
+.planHead {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+	padding-bottom: 32px;
+}
+
+/* The plan's headline over its name (Figma 12056:344835): the small line
+   first, the name as the card's title. */
+.tagline {
+	color: var( --tmc-color-text-secondary );
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 20px;
+}
+
+.planTitle {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.planName {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	font-size: 24px;
+	font-weight: 600;
+	line-height: normal;
+}
+
+.description {
+	color: var( --tmc-color-text-secondary );
+	font-size: 16px;
+	line-height: 20px;
+}
+
+/* The price and its note, 16px over the button. */
+.pricing {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding-bottom: 16px;
+}
+
+/* The figure, the monthly price struck through and "/ month", their 20px lines
+   lifted 4px off the figure's bottom. */
+.price {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 6px;
+}
+
+.price b {
+	font-size: 32px;
+	font-weight: 600;
+	line-height: normal;
+}
+
+.price s,
+.price span {
+	padding-bottom: 4px;
+	color: var( --tmc-color-text-disabled );
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.was {
+	text-decoration-thickness: 1px;
+}
+
+/* Under the price (Settings_Plans_Page_Monthly): per site, how it is billed. */
+.priceNote {
+	margin: 0;
+	color: var( --tmc-color-text-secondary );
+	font-size: 14px;
+	line-height: 18px;
+}
+
+/* A column, so a second button ("Add …") and Remove sit under the first; the
+   rule under them runs across the card, at the bottom of the row's track. */
+.ctaRow {
+	display: flex;
+	flex-direction: column;
+	padding-bottom: 24px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+/* The shared Button keeps its label on one line at a fixed height; on a card
+   narrower than a long label it wraps instead of spilling out, the button
+   growing from its 44px. Scoped under `.ctaRow` so it outranks Button's own
+   rules whatever order the sheets load in. */
+.ctaRow .cta {
+	width: 100%;
+	height: auto;
+	min-height: 44px;
+	padding-block: 11px;
+	white-space: normal;
+	text-align: center;
+}
+
+/* Remove, under a held plan's inert button. */
+.removeLink {
+	display: block;
+	margin: 8px auto 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var( --tmc-color-text-secondary );
+	font: inherit;
+	font-size: 14px;
+	line-height: 20px;
+	cursor: pointer;
+}
+
+.removeLink:hover:not( :disabled ) {
+	color: var( --tmc-color-text-critical );
+}
+
+.removeLink:disabled {
+	cursor: default;
+}
+
+.features {
+	display: flex;
+	flex-direction: column;
+	gap: 22px;
+	margin: 0;
+	padding: 24px 0 0;
+	list-style: none;
+}
+
+.feature {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	margin: 0;
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.featureIcon {
+	flex-shrink: 0;
+	color: var( --tmc-color-icon-secondary );
+}
+
+/* Figma 12057:346394: at the right, 8px between the label and its 20px
+   chevron, "›" while folded and "⌄" while open (Figma 12055:104786). */
+.compareLink {
+	display: inline-flex;
+	align-items: center;
+	align-self: flex-end;
+	gap: 8px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var( --tmc-color-text-accent );
+	font: inherit;
+	font-size: 16px;
+	line-height: 20px;
+	cursor: pointer;
+}
+
+.compareLink:hover {
+	color: var( --tmc-color-text-accent-hover );
+}
+
+/* On a phone a column per plan beside the feature names is a few dozen pixels
+   wide, too narrow for a price or a button, so Compare plans is not offered
+   there: each card already lists what its plan includes. */
+@media ( max-width: 600px ) {
+	.compareLink {
+		display: none;
+	}
+}
+
+/* The action in a note above the cards. */
+.link {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var( --tmc-color-text-accent );
+	font: inherit;
+	font-weight: 500;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.link:hover {
+	color: var( --tmc-color-text-accent-hover );
+}

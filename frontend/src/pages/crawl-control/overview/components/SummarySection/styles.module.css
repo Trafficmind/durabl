@@ -1,0 +1,129 @@
+/* Two equal boxes, 24px apart (Figma 8909:94544), 16px under the title — the
+   card's own gap; the gap tightens to 8px below xl and the boxes stack on
+   narrow widths. */
+.cardRow {
+    display: flex;
+    gap: 8px;
+}
+
+@media ( min-width: 1200px ) {
+    .cardRow {
+        gap: 24px;
+    }
+}
+
+@media ( max-width: 767.98px ) {
+    .cardRow {
+        flex-direction: column;
+    }
+}
+
+/* One grid per box, laid out as Figma draws it: a label cell (the icon, then
+   its label 12px on) | the value, 32px apart. The value column hugs the
+   longest value, so every value in a box starts on the same line. Rows are
+   26px, 12px apart, inside a flat bordered box (Figma 8909:93014). */
+.card {
+    composes: surface from '../../../../../assets/surfaces.module.css';
+    box-sizing: border-box;
+    padding: var( --tmc-space-tile );
+    flex: 1 1 0;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax( 0, 1fr ) auto;
+    align-items: center;
+    column-gap: 32px;
+    row-gap: 12px;
+}
+
+/* Each row's two cells sit straight in the box grid. */
+.row {
+    display: contents;
+}
+
+/* Figma's "Metric Label": the icon and the label, which an ellipsis cuts. */
+.rowLabelCell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+/* 26 × 26 tinted container, 18 × 18 glyph centred in it (Figma). */
+.rowIcon {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    /* The Surface collection's tint, as Figma binds it (and the KPI tiles). */
+    background: var( --tmc-color-surface-accent-subdued-active );
+    color: var( --tmc-color-icon-accent );
+}
+
+/* Error status row (4xx/5xx): the same container in the critical tone. */
+.rowIconError {
+    background: var( --tmc-color-bg-critical-subdued );
+    color: var( --tmc-color-icon-critical );
+}
+
+.rowLabel,
+.rowValue {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 15px;
+    line-height: 20px;
+    color: var( --tmc-color-text-primary );
+}
+
+.rowLabel {
+    font-weight: 400;
+}
+
+.rowValue {
+    font-weight: 500;
+}
+
+/* Phones: beside a value column that hugs its longest value, the label column
+   has no room left, so each row puts its label over its value, both beside the
+   icon, and a long value (a path) wraps instead of being cut. The label cell
+   steps aside (`display: contents`), so the icon and the label become grid
+   items of their own: the icon spans the row's two lines in a 26px column,
+   12px from the label. The grid's 2px row gap separates a label from its
+   value; the 10px margin on each later row keeps rows 12px apart, as on wider
+   screens, and centring the icon on its margin box keeps it centred on the
+   row's two lines. */
+@media ( max-width: 767.98px ) {
+    .card {
+        grid-template-columns: 26px minmax( 0, 1fr );
+        column-gap: 12px;
+        row-gap: 2px;
+    }
+
+    .rowLabelCell {
+        display: contents;
+    }
+
+    .rowIcon {
+        grid-column: 1;
+        grid-row: span 2;
+    }
+
+    .rowLabel,
+    .rowValue {
+        grid-column: 2;
+        white-space: normal;
+    }
+
+    .rowValue {
+        overflow-wrap: anywhere;
+    }
+
+    .row + .row .rowIcon,
+    .row + .row .rowLabel {
+        margin-top: 10px;
+    }
+}

@@ -1,0 +1,109 @@
+.banner {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 24px;
+	min-width: 0;
+	padding: 24px 45px 24px 24px;
+	border: 1px solid var( --tmc-color-border-accent );
+	border-radius: 16px;
+	background: var( --tmc-color-bg-accent-med );
+}
+
+.disc {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 84px;
+	height: 84px;
+	border-radius: 999px;
+	background: var( --tmc-color-bg-card );
+	box-shadow: var( --tmc-shadow-float-tight );
+	color: var( --tmc-color-icon-accent );
+}
+
+.disc svg {
+	display: block;
+}
+
+.copy {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	gap: 12px;
+	min-width: 0;
+	max-width: 547px;
+	margin-right: auto;
+}
+
+.eyebrow {
+	color: var( --tmc-color-text-accent );
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.offer {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.summary {
+	color: var( --tmc-color-text-primary );
+	font-size: 24px;
+	font-weight: 600;
+	line-height: 29px;
+}
+
+.lead {
+	color: var( --tmc-color-text-primary );
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.cta {
+	flex-shrink: 0;
+	min-width: 231px;
+}
+
+/* The shadow Figma draws on this instance. Button's link form clears
+   `box-shadow` at (0,2,1); three classes outrank it. */
+.banner .cta.cta {
+	box-shadow: var( --tmc-shadow-accent-soft );
+}
+
+/* By the page width (see the page's container): the copy gives way until its
+   summary would wrap; from 781px down the banner is one centred column, with
+   the spacing of the page's other cards. */
+@container ( max-width: 781px ) {
+	.banner {
+		flex-direction: column;
+		align-items: center;
+		gap: 12px;
+		padding: 16px;
+	}
+
+	.disc {
+		width: 72px;
+		height: 72px;
+	}
+
+	.copy {
+		flex: 0 0 auto;
+		align-self: stretch;
+		max-width: none;
+		margin-right: 0;
+		text-align: center;
+	}
+
+	.summary {
+		font-size: 20px;
+		line-height: 24px;
+	}
+
+	.cta {
+		min-width: 0;
+	}
+}

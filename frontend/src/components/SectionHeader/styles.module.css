@@ -1,0 +1,50 @@
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.titleBlock {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+/* Graphic-card header tokens: 18px title on a 22px line-box, 16px subtitle on
+   a 19px line-box (matches PathsTableSection / AIReferralTraffic and the Figma
+   section-header spec). */
+.title {
+    margin: 0;
+    padding: 0;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: normal;
+    color: var( --tmc-color-text-primary );
+}
+
+.subtitle {
+    margin: 0;
+    padding: 0;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: normal;
+    color: var( --tmc-color-text-primary );
+}
+
+/* Mobile: compact spacing (16px → 10px), fonts −2px. */
+@media ( max-width: 768px ) {
+    .header {
+        gap: 10px;
+    }
+
+    .title {
+        font-size: 16px;
+    }
+
+    .subtitle {
+        font-size: 14px;
+    }
+}

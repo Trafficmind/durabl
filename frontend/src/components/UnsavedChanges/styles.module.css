@@ -1,0 +1,48 @@
+/* The "Unsaved changes" bar (Figma 11314:247218): a card like the ones above
+   it, pinned 16px above the bottom of the screen while a form holds an unsaved
+   edit. Sticky, so at the end of its parent it settles in its own place below
+   the last card. Its z-index keeps it above the cards' positioned content and
+   below an open select menu (20/21). */
+.bar {
+	position: sticky;
+	bottom: 16px;
+	z-index: 5;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 16px;
+	box-sizing: border-box;
+	border-radius: var( --tmc-radius-x4 );
+	background: var( --tmc-color-bg-card );
+	box-shadow: var( --tmc-shadow-elevated );
+}
+
+/* Figma's 22px title box. */
+.title {
+	flex: 1 1 auto;
+	min-width: 0;
+	font-size: var( --tmc-font-section );
+	font-weight: 600;
+	line-height: 22px;
+	color: var( --tmc-color-text-primary );
+}
+
+/* Discard and Save changes 16px apart, as the title is from them. */
+.actions {
+	display: flex;
+	flex-shrink: 0;
+	gap: 16px;
+}
+
+/* A phone: the title above the buttons, the buttons sharing the width. */
+@media ( max-width: 600px ) {
+	.bar {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.action {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+}

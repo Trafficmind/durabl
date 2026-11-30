@@ -1,0 +1,165 @@
+/* Plans design, the order summary (Figma 13258:129102): 32px in; the plan with
+   its features, then 24px to the price rows under their rule. */
+.card {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+	padding: 32px;
+	color: var( --tmc-color-text-primary );
+}
+
+/* The plan box and its features, 16px apart. */
+.plan {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+/* Figma 13258:129105: the accent tint, 16px × 24px in, 12px corners; the name
+   16px over the price. */
+.box {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 16px 24px;
+	border-radius: 12px;
+	background: var( --tmc-color-surface-accent-med );
+}
+
+.name {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 600;
+	line-height: normal;
+}
+
+/* The price in the 32px semibold, "/ month" 6px after it on its baseline. */
+.price {
+	display: flex;
+	align-items: flex-end;
+	gap: 6px;
+	margin: 0;
+}
+
+.amount {
+	font-size: 32px;
+	font-weight: 600;
+	line-height: normal;
+}
+
+.per {
+	padding-bottom: 4px;
+	color: var( --tmc-color-text-disabled );
+	font-size: 16px;
+	line-height: 20px;
+}
+
+/* Figma 13258:129111: a 20px glyph 12px before each 16px line, 22px apart. */
+.features {
+	display: flex;
+	flex-direction: column;
+	gap: 22px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.features li {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+}
+
+.features svg {
+	flex: none;
+}
+
+/* Figma 13258:129119: under a rule, the rows 24px down, then 24px to the
+   button and the terms. */
+.details {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+	padding-top: 24px;
+	border-top: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+/* Figma 13258:129120: 16px rows 8px apart. */
+.lines {
+	display: flex;
+	flex-direction: column;
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.line {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 8px 0;
+}
+
+.line:first-child {
+	padding-top: 0;
+}
+
+.line span:last-child {
+	text-align: right;
+	white-space: nowrap;
+}
+
+.discount {
+	color: var( --tmc-color-text-success-deep );
+}
+
+/* The total, label and amount alike, in the medium 16px. */
+.total {
+	padding-bottom: 0;
+	font-weight: 500;
+}
+
+/* "Complete purchase" 16px over the terms. */
+.foot {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+/* Figma 13258:129135: the renewal and the terms in the muted 16px. */
+.terms {
+	margin: 0;
+	color: var( --tmc-color-text-disabled );
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.terms a {
+	color: var( --tmc-color-text-accent );
+	text-decoration: none;
+}
+
+.terms a:hover {
+	color: var( --tmc-color-text-accent-hover );
+}
+
+.cta {
+	width: 100%;
+}
+
+.error {
+	margin: 0;
+	color: var( --tmc-color-text-critical );
+	font-size: 13px;
+	line-height: 18px;
+}
+
+.note {
+	margin: 8px 0 0;
+	color: var( --tmc-color-text-secondary );
+	font-size: 13px;
+	line-height: 18px;
+}

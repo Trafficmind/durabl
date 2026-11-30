@@ -1,0 +1,29 @@
+/* Two equal cards, 16px apart; one column in a dialog and on narrow screens. */
+.options {
+	display: grid;
+	grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	gap: 16px;
+}
+
+.stacked {
+	grid-template-columns: minmax( 0, 1fr );
+}
+
+/* The setup card's "Recommended" sits 8px after the title, centred on it. */
+.titleRow {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+@media ( max-width: 700px ) {
+	.options {
+		grid-template-columns: minmax( 0, 1fr );
+	}
+}
+
+/* One column wherever the account sections are mounted stacked (`lib/mountAccountApp`). */
+:global( .tmStacked ) .options {
+	grid-template-columns: minmax( 0, 1fr );
+}

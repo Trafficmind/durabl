@@ -1,0 +1,206 @@
+/* Overlay covers the gated content (caller sets its container position:
+   relative). The gradient leaves the top of the content visible and fades it
+   out below, where the upsell card sits. */
+.overlay {
+	position: absolute;
+	inset: 0;
+	z-index: 5;
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+	padding: 56px 16px 24px;
+	background: linear-gradient(
+		180deg,
+		transparent 0%,
+		color-mix( in srgb, var( --tmc-color-bg-page ) 76%, transparent ) 40%
+	);
+}
+
+.modal {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 24px;
+	width: 100%;
+	max-width: 380px;
+	padding: 24px;
+	background: var( --tmc-color-bg-card );
+	border-radius: 16px;
+	box-shadow: var( --tmc-shadow-popover );
+	text-align: center;
+}
+
+.header {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 16px;
+	width: 100%;
+	padding-bottom: 24px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+/* Two concentric rings, each a 3% tint with a hairline of the same colour,
+   so the inner one reads darker where they overlap. */
+.badge,
+.badgeInner {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	border: 0.6px solid var( --tmc-color-border-neutral-low );
+	border-radius: 50%;
+	background: var( --tmc-color-bg-secondary );
+}
+
+.badge {
+	width: 80px;
+	height: 80px;
+}
+
+.badgeInner {
+	width: 64px;
+	height: 64px;
+}
+
+.mark {
+	flex-shrink: 0;
+	color: var( --tmc-color-icon-primary );
+}
+
+.heading {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+}
+
+.title {
+	margin: 0;
+	color: var( --tmc-color-text-primary );
+	font-size: 26px;
+	font-weight: 600;
+	line-height: 31px;
+}
+
+.subtitle {
+	margin: 0;
+	color: var( --tmc-color-text-primary );
+	font-size: 16px;
+	font-weight: 400;
+	line-height: 20px;
+}
+
+/* Hugs its widest row and sits centred in the card (.modal centres its
+   children); the rows stay left-aligned inside it. */
+.features {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	max-width: 100%;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.feature {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: var( --tmc-color-text-primary );
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
+	text-align: left;
+}
+
+.check {
+	flex-shrink: 0;
+	color: var( --tmc-color-icon-secondary );
+}
+
+.footer {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	width: 100%;
+}
+
+.cta {
+	display: flex;
+	width: 100%;
+}
+
+/* The upgrade button is an <a>; stretch it to the card width. */
+.cta > a {
+	width: 100%;
+}
+
+.guarantee {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	color: var( --tmc-color-text-secondary );
+	font-size: 16px;
+	line-height: 19px;
+}
+
+/* No icon-* role carries the premium violet; the pink text role is the one
+   other premium icons are painted with. */
+.guaranteeIcon {
+	flex-shrink: 0;
+	color: var( --tmc-color-text-pink );
+}
+
+@media ( max-width: 768px ) {
+	.overlay {
+		padding: 24px 12px 16px;
+	}
+
+	.modal {
+		padding: 16px;
+		gap: 16px;
+		max-width: 340px;
+	}
+
+	.header {
+		padding-bottom: 16px;
+		gap: 12px;
+	}
+
+	.heading {
+		gap: 8px;
+	}
+
+	.title {
+		font-size: 20px;
+		line-height: normal;
+	}
+
+	.subtitle {
+		font-size: 14px;
+		line-height: normal;
+	}
+
+	.features {
+		gap: 8px;
+	}
+
+	.feature {
+		font-size: 14px;
+		line-height: normal;
+	}
+
+	.footer {
+		gap: 8px;
+	}
+	
+	.guarantee {
+		font-size: 14px;
+		line-height: normal;
+	}
+}

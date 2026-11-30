@@ -1,0 +1,417 @@
+.offer {
+	position: relative;
+	/* Clear of the fixed WordPress admin bar when Claim scrolls here. */
+	scroll-margin-top: 48px;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	padding: 16px;
+	background: var( --tmc-color-bg-card );
+	border-radius: 16px;
+	box-shadow: var( --tmc-shadow-elevated );
+}
+
+.head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 32px;
+}
+
+/* The scene's 212px sets the head's height; the 16px under the copy shows
+   once the pending note makes the copy taller than that. */
+.copy {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	max-width: 710px;
+	padding-bottom: 16px;
+	gap: 32px;
+	min-width: 0;
+}
+
+.brands {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.brands img {
+	display: block;
+}
+
+.times {
+	display: block;
+	flex-shrink: 0;
+	color: var( --tmc-color-text-secondary );
+}
+
+.titles {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.title {
+	margin: 0;
+	color: var( --tmc-color-text-primary );
+	font-size: 26px;
+	font-weight: 600;
+	line-height: 31px;
+}
+
+.lead {
+	margin: 0;
+	color: var( --tmc-color-text-secondary );
+	font-size: 16px;
+	line-height: 20px;
+}
+
+/* ── Illustration (Figma 10595:69666) ─────────────────────────── */
+
+.art {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	flex-shrink: 0;
+	align-self: stretch;
+	width: 428px;
+	margin-left: 63px;
+	padding-right: 60px;
+}
+
+/* 212px puts the coupons 228px under the card's top, as the frame does; the
+   phone and the globe run on to them and are cut there. */
+.scene {
+	position: relative;
+	flex: 1 0 212px;
+	clip-path: inset( -80px -80px 0 -80px );
+}
+
+.globe {
+	position: absolute;
+	top: 58px;
+	left: -72px;
+	display: block;
+}
+
+/* The phone, cut off at the bottom of the scene. */
+.phone {
+	position: absolute;
+	top: 8px;
+	bottom: 0;
+	left: 24px;
+	box-sizing: border-box;
+	width: 180px;
+	border: 4px solid var( --tmc-color-apexguard-device );
+	border-bottom: none;
+	border-radius: 24px 24px 0 0;
+	background: var( --tmc-color-bg-card );
+}
+
+/* The speaker. */
+.phone::before {
+	position: absolute;
+	top: 12px;
+	left: 50%;
+	width: 36px;
+	height: 4px;
+	border-radius: 999px;
+	background: var( --tmc-color-apexguard-device );
+	content: "";
+	transform: translateX( -50% );
+}
+
+.server {
+	position: absolute;
+	top: 48px;
+	left: 50%;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	transform: translateX( -50% );
+	white-space: nowrap;
+}
+
+.serverPing {
+	color: var( --tmc-color-text-success-strong );
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 15px;
+}
+
+.serverPlace {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	color: var( --tmc-color-text-primary );
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 15px;
+}
+
+/* Over the phone's screen and out past both its sides. */
+.app {
+	position: absolute;
+	z-index: 1;
+	top: 112px;
+	left: 50%;
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 12px 14px;
+	border: 1px solid var( --tmc-color-apexguard-accent );
+	border-radius: 14px;
+	background: var( --tmc-color-bg-card );
+	box-shadow: var( --tmc-shadow-float-faint );
+	transform: translateX( -50% );
+}
+
+.app svg {
+	display: block;
+	flex-shrink: 0;
+}
+
+.appName {
+	color: var( --tmc-color-text-primary );
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 17px;
+	white-space: nowrap;
+}
+
+.appSwitch {
+	box-sizing: border-box;
+	display: flex;
+	flex-shrink: 0;
+	justify-content: flex-end;
+	width: 36px;
+	margin-left: -2px;
+	padding: 2px;
+	border-radius: 10px;
+	background: var( --tmc-color-surface-success );
+}
+
+.appKnob {
+	display: block;
+	width: 16px;
+	height: 16px;
+	border-radius: 8px;
+	background: var( --tmc-color-bg-card );
+}
+
+/* The card's top right corner (Figma 10595:69696), clear of the phone. */
+.count {
+	position: absolute;
+	z-index: 2;
+	top: 0;
+	right: 0;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	padding: 12px;
+	border: 1px solid var( --tmc-color-apexguard-device );
+	border-radius: 12px;
+	background: var( --tmc-color-bg-card );
+}
+
+.countHead {
+	box-sizing: border-box;
+	display: flex;
+	width: 100%;
+	padding-bottom: 6px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+.countPill {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	width: 100%;
+	padding: 7px 14px;
+	border-radius: 10px;
+	background: var( --tmc-color-bg-success-subdued );
+	color: var( --tmc-color-text-success-strong );
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 20px;
+	white-space: nowrap;
+}
+
+.tags {
+	display: block;
+	flex-shrink: 0;
+}
+
+.countTerms {
+	color: var( --tmc-color-text-secondary );
+	font-size: 12px;
+	line-height: 15px;
+	white-space: nowrap;
+}
+
+/* ── Coupons ──────────────────────────────────────────────────── */
+
+.grid {
+	display: grid;
+	grid-template-columns: repeat( 5, minmax( 0, 1fr ) );
+	gap: 16px;
+}
+
+.coupon {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	min-width: 0;
+	padding: 16px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: 16px;
+}
+
+.label {
+	margin: 0;
+	color: var( --tmc-color-text-primary );
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
+	white-space: nowrap;
+}
+
+.controls {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+/* The coupon's button spans the card with its label centred (not Button's
+   `fullWidth`, which pushes the label to the start). */
+.action {
+	width: 100%;
+}
+
+.connect {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 16px;
+	min-height: 154px;
+	text-align: center;
+}
+
+.connectText {
+	margin: 0;
+	color: var( --tmc-color-text-secondary );
+	font-size: 16px;
+	line-height: 20px;
+}
+
+/* Column counts by the page width (see the page's container). The copy gives
+   way down to 260px; below that the scene moves under it, scaled down
+   once it and the globe out past its left edge no longer fit. */
+@container ( max-width: 814px ) {
+	.head {
+		flex-direction: column;
+		align-items: flex-start;
+		margin-bottom: 32px;
+	}
+
+	.copy {
+		flex: none;
+		padding-bottom: 0;
+	}
+
+	.art {
+		align-self: center;
+		margin-left: 72px;
+	}
+}
+
+@container ( max-width: 530px ) {
+	.art {
+		zoom: 0.9;
+	}
+}
+
+@container ( max-width: 480px ) {
+	.art {
+		zoom: 0.8;
+	}
+}
+
+@container ( max-width: 429px ) {
+	.art {
+		zoom: 0.7;
+	}
+}
+
+@container ( max-width: 379px ) {
+	.art {
+		zoom: 0.6;
+	}
+}
+
+@container ( max-width: 328px ) {
+	.art {
+		zoom: 0.5;
+	}
+}
+
+/* A card needs 235px for "Promo code hidden" to fit its field; five of them
+   fit down to 1271px, and to 1255px once the gutters close to 12px. */
+@container ( max-width: 1270px ) {
+	.grid {
+		gap: 12px;
+	}
+}
+
+@container ( max-width: 1254px ) {
+	.grid {
+		grid-template-columns: repeat( 3, minmax( 0, 1fr ) );
+		gap: 16px;
+	}
+}
+
+@container ( max-width: 768px ) {
+	.grid {
+		grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	}
+}
+
+@container ( max-width: 517px ) {
+	.grid {
+		grid-template-columns: minmax( 0, 1fr );
+		gap: 12px;
+	}
+}
+
+@media ( max-width: 782px ) {
+	.offer {
+		padding: 12px;
+	}
+
+	.copy {
+		gap: 16px;
+	}
+
+	.title {
+		font-size: 22px;
+		line-height: 27px;
+	}
+
+	.lead {
+		font-size: 14px;
+	}
+
+	.grid {
+		gap: 8px;
+	}
+}

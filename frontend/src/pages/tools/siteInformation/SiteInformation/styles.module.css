@@ -1,0 +1,189 @@
+/* Tools → Site Information: full-width cards and pairs of cards, laid out
+   with the shared page and column gaps; every size is a shared token. */
+
+.page {
+	display: flex;
+	flex-direction: column;
+	gap: var( --tmc-gap-page );
+}
+
+/* Side by side the column gap; collapsed to one column (≤1100px) the page
+   gap, which `.stack` also uses, so every card on the tab is the same
+   distance from the next. */
+.pair {
+	display: grid;
+	grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	gap: var( --tmc-gap-page ) var( --tmc-space-columns );
+	align-items: stretch;
+}
+
+.stack {
+	display: flex;
+	flex-direction: column;
+	gap: var( --tmc-gap-page );
+	min-width: 0;
+}
+
+@media ( max-width: 1100px ) {
+
+	.pair {
+		grid-template-columns: minmax( 0, 1fr );
+	}
+}
+
+/* A card's body: its blocks one under another, the card's own gap apart. */
+.body {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: var( --tmc-space-card );
+}
+
+/* In `.stack` the last card fills the rest of the column beside a taller
+   card and the one above keeps its own height. Two classes, so these win over
+   PageCard's own `flex` whatever order the stylesheets load in. */
+.stack > .fixed {
+	flex: 0 0 auto;
+}
+
+.stack > .grow {
+	flex: 1 1 auto;
+}
+
+/* The Durabl card's head: the report buttons drop under the title when both
+   do not fit on one line. */
+.headWrap {
+	flex-wrap: wrap;
+}
+
+/* The Durabl card's three report buttons: PageCard's actions slot holds one
+   control and sets no gap, so they take the shared action-cluster gap. */
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var( --tmc-space-tile );
+}
+
+/* A rule across the card's body, out to its sides: PageCard's own padding
+   (`--card-pad`), as its header divider does. */
+.rule {
+	margin: 0 calc( -1 * var( --card-pad, var( --tmc-space-card ) ) );
+	border-top: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+/* The Database card's two long lines: privileges and the SQL mode. */
+.details {
+	display: grid;
+	grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	gap: var( --tmc-space-24 );
+	margin: 0;
+}
+
+@media ( max-width: 782px ) {
+
+	.details {
+		grid-template-columns: minmax( 0, 1fr );
+	}
+}
+
+.detailItem {
+	display: flex;
+	flex-direction: column;
+	gap: var( --tmc-space-8 );
+	min-width: 0;
+}
+
+/* Two classes: wp-admin makes `dt` bold and indents `dd`. */
+.detailItem .detailLabel {
+	font-size: var( --tmc-font-small );
+	font-weight: 400;
+	color: var( --tmc-color-text-secondary );
+}
+
+.detailItem .detailValue {
+	margin: 0;
+	overflow-wrap: anywhere;
+	font-size: var( --tmc-font-small );
+	color: var( --tmc-color-text-primary );
+}
+
+/* Table cells (`columns.jsx`). */
+
+/* Text for a screen reader only. Kept in the flow, unlike WordPress's
+   absolutely positioned `screen-reader-text`, which escapes the table's
+   scroll box and widens the page on a phone. */
+.hiddenLabel {
+	display: inline-block;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset( 50% );
+	white-space: nowrap;
+}
+.end {
+	text-align: right;
+	white-space: nowrap;
+}
+
+.muted {
+	color: var( --tmc-color-text-secondary );
+}
+
+.detail {
+	display: flex;
+	flex-direction: column;
+	gap: var( --tmc-space-8 );
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.protocols {
+	font-size: var( --tmc-font-small );
+	color: var( --tmc-color-text-secondary );
+}
+
+/* The Download report menu: Dropdown places it, this shapes it. Doubled:
+   Dropdown's own global `.tm-dropdown-menu` rule has the same specificity. */
+.reportMenu.reportMenu {
+	box-sizing: border-box;
+	min-width: 200px;
+	margin-top: 8px;
+	padding: 4px;
+	border: 0;
+	border-radius: 12px;
+	background: var( --tmc-color-bg-card );
+	box-shadow: var( --tmc-shadow-menu );
+}
+
+.menuItems {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.menuItem {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	box-sizing: border-box;
+	width: 100%;
+	height: 36px;
+	padding: 7px 12px 8px;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	font-family: inherit;
+	font-size: 15px;
+	line-height: 16px;
+	text-align: left;
+	white-space: nowrap;
+	color: var( --tmc-color-text-primary );
+	cursor: pointer;
+}
+
+.menuItem:hover,
+.menuItem:focus-visible {
+	background: var( --tmc-color-bg-hover );
+	outline: none;
+}

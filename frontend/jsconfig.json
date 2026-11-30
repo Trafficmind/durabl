@@ -1,0 +1,22 @@
+{
+	"compilerOptions": {
+		"baseUrl": ".",
+		"jsx": "react",
+		"module": "esnext",
+		"moduleResolution": "node",
+		"target": "es2020",
+		"paths": {
+			"@api": [ "src/api/index.js" ],
+			"@api/*": [ "src/api/*" ],
+			"lib/*": [ "src/lib/*" ],
+			"providers/*": [ "src/providers/*" ],
+			"hooks/*": [ "src/hooks/*" ],
+			"constants/*": [ "src/constants/*" ],
+			"assets/*": [ "src/assets/*" ],
+			"components/*": [ "src/components/*" ],
+			"analyticsCommon/*": [ "src/pages/analytics/common/*" ]
+		}
+	},
+	"include": [ "src/**/*" ],
+	"exclude": [ "node_modules", "build" ]
+}

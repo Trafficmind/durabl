@@ -1,0 +1,125 @@
+.notice,
+.notice * {
+    box-sizing: border-box;
+}
+
+.notice {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    margin: 0 0 20px;
+    padding: 16px 20px;
+    font-family: 'Inter', sans-serif;
+    color: var( --tmc-color-text-critical );
+    background: var( --tmc-color-bg-critical-subdued );
+    border: 1px solid color-mix( in srgb, var( --tmc-color-border-critical ) 24%, transparent );
+    border-radius: 12px;
+}
+
+.icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    color: var( --tmc-color-icon-critical );
+    background: var( --tmc-color-bg-critical-subdued );
+    border-radius: 999px;
+}
+
+.copy {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.title,
+.description {
+    margin: 0;
+}
+
+.title {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 22px;
+    color: var( --tmc-color-text-critical );
+}
+
+.description {
+    margin-top: 2px;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 20px;
+    color: var( --tmc-color-text-critical );
+}
+
+.action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 8px 16px;
+    color: var( --tmc-color-text-on-color );
+    background: var( --tmc-color-bg-critical );
+    border: 1px solid var( --tmc-color-border-critical );
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 18px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+.action:hover {
+    color: var( --tmc-color-text-on-color );
+    background: var( --tmc-color-bg-critical-hover );
+    border-color: transparent;
+    text-decoration: none;
+}
+
+/* wp-admin's `a:focus` recolours the label on the plain-mounted pages. */
+.action:focus-visible {
+    color: var( --tmc-color-text-on-color );
+}
+
+@media (max-width: 1199.98px) {
+    .notice {
+        margin-bottom: 8px;
+    }
+}
+
+@media (max-width: 640px) {
+    .notice {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 14px 16px;
+    }
+
+    .copy {
+        flex-basis: calc(100% - 52px);
+    }
+
+    .action {
+        width: calc(100% - 52px);
+        margin-left: 52px;
+    }
+}
+
+@media (max-width: 450px) {
+    .icon {
+        display: none;
+    }
+
+    .copy {
+        flex-basis: 100%;
+    }
+
+    .action {
+        width: 100%;
+        margin-left: 0;
+    }
+}

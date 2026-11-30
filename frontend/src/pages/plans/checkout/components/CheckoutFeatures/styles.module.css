@@ -1,0 +1,47 @@
+/* Figma 13258:129339: two equal columns 20px apart, each item 16px in. */
+.grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 20px;
+}
+
+.item {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 16px;
+	padding: 16px;
+}
+
+/* A 20px glyph in the accent, 10px inside its tinted disc. */
+.disc {
+	display: flex;
+	padding: 10px;
+	border-radius: 50%;
+	background: var(--tmc-color-surface-accent-subdued-active);
+	color: var(--tmc-color-icon-accent);
+}
+
+/* The title in the medium 16px, 6px over its line in the secondary text. */
+.text {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.text b {
+	color: var(--tmc-color-text-primary);
+	font-weight: 500;
+}
+
+.text span {
+	color: var(--tmc-color-text-secondary);
+}
+
+@media (max-width: 600px) {
+	.grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

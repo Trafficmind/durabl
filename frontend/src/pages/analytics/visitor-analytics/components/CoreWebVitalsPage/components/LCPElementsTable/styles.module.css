@@ -1,0 +1,32 @@
+/* LCP Elements table (Figma 10531:229650). Element / LCP / Count alignment and
+   LCP rating colours; the card/header/table shell and the pager are
+   DataTable's. */
+/* Element 491 / LCP 315.5 / Count 315.5 of the 1122px box (Figma), the
+   figures right-aligned; the `plain` grid's tracks carry the widths. */
+.colElement {
+	min-width: 0;
+}
+
+.colLcp,
+.colCount {
+	min-width: 0;
+	text-align: right;
+}
+
+/* LCP rating colours. */
+/* The LCP value fills its cell and is the box that clips. */
+.lcpValue {
+	display: block;
+}
+
+.good {
+	color: var( --tmc-color-text-success );
+}
+
+.needs {
+	color: var( --tmc-color-text-caution );
+}
+
+.poor {
+	color: var( --tmc-color-text-critical );
+}

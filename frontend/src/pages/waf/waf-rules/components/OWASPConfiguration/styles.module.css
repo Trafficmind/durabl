@@ -1,0 +1,76 @@
+/* The four cards (CAPTCHA protection and the three OWASP settings): four
+   across while each keeps 250px, otherwise two by two — never three over a
+   full-width fourth — and one column on phones, where every row of the page
+   stacks. Sized by the row's own width, which the admin menu (open, folded or
+   gone) changes as much as the window does. The gap is PageContainer's. */
+.cardsFrame {
+	container-type: inline-size;
+}
+
+.cards {
+	display: grid;
+	grid-template-columns: repeat( 4, minmax( 0, 1fr ) );
+	gap: 20px;
+}
+
+@container ( max-width: 1059px ) {
+	.cards {
+		grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	}
+}
+
+@media ( max-width: 1200px ) {
+	.cards {
+		gap: 10px;
+	}
+}
+
+@media ( max-width: 768px ) {
+	.cards {
+		grid-template-columns: minmax( 0, 1fr );
+	}
+}
+
+/* The whole CAPTCHA protection card is the switch's click target while it can
+   be flipped (`lib/rowClick`), filled on hover like the other switch cards
+   (SSL/TLS, Caching). Doubled to outrank PageCard's own background. */
+.captchaCard.captchaCard {
+	transition: background-color 0.3s ease;
+}
+
+.captchaCard[data-switch-row] {
+	cursor: pointer;
+}
+
+.captchaCard.captchaCard[data-switch-row]:hover {
+	background: var( --tmc-color-bg-hover );
+}
+
+/* CAPTCHA protection card (Figma 2966:7612): a 16px/500 title over a 16px
+   description 4px below it, both on 20px lines, and the switch 8px to their
+   right. Doubled classes: PageCard's own title, subtitle and head rules are
+   equal-specificity classes from another module. */
+.captchaHead.captchaHead {
+	gap: 8px;
+}
+
+.captchaText.captchaText {
+	gap: 4px;
+}
+
+.captchaTitle.captchaTitle {
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
+}
+
+.captchaSubtitle.captchaSubtitle {
+	font-size: 16px;
+	line-height: 20px;
+}
+
+/* The switch is on: the description reads as dark as the title (as
+   PageToggle's `active`). */
+.captchaSubtitle.captchaSubtitleActive {
+	color: var( --tmc-color-text-primary );
+}

@@ -1,0 +1,55 @@
+/* Card height from Figma 5:280 (Dashboard). min-height rather than a fixed
+   height so a card can still grow if its content does — the row equalises
+   anyway via the container's default align-items: stretch. */
+.card {
+	min-height: 270px;
+}
+
+/* Shared traffic card (TrafficAnalyticsCard) used by the
+   dashboard and the analytics overview — always
+   paired 50/50 with a sibling card, so flex-basis: 0 (not a px value) is what
+   actually guarantees an even split regardless of content width. The card
+   height defaults to 270px and can be overridden per usage via the `height`
+   prop (inline style). */
+
+/* Chart fills the remaining card height below the header. */
+.chartWrap {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	min-width: 0;
+	gap: 16px;
+	min-height: 175px;
+	height: 100%;
+}
+
+/* `fillHeight`: the chart takes the height the stretched card leaves. The inner
+   box is absolutely positioned so the chart's 100% height resolves against a
+   laid-out box rather than an indefinite flex child. */
+.fillArea {
+	position: relative;
+	flex: 1;
+	min-height: 177px;
+}
+
+.fillInner {
+	position: absolute;
+	inset: 0;
+}
+
+/* recharts focuses its wrapper/surface on click, drawing a focus outline —
+   suppress it for the chart. */
+.chartWrap :focus:not( :focus-visible ) {
+	outline: none;
+}
+
+@media (max-width: 768px) {
+	.cardHeader {
+		flex-direction: row;
+		align-items: flex-start;	
+	}
+
+	.actions {
+		align-self: flex-start;
+	}
+}

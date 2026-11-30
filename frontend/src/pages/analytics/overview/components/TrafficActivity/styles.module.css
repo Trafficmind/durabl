@@ -1,0 +1,25 @@
+/* Header right cluster: source select + the Network Flow / Attack Timeline tabs. */
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* The title and the controls stack; the controls wrap onto a second line
+   rather than run past the card (the select and the switcher are ~405px
+   together). `.head > *` caps PageCard's own actions wrapper, which does not
+   shrink, at the header's width. */
+@media (max-width: 768px) {
+    .head {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .head > * {
+        max-width: 100%;
+    }
+
+    .actions {
+        flex-wrap: wrap;
+    }
+}

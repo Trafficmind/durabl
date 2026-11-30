@@ -1,0 +1,113 @@
+/* Box (top/left/width/height) is set inline to the plugin shadow-host rect so
+   the overlay covers only the plugin screen, not the wp-admin nav. */
+/* The backdrop captures outside clicks; `.scrim` dims the screen behind the
+   drawer by 20% (Figma 11793:153189), on by default. */
+.backdrop {
+	position: fixed;
+	z-index: 9999;
+	display: flex;
+	justify-content: flex-end;
+	background: transparent;
+}
+
+.scrim {
+	background: color-mix( in srgb, var( --tmc-color-bg-inverse ) 20%, transparent );
+}
+
+/* Right-anchored, full-height panel (Figma 130:8273). */
+.drawer {
+	box-sizing: border-box;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+	padding: 16px;
+	overflow-y: auto;
+	overflow-x: hidden;
+	background: var( --tmc-color-bg-card );
+	box-shadow: var( --tmc-shadow-popover );
+}
+
+/* The panel scrolls, so nothing in it gives way to fit its height: a child
+   with a minimum of its own (a `Note`'s 36px) was squeezed to it in a short
+   window and its text ran on under the footer's buttons. The children of a
+   `display: contents` form or fieldset are the panel's flex items too.
+   Weightless, so a caller's own `flex` still holds. */
+:where( .drawer > *, .drawer > :is( form, fieldset ) > * ) {
+	flex-shrink: 0;
+}
+
+/* The panel takes focus on open (`useModalFocus`) only to bring keyboard and
+   screen-reader users into it; opened from the keyboard, the browser would
+   count that as keyboard focus and outline the whole panel. As `Dialog`. */
+.drawer:focus {
+	outline: none;
+}
+
+/* The roomier panel (`spacious`, Figma: Caching → Rules' create/edit drawer):
+   24px around the content, compacting with the token on phones. Two classes,
+   so it holds over `.drawer` whatever the bundle order. */
+.drawer.spacious {
+	padding: var( --tmc-space-24 );
+}
+
+/* The head drawn with `title` (Figma: the create/edit rule drawers): the title
+   and the close button above a full-width rule. */
+.head {
+	display: flex;
+	flex-shrink: 0;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: var( --tmc-space-8 );
+	padding-bottom: var( --tmc-space-24 );
+	border-bottom: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+/* `spacious`: the head's rule runs edge to edge of the panel, over the side
+   padding, while its title and close button stay in line with the content. */
+.spacious .head {
+	margin-inline: calc( -1 * var( --tmc-space-24 ) );
+	padding-inline: var( --tmc-space-24 );
+}
+
+/* With `subtitle`: the title and the line under it, beside the close button.
+   Two classes on the text: a drawer on a plain mount (Tools) sits under
+   wp-admin's own `h2` and `p` rules. */
+.headText {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+}
+
+.head .title {
+	margin: 0;
+	font-size: 20px;
+	font-weight: 600;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+}
+
+.head .subtitle {
+	margin: 0;
+	font-size: 16px;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+/* The compact head (`compactHead`): Tools → Settings' Create Exclusion Rule. */
+.headCompact .title {
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
+}
+
+.headCompact .subtitle {
+	color: var( --tmc-color-text-secondary );
+}
+
+@media ( max-width: 782px ) {
+	.head:not( .headCompact ) .title {
+		font-size: 18px;
+	}
+}

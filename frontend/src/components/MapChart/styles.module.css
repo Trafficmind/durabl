@@ -1,0 +1,27 @@
+.emptyState {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	padding: 16px;
+	color: var( --tmc-color-text-secondary );
+	text-align: center;
+	pointer-events: none;
+}
+
+.emptyTitle {
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 17px;
+}
+
+.emptyDescription {
+	max-width: 250px;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 17px;
+}
+

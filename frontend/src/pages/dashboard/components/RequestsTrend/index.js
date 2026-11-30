@@ -1,0 +1,1 @@
+export { RequestsTrend } from './RequestsTrend';

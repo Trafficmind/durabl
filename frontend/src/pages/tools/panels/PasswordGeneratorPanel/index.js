@@ -1,0 +1,1 @@
+export { PasswordGeneratorPanel } from './PasswordGeneratorPanel';

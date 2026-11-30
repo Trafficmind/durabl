@@ -1,0 +1,16 @@
+/* The switch sits level with the middle of the title and subtitle. */
+.switch {
+	align-self: center;
+}
+
+/* The off note with no switch row above it: 12px under the header's line, as
+   a row's text sits. The card starts its content right under that line. */
+.offNote {
+	display: flex;
+	padding-top: 12px;
+}
+
+/* The header's switch is off: the subtitle reads grey, dark again once on. */
+.subtitleOff {
+	color: var( --tmc-color-text-secondary );
+}

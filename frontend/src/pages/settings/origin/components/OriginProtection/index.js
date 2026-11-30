@@ -1,0 +1,1 @@
+export { OriginProtection } from './OriginProtection';

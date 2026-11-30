@@ -1,0 +1,1 @@
+export { CouponOffer } from './CouponOffer';

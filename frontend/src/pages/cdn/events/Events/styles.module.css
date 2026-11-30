@@ -1,0 +1,54 @@
+/* CDN Events tab (Figma "Durabl" 3337-14622): the framed log table under its
+   search and action filter, and the shared pager. The card/table shell itself
+   lives in components/DataTable. */
+
+.card.card {
+	border-radius: 16px;
+}
+
+.filters {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.search {
+	width: 160px;
+}
+
+.colPath {
+	--cell-pad-x: 60px;
+}
+
+/* The shared TruncatedLabel caps itself at a legend-friendly 240px — here it
+   should fill the whole cell (Figma 3337:14988). */
+.colAction .cellLabel,
+.colPath .cellLabel {
+	max-width: 100%;
+	line-height: 16px;
+}
+
+/* Figma tooltip (3337:15011): wider card, Body/Secondary type. */
+.colPath .pathTooltip {
+	max-width: 353px;
+	font-size: var( --tmc-font-small );
+	line-height: normal;
+}
+
+@media ( max-width: 1200px ) {
+	.colPath {
+		--cell-pad-x: 24px;
+	}
+}
+
+/* Mobile: search + select share the row 50/50. */
+@media ( max-width: 600px ) {
+	.filters > * {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+
+	.search {
+		width: auto;
+	}
+}

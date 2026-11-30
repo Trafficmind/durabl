@@ -1,0 +1,43 @@
+/* Traffic Breakdown (Figma 2421:4697): a raised PageCard wrapping the header
+   (title + 2 selects) and a row of 3 outlined breakdown cards. */
+.selects {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+/* Item icon variants. */
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.browserIcon {
+    display: block;
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+}
+
+/* Three equal breakdown cards. 321px (Figma) puts the card on 414:
+   16 padding + 48 header + 16 gap + 321 + 16 padding. Grows to the tallest card
+   when a larger item count is selected — they stay equal via the container's
+   default align-items: stretch. */
+.content {
+    min-height: 321px;
+}
+
+/* PageContainer stacks at 768px; three ranked lists need to stack earlier — at a
+   third of a ~950px viewport the labels truncate. Preserves the 991px cutover
+   this row had before `.cards` was renamed to `.content` and took the rule with
+   it. */
+@media ( max-width: 991px ) {
+    .content > * {
+        flex-basis: 100%;
+    }
+}

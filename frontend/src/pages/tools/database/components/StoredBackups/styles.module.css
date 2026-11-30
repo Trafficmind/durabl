@@ -1,0 +1,56 @@
+/* Tools → Database, Available backups (Figma 10479:121591). The shell (card,
+   header, the head and rows in their `framed` box, the pager) is the shared
+   DataTable, which pads every cell 16px and rules the head and each row; what
+   follows sets the header actions and the columns' alignment. */
+
+/* Subtitle: 16/400/20 (the card's own line height is `normal`). */
+.subtitle {
+	display: block;
+	line-height: 20px;
+}
+
+/* ── Header actions: Delete, Download, a rule, Rescan folder ── */
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 12px;
+}
+
+.divider {
+	flex-shrink: 0;
+	width: 1px;
+	height: 24px;
+	background: var( --tmc-color-border-neutral-med );
+}
+
+/* ── Columns ── */
+.colDate {
+	white-space: nowrap;
+}
+
+/* The badge is a flex item, so no line box adds to its 26px. */
+.colTrigger {
+	display: flex;
+	align-items: center;
+}
+
+/* Size and Tables: right-aligned, 120px in from the column's end. */
+.colNumber {
+	--cell-pad-end: 120px;
+	text-align: right;
+	white-space: nowrap;
+}
+
+.colActions {
+	display: flex;
+	justify-content: center;
+}
+
+/* Below the board's width the four equal columns are too narrow for it. */
+@media ( max-width: 1280px ) {
+	.colNumber {
+		--cell-pad-end: 16px;
+	}
+}

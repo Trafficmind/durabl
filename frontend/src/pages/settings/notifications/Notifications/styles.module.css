@@ -1,0 +1,13 @@
+/* Landed on from a link (`#email-notifications`). */
+.section {
+	composes: target from '../../../../assets/landing.module.css';
+	border-radius: var( --tmc-radius-card, 16px );
+}
+
+.section:focus {
+	outline: none;
+}
+
+.landed {
+	composes: landed from '../../../../assets/landing.module.css';
+}

@@ -1,0 +1,72 @@
+.dialog {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.heading {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.title {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: normal;
+    color: var( --tmc-color-text-primary );
+}
+
+/* Scoped so it outranks wp-admin's `ol`. */
+.dialog .lines {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 12px;
+    border-radius: var( --tmc-radius-control );
+    background: var( --tmc-color-bg-secondary );
+    max-height: 60vh;
+    overflow-y: auto;
+    list-style: none;
+    font-family: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
+        monospace;
+    font-size: 13px;
+    line-height: 22px;
+    color: var( --tmc-color-text-primary );
+}
+
+.dialog .line {
+    display: flex;
+    gap: 16px;
+    margin: 0;
+}
+
+.time {
+    flex-shrink: 0;
+    color: var( --tmc-color-text-secondary );
+}
+
+.subtitle {
+    font-size: var( --tmc-font-small );
+    color: var( --tmc-color-text-secondary );
+    overflow-wrap: anywhere;
+}
+
+.body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.detail {
+    color: var( --tmc-color-text-secondary );
+    overflow-wrap: anywhere;
+}

@@ -1,0 +1,80 @@
+/* The QR box and the setup key, 24px apart — wider than the dialog's 16px between
+   blocks, so the step groups its two blocks itself. */
+.body {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+}
+
+/* Figma 11314:255560: a 248px box in Border/Neutral/high with 8px corners — the
+   220px code inside its 8px padding plus the code's own 5px white quiet zone, the
+   1px border outside them. */
+.qr {
+	display: flex;
+	align-self: center;
+	padding: 13px;
+	border: 1px solid var( --tmc-color-border-neutral-high );
+	border-radius: var( --tmc-radius-control );
+	background: var( --tmc-color-bg-card );
+}
+
+.secretBlock {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.secretLabel {
+	color: var( --tmc-color-text-primary );
+	font-size: var( --tmc-font-small );
+	line-height: 16px;
+}
+
+/* A 44px read-only field: the key, and its copy button at the end. */
+/* 44px for one line (the key's 11 + 20 + 11, and the border); a key too wide
+   for the dialog wraps between its groups and the row grows, instead of
+   scrolling. The padding is the key's, so the 28px copy button stays inside it. */
+.secretRow {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 0 12px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: var( --tmc-radius-control );
+}
+
+.secret {
+	flex: 1 1 auto;
+	min-width: 0;
+	padding: 11px 0;
+	background: none;
+	color: var( --tmc-color-text-primary );
+	font-family: inherit;
+	font-size: var( --tmc-font-body );
+	/* Figma sets the key in 500, on a 16-character sample; a real key is 32, and at
+	   500 it no longer fits the field's line, which then grows to two. */
+	font-weight: 400;
+	line-height: 20px;
+	white-space: normal;
+}
+
+/* Figma: the 20px glyph 8px after the key and 12px inside the field, in
+   Icon/Disabled. The 4px padding is a hit area only — the negative margin
+   takes it back out of the layout, so the glyph lands where the design puts it. */
+.copy {
+	display: flex;
+	flex: 0 0 auto;
+	margin: -4px;
+	padding: 4px;
+	border: 0;
+	border-radius: var( --tmc-radius-control );
+	background: none;
+	color: var( --tmc-color-icon-disabled );
+	cursor: pointer;
+}
+
+.copy:hover {
+	color: var( --tmc-color-icon-accent );
+}

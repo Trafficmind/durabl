@@ -1,0 +1,200 @@
+/* The Getting started checklist (Settings design, Figma 11057:272157): the
+   title with how far the site is secured, the progress, a full-bleed rule,
+   then the steps. */
+.head {
+	align-items: flex-end;
+}
+
+.subtitle {
+	line-height: 20px;
+}
+
+.percent {
+	font-size: 16px;
+	line-height: 20px;
+	white-space: nowrap;
+	color: var( --tmc-color-text-primary );
+}
+
+.body {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.track {
+	height: 8px;
+	overflow: hidden;
+	border-radius: 8px;
+	background: var( --tmc-color-bg-hover );
+}
+
+.fill {
+	height: 8px;
+	border-radius: 8px;
+	background: var( --tmc-color-bg-accent );
+}
+
+.rule {
+	flex-shrink: 0;
+	margin: 0 calc( -1 * var( --card-pad ) );
+	border-top: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+/* The first row's own 12px sits 16px under the rule: the body's gap less 12. */
+.steps {
+	display: flex;
+	flex-direction: column;
+	margin: -12px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.step {
+	display: flex;
+	align-items: center;
+	/* The design's 140px between the text and the chevron or switch: what sets
+	   where a long description wraps. */
+	gap: 140px;
+	margin: 0 calc( -1 * var( --card-pad, 16px ) );
+	padding: 12px var( --card-pad, 16px );
+	border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+.stepToggle .content {
+	max-width: 900px;
+}
+
+.stepLink {
+	cursor: pointer;
+}
+
+.stepSwitch {
+	position: relative;
+	isolation: isolate;
+	cursor: pointer;
+}
+
+.stepSwitch::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	transition: background-color 0.3s ease;
+}
+
+.stepSwitch:hover::before {
+	background: var( --tmc-color-bg-hover );
+}
+
+.stepSwitch:first-child::before {
+	top: -4px;
+}
+
+.stepSwitch:last-child::before {
+	bottom: calc( -1 * var( --card-pad, 16px ) );
+	border-bottom-right-radius: var( --tmc-radius-card );
+	border-bottom-left-radius: var( --tmc-radius-card );
+}
+
+.stepLink:hover .chevron {
+	background: var( --tmc-color-bg-hover );
+	color: var( --tmc-color-icon-primary );
+}
+
+.step:last-child {
+	padding-bottom: 0;
+	border-bottom: none;
+}
+
+.item {
+	flex: 1 1 0;
+	min-width: 0;
+	display: flex;
+	align-items: flex-start;
+	gap: 16px;
+}
+
+/* 2px down, so the 20px title line sits centred on the 24px mark. */
+.content {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	/* The design's text width (Figma 11057:272157): the 1124px row less the
+	   140px gap, the 28px chevron and the mark with its gap — so a long
+	   description wraps where the design does on any screen. A switch row is
+	   narrower, the switch being 40px: 900px, where the browser's Inter, a
+	   little narrower than Figma's, breaks its lines where the design does. */
+	max-width: 916px;
+	padding-top: 2px;
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.title {
+	font-weight: 500;
+	color: var( --tmc-color-text-primary );
+}
+
+.description {
+	color: var( --tmc-color-text-secondary );
+}
+
+.mark {
+	box-sizing: border-box;
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	border-radius: 999px;
+}
+
+.done {
+	background: var( --tmc-color-bg-accent );
+	color: var( --tmc-color-icon-on-color );
+}
+
+.todo {
+	border: 1px solid var( --tmc-color-border-neutral-high );
+	background: var( --tmc-color-bg-card );
+}
+
+.chevron {
+	flex-shrink: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 4px;
+	border: 0;
+	border-radius: 4px;
+	background: none;
+	color: var( --tmc-color-icon-disabled );
+	cursor: pointer;
+}
+
+.chevron:hover,
+.chevron:focus-visible {
+	background: var( --tmc-color-bg-hover );
+	color: var( --tmc-color-icon-primary );
+}
+
+.status {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect( 0 0 0 0 );
+	white-space: nowrap;
+	border: 0;
+}
+
+@media ( max-width: 782px ) {
+	.step {
+		gap: 16px;
+	}
+}

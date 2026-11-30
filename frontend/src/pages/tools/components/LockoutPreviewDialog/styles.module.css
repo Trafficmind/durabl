@@ -1,0 +1,29 @@
+/* Tools design, Visitor Lockout: the preview dialog. */
+.preview {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.previewHead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.previewTitle {
+	font-size: 18px;
+	line-height: normal;
+	font-weight: 600;
+	color: var( --tmc-color-text-primary );
+}
+
+.previewFrame {
+	display: block;
+	width: 100%;
+	height: min( 560px, 70vh );
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: var( --tmc-radius-control );
+	background: var( --tmc-color-bg-card );
+}

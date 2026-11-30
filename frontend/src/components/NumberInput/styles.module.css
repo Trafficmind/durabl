@@ -1,0 +1,138 @@
+.numberField {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	width: 100%;
+	height: 36px;
+	padding: 0 8px 0 12px;
+	background: var( --tmc-color-bg-card );
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: 8px;
+	transition: border-color 0.3s ease;
+}
+
+/* Focus shows on the whole field, as TextInput's accent border: the input's own
+   outline is removed below. Before the invalid rule, which outranks it. */
+.numberField:focus-within {
+	border-color: var( --tmc-color-border-accent );
+}
+
+.numberField.numberFieldInvalid {
+	border-color: var( --tmc-color-border-critical );
+}
+
+.numberField.numberFieldDisabled {
+	background: var( --tmc-color-bg-hover );
+}
+
+/* `steppers={ false }`: no chevrons, so the number keeps the same 12px from
+   either side of the box. */
+.numberField.numberFieldPlain {
+	padding-right: 12px;
+}
+
+/* `size="lg"`: 44px tall with 16px text, the height of a `size="lg"` Select. */
+.numberField.numberFieldLg {
+	height: 44px;
+}
+
+.numberFieldLg input[type='number'].numberInput,
+.numberFieldLg .suffix {
+	font-size: 16px;
+}
+
+.numberFieldDisabled input[type='number'].numberInput,
+.numberFieldDisabled .stepBtn {
+	color: var( --tmc-color-text-disabled );
+	cursor: default;
+}
+
+.numberFieldDisabled .stepBtn:hover {
+	background: transparent;
+}
+
+/* Qualified with `input[type='number']` because wp-admin's forms.css styles
+   that selector (border, 2px radius, a 40px min-height, a focus ring) at a
+   specificity a lone class loses to — harmless inside a shadow root, decisive
+   on the three plain-mounted pages. */
+input[type='number'].numberInput {
+	flex: 1;
+	min-width: 0;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: none;
+	outline: none;
+	background: transparent;
+	font-family: inherit;
+	font-size: 15px;
+	font-weight: 400;
+	color: var( --tmc-color-text-primary );
+	appearance: textfield;
+	-moz-appearance: textfield;
+}
+
+input[type='number'].numberInput:focus {
+	outline: none;
+	box-shadow: none;
+}
+
+input[type='number'].numberInput::placeholder {
+	color: var( --tmc-color-text-disabled );
+	opacity: 1;
+}
+
+/* With a `suffix`: as wide as the digits (set inline), the unit beside them. */
+input[type='number'].numberInputSized {
+	flex: 0 0 auto;
+}
+
+.suffix {
+	flex: 1 1 auto;
+	min-width: 0;
+	margin-left: 4px;
+	font-size: 15px;
+	color: var( --tmc-color-text-primary );
+	white-space: nowrap;
+}
+
+.numberInput::-webkit-outer-spin-button,
+.numberInput::-webkit-inner-spin-button {
+	-webkit-appearance: none;
+	margin: 0;
+}
+
+.stepper {
+	display: flex;
+	flex-direction: column;
+	flex-shrink: 0;
+	margin-left: 8px;
+}
+
+.stepBtn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 12px;
+	height: 12px;
+	padding: 0;
+	border: none;
+	border-radius: 4px;
+	background: transparent;
+	color: var( --tmc-color-text-secondary );
+	cursor: pointer;
+	transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.stepBtn:hover {
+	background: var( --tmc-color-bg-hover );
+	color: var( --tmc-color-text-primary );
+}
+
+.stepBtn svg {
+	display: block;
+}
+
+.stepUp svg {
+	transform: rotate( 180deg );
+}

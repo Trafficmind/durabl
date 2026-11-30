@@ -1,0 +1,52 @@
+.card {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+/* Figma 12600:174462: 12px inside the 1px border, 70px tall. */
+.tile {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 12px;
+}
+
+.main {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.label {
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+.value {
+	font-size: 16px;
+	font-weight: 400;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.hint {
+	margin: 0;
+	font-size: 15px;
+	line-height: 17px;
+	color: var( --tmc-color-text-disabled );
+}
+
+@media ( max-width: 1200px ) {
+	.card {
+		gap: 8px;
+	}
+}

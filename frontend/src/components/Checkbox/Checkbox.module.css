@@ -1,0 +1,150 @@
+.checkbox {
+	position: relative;
+	display: inline-flex;
+	width: 20px;
+	height: 20px;
+}
+
+.checkbox svg {
+	display: block;
+	width: 20px;
+	height: 20px;
+}
+
+/* Qualified with `input[type='checkbox']` because wp-admin's forms.css sizes
+   that selector (1rem, a negative margin, a 1rem min-width) at a specificity a
+   lone class loses to — harmless inside a shadow root, but on the two
+   plain-mounted pages it shrank and shifted the invisible click target. */
+input[type='checkbox'].input {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	min-width: 0;
+	height: 100%;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+/* Keyboard focus: the input is invisible, so the wrapper shows the ring. */
+.checkbox:has( .input:focus-visible ) {
+	border-radius: 4px;
+	outline: var( --tmc-focus-ring );
+	outline-offset: var( --tmc-focus-offset );
+}
+
+/* `inTile`: the tile the box is the label of draws the ring round itself.
+   After the rule above, which it matches at the same weight. */
+.inTile:has( .input:focus-visible ) {
+	outline: none;
+}
+
+/* `solid`: an 18px box with a quiet border, filled with the accent and a white
+   tick when checked. */
+.solid {
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 18px;
+	height: 18px;
+	border: 1px solid var( --tmc-color-border-control );
+	border-radius: 4px;
+	background: var( --tmc-color-bg-card );
+	color: var( --tmc-color-text-on-color );
+}
+
+.solid svg {
+	width: 12px;
+	height: 12px;
+}
+
+.solidChecked {
+	border-color: var( --tmc-color-bg-accent );
+	background: var( --tmc-color-bg-accent );
+}
+
+.solid:has( .input:disabled ) {
+	opacity: 0.5;
+}
+
+/* The drawn box (drawn like `DataTable`'s own `SelectBox`): 20px, 4px radius,
+   neutral border. */
+.box {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: 4px;
+	background: none;
+	transition:
+		background-color 0.3s ease,
+		border-color 0.3s ease;
+}
+
+.checkbox:not( :has( .input:disabled ) ):hover .box:not( .boxChecked ),
+[data-check-row]:hover .checkbox:not( :has( .input:disabled ) ) .box:not( .boxChecked ) {
+	border-color: var( --tmc-color-border-accent );
+}
+
+.checkbox:not( :has( .input:disabled ) ):hover .boxChecked,
+[data-check-row]:hover .checkbox:not( :has( .input:disabled ) ) .boxChecked {
+	border-color: var( --tmc-color-surface-accent-hover );
+	background: var( --tmc-color-surface-accent-hover );
+}
+
+/* `filled`: the newer designs' empty frame (Figma: Border/neutral/high). */
+.boxFilled {
+	border-color: var( --tmc-color-border-neutral-high );
+}
+
+/* `invalid` (Figma 11639:104635, Border/Crititcal/Main): the empty frame of a
+   tick the next step waits for. */
+.boxInvalid {
+	border-color: var( --tmc-color-border-critical );
+}
+
+/* Ticked: solid box (accent unless the caller gives a colour), white tick. */
+.boxChecked {
+	border-color: var( --tmc-color-bg-accent );
+	background: var( --tmc-color-bg-accent );
+	color: var( --tmc-color-text-on-color );
+}
+
+/* `error`: a tick the rules refuse, its frame in the critical colour ticked
+   or not, also under the pointer — which outranks the hover rules above. */
+.boxError,
+.checkbox:not( :has( .input:disabled ) ):hover .box.boxError,
+[data-check-row]:hover .checkbox:not( :has( .input:disabled ) ) .box.boxError {
+	border-color: var( --tmc-color-border-critical );
+}
+
+/* `filled` disabled (Figma Checkbox 2077:661, Inactive/Disabled): no frame, the
+   box filled with Surface/Neutral/high. A ticked one keeps its tick, in a
+   neutral colour, so a value that cannot be changed still reads (the
+   Vulnerability Scanner's plan-locked checks). Outranks `.boxChecked`. */
+.checkbox:has( .input:disabled ) .boxFilled {
+	border-color: transparent;
+	background: var( --tmc-color-surface-neutral-high );
+	color: var( --tmc-color-text-secondary );
+}
+
+.checkbox:has( .boxFilled ) input[type='checkbox'].input:disabled {
+	cursor: not-allowed;
+}
+
+/* The 14px tick, not stretched to the 20px of the icon boxes above. */
+.checkbox .box svg {
+	width: 14px;
+	height: 14px;
+}
+
+/* Indeterminate: a neutral dash, never the accent tick, which would claim
+   the value is on (the Vulnerability Scanner's settings checkbox). */
+.dash {
+	width: 10px;
+	border-top: 2px solid var( --tmc-color-border-neutral-high );
+}

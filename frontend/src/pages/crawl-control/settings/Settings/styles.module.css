@@ -1,0 +1,243 @@
+/* Crawl Control → Settings (Figma): the blocked-crawler response form and a
+   preview of the block page. The two cards share the row's height
+   (align-items: stretch); the textarea and the preview window take what is
+   left of theirs. Both bodies sit in PageCard's column, so their basis is a
+   height: `auto`, never a fixed figure, or it pads the cards past the design. */
+/* Both cards are outlined rather than raised: a Border/Neutral/med line and
+   no shadow. Doubled to outrank PageCard's own rule, an equal-specificity
+   class in another module. */
+.outlined.outlined {
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	box-shadow: none;
+}
+
+/* `clip` with a margin rather than `hidden`: the code select and Reset sit on
+   the content's edges, and a hidden overflow cut away their focus ring (2px,
+   2px outside). The zero minimums keep what `hidden` gave a flex item. */
+.card {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	flex: 1 1 auto;
+	min-width: 0;
+	min-height: 0;
+	overflow: clip;
+	overflow-clip-margin: 4px;
+}
+
+.previewCard {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 auto;
+	overflow: hidden;
+}
+
+/* ── Form ── */
+
+/* Code select + reset button, 12px above the textarea (Figma). */
+.fields {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	flex: 1 1 auto;
+	min-height: 0;
+}
+
+.codeRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+/* Textarea + counter, 8px apart; the textarea fills the card's spare height,
+   and never drops below the design's 204px when the cards stack. */
+.messageField {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	width: 100%;
+	flex: 1 1 auto;
+	min-height: 0;
+}
+
+.textarea {
+	box-sizing: border-box;
+	flex: 1 1 0;
+	width: 100%;
+	min-height: 204px;
+	padding: 10px;
+	background: var( --tmc-color-bg-card );
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: 8px;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 16px;
+	color: var( --tmc-color-text-primary );
+	resize: none;
+	transition: border-color 0.3s ease;
+}
+
+.textarea::placeholder {
+	color: var( --tmc-color-text-disabled );
+}
+
+.textarea:focus {
+	outline: none;
+	border-color: var( --tmc-color-border-accent );
+}
+
+.textarea:disabled {
+	background: var( --tmc-color-bg-hover );
+	cursor: not-allowed;
+}
+
+/* Over the byte limit: the shared TextArea's invalid border, kept while the
+   field has focus. After `:focus`, which it ties with on specificity. */
+.textarea.invalid,
+.textarea.invalid:focus {
+	border-color: var( --tmc-color-border-critical );
+}
+
+.counter {
+	align-self: flex-end;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+}
+
+.counterInvalid {
+	color: var( --tmc-color-text-critical );
+}
+
+/* ── Preview: the block page in a browser window ── */
+.window {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 auto;
+	min-height: 0;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: 16px;
+	overflow: hidden;
+}
+
+/* Window chrome, 52px: the 48×12 window controls, 21px to a 28px address
+   field. */
+.chrome {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	gap: 21px;
+	height: 52px;
+	padding: 12px;
+	background: var( --tmc-color-bg-secondary );
+}
+
+/* The design's own drawing of the controls (Figma 9371:111648): stroked,
+   with an inner shadow. */
+.dots {
+	display: block;
+	flex-shrink: 0;
+}
+
+.address {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	flex: 1 1 auto;
+	min-width: 0;
+	height: 28px;
+	padding: 4px 8px;
+	border-radius: 6px;
+	background: var( --tmc-color-bg-secondary );
+	font-size: 15px;
+	line-height: 20px;
+	color: var( --tmc-color-text-disabled );
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* The host after the lock: the flex box's text cannot end in an ellipsis
+   itself, so the label is the box that clips. */
+.addressText {
+	min-width: 0;
+}
+
+.address svg {
+	flex-shrink: 0;
+}
+
+/* The page: icon, then the code over its status, then the message, 16px
+   apart, centred; at least 24px between the message and the footer's rule,
+   which the centring alone left at 0 once the window was no taller than its
+   content. */
+.page {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 16px;
+	flex: 1 1 auto;
+	padding: 16px 16px 24px;
+	text-align: center;
+}
+
+/* The 110px circle of the 252px source sits in its 126px box; the negative
+   margin lays it out in the design's 112px frame. */
+.previewIcon {
+	flex-shrink: 0;
+	width: 126px;
+	height: 126px;
+	margin: -7px;
+}
+
+.previewHeading {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.previewCode {
+	margin: 0;
+	font-size: 24px;
+	font-weight: 600;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+}
+
+.previewStatus {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 600;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+}
+
+.previewMessage {
+	margin: 0;
+	font-size: 16px;
+	font-weight: 400;
+	line-height: 20px;
+	color: var( --tmc-color-text-secondary );
+	overflow-wrap: anywhere;
+}
+
+/* Footer under a rule inset 16px from the window's sides. */
+.rayId {
+	margin: 0 16px;
+	padding: 16px 0;
+	border-top: 1px solid var( --tmc-color-border-neutral-med );
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 20px;
+	color: var( --tmc-color-text-disabled );
+	text-align: center;
+	overflow-wrap: anywhere;
+}

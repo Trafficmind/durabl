@@ -1,0 +1,1 @@
+export { TwoFactorSettingsCard } from './TwoFactorSettingsCard';

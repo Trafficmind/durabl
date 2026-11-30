@@ -1,0 +1,16 @@
+/* The globe a Flag draws for an unknown country, as the "Others" row draws
+   it: white on an accent disc, never squeezed by the text beside it. */
+.globe {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	border-radius: 50%;
+	background: var( --tmc-color-bg-accent );
+	color: var( --tmc-color-icon-on-color );
+}
+
+.flag {
+	outline: 0.6px solid var( --tmc-color-border-neutral-med );
+	outline-offset: -0.6px;
+}

@@ -1,0 +1,18 @@
+.pageHeader {
+	width: auto;
+}
+
+/* A tab label's short form, for a tab bar too narrow for the full one. */
+.labelShort {
+	display: none;
+}
+
+@media ( max-width: 600px ) {
+	.labelFull {
+		display: none;
+	}
+
+	.labelShort {
+		display: inline;
+	}
+}

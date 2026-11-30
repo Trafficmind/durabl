@@ -1,0 +1,31 @@
+/* The activation banner is the shared `SetupBanner`. Landed on from the
+   Dashboard checklist (`#connection`): clear of the admin bar. */
+.banner {
+	scroll-margin-top: 48px;
+}
+
+/* Why the connection needs a reconnect. */
+.attention {
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 20px;
+	color: var( --tmc-color-text-critical );
+}
+
+/* A dialog's one field. */
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.fieldLabel {
+	font-size: 15px;
+	font-weight: 500;
+	color: var( --tmc-color-text-primary );
+}
+
+.fieldHint {
+	font-size: 13px;
+	color: var( --tmc-color-text-secondary );
+}

@@ -1,0 +1,20 @@
+/* Below 1300px the five cards no longer share one line: three a line, the
+   last two sharing the next, and two a line once three no longer get 250px
+   each. At 1212px one line had cut every label but "Visits" to an ellipsis.
+   `!important` beats the inline `flex-wrap` and `flex-basis` PageContainer and
+   PageCard set; the doubled class outranks PageContainer's and PageCard's own
+   rules whatever the bundle order. 41px rather than two 20px gaps: three thirds
+   of the rounded room must never add up to more than the line. A row, phones
+   included, where PageContainer would stack a column: a wrapping column lays
+   its lines out side by side; this row puts one card a line there. */
+@media ( max-width: 1299.98px ) {
+    .row.row {
+        flex-direction: row;
+        flex-wrap: wrap !important;
+    }
+
+    .row.row > * {
+        flex-basis: calc( ( 100% - 41px ) / 3 ) !important;
+        min-width: 250px;
+    }
+}

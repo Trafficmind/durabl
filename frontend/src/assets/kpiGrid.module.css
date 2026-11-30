@@ -1,0 +1,17 @@
+/* A page's KPI row (`PageContainer`'s `className`): HTTP Traffic's Security
+   Events and Visitor Analytics, AI Bot Detection's Analytics. Two cards a row
+   up to 1200px, so a label is not cut to its first word, and one on a phone.
+   A grid rather than the shared row: it keeps the columns equal whatever each
+   card's content. */
+@media ( max-width: 1200px ) {
+    .content {
+        display: grid;
+        grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+    }
+}
+
+@media ( max-width: 768px ) {
+    .content {
+        grid-template-columns: minmax( 0, 1fr );
+    }
+}

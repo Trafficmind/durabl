@@ -1,0 +1,74 @@
+/* The wp-config.php constants: groups flowing down three columns, a small
+   heading over each group's rows. Sizes are the shared tokens. */
+.grid {
+	column-count: 3;
+	column-gap: var( --tmc-space-24 );
+}
+
+.group {
+	display: flex;
+	flex-direction: column;
+	gap: var( --tmc-space-8 );
+	margin-bottom: var( --tmc-space-card );
+	break-inside: avoid;
+}
+
+/* Two classes: wp-admin styles `p` on this plain mount. */
+.group .title {
+	margin: 0;
+	font-size: var( --tmc-font-label );
+	font-weight: 600;
+	color: var( --tmc-color-text-secondary );
+}
+
+.list {
+	display: flex;
+	flex-direction: column;
+	gap: var( --tmc-space-8 );
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.item {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var( --tmc-space-8 );
+	margin: 0;
+	font-size: var( --tmc-font-small );
+	color: var( --tmc-color-text-primary );
+}
+
+/* A name keeps its own width; a long value stays beside it, right-aligned,
+   and wraps inside its own column (a list after its commas). */
+.name {
+	flex: 0 0 auto;
+	max-width: 60%;
+	overflow-wrap: anywhere;
+}
+
+.value {
+	flex: 1 1 0;
+	min-width: 0;
+	overflow-wrap: anywhere;
+	text-align: right;
+}
+
+.muted {
+	color: var( --tmc-color-text-secondary );
+}
+
+@media ( max-width: 1100px ) {
+
+	.grid {
+		column-count: 2;
+	}
+}
+
+@media ( max-width: 640px ) {
+
+	.grid {
+		column-count: 1;
+	}
+}

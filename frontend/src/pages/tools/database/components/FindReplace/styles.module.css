@@ -1,0 +1,134 @@
+/* Tools → Database, Find and replace (Figma 10479:122381). Tools is a plain
+   mount: `label` and the other elements wp-admin styles are reached through
+   two-class selectors. Its Preview card is styled in `ReplacePreview/`. */
+
+/* Card subtitles: 16/400/20 (the card's own line height is `normal`). */
+.subtitle {
+    display: block;
+    line-height: 20px;
+}
+
+/* ── Find and replace ── */
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* The card's fields as a form, so Enter in one previews; they stay flex items
+   of `.form`. */
+.formBody {
+    display: contents;
+}
+
+.noteLead {
+    font-weight: 700;
+}
+
+/* Positioned: a field's error (`FieldBubble` `stack`) floats under it, said
+   when the field is left without moving the Preview button under the pointer
+   that left it. */
+.field {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+/* Field labels: 14/400/16, primary. */
+.form .label {
+    display: block;
+    margin: 0;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 16px;
+    color: var( --tmc-color-text-primary );
+}
+
+/* Find → Replace with: 32px between the fields and the arrow. */
+.pair {
+    display: grid;
+    grid-template-columns: minmax( 0, 1fr ) 20px minmax( 0, 1fr );
+    gap: 4px 32px;
+    align-items: end;
+}
+
+/* Centred on the 40px field. */
+.arrow {
+    margin-bottom: 10px;
+    color: var( --tmc-color-icon-disabled );
+}
+
+/* The options box: two columns on the low surface. */
+.options {
+    display: grid;
+    grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+    gap: 16px 84px;
+    padding: 16px;
+    border-radius: 16px;
+    background: var( --tmc-color-bg-secondary );
+}
+
+/* A checkbox and its 16/400/20 label, 8px apart; a hint under the label. */
+.form .check {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 20px;
+    color: var( --tmc-color-text-primary );
+    cursor: pointer;
+}
+
+/* The shared box is 18px: 1px down centres it on the 20px first line. */
+.box {
+    margin-top: 1px;
+}
+
+.checkText {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.checkHelp {
+    color: var( --tmc-color-text-secondary );
+}
+
+/* Tables / Columns / Rows per batch: three equal fields, 32px apart. */
+.scope {
+    display: grid;
+    grid-template-columns: repeat( 3, minmax( 0, 1fr ) );
+    gap: 32px;
+}
+
+/* A full-width rule, then the backup choice and Preview 24px in from the
+   card's edges. */
+.footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-inline: calc( -1 * var( --card-pad, 0px ) );
+    padding: 24px 24px 0;
+    border-top: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+@media ( max-width: 768px ) {
+    .pair,
+    .options,
+    .scope {
+        grid-template-columns: minmax( 0, 1fr );
+    }
+
+    .options {
+        gap: 16px;
+    }
+
+    .arrow {
+        display: none;
+    }
+}

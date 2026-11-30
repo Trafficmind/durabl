@@ -1,0 +1,73 @@
+/* Header right cluster: dimension select + the Requests/Bytes tabs. */
+.actions {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+}
+
+/* Crawler select (Figma 9214:109431): hugs its label below the shared 146px
+   header-select floor, 10px padding, 8px to a 16px chevron with a 1.2px
+   stroke (1.8 in its 24-unit view box). Three classes, to outrank the shared
+   `.select.fit` rule in either bundle order; `> button` is the trigger alone,
+   never the menu's options. Every other header select keeps the floor. */
+.actions .sourceSelect.sourceSelect {
+	min-width: 0;
+}
+
+.sourceSelect > button {
+	gap: 8px;
+	padding: 0 10px;
+}
+
+.sourceSelect > button > svg {
+	width: 16px;
+	height: 16px;
+	stroke-width: 1.8;
+}
+
+/* Requests/Bytes tabs (Figma 9214:109396): the tabs touch, with no gap
+   between them. Figma draws the active tab's stroke inside its 12px padding,
+   while the shared tabs give every tab a 1px border outside it, so 11px puts
+   each label 12px in. Active and inactive tabs keep one width, so selecting
+   a tab does not move the others. */
+.actions [role='tablist'] {
+	gap: 0;
+}
+
+.actions [role='tab'] {
+	padding-inline: 11px;
+}
+
+/* Phones: the select stays on the title's row, at its top right, with the
+   title and description wrapping beside it; the tabs, which span the full
+   row like every header switcher on a phone, take the row below. The actions
+   box steps aside (`display: contents`) so the select and the tabs wrap as
+   items of the header row itself. */
+@media ( max-width: 768px ) {
+	.head {
+		flex-wrap: wrap;
+	}
+
+	.actions {
+		display: contents;
+	}
+
+	.titleBlock {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+
+	.actions .sourceSelect.sourceSelect {
+		flex-shrink: 0;
+	}
+}
+
+/* Legend labels 16px high (Figma 9214:109096: 14px text on a 16px line),
+   where the shared legend sets 17px. The label is the span carrying the
+   full name in its `title`. */
+.chartContent span[title] {
+	line-height: 16px;
+}
+

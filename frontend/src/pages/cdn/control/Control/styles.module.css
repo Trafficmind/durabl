@@ -1,0 +1,199 @@
+.wrapper > :first-child {
+	flex-grow: 686;
+}
+
+.wrapper > :last-child {
+	flex-grow: 718;
+}
+
+.toggleRow {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+}
+
+/* The two switch tiles (Figma 10786:201175): 16px corners, a 16px medium
+   title over a 16px subtitle. Doubled to outrank PageCard's own radius. */
+.toggleTile.toggleTile {
+	--card-pad: 15px;
+	border-radius: 16px;
+}
+
+.switchTile {
+	display: contents;
+}
+
+.toggleTile {
+	transition: background-color 0.3s ease;
+}
+
+.switchTile[data-switch-row] > .toggleTile {
+	cursor: pointer;
+}
+
+.switchTile[data-switch-row]:hover > .toggleTile.toggleTile {
+	background: var(--tmc-color-bg-hover);
+}
+
+.toggleTitle {
+	font-weight: 500;
+	line-height: 20px;
+}
+
+.toggleSubtitle.toggleSubtitle {
+	font-size: 16px;
+	line-height: 20px;
+	color: var(--tmc-color-text-primary);
+}
+
+/* Below 600px the two tiles stack, each across the full width. A column
+   leaves the inline flex-basis nothing to size but the height, so it is
+   reset to the content. */
+@media ( max-width: 600px ) {
+	.toggleRow {
+		flex-direction: column;
+	}
+
+	.toggleRow .toggleTile.toggleTile {
+		flex: 0 0 auto !important;
+	}
+}
+
+.cardSubtitle {
+	line-height: 20px;
+}
+
+.card {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.replaceLinksFailed {
+	display: block;
+	margin-top: 4px;
+	color: var(--tmc-color-text-caution);
+}
+
+.stats {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+	width: 100%;
+}
+
+.statCard {
+	composes: surface from "../../../../assets/surfaces.module.css";
+	box-sizing: border-box;
+	flex: 1 1 150px;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 11px;
+}
+
+.statHead {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+.statIconBox {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 4px;
+	border-radius: 8px;
+	flex: 0 0 auto;
+}
+
+.statIconBox svg {
+	display: block;
+	stroke-width: 1.3;
+}
+
+/* Per-status icon tones, one per KPI card (Figma 10786:201211): the glyph is
+   drawn in currentColor, the tile takes the Surface low tint. */
+.toneAccent {
+	background: var(--tmc-color-surface-accent-subdued-active);
+	color: var(--tmc-color-icon-accent);
+}
+
+.toneCaution {
+	background: var(--tmc-color-surface-caution-low);
+	color: var(--tmc-color-icon-caution);
+}
+
+.toneSuccess {
+	background: var(--tmc-color-surface-success-subdued-active);
+	color: var(--tmc-color-text-success-strong);
+}
+
+.toneNeutral {
+	background: var(--tmc-color-bg-secondary);
+	color: var(--tmc-color-text-secondary);
+}
+
+.toneCritical {
+	background: var(--tmc-color-surface-critical-low);
+	color: var(--tmc-color-icon-critical);
+}
+
+.tonePink {
+	background: var(--tmc-color-surface-pink-low);
+	color: var(--tmc-color-text-pink);
+}
+
+.statLabel {
+	font-size: 16px;
+	font-weight: 400;
+	line-height: 20px;
+	color: var(--tmc-color-text-primary);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.statValue {
+	font-size: 18px;
+	font-weight: 600;
+	line-height: 22px;
+	color: var(--tmc-color-text-primary);
+	white-space: nowrap;
+}
+
+@media (max-width: 1200px) {
+	.toggleRow {
+		gap: 8px;
+		flex-wrap: wrap;
+	}
+
+	.card {
+		gap: 8px;
+	}
+
+	.stats {
+		gap: 8px;
+	}
+
+	.toggleTile.toggleTile {
+		--card-pad: 11px;
+	}
+}
+
+@media (max-width: 768px) {
+	.statLabel {
+		font-size: 14px;
+	}
+
+	.statValue {
+		font-size: 16px;
+	}
+
+	.wrapper {
+		flex-wrap: nowrap !important;
+	}
+}

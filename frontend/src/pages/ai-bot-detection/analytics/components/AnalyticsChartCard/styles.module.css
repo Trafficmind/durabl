@@ -1,0 +1,16 @@
+.card {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	min-height: 190px;
+}
+
+.chartWrap {
+	flex: 1;
+	min-height: 0;
+}
+
+.chartWrap *:focus:not( :focus-visible ) {
+	outline: none;
+}

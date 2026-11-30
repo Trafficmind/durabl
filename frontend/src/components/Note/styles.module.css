@@ -1,0 +1,129 @@
+/* Figma "message" (9246:81193): 8px 8px 8px 12px around a 20px icon and a
+   15/500 primary line (B 15/med), 8px apart, on a Surface/<tone>/low tint
+   inside a 1px Border/<tone>/low stroke of the same value, Radius/Inputs.
+   Figma's stroke sits inside the padding, so the padding gives back its 1px
+   and the note stays 36px. */
+.note {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	box-sizing: border-box;
+	align-self: flex-start;
+	min-height: 36px;
+	margin: 0;
+	padding: 7px 7px 7px 11px;
+	border: 1px solid transparent;
+	border-radius: var( --tmc-radius-control );
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+.icon {
+	flex-shrink: 0;
+}
+
+/* `fill`: the full width of its container (Figma "Fill"). */
+.note.fill {
+	display: flex;
+	align-self: stretch;
+	width: 100%;
+}
+
+/* With a second line the icon stays on the first one, as the page designs
+   that use it draw it (Origin protection, the 2FA backup codes dialog). */
+.note.described {
+	align-items: flex-start;
+}
+
+.body {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.description {
+	font-weight: 400;
+	color: var( --tmc-color-text-secondary );
+}
+
+/* 16px from the text to the ✕ (the note's 8px gap plus this 8px), and the ✕
+   at the far end of a `fill` note. */
+.closeSlot {
+	display: flex;
+	flex: 1 0 auto;
+	justify-content: flex-end;
+	padding-left: 8px;
+}
+
+/* Figma "icon-hover": a 16px ✕ in a 20px box with 2px padding and Radius/xs,
+   Icon/Disabled at rest; on hover the 3% ground and the primary colour, as
+   RowActionsMenu's ⋮. */
+.close {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 20px;
+	height: 20px;
+	margin: 0;
+	padding: 2px;
+	border: none;
+	border-radius: 4px;
+	background: none;
+	color: var( --tmc-color-icon-disabled-surface );
+	cursor: pointer;
+	transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.close:hover {
+	background: var( --tmc-color-bg-hover );
+	color: var( --tmc-color-icon-primary );
+}
+
+.info {
+	border-color: var( --tmc-color-border-accent-low );
+	background: var( --tmc-color-surface-accent-subdued-active );
+}
+
+.info .icon {
+	color: var( --tmc-color-icon-accent );
+}
+
+.success {
+	border-color: var( --tmc-color-border-success-low );
+	background: var( --tmc-color-surface-success-low );
+}
+
+.success .icon {
+	color: var( --tmc-color-icon-success );
+}
+
+.caution {
+	border-color: var( --tmc-color-border-caution-low );
+	background: var( --tmc-color-surface-caution-low );
+}
+
+.caution .icon {
+	color: var( --tmc-color-icon-caution );
+}
+
+.critical {
+	border-color: var( --tmc-color-border-critical-low );
+	background: var( --tmc-color-surface-critical-low );
+}
+
+.critical .icon {
+	color: var( --tmc-color-icon-critical );
+}
+
+.neutral {
+	border-color: var( --tmc-color-border-neutral-low );
+	background: var( --tmc-color-surface-neutral-low );
+}
+
+.neutral .icon {
+	color: var( --tmc-color-icon-primary );
+}

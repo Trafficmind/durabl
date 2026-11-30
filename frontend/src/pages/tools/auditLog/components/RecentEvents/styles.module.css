@@ -1,0 +1,112 @@
+/* Tools → Audit Log (Figma "Tools-Audit Log"): one card holding the section
+   header with its actions, the events table and its pager. The card, the
+   actions and the table's chrome are the ones Live Traffic shares
+   (`logTable.module.css`); this module adds the header's dividers and the
+   columns. */
+
+.card {
+	composes: card from '../../../logTable.module.css';
+}
+
+/* ── Section header actions: search, period, category, Export, settings ── */
+.actions {
+	composes: actions from '../../../logTable.module.css';
+}
+
+.search {
+	composes: search from '../../../logTable.module.css';
+}
+
+.divider {
+	flex-shrink: 0;
+	width: 1px;
+	height: 18px;
+	background: var( --tmc-color-border-neutral-med );
+}
+
+/* ── Table ── */
+.content {
+	composes: content from '../../../logTable.module.css';
+}
+
+.headRow {
+	composes: headRow from '../../../logTable.module.css';
+}
+
+.rowExpanded {
+	composes: rowExpanded from '../../../logTable.module.css';
+}
+
+.headCell {
+	composes: headCell from '../../../logTable.module.css';
+}
+
+.cellText {
+	composes: cellText from '../../../logTable.module.css';
+}
+
+.cellSecondary {
+	composes: cellSecondary from '../../../logTable.module.css';
+}
+
+/* Columns. Every cell pads 16px on each side, except the outer side of the
+   first and the last, which the card's padding gives. */
+.colTime,
+.colEvent,
+.colUser,
+.colIp,
+.colTarget,
+.colSource,
+.colCategory {
+	box-sizing: border-box;
+	min-width: 0;
+	padding: 0 16px;
+}
+
+.colExpand {
+	composes: colExpand from '../../../logTable.module.css';
+}
+
+.colTime {
+	flex: 0 0 212px;
+}
+
+/* A record with several events lists one per line, its targets beside them. */
+.colEvent,
+.colTarget,
+.colIp {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.colEvent {
+	flex: 1.4 1 0;
+}
+
+.colUser,
+.colTarget {
+	flex: 1 1 0;
+}
+
+.colIp {
+	flex: 0 0 150px;
+}
+
+.colSource {
+	flex: 0 0 120px;
+}
+
+.colCategory {
+	flex: 1.2 1 0;
+	padding-right: 0;
+}
+
+.expandCell {
+	composes: expandCell from '../../../logTable.module.css';
+}
+
+/* ── Expanded row ── */
+.expandedWrap {
+	composes: expandedWrap from '../../../logTable.module.css';
+}

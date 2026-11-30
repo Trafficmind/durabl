@@ -1,0 +1,35 @@
+.entry {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 16px;
+}
+
+.resend {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	width: 100%;
+	font-size: var( --tmc-font-small );
+	line-height: 16px;
+}
+
+/* Figma 11314:257053: the countdown in Text/Disabled. */
+.wait {
+	color: var( --tmc-color-text-disabled );
+}
+
+/* B 14/reg 14/base links. */
+.link {
+	composes: textButton from '../../textButton.module.css';
+	font-size: var( --tmc-font-small );
+	font-weight: 400;
+}
+
+/* While the countdown runs the resend link stays inert but keeps Text/Accent, as
+   the design draws it beside "Resend in …s". Three classes, so it outranks the
+   text button's own disabled colour. */
+.resend .link:disabled {
+	color: var( --tmc-color-text-accent );
+}

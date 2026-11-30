@@ -1,0 +1,46 @@
+/* Label/value rows on the shared surface, a low rule between them. Sizes are
+   the shared tokens. */
+.rows {
+	composes: surface from "../../../../../assets/surfaces.module.css";
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	overflow: hidden;
+}
+
+.row {
+	display: grid;
+	grid-template-columns: minmax( 0, 1fr ) minmax( 0, 1.4fr );
+	column-gap: var( --tmc-space-card );
+	align-items: center;
+	padding: var( --tmc-space-tile ) var( --tmc-space-card );
+	font-size: var( --tmc-font-small );
+}
+
+.row + .row {
+	border-top: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+/* Two classes: wp-admin makes `dt` bold and indents `dd`. */
+.row .label {
+	font-weight: 400;
+	color: var( --tmc-color-text-secondary );
+}
+
+.row .value {
+	margin: 0;
+	overflow-wrap: anywhere;
+	font-weight: 500;
+	color: var( --tmc-color-text-primary );
+}
+
+.row .muted {
+	font-weight: 400;
+	color: var( --tmc-color-text-secondary );
+}
+
+.note {
+	margin-left: var( --tmc-space-8 );
+	font-weight: 400;
+	color: var( --tmc-color-text-secondary );
+}

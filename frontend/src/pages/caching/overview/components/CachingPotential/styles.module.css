@@ -1,0 +1,190 @@
+/* Content height in the intro's side column: the card below it takes the
+   rest (PageCard's own `flex: 1 1 0` would split the height between them).
+   Figma rounds both side cards at 16px, not the shared 12px. */
+.card.card {
+	flex: 0 0 auto;
+	border-radius: 16px;
+}
+
+.content {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	color: var( --tmc-color-text-primary );
+}
+
+/* Figma's "Fields" calendar, size M: 160 × 44, the label left and the icon
+   right. At least rather than exactly 160px wide: at 16px a longer period
+   ("Last 30 minutes") would otherwise run under the icon. */
+.period {
+	flex-shrink: 0;
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	min-width: 160px;
+	height: 44px;
+	padding: 0 12px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: var( --tmc-radius-control );
+	background: var( --tmc-color-bg-card );
+	color: var( --tmc-color-text-primary );
+	font-size: 16px;
+	line-height: 20px;
+	white-space: nowrap;
+}
+
+.body {
+	display: flex;
+	align-items: center;
+	gap: 28px;
+}
+
+.ring {
+	position: relative;
+	flex-shrink: 0;
+	width: 120px;
+	height: 120px;
+}
+
+.ringSvg {
+	display: block;
+}
+
+/* The ring's arcs (Figma 10696:258219, 10696:258228, 10696:258239). Their
+   paths and stroke widths come from useCachingPotential. */
+.ringCached,
+.ringCachedCap,
+.ringOrigin,
+.ringGap {
+	fill: none;
+}
+
+/* Starts at 12 o'clock under the grey's round cap. Green as in Figma: this
+   card keeps the design's colours instead of the charts' cached blue
+   (`lib/seriesColors` DELIVERY_COLORS), at the developer's request. */
+.ringCached {
+	stroke: var( --tmc-color-bg-success-progress );
+	stroke-linecap: butt;
+}
+
+.ringCachedCap {
+	stroke: var( --tmc-color-bg-success-progress );
+	stroke-linecap: round;
+}
+
+/* The Figma grey of the origin arc. */
+.ringOrigin {
+	stroke: var( --tmc-color-bg-score-track );
+	stroke-linecap: round;
+}
+
+/* Card-coloured and wider than the band: cuts the gaps on both sides of the
+   grey arc. */
+.ringGap {
+	stroke: var( --tmc-color-bg-card );
+	stroke-linecap: round;
+}
+
+.ringLabel {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	text-align: center;
+}
+
+.ringValue {
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
+}
+
+/* Two lines, "automatic" over "caching", as the design sets it. */
+.ringNote {
+	max-width: 80px;
+	font-size: 15px;
+	line-height: 16px;
+}
+
+.details {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+/* Full width under the ring and the bars, with no icon (Figma 10696:258254). */
+.highlight {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 12px;
+	border-radius: 12px;
+	background: var( --tmc-color-bg-success-subdued-hover );
+}
+
+.highlightTitle {
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
+	color: var( --tmc-color-text-success-strong );
+}
+
+.highlightText {
+	font-size: 15px;
+	line-height: 20px;
+}
+
+.share {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+/* The label and the share on one row above the bar. */
+.shareHead {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	font-size: 15px;
+	line-height: 20px;
+	white-space: nowrap;
+}
+
+.bar.bar {
+	height: 8px;
+	border-radius: 4px;
+	background: var( --tmc-color-bg-disabled );
+}
+
+.barCached.barCached,
+.barOrigin.barOrigin {
+	height: 8px;
+	border-radius: 4px;
+}
+
+/* Cached green, origin blue, as in Figma, like the ring above: not the
+   charts' DELIVERY_COLORS. */
+.barCached.barCached {
+	background: var( --tmc-color-bg-success-progress );
+}
+
+.barOrigin.barOrigin {
+	background: var( --tmc-color-bg-accent );
+}
+
+@media ( max-width: 782px ) {
+	.body {
+		flex-wrap: wrap;
+	}
+
+	.ring {
+		margin: 0 auto;
+	}
+}

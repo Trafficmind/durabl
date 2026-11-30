@@ -1,0 +1,129 @@
+.banner {
+    composes: surface from '../../assets/surfaces.module.css';
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var( --tmc-space-card );
+    margin: 0 0 20px;
+    padding: var( --tmc-space-card );
+    border-color: var( --tmc-color-border-accent );
+    border-radius: 16px;
+}
+
+.intro {
+    display: flex;
+    align-items: center;
+    gap: var( --tmc-space-tile );
+    min-width: 0;
+}
+
+.iconTile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 48px;
+    height: 48px;
+    border-radius: var( --tmc-radius-control );
+    background: var( --tmc-color-bg-accent-subdued );
+    color: var( --tmc-color-icon-accent );
+}
+
+.text {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    color: var( --tmc-color-text-primary );
+}
+
+.title {
+    margin: 0;
+    font-size: var( --tmc-font-section );
+    font-weight: 600;
+    line-height: normal;
+}
+
+.subtitle {
+    margin: 0;
+    font-size: var( --tmc-font-body );
+    line-height: 20px;
+    white-space: nowrap;
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: var( --tmc-space-tile );
+    flex-shrink: 0;
+}
+
+.progress {
+    display: flex;
+    align-items: center;
+    gap: var( --tmc-space-tile );
+}
+
+.track {
+    width: 296px;
+    background: var( --tmc-color-bg-secondary );
+}
+
+.fill {
+    background: var( --tmc-color-bg-success-progress );
+}
+
+.progressText {
+    font-size: var( --tmc-font-body );
+    line-height: 20px;
+    white-space: nowrap;
+    color: var( --tmc-color-text-primary );
+}
+
+@media ( max-width: 1200px ) {
+    .banner {
+        margin-bottom: 10px;
+    }
+
+    .subtitle {
+        white-space: normal;
+    }
+
+    .track {
+        width: 160px;
+    }
+}
+
+@media ( max-width: 768px ) {
+    .banner {
+        position: relative;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .intro {
+        padding-right: 36px;
+    }
+
+    .actions .close {
+        position: absolute;
+        top: var( --tmc-space-card );
+        right: var( --tmc-space-card );
+    }
+
+    .actions {
+        flex-wrap: wrap;
+    }
+
+    .actions .reviewButton {
+        margin-left: auto;
+    }
+
+    .progress {
+        flex: 1 1 100%;
+    }
+
+    .track {
+        flex: 1;
+        width: auto;
+    }
+}

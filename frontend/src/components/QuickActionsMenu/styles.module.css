@@ -1,0 +1,143 @@
+.trigger {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 9px;
+  border: 1px solid var( --tmc-color-border-neutral-med );
+  border-radius: var( --tmc-radius-control );
+  background: var( --tmc-color-bg-card );
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 16px;
+  color: var( --tmc-color-text-primary );
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.trigger:hover,
+.trigger[aria-expanded='true'] {
+  background: var( --tmc-color-bg-hover );
+}
+
+.trigger svg {
+  flex: 0 0 auto;
+}
+
+.logo {
+  margin: -2px;
+}
+
+:global( .tm-dropdown-menu ).menu {
+  left: auto;
+  right: 0;
+  z-index: 9999;
+  min-width: 0;
+  margin-top: 4px;
+  padding: 4px;
+  border-radius: var( --tmc-radius-control );
+  box-shadow: var( --tmc-shadow-quick-actions );
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  padding: 7px 12px 8px;
+  border: 0;
+  border-radius: var( --tmc-radius-control );
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 16px;
+  color: var( --tmc-color-text-primary );
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.item:hover:not( :disabled ) {
+  background: var( --tmc-color-bg-hover );
+}
+
+/* The ring inside the item, so the menu's edge does not clip it. */
+.item:focus-visible {
+  outline-offset: var( --tmc-focus-inset );
+}
+
+.item:disabled {
+  color: var( --tmc-color-text-secondary );
+  cursor: default;
+}
+
+.icon {
+  flex: 0 0 auto;
+  color: var( --tmc-color-icon-primary );
+}
+
+.item:disabled .icon {
+  opacity: 0.5;
+}
+
+.soon {
+  margin-left: auto;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var( --tmc-color-bg-hover );
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var( --tmc-color-text-secondary );
+}
+
+/* Reset passwords options */
+.resetOptions {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+  text-align: left;
+}
+
+.roles {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.rolesLegend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 500;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.option label {
+  cursor: pointer;
+}
+
+@media print {
+  .trigger {
+    display: none;
+  }
+}

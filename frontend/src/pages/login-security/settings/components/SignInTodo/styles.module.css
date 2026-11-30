@@ -1,0 +1,256 @@
+/* Same footprint as the overview beside it: the list scrolls inside the card
+   rather than stretching the row. The rows run edge to edge (their hover tint
+   and rules reach the card's sides), so only the header is inset. */
+.card {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+	padding: 16px 0 0;
+	box-sizing: border-box;
+	overflow: hidden;
+	border-radius: var( --tmc-radius-x4 );
+	background: var( --tmc-color-bg-card );
+	box-shadow: var( --tmc-shadow-elevated );
+	color: var( --tmc-color-text-primary );
+}
+
+.head {
+	display: flex;
+	flex: 0 0 auto;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 0 16px 16px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+.title {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 600;
+	line-height: 22px; /* Figma's 22px title box */
+}
+
+/* The bar first, then "2 of 5 done". */
+.count {
+	display: inline-flex;
+	align-items: center;
+	gap: 19px;
+}
+
+.track {
+	display: block;
+	flex: 0 0 auto;
+	width: 120px;
+	height: 8px;
+	overflow: hidden;
+	border-radius: 8px;
+	background: var( --tmc-color-surface-neutral-med );
+}
+
+.fill {
+	display: block;
+	height: 100%;
+	border-radius: 8px;
+	background: var( --tmc-color-bg-accent );
+}
+
+.countLabel {
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
+	white-space: nowrap;
+	color: var( --tmc-color-text-primary );
+}
+
+/* Stacked under the overview, the card is as tall as its tasks: there is room
+   below, so nothing scrolls. Beside it (see the container query at the end) the
+   list takes the overview's height and scrolls inside it. */
+.list {
+	flex: 0 0 auto;
+	margin: 0;
+	padding: 0;
+	overflow-y: auto;
+	list-style: none;
+}
+
+.item {
+	margin: 0;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+.item:last-child {
+	border-bottom: 0;
+}
+
+/* One row: the priority in a 74px column, the two lines, and the chevron (or
+   "Save to apply"). As a button it is the task's one control. */
+.row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	box-sizing: border-box;
+	width: 100%;
+	margin: 0;
+	padding: 12px 16px;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	font: inherit;
+	text-align: left;
+	color: inherit;
+}
+
+.action {
+	cursor: pointer;
+}
+
+.action:hover:not( :disabled ) {
+	background: var( --tmc-color-bg-hover );
+}
+
+.action:disabled {
+	cursor: default;
+}
+
+/* Inset: the list scrolls, so an outer ring would be clipped at its edge. */
+.action:focus-visible {
+	outline: var( --tmc-focus-ring );
+	outline-offset: var( --tmc-focus-inset );
+}
+
+.badge {
+	display: block;
+	flex: 0 0 74px;
+	box-sizing: border-box;
+	width: 74px;
+	height: 26px;
+	padding: 5px 4px;
+	overflow: hidden;
+	border-radius: var( --tmc-radius-badge );
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 16px;
+	text-align: center;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.high {
+	background: var( --tmc-color-bg-scan-severity-high );
+	color: var( --tmc-color-text-on-color );
+}
+
+.medium {
+	background: var( --tmc-color-bg-severity-medium );
+	color: var( --tmc-color-text-primary );
+}
+
+.todo {
+	background: var( --tmc-color-bg-accent-subdued );
+	color: var( --tmc-color-text-accent );
+}
+
+.text {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.name,
+.description {
+	display: block;
+	overflow: hidden;
+	font-size: 16px;
+	line-height: 20px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var( --tmc-color-text-primary );
+}
+
+.name {
+	font-weight: 500;
+}
+
+.description {
+	font-weight: 400;
+}
+
+.chevron {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 28px;
+	height: 28px;
+	padding: 4px;
+	border-radius: var( --tmc-radius-control );
+	color: var( --tmc-color-icon-disabled );
+}
+
+/* On the row's hover tint the chevron's box takes the same tint again. */
+.action:hover:not( :disabled ) .chevron {
+	background: var( --tmc-color-bg-hover );
+}
+
+.staged {
+	flex: 0 0 auto;
+	font-size: 15px;
+	line-height: 20px;
+	white-space: nowrap;
+	color: var( --tmc-color-text-secondary );
+}
+
+/* Every task done: a centred check and a sentence in the list's place. The
+   card has no side padding, so this box brings its own. */
+.allDone {
+	display: flex;
+	flex: 0 0 auto;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding: 24px 16px;
+	text-align: center;
+}
+
+.muted {
+	max-width: 340px;
+	font-size: 13px;
+	line-height: 18px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.allDoneTile {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	color: var( --tmc-color-icon-success );
+	background: var( --tmc-color-bg-success-subdued );
+}
+
+.allDoneTitle {
+	font-size: 15px;
+	font-weight: 600;
+	color: var( --tmc-color-text-primary );
+}
+
+/* Side by side: the Settings tab's row (`.row` in `Settings/styles.module.css`,
+   the container) is wide enough for both cards' 560px floor and the 20px gap.
+   The list then fills what the overview's height leaves and scrolls; the empty
+   state centres in the same space. Keep in step with that floor. */
+@container ( min-width: 1140px ) {
+	.list,
+	.allDone {
+		flex: 1 1 0;
+		min-height: 0;
+	}
+}

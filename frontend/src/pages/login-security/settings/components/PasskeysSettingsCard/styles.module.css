@@ -1,0 +1,5 @@
+/* Positioned: an empty hostname list's error (`FieldBubble` `stack`) floats
+   under the field. */
+.field {
+	position: relative;
+}

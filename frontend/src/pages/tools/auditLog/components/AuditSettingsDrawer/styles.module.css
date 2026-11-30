@@ -1,0 +1,44 @@
+/* Tools design: Audit log settings. The drawer card (padding, gap, shadow)
+   and its head are the shared `Drawer`'s. The fieldset around the modes and
+   the field is `display: contents`, so the drawer's 24px gap already spaces
+   them. */
+.modes {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.field .label {
+	font-size: 15px;
+	line-height: 16px;
+	color: var( --tmc-color-text-primary );
+}
+
+/* The history note: its icon at the first line, its text as short
+   paragraphs, the current state last and in bold. Doubled to outrank the
+   note's own class. */
+.history.history {
+	align-items: flex-start;
+}
+
+.paragraphs {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.state {
+	font-weight: 600;
+}
+
+.footer {
+	display: flex;
+	justify-content: flex-end;
+	gap: 12px;
+}

@@ -1,0 +1,177 @@
+/* Threat Activity (Figma): header checkboxes; the card itself is the shared
+   AreaChartCard. */
+/* The checkbox row sits on the middle of the title + subtitle block, not on
+   the title line (Figma). `div.` so it outweighs the card's own `.actions`
+   in either bundle order. */
+div.headerActions {
+    align-self: center;
+}
+
+/* The toggles' row is the room the header gives them — beside the title, or
+   the card's width under it — not a box hugging the toggles it draws: the
+   count of toggles that fit is measured on it (`hooks/useRowFit`), and a box
+   narrowing with every toggle hidden would never measure room for them again.
+   Beside the title the row ends at the card's edge, where the toggles did. */
+@media ( min-width: 1201px ) {
+    div.headerActions {
+        display: flex;
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .legend {
+        justify-content: flex-end;
+    }
+}
+
+/* Below 1200px the checkboxes go under the title and subtitle. */
+@media ( max-width: 1200px ) {
+    div.head {
+        flex-direction: column;
+    }
+
+    div.headerActions {
+        align-self: stretch;
+    }
+}
+
+/* Header checkboxes — one toggle per series, a hairline 16px either side
+   between them (Figma). One row: as many as fit up to three, the rest behind
+   "+N More". */
+.legend {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+}
+
+/* `hooks/useRowFit`'s copy of every toggle and of "+N More" at its widest:
+   laid out at its natural width but never seen — clipped in a zero-size box,
+   so it widens no scroll area, and out of the row's flow. */
+.fitCopy {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.fitRow {
+    display: flex;
+    align-items: flex-start;
+    width: max-content;
+}
+
+.fitEntry {
+    display: flex;
+    flex: none;
+}
+
+.divider {
+    flex-shrink: 0;
+    width: 1px;
+    height: 18px;
+    background: var( --tmc-color-border-neutral-med );
+}
+
+.legendItem {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+}
+
+/* Outlined when off, accent with a white check when on (Figma). */
+.checkbox {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    border: 1px solid var( --tmc-color-border-neutral-high );
+    border-radius: 4px;
+}
+
+/* The check is swapped out on click; out of hit-testing, the click lands on
+   the button, so the "+N More" Dropdown does not read the detached icon as an
+   outside click and close (same as the Crawlers row menu). */
+.checkbox svg {
+    pointer-events: none;
+}
+
+.checkbox.checkboxActive {
+    border-color: var( --tmc-color-bg-accent );
+    background: var( --tmc-color-bg-accent );
+    color: var( --tmc-color-icon-on-color );
+}
+
+.legendLabel {
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 20px;
+    color: var( --tmc-color-text-primary );
+    white-space: nowrap;
+}
+
+/* "+N More": underlined muted label, as on the stacked legend; it opens the
+   remaining toggles in a 280px list (16px inset, 20px rows 8px apart). */
+.more {
+    padding: 0;
+    border: none;
+    background: none;
+    font-size: 15px;
+    line-height: 17px;
+    color: var( --tmc-color-text-disabled );
+    text-decoration: underline;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.more:hover {
+    color: var( --tmc-color-text-secondary );
+}
+
+.moreMenu {
+    width: 280px;
+}
+
+/* The list owns the inset; drop the shared menu's own (two classes, so it
+   holds in either bundle order). */
+.moreMenu:global(.tm-dropdown-menu) {
+    padding: 0;
+}
+
+.moreList {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 16px;
+    list-style: none;
+}
+
+.moreRow {
+    display: flex;
+    align-items: center;
+    min-height: 20px;
+    margin: 0;
+}
+
+.moreRow .legendItem {
+    min-width: 0;
+}
+
+.moreRow .legendLabel {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

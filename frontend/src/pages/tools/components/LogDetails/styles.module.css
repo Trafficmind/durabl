@@ -1,0 +1,139 @@
+/* Live Traffic's expanded row (Figma "Tools-Live Traffic"): a bordered panel
+   on the low surface holding the request's header, three columns of cards
+   and the actions on its address. */
+
+.panel {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 16px;
+	width: 100%;
+	padding: 15px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: var( --tmc-radius-card );
+	background: var( --tmc-color-bg-secondary );
+}
+
+/* ── Header card: the request's number, its result, method, status, time ── */
+.header {
+	composes: surface from '../../../../assets/surfaces.module.css';
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	width: 100%;
+	padding: 11px;
+}
+
+.headerId {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+.headerTitle,
+.time {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+.time {
+	color: var( --tmc-color-text-secondary );
+}
+
+.headerMeta {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	min-width: 0;
+}
+
+.divider {
+	flex-shrink: 0;
+	width: 1px;
+	height: 18px;
+	background: var( --tmc-color-border-neutral-med );
+}
+
+/* ── Cards (`components/DetailCard`) ── */
+.columns {
+	display: flex;
+	align-items: stretch;
+	gap: 16px;
+	width: 100%;
+}
+
+/* The third column: Transfer over Signed-in user, sharing its height. */
+.stack {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+/* Signed-in user: a 42px accent circle with the username's first letter. */
+.user {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.avatar {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	width: 42px;
+	height: 42px;
+	border-radius: 50%;
+	background: var( --tmc-color-bg-accent );
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
+	color: var( --tmc-color-text-on-color );
+}
+
+.userText {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.userName {
+	composes: value from '../DetailCard/styles.module.css';
+}
+
+.userId {
+	composes: label from '../DetailCard/styles.module.css';
+}
+
+/* ── Actions on the request's address ── */
+.actions {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+@media ( max-width: 782px ) {
+	.header {
+		flex-wrap: wrap;
+	}
+
+	.headerMeta {
+		flex-wrap: wrap;
+	}
+
+	.columns {
+		flex-direction: column;
+	}
+}

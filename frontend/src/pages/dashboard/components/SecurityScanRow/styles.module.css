@@ -1,0 +1,19 @@
+/* Dashboard design: Security Scan beside Security Tasks, stacked below the
+   Vulnerability Scanner's own 1100px breakpoint (scan.module.css .scanGrid). */
+.grid {
+    display: grid;
+    grid-template-columns: minmax( 0, 470fr ) minmax( 0, 666fr );
+    gap: 20px;
+}
+
+@media ( max-width: 1200px ) {
+    .grid {
+        gap: 10px;
+    }
+}
+
+@media ( max-width: 1100px ) {
+    .grid {
+        grid-template-columns: minmax( 0, 1fr );
+    }
+}

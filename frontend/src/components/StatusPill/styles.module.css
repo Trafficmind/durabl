@@ -1,0 +1,60 @@
+/* Figma status pills: 24px tall, 10px sides, 14px/500 text. */
+.pill {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	height: 24px;
+	padding: 0 10px;
+	border-radius: 999px;
+	font-size: var( --tmc-font-small );
+	font-weight: 500;
+	line-height: 20px;
+	white-space: nowrap;
+}
+
+/* Subdued: a tint of the tone, text in the tone. */
+.success {
+	background: var( --tmc-color-bg-success-subdued-hover );
+	color: var( --tmc-color-text-success );
+}
+
+.caution {
+	background: var( --tmc-color-bg-caution-subdued-hover );
+	color: var( --tmc-color-text-caution );
+}
+
+.critical {
+	background: var( --tmc-color-bg-critical-subdued );
+	color: var( --tmc-color-text-critical );
+}
+
+.neutral {
+	background: var( --tmc-color-bg-secondary );
+	color: var( --tmc-color-text-disabled );
+}
+
+.accent {
+	background: var( --tmc-color-bg-accent-low );
+	color: var( --tmc-color-text-accent );
+}
+
+/* Solid: the tone's ground, white text. */
+.solid {
+	color: var( --tmc-color-text-on-color );
+}
+
+.success.solid {
+	background: var( --tmc-color-bg-success );
+}
+
+.caution.solid {
+	background: var( --tmc-color-bg-caution );
+}
+
+.critical.solid {
+	background: var( --tmc-color-bg-critical );
+}
+
+.accent.solid {
+	background: var( --tmc-color-bg-accent );
+}

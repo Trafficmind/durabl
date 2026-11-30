@@ -1,0 +1,221 @@
+/* Tools design, Import/Export. */
+.cards {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 20px;
+}
+
+/* PageCard drops its basis under 768px, so the row stacks itself there. */
+@media ( max-width: 768px ) {
+    .cards {
+        flex-direction: column;
+    }
+}
+
+/* Both cards as tall as the taller one, their footers on one line. */
+.card {
+    display: flex;
+    flex-direction: column;
+}
+
+.content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.include {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.include .label {
+    font-size: 16px;
+    line-height: 20px;
+    color: var( --tmc-color-text-primary );
+}
+
+.options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+}
+
+.options .option {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    line-height: 20px;
+    color: var( --tmc-color-text-primary );
+    cursor: pointer;
+}
+
+/* The buttons under a rule across the card, 24px in from its sides. */
+.footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 12px;
+    margin: auto calc( -1 * var( --card-pad ) ) 0;
+    padding: 16px 24px 0;
+    border-top: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+.fileFooter {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: auto;
+}
+
+.fileButtons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.note {
+    margin: 0;
+    font-size: 12px;
+    line-height: 16px;
+    color: var( --tmc-color-text-secondary );
+}
+
+/* Positioned: a refused token's or file's error floats over the field
+   (`FieldBubble` `above`). */
+.field {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.tokenBox {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-height: 131px;
+    padding: 12px;
+    box-sizing: border-box;
+    border: 1px solid var( --tmc-color-border-neutral-med );
+    border-radius: var( --tmc-radius-control );
+    background: var( --tmc-color-bg-card );
+}
+
+/* A large export is thousands of characters: five lines are shown and the
+   rest scrolls inside the box, so the card keeps its height. */
+.tokenText {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-height: 100px;
+    overflow-y: auto;
+}
+
+.token {
+    font-size: 16px;
+    line-height: 20px;
+    word-break: break-all;
+    color: var( --tmc-color-text-primary );
+}
+
+.tokenPlaceholder {
+    font-size: 16px;
+    line-height: 20px;
+    color: var( --tmc-color-text-disabled );
+}
+
+/* Tools is a plain mount: scoped by the field so it outranks wp-admin's
+   `textarea` and `textarea:focus` rules. */
+.field .textarea {
+    display: block;
+    min-height: 131px;
+    margin: 0;
+    padding: 12px;
+    box-sizing: border-box;
+    border: 1px solid var( --tmc-color-border-neutral-med );
+    border-radius: var( --tmc-radius-control );
+    box-shadow: none;
+    background: var( --tmc-color-bg-card );
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 20px;
+    color: var( --tmc-color-text-primary );
+    resize: vertical;
+    transition: border-color 0.3s ease;
+}
+
+.field .textarea:focus {
+    border-color: var( --tmc-color-border-accent );
+    outline: none;
+    box-shadow: none;
+}
+
+/* A token that could not be read: the critical border, kept while focused. */
+.field .textarea[aria-invalid='true'],
+.field .textarea[aria-invalid='true']:focus {
+    border-color: var( --tmc-color-border-critical );
+}
+
+.field .textarea::placeholder {
+    color: var( --tmc-color-text-disabled );
+}
+
+.fileInput {
+    display: none;
+}
+
+/* Kept in the accessibility tree and out of the layout; the card's Import
+   button opens it. */
+.srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset( 50% );
+    white-space: nowrap;
+    border: 0;
+}
+
+.confirmText {
+    margin: 0;
+}
+
+.importSlot {
+    display: contents;
+}
+
+.summary {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.summary p {
+    margin: 0;
+}
+
+.summaryList {
+    margin: 0;
+    padding-left: 18px;
+    list-style: disc;
+}
+
+.summaryDetails {
+    max-height: 160px;
+    margin: 4px 0 0;
+    padding-left: 18px;
+    overflow-y: auto;
+    list-style: circle;
+    word-break: break-word;
+}
+
+.summaryWarning {
+    color: var( --tmc-color-text-critical );
+}

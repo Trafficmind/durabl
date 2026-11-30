@@ -1,0 +1,44 @@
+/* The footer sits at the card's bottom, under a rule at the content's width. */
+.footer {
+	margin-top: auto;
+}
+
+.ruled {
+	border-top: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+/* No rule of its own: the line above is the table's last row separator, one
+   gap higher. The footer is pulled up over that gap and the row's top padding
+   gives it back, so the hover fill starts right under that line and the label
+   stays where the gap put it. The gap is that of DataTable's `bare` box, which
+   holds the footer: 16px at every width (the card's own drops to 8px on
+   phones, the box's does not). */
+.unruled {
+	margin-top: -16px;
+}
+
+/* The row the hover fills: pulled over the card's side and bottom padding
+   (`--card-pad`: 16px, 12px on phones) and giving it back as its own, so the
+   layout does not move and the fill reaches the card's edges, rounding off
+   with the card's bottom corners. Surface/Neutral/low, the Crawl Control
+   rows' hover (Figma 11714:129174). */
+.row {
+	position: relative;
+	margin: 0 calc( -1 * var( --card-pad, 0px ) ) calc( -1 * var( --card-pad, 0px ) );
+	padding: 16px var( --card-pad, 0px ) var( --card-pad, 0px );
+	border-radius: 0 0 var( --tmc-radius-card ) var( --tmc-radius-card );
+	transition: background-color 0.3s ease;
+}
+
+.row:hover {
+	background: var( --tmc-color-surface-neutral-low );
+}
+
+/* The link is stretched over the whole row, so a click anywhere on the filled
+   area follows it, and the label takes the muted link's own hover colour
+   wherever the pointer is on the row. */
+.link::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+}

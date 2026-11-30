@@ -1,0 +1,44 @@
+/* Row-expander chevron (Figma 146:11951 — WAF Advanced's IP access list, now
+   the shared look for every expandable DataTable row). */
+.toggle {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	padding: 0;
+	border: none;
+	border-radius: 8px;
+	background: transparent;
+	color: var( --tmc-color-text-primary );
+	cursor: pointer;
+	line-height: 0;
+	flex-shrink: 0;
+	transition: background-color 0.15s ease;
+}
+
+.toggle svg {
+	transition: transform 0.15s ease;
+}
+
+.toggle:hover {
+	background: var( --tmc-color-bg-hover );
+}
+
+.open {
+	background: var( --tmc-color-bg-hover );
+}
+
+.open svg {
+	transform: rotate( 90deg );
+}
+
+.lg {
+	width: 28px;
+	height: 28px;
+	border-radius: 4px;
+}
+
+.lg.open {
+	border-radius: 8px;
+}

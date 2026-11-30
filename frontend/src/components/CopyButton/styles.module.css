@@ -1,0 +1,30 @@
+/* A bare glyph with 4px around it, accent on hover — the look of the copy
+   controls 2FA's setup key and Origin Protection's snippets still draw. */
+.copyButton {
+	box-sizing: border-box;
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	padding: 4px;
+	border: 0;
+	border-radius: var( --tmc-radius-control );
+	background: none;
+	color: var( --tmc-color-icon-secondary );
+	line-height: 0;
+	cursor: pointer;
+	transition: color 0.3s ease;
+}
+
+.copyButton:hover {
+	color: var( --tmc-color-icon-accent );
+}
+
+.srOnly {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset( 50% );
+	white-space: nowrap;
+}

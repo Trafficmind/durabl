@@ -1,0 +1,887 @@
+/* The run-test form and the Tracked URLs toolbar fill DataTable's header row,
+   so the limit counter at their end sits at the card's right edge (Figma
+   12600:174436, 12600:174449). The card's own 16px gap is the space between
+   the row and the table. */
+.toolbar {
+	flex: 1 1 100%;
+	min-width: 0;
+}
+
+.toolbarRow {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+}
+
+/* A limit counter at the end of its toolbar row: 16/20, the count in Medium
+   Text/Primary (`.limitUsed`), the rest in Text/Disabled. Not a flex box
+   itself, so the space after the count stays a space. */
+.limit {
+	margin-left: auto;
+	color: var( --tmc-color-text-disabled );
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.limitUsed {
+	color: var( --tmc-color-text-primary );
+	font-weight: 500;
+}
+
+/* The monthly allowance: the counter, then its info icon 8px after it. */
+.limitInfo {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+/* Hugs the chosen path, as the board's field does; long paths stop at 320px. */
+.pathTrigger {
+	display: inline-flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	max-width: 320px;
+	height: 36px;
+	padding: 10px;
+	background: var( --tmc-color-bg-card );
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: 8px;
+	color: var( --tmc-color-text-primary );
+	font-size: 15px;
+	text-align: left;
+	cursor: pointer;
+}
+
+.pathTrigger:disabled {
+	cursor: default;
+	opacity: 0.5;
+}
+
+.pathTriggerLabel {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Sits on the shared .tm-dropdown-menu; drop its default vertical padding so the
+   search row is flush at the top. A fixed width, so the search box does not
+   shrink with a short path on the trigger. */
+.pathMenu {
+	width: 212px;
+	padding: 0;
+	overflow: hidden;
+}
+
+.pathSearchBox {
+	padding: 8px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+.pathSearch {
+	width: 100%;
+}
+
+.pathOptions {
+	max-height: 240px;
+	padding: 4px 0;
+	overflow-y: auto;
+}
+
+.pathOption {
+	display: block;
+	width: 100%;
+	padding: 8px 12px;
+	overflow: hidden;
+	background: transparent;
+	border: none;
+	color: var( --tmc-color-text-primary );
+	font-size: 15px;
+	text-align: left;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+/* The text inside a clipping button (a path option, a run's URL): it fills
+   the button and is the box that clips, so TruncatedLabel can tell it was
+   cut. */
+.fillLabel {
+	display: block;
+}
+
+.pathOption:hover {
+	background: var( --tmc-color-bg-hover );
+}
+
+.pathOptionActive {
+	background: var( --tmc-color-bg-accent-subdued );
+	color: var( --tmc-color-text-accent );
+}
+
+.pathHint {
+	padding: 8px 12px;
+	color: var( --tmc-color-text-disabled );
+	font-size: 13px;
+}
+
+/* Column widths (Figma 12776:217517): URL, Last run, Trigger, Score, Status
+   and History in the board's 261 : 180 : 180 : 180 : 180 : 141 proportions.
+   The URL and the run's start sit at their column's start; the badges and the
+   History button are centred in theirs, their headers with them. The run
+   history's table (Figma 12776:223519) draws its runs in the same run
+   columns, Started in Last run's. The head/body row shell itself lives in
+   components/DataTable. */
+.colUrl {
+	flex: 261 1 0;
+	min-width: 0;
+}
+
+.colLastRun {
+	flex: 180 1 0;
+	min-width: 0;
+}
+
+.colRun,
+.colHistory {
+	display: flex;
+	justify-content: center;
+	min-width: 0;
+}
+
+.colRun {
+	flex: 180 1 0;
+}
+
+/* Never narrower than its button: the other columns give way first. */
+.colHistory {
+	flex: 141 1 0;
+	min-width: max-content;
+}
+
+/* The History button's wrapper, naming its URL: no box of its own, so the
+   button stays the cell's flex item. */
+.historyAnchor {
+	display: contents;
+}
+
+/* 120px stays the floor, wide enough for the longest status, "In Progress",
+   which a narrow window would otherwise clip. After `.colRun`, whose floor it
+   raises. */
+.colStatus {
+	min-width: 120px;
+}
+
+/* The benchmarking details view's error banner was a page-local copy of
+   `components/ErrorBanner` — a fourth red, on a surface the shared block
+   already renders. It now uses the shared one, so its three classes are gone. */
+
+.cell {
+	color: var( --tmc-color-text-primary );
+	font-size: 15px;
+	font-weight: 400;
+}
+
+/* Separate from `.cell`: the URL column composes `.cell` too and must not
+   shrink on mobile. */
+@media ( max-width: 1199.98px ) {
+	.cellMobi {
+		font-size: 12px;
+		font-weight: 400;
+	}
+}
+
+/* A URL in both tables' first column: the link colour, but not a link (Figma
+   12776:217517). */
+.urlText {
+	display: block;
+	max-width: 100%;
+	overflow: hidden;
+	color: var( --tmc-color-text-accent );
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* A bare <button>, so the UA's own chrome is reset here. */
+.urlLink {
+	display: inline-block;
+	max-width: 100%;
+	padding: 0;
+	overflow: hidden;
+	background: none;
+	border: none;
+	color: var( --tmc-color-text-accent );
+	font-family: inherit;
+	font-size: 15px;
+	text-align: left;
+	text-decoration: none;
+	text-overflow: ellipsis;
+	vertical-align: middle;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.urlLink:hover {
+	color: var( --tmc-color-text-accent-hover );
+}
+
+.badgeSuccess {
+	background: var( --tmc-color-surface-success-subdued-active );
+	color: var( --tmc-color-text-success-strong );
+}
+
+.badgeCaution {
+	background: var( --tmc-color-surface-caution-low );
+	color: var( --tmc-color-text-caution );
+}
+
+.badgeCritical {
+	background: var( --tmc-color-surface-critical-low );
+	color: var( --tmc-color-text-critical );
+}
+
+.detailsPage {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+
+	@media (max-width: 1199.98px) {
+		gap: 8px
+	}
+}
+
+.detailsHeader {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+.backButton {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	align-self: flex-start;
+	padding: 0;
+	background: transparent;
+	border: none;
+	color: var( --tmc-color-text-disabled );
+	font-size: 15px;
+	line-height: 20px;
+	cursor: pointer;
+}
+
+.backButton:hover {
+	color: var( --tmc-color-text-primary );
+}
+
+/* The report's title and the summary card under it: 16px apart, where the
+   rest of the view keeps the page's 20px. */
+.overview {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+/* The page's address on the left, the downloads on the right. */
+.titleRow {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+/* The address as a 36px outlined chip opening the page. */
+.urlTitle {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 36px;
+	padding: 0 12px;
+	background: var( --tmc-color-bg-card );
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: 8px;
+	color: var( --tmc-color-text-primary );
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
+	text-decoration: none;
+	word-break: break-word;
+}
+
+.urlTitle:hover {
+	color: var( --tmc-color-text-accent );
+}
+
+.downloads {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+}
+
+.urlTitleIcon {
+	flex-shrink: 0;
+}
+
+/* The board's summary: preview, score and metrics on one row, pushed apart. */
+.summaryCard {
+	display: flex;
+	align-items: stretch;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 16px;
+}
+
+.scoreCardWrapper {
+	width: 206px;
+	min-width: 206px;
+	min-height: 178px;
+}
+
+@media ( max-width: 1200px ) {
+	.scoreCardWrapper {
+		width: 100%;
+	}
+}
+
+/* The score and metric tiles inside the summary card are outlined, not
+   raised. Figma draws the stroke inside the tile, so the padding gives up the
+   border's 1px and the tiles keep the board's 178px and 81px. Doubled to
+   outrank PageCard's own class, which sits in another module at equal
+   specificity. */
+.outlinedTile.outlinedTile {
+	padding: calc( var( --card-pad ) - 1px );
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	box-shadow: none;
+}
+
+/* Title and score above a rule, the rating badge under it, centred in the
+   tile's height. */
+.scoreCard {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 16px;
+}
+
+.scoreMiddle {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	padding-bottom: 16px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+.scoreTitle {
+	width: 100%;
+	color: var( --tmc-color-text-primary );
+	font-size: 18px;
+	font-weight: 600;
+	line-height: normal;
+	text-align: center;
+}
+
+.scoreValueRow {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+}
+
+.scoreValue {
+	font-size: 32px;
+	font-weight: 600;
+	line-height: normal;
+}
+
+.scoreValueGood {
+	color: var( --tmc-color-text-success-strong );
+}
+
+.scoreValueAverage {
+	color: var( --tmc-color-text-caution );
+}
+
+.scoreValuePoor {
+	color: var( --tmc-color-text-critical );
+}
+
+.scoreOutOf {
+	padding-top: 2px;
+	color: var( --tmc-color-text-disabled );
+	font-size: 16px;
+	font-weight: 400;
+}
+
+.scoreBadge {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 5px 8px 6px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 15px;
+}
+
+.scoreBadgeIcon {
+	flex-shrink: 0;
+}
+
+.scoreBadgeGood {
+	background: var( --tmc-color-surface-success-subdued-active );
+	color: var( --tmc-color-text-success-strong );
+}
+
+.scoreBadgeAverage {
+	background: var( --tmc-color-surface-caution-low );
+	color: var( --tmc-color-text-caution );
+}
+
+.scoreBadgePoor {
+	background: var( --tmc-color-surface-critical-low );
+	color: var( --tmc-color-text-critical );
+}
+
+.metricsGrid {
+	display: grid;
+	flex: 1 1 560px;
+	grid-template-columns: repeat( 2, 1fr );
+	grid-auto-rows: 1fr;
+	gap: 16px;
+
+	@media (max-width: 1199.98px) {
+		gap: 8px;
+	}
+}
+
+@media ( min-width: 768px ) {
+	.metricsGrid {
+		grid-template-columns: repeat( 3, 1fr );
+	}
+}
+
+.metricCard {
+	display: flex;
+	flex-direction: column;
+}
+
+.metricMain {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.metricHeader {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.metricIcon {
+	display: inline-flex;
+	flex-shrink: 0;
+	color: var( --tmc-color-text-primary );
+}
+
+.metricName {
+	color: var( --tmc-color-text-primary );
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 20px;
+}
+
+.metricValue {
+	color: var( --tmc-color-text-primary );
+	font-size: 24px;
+	font-weight: 600;
+	line-height: 29px;
+
+	@media (max-width: 1199.98px) {
+		font-size: 20px;
+	}
+}
+
+.metricValue.metricValueGood {
+	color: var( --tmc-color-text-success-strong );
+}
+
+.metricValue.scoreValueAverage {
+	color: var( --tmc-color-text-caution );
+}
+
+.metricValue.scoreValuePoor {
+	color: var( --tmc-color-text-critical );
+}
+
+/* The page's own screenshot, cropped to the top of the page. */
+.screenshotBox {
+	display: flex;
+	flex: 0 0 278px;
+	width: 278px;
+	height: 178px;
+	overflow: hidden;
+	border: 1px solid var( --tmc-color-border-neutral-low );
+	border-radius: 16px;
+}
+
+@media ( max-width: 1199.98px ) {
+	.screenshotBox {
+		flex-basis: 100%;
+		width: 100%;
+	}
+}
+
+.screenshot {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: top;
+}
+
+/* Recommendations table (DataTable consumer) — column widths only; the card,
+   header (title/subtitle), and head/body row shell live in components/DataTable. */
+.recColDesc {
+	display: flex;
+	flex: 1 1 0;
+	gap: 12px;
+	align-items: center;
+	min-width: 0;
+}
+
+.recItemTitle {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	color: var( --tmc-color-text-primary );
+	font-size: 15px;
+	line-height: 16px;
+	text-overflow: ellipsis;
+}
+
+.recColRec {
+	flex: 1 1 0;
+	min-width: 0;
+	word-break: break-word;
+}
+
+.recColRecBody {
+	color: var( --tmc-color-text-primary );
+	line-height: 16px;
+}
+
+.recIcon {
+	display: inline-flex;
+	flex-shrink: 0;
+}
+
+.recIconGood {
+	color: var( --tmc-color-text-success-strong );
+}
+
+.recIconInfo {
+	color: var( --tmc-color-icon-primary );
+}
+
+.recIconAverage {
+	color: var( --tmc-color-icon-caution );
+}
+
+.recIconPoor {
+	color: var( --tmc-color-icon-critical );
+}
+
+.trackedNote {
+	margin: 0;
+	color: var( --tmc-color-text-secondary );
+	font-size: 15px;
+}
+
+.trackedUrl {
+	color: var( --tmc-color-text-accent );
+	overflow-wrap: anywhere;
+}
+
+/* Tracked URLs: four equal columns and the remove action at the end. */
+.colTracked {
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+.colRemove {
+	flex: 0 0 80px;
+	justify-content: center;
+	min-width: 0;
+	text-align: center;
+}
+
+/* The board's idle trash is the disabled grey, darkening on hover. Doubled to
+   outrank IconButton's own class, which sits in another module. */
+.removeButton.removeButton {
+	color: var( --tmc-color-text-disabled );
+}
+
+.removeButton.removeButton:hover:not( :disabled ) {
+	color: var( --tmc-color-text-primary );
+}
+
+/* Delivery metrics: the edge and the origin side by side, 20px apart. */
+.delivery {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.deliveryRow {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 20px;
+}
+
+.deliveryCard {
+	flex: 1 1 320px;
+	min-width: 0;
+}
+
+.deliveryBody {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.deliveryTitle {
+	color: var( --tmc-color-text-primary );
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
+}
+
+.deliveryFigures {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.deliveryMedian {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.deliveryValueRow {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.deliveryValue {
+	color: var( --tmc-color-text-primary );
+	font-size: 24px;
+	font-weight: 600;
+	line-height: normal;
+}
+
+.deliveryUnit {
+	padding-top: 4px;
+	color: var( --tmc-color-text-secondary );
+	font-size: 16px;
+	line-height: 20px;
+}
+
+/* Doubled to outrank ProgressBar's own track and fill classes, which sit in
+   another module. */
+.deliveryTrack.deliveryTrack {
+	background: var( --tmc-color-surface-neutral-med );
+}
+
+/* Each bar by its median's rating (`getResponseTimeVariant()`): excellent in
+   the accent blue, good in green, average in the caution orange, poor in red.
+   Figma 3404:17186 draws a 38 ms edge median blue and a 212 ms origin median
+   orange. Doubled to outrank ProgressBar's own fill class, which sits in
+   another module. */
+.deliveryFillExcellent.deliveryFillExcellent {
+	background: var( --tmc-color-bg-accent );
+}
+
+.deliveryFillGood.deliveryFillGood {
+	background: var( --tmc-color-surface-success );
+}
+
+.deliveryFillAverage.deliveryFillAverage {
+	background: var( --tmc-color-surface-caution );
+}
+
+.deliveryFillPoor.deliveryFillPoor {
+	background: var( --tmc-color-surface-critical );
+}
+
+.deliveryNote {
+	margin: 0;
+	color: var( --tmc-color-text-secondary );
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.deliveryStrong {
+	color: var( --tmc-color-text-primary );
+	font-weight: 500;
+}
+
+/* Retry after a failed read, under both cards, at its own width. */
+.deliveryRetry {
+	display: flex;
+}
+
+/* The report downloads (Figma 11314:253375 / 11314:253382): the outline
+   buttons on Surface/Neutral/Color, since they sit on the page ground rather
+   than a card. Doubled to hold over the outline look's empty ground; its hover
+   and disabled grounds still win. */
+.downloadButton.downloadButton {
+	background: var( --tmc-color-bg-card );
+}
+
+/* The run history drawer (Figma 12776:223519, 12712:149497): the head is the
+   panel's own, an 18/600 title over a 16/20 line in the secondary colour, its
+   rule edge to edge of the `spacious` panel. */
+.drawerHead {
+	display: flex;
+	flex-shrink: 0;
+	align-items: flex-start;
+	gap: 10px;
+	margin-inline: calc( -1 * var( --tmc-space-24 ) );
+	padding: 0 var( --tmc-space-24 ) var( --tmc-space-24 );
+	border-bottom: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+.drawerHeadText {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.drawerTitleRow {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+}
+
+/* The arrow's 20px glyph at the content's edge and the title 4px after it:
+   the button's 4px padding taken back on its left, and above and below, so
+   the row stays the title's height. */
+.drawerBack {
+	margin: -3px 0 -3px -4px;
+}
+
+.drawerHead .drawerTitle {
+	margin: 0;
+	color: var( --tmc-color-text-primary );
+	font-size: 18px;
+	font-weight: 600;
+	line-height: normal;
+}
+
+/* The heading takes the focus only to hold it inside the drawer; it is not a
+   control, so it draws no ring. */
+.drawerHead .drawerTitle:focus {
+	outline: none;
+}
+
+/* The URL gives way to the run count after it, which stays whole. */
+.drawerSubtitle {
+	display: flex;
+	gap: 4px;
+	min-width: 0;
+	color: var( --tmc-color-text-secondary );
+	font-size: 16px;
+	line-height: 20px;
+}
+
+/* Under the title, past the arrow and its 4px. */
+.drawerSubtitleIndented {
+	padding-left: 24px;
+}
+
+.drawerUrl {
+	min-width: 0;
+}
+
+.drawerCount {
+	display: flex;
+	flex: none;
+	gap: 4px;
+	white-space: nowrap;
+}
+
+/* The period and the status sharing the row 12px apart, Compare runs 16px
+   after them (Figma 12776:224898); on a phone, Compare runs under them. */
+.drawerControls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 16px;
+}
+
+.drawerFilters {
+	display: flex;
+	flex: 1 1 280px;
+	gap: 12px;
+	min-width: 0;
+}
+
+.drawerFilter {
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+/* Older run and Newer run side by side, 12px apart (Figma 12712:151734). */
+.compareFields {
+	display: grid;
+	grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	gap: 12px;
+}
+
+/* A 15/500 label 8px over its 44px select. */
+.compareField {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.compareLabel {
+	color: var( --tmc-color-text-primary );
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 20px;
+}
+
+/* The runs' figures and the change sit at their columns' end. */
+.compareValue {
+	justify-content: flex-end;
+	text-align: right;
+}
+
+.changeBetter {
+	color: var( --tmc-color-text-success-strong );
+}
+
+.changeWorse {
+	color: var( --tmc-color-text-critical );
+}
+
+.srOnly {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset( 50% );
+	white-space: nowrap;
+}

@@ -1,0 +1,30 @@
+/* Threat Sources by Country (Figma 8807:102194): the country twice as wide
+   as a figure, the figures right-aligned and never narrower than their
+   content (the columns' `track`); the card/header/table shell is owned by
+   DataTable. */
+
+/* NOT the card element: DataTable routes `className` to the card's CONTENT
+   wrapper. So this floor is the content's. `height: 100%` lets it stretch to
+   match a taller sibling (browser cards) via the equal-height flex row. */
+.tableContent {
+	min-height: 240px;
+	height: 100%;
+}
+
+.colCountry {
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.colMetric {
+	min-width: 0;
+	text-align: right;
+}
+
+.countryName {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}

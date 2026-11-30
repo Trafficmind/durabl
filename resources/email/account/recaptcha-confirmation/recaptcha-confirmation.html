@@ -1,0 +1,48 @@
+<style>
+.durabl-recaptcha-confirmation-section {
+    margin: 0 0 24px 0;
+}
+
+
+.durabl-recaptcha-confirmation-note {
+    margin: 12px 0 0 0;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 400;
+    color: #3E3F42;
+}
+
+.durabl-recaptcha-confirmation-actions {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.durabl-recaptcha-confirmation-actions-cell {
+    text-align: right;
+}
+
+.durabl-recaptcha-confirmation-button {
+    display: inline-block;
+    padding: 11px 17px;
+    border: 1px solid #1B5FFF;
+    border-radius: 8px;
+    background-color: #1B5FFF;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 500;
+    color: #FFFFFF;
+    text-decoration: none;
+    white-space: nowrap;
+}
+</style>
+<div class="durabl-recaptcha-confirmation-section">
+    {{details:html}}
+</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="durabl-recaptcha-confirmation-actions">
+    <tr>
+        <td align="right" class="durabl-recaptcha-confirmation-actions-cell"><a href="{{confirmation_url:url}}" class="durabl-recaptcha-confirmation-button">{{action_label}}</a></td>
+    </tr>
+</table>
+<p class="durabl-recaptcha-confirmation-note">{{expires}}</p>

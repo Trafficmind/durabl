@@ -1,0 +1,239 @@
+/* Heading and the footer row come from components/PageModal; this module styles
+   the drop zone, the result body and the modal's own footer tweaks (Figma
+   11025:269877). */
+
+/* The subtitle is primary text here, 6px under the title (PageModal draws it
+   secondary, 4px under). The shell owns the heading, so this reaches it by tag. */
+.dialog h2 + span {
+	margin-top: 2px;
+	color: var( --tmc-color-text-primary );
+}
+
+/* The proxy checkbox and the drop zone, 16px apart. */
+.body {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.controls {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	cursor: pointer;
+	width: fit-content;
+}
+
+.controlLabel {
+	font-size: 16px;
+	font-weight: 400;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+}
+
+.dropZone {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	min-height: 200px;
+	padding: 20px;
+	border: 1px dashed var( --tmc-color-border-neutral-med );
+	border-radius: 16px;
+	background-color: var( --tmc-color-bg-hover );
+	text-align: center;
+	cursor: pointer;
+	transition:
+		background-color 0.2s,
+		border-color 0.2s;
+}
+
+/* Plain mouse hover gets the same blue treatment as an active drag-over
+   (below) — both mean "this is where you'd drop a file". */
+.dropZone:hover:not(.dropZoneFilled),
+.dropZoneActive {
+	border-color: var( --tmc-color-border-accent );
+	background-color: var( --tmc-color-bg-accent-subdued );
+}
+
+/* Figma's 24px padding includes its stroke: 23px + the 1px border. */
+.dropZoneFilled {
+	min-height: 0;
+	padding: 23px;
+	border-style: solid;
+	background-color: var( --tmc-color-bg-card );
+}
+
+/* The 26px cloud, 12px above the two lines of copy, 8px apart. */
+.dropZoneInner {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 12px;
+	color: var( --tmc-color-icon-primary );
+	pointer-events: none;
+}
+
+.dropZoneCopy {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+}
+
+/* Balanced, as Figma sets it: "Drag & drop your DNS / file or click to browse". */
+.dropZoneText {
+	width: 213px;
+	max-width: 100%;
+	margin: 0;
+	text-wrap: balance;
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+.dropZone:hover:not(.dropZoneFilled) .dropZoneInner,
+.dropZone:hover:not(.dropZoneFilled) .dropZoneText,
+.dropZoneActive .dropZoneInner,
+.dropZoneActive .dropZoneText {
+	color: var( --tmc-color-text-accent );
+}
+
+.dropZoneSubtext {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 20px;
+	color: var( --tmc-color-text-disabled );
+}
+
+.hiddenInput {
+	display: none;
+}
+
+.selectedFile {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	width: 100%;
+	pointer-events: none;
+}
+
+.selectedFileInfo {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	align-items: flex-start;
+	min-width: 0;
+}
+
+.selectedFileText {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	align-items: flex-start;
+	min-width: 0;
+	max-width: 100%;
+}
+
+.selectedFileName {
+	max-width: 100%;
+	overflow: hidden;
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.selectedFileMeta {
+	font-size: 15px;
+	font-weight: 400;
+	line-height: normal;
+	color: var( --tmc-color-text-secondary );
+}
+
+.selectedFileStatus {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: normal;
+	color: var( --tmc-color-text-success );
+}
+
+.replaceFile {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	gap: 8px;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: normal;
+	color: var( --tmc-color-text-accent );
+}
+
+/* Cancel takes the room the action beside it leaves (Figma). The buttons grow
+   instead of clipping: "Import DNS records" wraps to two lines on a narrow
+   card, so they stretch to the row's height rather than keeping 44px. */
+.footer.footer {
+	align-items: stretch;
+}
+
+/* The set's m (`size="lg"`), allowed to wrap: at least its 44px, and 12px
+   above and below a wrapped label (11px + the 1px border). */
+.footer button {
+	height: auto;
+	min-height: 44px;
+	padding-block: 11px;
+	white-space: normal;
+}
+
+.cancelButton {
+	flex: 1;
+}
+
+.resultBody {
+	max-height: 50vh;
+	overflow-y: auto;
+}
+
+@media (max-width: 550px) {
+	/* On a phone the two half-width footer buttons step down to 14px, so a
+	   label such as "Download template" stays on one line (no phone frame in
+	   Figma). */
+	.footer button {
+		font-size: 14px;
+	}
+
+	.controlLabel {
+		font-size: 12px;
+	}
+
+	.dialog {
+		gap: 16px;
+		padding: 16px;
+
+		/* The shell owns the heading, so this reaches it by tag — its 768px
+		   rule already takes it to 16px, this is the extra step down. */
+		h2 {
+			font-size: 14px;
+		}
+
+		.dropZoneText {
+			font-size: 14px;
+		}
+	}
+}
+
+@media (max-width: 425px) {
+	.dialogBackdrop {
+		padding: 8px;
+	}
+}

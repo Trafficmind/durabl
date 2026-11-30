@@ -1,0 +1,5 @@
+/* Figma 11314:259158: the message on 20px lines (B 16/reg/paragraph) —
+   ConfirmModal's own body leaves the line height to the font. */
+.line {
+	line-height: 20px;
+}

@@ -1,0 +1,58 @@
+.iconButton {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 4px;
+	border: none;
+	border-radius: var( --tmc-radius-control );
+	background: transparent;
+	color: var( --tmc-color-text-secondary );
+	line-height: 0;
+	cursor: pointer;
+	transition:
+		background-color 0.3s ease,
+		border-color 0.3s ease,
+		color 0.3s ease;
+}
+
+.iconButton:hover:not( :disabled ) {
+	background: var( --tmc-color-bg-hover );
+	color: var( --tmc-color-text-primary );
+}
+
+/* `outlined`: the button set's neutral outline at its s size with an icon
+   alone (Figma 8660:71130, as Tools → Database's Rescan folder draws it,
+   10479:122344): a Border/Neutral/med stroke on no ground, the icon in
+   Icon/Primary; on hover the stroke gives way to Surface/Neutral/med.
+   Two classes, so it holds over `.iconButton` in either bundle order. */
+.iconButton.outlined {
+	width: 36px;
+	height: 36px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	background: none;
+	color: var( --tmc-color-icon-primary );
+}
+
+.iconButton.outlined:hover:not( :disabled ) {
+	border-color: transparent;
+	background: var( --tmc-color-surface-neutral-med );
+	color: var( --tmc-color-icon-primary );
+}
+
+/* Disabled as the set draws it: the stroke stays, the icon turns
+   Icon/Disabled; no fade. */
+.iconButton.outlined:disabled {
+	opacity: 1;
+	color: var( --tmc-color-icon-disabled-surface );
+}
+
+.danger:hover:not( :disabled ) {
+	background: var( --tmc-color-bg-critical-subdued );
+	color: var( --tmc-color-text-critical );
+}
+
+.iconButton:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}

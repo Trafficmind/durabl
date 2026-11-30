@@ -1,0 +1,317 @@
+/* The ApexGuard VPN promo banner (Figma 12389:432309), placed as the
+   Dashboard mockup places it (12168:396938): 30px from the screen's right and
+   20px from the bottom edges, over the page, no backdrop.
+
+   Its layer is just over every list a field opens (the developer's call): the
+   page, its positioned content and sticky bars (z-index 5 at most), the field
+   error bubbles (7), FiltersToggle's click-outside backdrop (9) and panel
+   (10), InfoTooltip (10) and the Select, SearchableSelect and MultiSelect
+   menus (20) and DatePicker's (30) all open under it. Over it stay Tools'
+   floating panels (9990+), Dialog and Drawer (9999, and the banner hides
+   while one is open), Dropdown's action menus, TruncatedLabel's tip, the
+   chart tooltips raised to 1000 and the toasts.
+
+   Every text and box is set here in full rather than inherited: on the three
+   plain-mounted pages wp-admin's own `h2`, `p`, `li` and `strong` rules reach
+   the banner too. */
+.banner {
+	position: fixed;
+	right: 30px;
+	bottom: 20px;
+	z-index: 31;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	width: 495px;
+	overflow: hidden;
+	border-radius: 24px;
+	background: var( --tmc-color-bg-card );
+	box-shadow: var( --tmc-shadow-promo );
+	color: var( --tmc-color-text-primary );
+	font-family: 'Inter', sans-serif;
+	text-transform: uppercase;
+	transform: scale( 0.6 );
+	transform-origin: right bottom;
+
+	/* A promo, not content: a click or a drag on it selects nothing. */
+	user-select: none;
+}
+
+/* Dismissed (closed, or its call to action followed). The class's `display`
+   would otherwise outrank the browser's own `[hidden]` rule. */
+.banner[hidden] {
+	display: none;
+}
+
+/* Drawn at 0.75 of Figma's size, scaled from its corner. In height the 711px
+   card is 533px, and with its 20px below, the 32px admin bar and 20px above it
+   needs 606px: on a shorter screen 0.7 keeps that clearance, and under 570px
+   it is not shown. In width it is 371px, and with its 20px on the right and at
+   least 16px on the left it needs 407px: on a narrower screen (a phone) it
+   steps down to fit, to 320px wide. The width steps follow the height step and
+   are never larger, so the smaller of the two applies. */
+@media ( max-height: 605px ), ( max-width: 406px ) {
+	.banner {
+		transform: scale( 0.7 );
+	}
+}
+
+@media ( max-width: 382px ) {
+	.banner {
+		transform: scale( 0.65 );
+	}
+}
+
+@media ( max-width: 357px ) {
+	.banner {
+		transform: scale( 0.6 );
+	}
+}
+
+@media ( max-width: 332px ) {
+	.banner {
+		transform: scale( 0.57 );
+	}
+}
+
+@media ( max-height: 569px ) {
+	.banner {
+		display: none;
+	}
+}
+
+/* Hidden while any Dialog or Drawer (`aria-modal`) is open in the app. Either
+   may be rendered inside a caller's stacking context, which caps its 9999, so
+   no z-index of the banner's could keep it under every modal. */
+:global( .tmRoot ):has( [aria-modal="true"] ) .banner {
+	visibility: hidden;
+}
+
+/* The artwork's own sky (Figma's fill of 12389:438838), painted at once, so the
+   card never opens on an empty white hero while the artwork downloads. */
+.hero {
+	position: relative;
+	flex: none;
+	height: 553px;
+	background: linear-gradient( 187.97deg, var( --tmc-color-promo-sky-top ) 6.04%, var( --tmc-color-promo-sky-bottom ) 82.38% );
+}
+
+/* The artwork's layers over the painted sky, placed where Figma places them in
+   the 495 × 553 hero, each drawn as soon as its own file arrives — no
+   transition. A layer that fails to load leaves the rest. */
+.layer {
+	position: absolute;
+	display: block;
+	max-width: none;
+}
+
+.hills {
+	top: 0;
+	left: 0;
+	width: 495px;
+	height: 553px;
+}
+
+.lettering {
+	top: 106px;
+	left: 104.352px;
+	width: 278.65px;
+	height: 96px;
+}
+
+.logo {
+	top: 24px;
+	left: 187px;
+	width: 121px;
+	height: 44px;
+}
+
+.srOnly {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	overflow: hidden;
+	clip-path: inset( 50% );
+	white-space: nowrap;
+}
+
+/* Raised over the call to action's link, which covers the rest of the card
+   (`.cta.cta::after`). */
+.close {
+	position: absolute;
+	top: 24px;
+	right: 24px;
+	z-index: 1;
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 4px;
+	border: 0;
+	border-radius: 999px;
+	background: var( --tmc-color-promo-close );
+	color: var( --tmc-color-text-on-color );
+	cursor: pointer;
+	transition: background-color 0.3s ease;
+}
+
+/* Not in Figma: lighter under the pointer, as the call to action is. */
+.close:hover {
+	background: color-mix( in srgb, var( --tmc-color-promo-close ) 85%, var( --tmc-color-bg-card ) );
+}
+
+.features {
+	position: absolute;
+	top: 240px;
+	left: 106px;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	width: 283px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.feature {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	padding: 8px 14px 8px 8px;
+	border: 1px solid var( --tmc-color-border-neutral-high );
+	border-radius: 999px;
+	background: color-mix( in srgb, var( --tmc-color-bg-card ) 80%, transparent );
+	font-size: 20px;
+	font-weight: 400;
+	line-height: 20px;
+	white-space: nowrap;
+}
+
+.featureIcon {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 42px;
+	height: 42px;
+	border-radius: 999px;
+	color: var( --tmc-color-text-on-color );
+}
+
+.privacy {
+	background: var( --tmc-color-promo-privacy );
+}
+
+.devices {
+	background: var( --tmc-color-promo-devices );
+}
+
+.certified {
+	background: var( --tmc-color-promo-certified );
+}
+
+.strong {
+	font-weight: 500;
+}
+
+/* The white foot. The coupon card rides 52px up over the artwork; the call to
+   action sits 28px under it and 24px from the card's edges. The coupon card
+   hugs its text as in Figma (440px there), wrapping only a translation wider
+   than the foot. */
+.footer {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 28px;
+	padding: 0 24px 24px;
+}
+
+.coupon {
+	position: relative;
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 20px;
+	width: max-content;
+	max-width: 100%;
+	margin-top: -52px;
+	padding: 16px 24px;
+	border: 1px solid var( --tmc-color-border-neutral-high );
+	border-radius: 24px;
+	background: var( --tmc-color-bg-card );
+}
+
+.gift {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 64px;
+	height: 64px;
+	border-radius: 16px;
+	background: var( --tmc-color-promo-devices );
+	box-shadow: var( --tmc-shadow-promo-gift );
+	color: var( --tmc-color-text-on-color );
+}
+
+.couponText {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.couponTitle {
+	margin: 0;
+	font-size: 28px;
+	font-weight: 300;
+	line-height: 34px;
+}
+
+.couponLead {
+	margin: 0;
+	font-size: 18.4px;
+	font-weight: 400;
+	line-height: 20px;
+}
+
+/* The button set's neutral main at the mockup's size: 60px tall, 16px corners,
+   an 18/600 label 10px from a 22px arrow. Its fill is Figma's solid Black/100,
+   lighter on hover. Doubled to outrank the set's own classes. */
+.cta.cta {
+	--b-main: var( --tmc-color-surface-neutral-hover );
+	--b-main-hover: var( --tmc-color-surface-neutral-main );
+	align-self: stretch;
+	gap: 8px;
+	height: 60px;
+	padding: 0 15px;
+	border-radius: 16px;
+	font-size: 18px;
+	font-weight: 600;
+	line-height: 22px;
+	transition: background-color 0.3s ease;
+}
+
+.cta.cta svg {
+	width: 22px;
+	height: 22px;
+}
+
+/* The whole card follows the call to action: the link's box is stretched over
+   the card (`.banner` is its containing block; nothing between them is
+   positioned), so a click anywhere on it is the link's own click, with its
+   middle-click, Ctrl/Cmd-click and context menu, and the card stays one tab
+   stop. Painted last, it lies over the artwork, the features and the coupon
+   card; only the ✕ is raised above it. A pointer anywhere on the card lightens
+   the button. */
+.cta.cta::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+}

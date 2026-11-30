@@ -1,0 +1,144 @@
+/* General's Domain card (Settings design: Settings_Tabs boards). The card,
+   its header and the status badge are the Subscription card's. */
+.card {
+	composes: card from '../SubscriptionCard/styles.module.css';
+	overflow: hidden;
+}
+
+.header {
+	composes: header from '../SubscriptionCard/styles.module.css';
+}
+
+.headerDivided {
+	composes: headerDivided from '../SubscriptionCard/styles.module.css';
+}
+
+.heading {
+	composes: heading from '../SubscriptionCard/styles.module.css';
+	flex: 1 1 0;
+}
+
+.title {
+	composes: title from '../SubscriptionCard/styles.module.css';
+}
+
+.subtitle {
+	composes: subtitle from '../SubscriptionCard/styles.module.css';
+}
+
+.badge {
+	composes: badge from '../SubscriptionCard/styles.module.css';
+}
+
+.dialogText {
+	composes: dialogText from '../SubscriptionCard/styles.module.css';
+}
+
+.dialogLink {
+	font-weight: 500;
+	color: var( --tmc-color-text-accent );
+	text-decoration: underline;
+}
+
+.actions {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	gap: 16px;
+}
+
+/* The host to link and its button, on one row. */
+.form {
+	display: flex;
+	gap: 8px;
+	padding: 0 16px;
+}
+
+.form > :first-child {
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+/* The button keeps its width beside the field; both are 36px. */
+.linkButton {
+	flex-shrink: 0;
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 0 16px;
+}
+
+.tile {
+	composes: planTile from '../SubscriptionCard/styles.module.css';
+}
+
+.tileOff {
+	composes: planTileOff from '../SubscriptionCard/styles.module.css';
+}
+
+.text {
+	composes: planText from '../SubscriptionCard/styles.module.css';
+}
+
+.name {
+	composes: planName from '../SubscriptionCard/styles.module.css';
+}
+
+.host {
+	composes: planLabel from '../SubscriptionCard/styles.module.css';
+}
+
+.meta {
+	composes: planMeta from '../SubscriptionCard/styles.module.css';
+}
+
+/* What a pending domain still needs, under its row: the nameservers to set
+   at the registrar, one per line with a copy button. */
+.setup {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 0 16px;
+	font-size: 14px;
+	line-height: 20px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.setupText {
+	margin: 0;
+}
+
+.nameservers {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.nameserver {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+}
+
+.nameserverName {
+	font-weight: 500;
+	color: var( --tmc-color-text-primary );
+	overflow-wrap: anywhere;
+}
+
+@media ( max-width: 600px ) {
+	.header {
+		flex-wrap: wrap;
+	}
+
+	.form {
+		flex-direction: column;
+	}
+}

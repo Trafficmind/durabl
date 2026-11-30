@@ -1,0 +1,93 @@
+.text {
+	margin: 0;
+	font-size: 16px;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+/* The inline connect flow's fields, laid out like the Plans checkout's. */
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+/* Positioned: a refused email's bubble floats under the field. */
+.input {
+	position: relative;
+}
+
+.label {
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 18px;
+}
+
+.error {
+	color: var( --tmc-color-text-critical );
+	font-size: 13px;
+	line-height: 18px;
+}
+
+.note {
+	color: var( --tmc-color-text-secondary );
+	font-size: 13px;
+	line-height: 18px;
+}
+
+.error:empty,
+.note:empty {
+	display: none;
+}
+
+.readonly {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: 40px;
+	padding: 0 12px;
+	box-sizing: border-box;
+	border: 1px solid var( --tmc-color-border-neutral-high );
+	border-radius: 8px;
+}
+
+.readonlyValue {
+	flex: 1;
+	color: var( --tmc-color-text-muted );
+	font-size: 16px;
+}
+
+.resend {
+	align-self: flex-start;
+}
+
+.terms {
+	margin: 6px 0 0;
+	font-size: 13px;
+	line-height: 18px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.terms a {
+	color: inherit;
+}
+
+/* The Disconnect dialog's list of what is turned off. */
+.consequences {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 0;
+	padding-left: 20px;
+	list-style: disc;
+}
+
+.consequences li {
+	margin: 0;
+}
+
+/* Holds the steps' fields for a refused code or email, which focuses its
+   field; no box of its own, so the fields stay the dialog's items. */
+.steps {
+	display: contents;
+}

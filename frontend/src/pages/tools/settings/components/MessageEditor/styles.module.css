@@ -1,0 +1,224 @@
+/* Tools design, Visitor Lockout: the message editor. */
+.editor {
+    overflow: hidden;
+    border: 1px solid var( --tmc-color-border-neutral-med );
+    border-radius: var( --tmc-radius-control );
+    background: var( --tmc-color-bg-card );
+}
+
+/* A text field: focus in the text, in either view, draws the accent border
+   on the frame, as on every other field. The toolbar's controls keep their
+   own ring and leave the frame alone. */
+.editor:has( .surface:focus, .html:focus ) {
+    border-color: var( --tmc-color-border-accent );
+}
+
+/* Two classes: on this plain mount `assets/reset.css` puts the ring back on a
+   focused `div` at 0,1,1, over the box's own `outline: none`. */
+.editor .surface:focus {
+    outline: none;
+}
+
+/* The toolbar (Figma 10421:175331): 8px round the controls, 8px between
+   them, on Surface/Neutral/low over a rule. */
+.bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px;
+    border-bottom: 1px solid var( --tmc-color-border-neutral-med );
+    background: var( --tmc-color-surface-neutral-low );
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+/* The text style select: 137.5px wide, its label 15/16 and 8px from the
+   chevron. Scoped so they outrank the Select module's own trigger rules. */
+.bar .toolbar .blockSelect {
+    width: 137.5px;
+    min-width: 0;
+}
+
+.toolbar .blockSelect > button {
+    gap: 8px;
+    font-size: 15px;
+    line-height: 16px;
+}
+
+.group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* The 24px rule before each group. */
+.group::before {
+    content: '';
+    display: block;
+    width: 1px;
+    height: 24px;
+    background: var( --tmc-color-surface-neutral-med );
+}
+
+/* A 28px button: a 20px icon 4px in, or the letter of B and I. */
+.tool {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: var( --tmc-radius-control );
+    background: transparent;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+    color: var( --tmc-color-text-primary );
+    cursor: pointer;
+}
+
+.tool:hover:not( :disabled ) {
+    background: var( --tmc-color-surface-neutral-low );
+}
+
+.tool:disabled {
+    color: var( --tmc-color-text-disabled );
+    cursor: default;
+}
+
+.italic {
+    font-size: 15px;
+    font-style: italic;
+}
+
+/* Visual / HTML: two 32px tabs in a 4px-padded well with 12px corners, the
+   chosen one raised on white. */
+.modes {
+    display: flex;
+    padding: 4px;
+    border-radius: var( --tmc-radius-card );
+    background: var( --tmc-color-surface-neutral-low );
+}
+
+.mode {
+    height: 32px;
+    padding: 0 11px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 20px;
+    color: var( --tmc-color-text-primary );
+    cursor: pointer;
+}
+
+.modeActive {
+    border-color: var( --tmc-color-border-neutral-low );
+    background: var( --tmc-color-bg-card );
+    box-shadow: var( --tmc-shadow-hairline );
+}
+
+.surface {
+    min-height: 180px;
+    padding: 16px;
+    box-sizing: border-box;
+    outline: none;
+    font-size: 15px;
+    line-height: 24px;
+    color: var( --tmc-color-text-primary );
+    overflow-wrap: anywhere;
+}
+
+.surface > * {
+    margin: 0 0 8px;
+}
+
+/* Tools is a plain mount, so wp-admin's 13px `p` reaches the message. */
+.surface p,
+.surface li,
+.surface blockquote {
+    font-size: inherit;
+    line-height: inherit;
+}
+
+.surface > :last-child {
+    margin-bottom: 0;
+}
+
+.surface h2 {
+    font-size: 20px;
+    line-height: normal;
+    font-weight: 600;
+}
+
+.surface h3 {
+    font-size: 17px;
+    line-height: normal;
+    font-weight: 600;
+}
+
+.surface ul,
+.surface ol {
+    padding-left: 24px;
+}
+
+.surface ul {
+    list-style: disc;
+}
+
+.surface ol {
+    list-style: decimal;
+}
+
+.surface blockquote {
+    padding-left: 12px;
+    border-left: 3px solid var( --tmc-color-border-neutral-med );
+    color: var( --tmc-color-text-secondary );
+}
+
+.surface a {
+    color: var( --tmc-color-text-accent );
+}
+
+.surface img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Tools is a plain mount: scoped by the editor so it outranks wp-admin's
+   `textarea` and `textarea:focus` rules. */
+.editor .html {
+    display: block;
+    width: 100%;
+    min-height: 180px;
+    margin: 0;
+    padding: 16px;
+    box-sizing: border-box;
+    border: none;
+    border-radius: 0;
+    outline: none;
+    box-shadow: none;
+    background: transparent;
+    font-family: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
+        monospace;
+    font-size: 13px;
+    line-height: 20px;
+    color: var( --tmc-color-text-primary );
+    resize: vertical;
+}
+
+.editor .html:focus {
+    border: none;
+    outline: none;
+    box-shadow: none;
+}

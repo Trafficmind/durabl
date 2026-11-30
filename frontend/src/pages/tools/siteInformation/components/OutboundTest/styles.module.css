@@ -1,0 +1,78 @@
+/* The outbound request test: the address, the transport and Send in a row,
+   the result under them. Sizes are the shared tokens. */
+.test {
+	display: flex;
+	flex-direction: column;
+	gap: var( --tmc-space-tile );
+}
+
+/* Two classes: wp-admin styles `h4` and `p` on this plain mount. */
+.test .title {
+	margin: 0;
+	font-size: var( --tmc-font-body );
+	font-weight: 500;
+	color: var( --tmc-color-text-primary );
+}
+
+/* No gap: the status region under the controls is always mounted (so the
+   first result is announced) and is empty until a test ran; the result puts
+   the space above itself instead. */
+.form {
+	display: flex;
+	flex-direction: column;
+}
+
+.controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var( --tmc-space-8 );
+}
+
+/* The address select starts from the width of its address (`auto` basis):
+   when that does not fit beside the transport and Send, the row wraps and the
+   select takes a line of its own instead of being squeezed; there it may
+   still shrink to the card. */
+.target {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+/* The transport select is as wide as its longest option (`Select` `fit`). */
+.transport {
+	flex: none;
+}
+
+.test .result {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var( --tmc-space-8 );
+	margin: var( --tmc-space-tile ) 0 0;
+	font-size: var( --tmc-font-small );
+	color: var( --tmc-color-text-primary );
+}
+
+.mark {
+	display: flex;
+	flex-shrink: 0;
+	color: var( --tmc-color-icon-success );
+}
+
+.markFailed {
+	color: var( --tmc-color-icon-critical );
+}
+
+.resultTitle {
+	font-weight: 500;
+}
+
+.facts {
+	color: var( --tmc-color-text-secondary );
+}
+
+.test .tested {
+	margin: var( --tmc-space-8 ) 0 0;
+	font-size: var( --tmc-font-small );
+	color: var( --tmc-color-text-secondary );
+}

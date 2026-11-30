@@ -1,0 +1,16 @@
+/* The page's row/column spacing is PageContainer's; only the header needs its
+   actions vertically centred against the title block. */
+.head {
+	align-items: center;
+}
+/* Positioning context for the premium upsell overlay while the page is locked.
+   A block box on purpose — see SslTls.jsx. */
+.gateWrap {
+	position: relative;
+}
+
+/* Locked-only: reserve room for the absolute overlay (56px top padding + 496px
+   modal + 20px), as on the sibling gated pages. */
+.gateWrapGated {
+	min-height: 572px;
+}

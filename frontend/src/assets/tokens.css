@@ -1,0 +1,596 @@
+/* Design tokens — the single definition for the whole admin UI (Figma
+ * "Durabl" variables). The `--tmc-` prefix is historical; read it as the
+ * durabl component tokens.
+ *
+ * Colour is two layers, mirroring the two Figma collections:
+ *
+ *   --tmc-palette-<hue>-<step>   "Palette dashboard": raw values only. Never
+ *                                referenced by a component — a palette step
+ *                                says what a colour IS, not what it is FOR.
+ *   --tmc-color-<role>           "Color dashboard": what components use. The
+ *                                value is the one the Color dashboard renders
+ *                                (and the mockups show); where that value is a
+ *                                palette step the role references it, otherwise
+ *                                the exported value is written as is.
+ *
+ * Roles are grouped by the property they paint, exactly as in Figma — `text-*`
+ * for `color`, `icon-*` for SVG `fill`/`stroke` and glyphs, `border-*` for
+ * borders/outlines/dividers, `bg-*` for surfaces — so pick by what you are
+ * painting, not by which value looks right: `text-critical` and `bg-critical`
+ * are deliberately different reds. The Color dashboard is the source of truth
+ * when the two collections disagree: many of its variables still alias an older
+ * published copy of the palette, so their names (`Red/200`) no longer resolve to
+ * the palette's current values — each role carries its Figma name in a comment.
+ * Light mode only — the Dark column of "Color dashboard" is not implemented.
+ *
+ * `assets/test/colorTokens.test.js` keeps this the only place a colour value
+ * is written: no hex/rgb literal elsewhere in `src/`, no reference to a token
+ * this file does not define, no palette step read outside it.
+ *
+ * Scoping: shadow pages inherit through `:host`, the four plain-mounted pages
+ * from their mount root — a new plain page adds its id to EVERY selector group
+ * below, the base block and both responsive ones. Listing it in the base alone
+ * loses the page its responsive overrides and nothing else, so it renders at
+ * desktop spacing on mobile with no error anywhere. `assets/test/
+ * mountContract.test.js` is what actually enforces this.
+ *
+ * A page that needs a different rhythm re-points a token on its own subtree
+ * (`.page { --tmc-space-card: 8px; }`), never by forking this file. Colours
+ * are never re-pointed: the palette is the same everywhere by design.
+ *
+ * The ≤782px block IS the mobile compaction, so component stylesheets only
+ * carry structural media queries (stacking, widths).
+ */
+
+:host,
+#durabl-tools-root,
+#durabl-plans-root,
+#durabl-settings-root,
+#durabl-setup-root {
+	/* ── Palette — Figma "Palette dashboard" (raw values) ─────── */
+	/* Black */
+	--tmc-palette-black-3: rgba( 36, 37, 40, 0.03 );
+	--tmc-palette-black-7: rgba( 36, 37, 40, 0.07 );
+	--tmc-palette-black-12: rgba( 36, 37, 40, 0.12 );
+	--tmc-palette-black-40: rgba( 36, 37, 40, 0.4 );
+	--tmc-palette-black-68: rgba( 36, 37, 40, 0.68 );
+	--tmc-palette-black-80: rgba( 36, 37, 40, 0.88 );
+	--tmc-palette-black-88: rgba( 36, 37, 40, 0.88 );
+	--tmc-palette-black-100: #242528;
+	/* White */
+	--tmc-palette-white-3: rgba( 255, 255, 255, 0.03 );
+	--tmc-palette-white-7: rgba( 255, 255, 255, 0.07 );
+	--tmc-palette-white-12: rgba( 255, 255, 255, 0.12 );
+	--tmc-palette-white-40: rgba( 255, 255, 255, 0.4 );
+	--tmc-palette-white-68: rgba( 255, 255, 255, 0.68 );
+	--tmc-palette-white-88: rgba( 255, 255, 255, 0.88 );
+	--tmc-palette-white-100: #ffffff;
+	/* Blue */
+	--tmc-palette-blue-4: rgba( 27, 95, 255, 0.04 );
+	--tmc-palette-blue-8: rgba( 27, 95, 255, 0.08 );
+	--tmc-palette-blue-12: rgba( 27, 95, 255, 0.12 );
+	--tmc-palette-blue-40: rgba( 27, 95, 255, 0.4 );
+	--tmc-palette-blue-68: rgba( 27, 95, 255, 0.68 );
+	--tmc-palette-blue-88: rgba( 27, 95, 255, 0.88 );
+	--tmc-palette-blue-100: #1b5fff;
+	--tmc-palette-blue-200: #0044e5;
+	--tmc-palette-blue-300: #003dcc;
+	/* Green */
+	--tmc-palette-green-8: rgba( 40, 164, 71, 0.08 );
+	--tmc-palette-green-14: rgba( 40, 164, 71, 0.14 );
+	--tmc-palette-green-18: rgba( 40, 164, 71, 0.18 );
+	--tmc-palette-green-40: rgba( 40, 164, 71, 0.4 );
+	--tmc-palette-green-68: rgba( 40, 164, 71, 0.68 );
+	--tmc-palette-green-88: rgba( 40, 164, 71, 0.88 );
+	--tmc-palette-green-100: #28a447;
+	--tmc-palette-green-200: #1e7b35;
+	--tmc-palette-green-300: #19672c;
+	/* Red */
+	--tmc-palette-red-8: rgba( 225, 44, 44, 0.07 );
+	--tmc-palette-red-15: rgba( 225, 44, 44, 0.14 );
+	--tmc-palette-red-16: rgba( 225, 44, 44, 0.16 );
+	--tmc-palette-red-40: rgba( 225, 44, 44, 0.4 );
+	--tmc-palette-red-68: rgba( 225, 44, 44, 0.68 );
+	--tmc-palette-red-88: rgba( 225, 44, 44, 0.88 );
+	--tmc-palette-red-100: #e12c2c;
+	--tmc-palette-red-200: #c01b1b;
+	--tmc-palette-red-300: #aa1818;
+	/* Yellow */
+	--tmc-palette-yellow-8: rgba( 255, 163, 5, 0.08 );
+	--tmc-palette-yellow-14: rgba( 255, 163, 5, 0.14 );
+	--tmc-palette-yellow-16: rgba( 255, 163, 5, 0.16 );
+	--tmc-palette-yellow-40: rgba( 255, 163, 5, 0.4 );
+	--tmc-palette-yellow-68: rgba( 255, 163, 5, 0.68 );
+	--tmc-palette-yellow-88: rgba( 255, 163, 5, 0.88 );
+	--tmc-palette-yellow-100: #ffa305;
+	--tmc-palette-yellow-200: #d18400;
+	--tmc-palette-yellow-300: #b87400;
+	/* Pink */
+	--tmc-palette-pink-4: rgba( 124, 58, 237, 0.04 );
+	--tmc-palette-pink-10: rgba( 124, 58, 237, 0.1 );
+	--tmc-palette-pink-14: rgba( 124, 58, 237, 0.14 );
+	--tmc-palette-pink-40: rgba( 124, 58, 237, 0.4 );
+	--tmc-palette-pink-68: rgba( 124, 58, 237, 0.68 );
+	--tmc-palette-pink-88: rgba( 124, 58, 237, 0.88 );
+	--tmc-palette-pink-100: #7c3aed;
+	--tmc-palette-pink-200: #6014e0;
+	--tmc-palette-pink-300: #5612c9;
+	/* Silver */
+	--tmc-palette-silver-4: rgba( 100, 116, 139, 0.04 );
+	--tmc-palette-silver-10: rgba( 100, 116, 139, 0.1 );
+	--tmc-palette-silver-14: rgba( 100, 116, 139, 0.14 );
+	--tmc-palette-silver-40: rgba( 100, 116, 139, 0.4 );
+	--tmc-palette-silver-68: rgba( 100, 116, 139, 0.68 );
+	--tmc-palette-silver-88: rgba( 100, 116, 139, 0.88 );
+	--tmc-palette-silver-100: #64748b;
+	--tmc-palette-silver-200: #4f5c6e;
+	--tmc-palette-silver-300: #444f5f;
+	/* Turquoise */
+	--tmc-palette-turquoise-4: rgba( 8, 145, 178, 0.04 );
+	--tmc-palette-turquoise-10: rgba( 8, 145, 178, 0.1 );
+	--tmc-palette-turquoise-14: rgba( 8, 145, 178, 0.14 );
+	--tmc-palette-turquoise-40: rgba( 8, 145, 178, 0.4 );
+	--tmc-palette-turquoise-68: rgba( 8, 145, 178, 0.68 );
+	--tmc-palette-turquoise-88: rgba( 8, 145, 178, 0.88 );
+	--tmc-palette-turquoise-100: #0891b2;
+	--tmc-palette-turquoise-200: #06677f;
+	--tmc-palette-turquoise-300: #055366;
+	/* Purple */
+	--tmc-palette-purple-4: rgba( 187, 9, 175, 0.04 );
+	--tmc-palette-purple-10: rgba( 187, 9, 175, 0.1 );
+	--tmc-palette-purple-14: rgba( 187, 9, 175, 0.14 );
+	--tmc-palette-purple-40: rgba( 187, 9, 175, 0.4 );
+	--tmc-palette-purple-68: rgba( 187, 9, 175, 0.68 );
+	--tmc-palette-purple-88: rgba( 187, 9, 175, 0.88 );
+	--tmc-palette-purple-100: #bb09af;
+	--tmc-palette-purple-200: #880780;
+	--tmc-palette-purple-300: #700569;
+	/* Orange */
+	--tmc-palette-orange-4: rgba( 255, 91, 41, 0.04 );
+	--tmc-palette-orange-10: rgba( 255, 91, 41, 0.1 );
+	--tmc-palette-orange-14: rgba( 255, 91, 41, 0.14 );
+	--tmc-palette-orange-40: rgba( 255, 91, 41, 0.4 );
+	--tmc-palette-orange-68: rgba( 255, 91, 41, 0.68 );
+	--tmc-palette-orange-88: rgba( 255, 91, 41, 0.88 );
+	--tmc-palette-orange-100: #ff5b29;
+	--tmc-palette-orange-200: #f53900;
+	--tmc-palette-orange-300: #db3300;
+	/* Mint */
+	--tmc-palette-mint-4: rgba( 8, 238, 154, 0.04 );
+	--tmc-palette-mint-10: rgba( 8, 238, 154, 0.1 );
+	--tmc-palette-mint-14: rgba( 8, 238, 154, 0.14 );
+	--tmc-palette-mint-40: rgba( 8, 238, 154, 0.4 );
+	--tmc-palette-mint-68: rgba( 8, 238, 154, 0.68 );
+	--tmc-palette-mint-88: rgba( 8, 238, 154, 0.88 );
+	--tmc-palette-mint-100: #08ee9a;
+	--tmc-palette-mint-200: #06bb79;
+	--tmc-palette-mint-300: #05a369;
+	/* Violet */
+	--tmc-palette-violet-4: rgba( 209, 215, 255, 0.04 );
+	--tmc-palette-violet-10: rgba( 209, 215, 255, 0.1 );
+	--tmc-palette-violet-14: rgba( 209, 215, 255, 0.14 );
+	--tmc-palette-violet-40: rgba( 209, 215, 255, 0.4 );
+	--tmc-palette-violet-68: rgba( 209, 215, 255, 0.68 );
+	--tmc-palette-violet-88: rgba( 209, 215, 255, 0.88 );
+	--tmc-palette-violet-100: #d1d7ff;
+	--tmc-palette-violet-200: #9eabff;
+	--tmc-palette-violet-300: #8595ff;
+
+	/* ── Text — Figma "Color dashboard" Text/* ───────────────── */
+	--tmc-color-text-primary: var( --tmc-palette-black-100 );
+	--tmc-color-text-secondary: var( --tmc-palette-black-80 );
+	--tmc-color-text-secondary-strong: var( --tmc-palette-black-88 ); /* the newer mockups' Text/Secondary (#242528 at 88%) — Crawl Control → Robots.txt's failed fetches */
+	--tmc-color-text-disabled: rgba( 36, 37, 40, 0.68 ); /* Text/Disabled (#24252899); the Palette has no 60% step */
+	--tmc-color-text-accent: var( --tmc-palette-blue-100 );
+	--tmc-color-text-accent-hover: #0041db; /* Text/Accent-hover */
+	--tmc-color-text-critical: #d61e1e; /* Text/Critical */
+	--tmc-color-text-critical-hover: var( --tmc-palette-red-200 ); /* a critical text action under the pointer — Tools → Settings' Clear log */
+	--tmc-color-text-caution: #eb9400; /* Text/Caution */
+	--tmc-color-text-caution-active: var( --tmc-palette-yellow-200 ); /* Text/Caution-active */
+	--tmc-color-text-success: #2db950; /* Text/Success */
+	--tmc-color-text-silver: var( --tmc-palette-silver-200 ); /* Silver-primary */
+	--tmc-color-text-inverse: var( --tmc-palette-white-100 ); /* Primary-Invers */
+	--tmc-color-text-on-color: var( --tmc-palette-white-100 ); /* Primary-On-Color */
+	/* Secondary / tertiary copy on the dark footer (white at 68% / 40%). */
+	--tmc-color-text-inverse-secondary: var( --tmc-palette-white-68 );
+	--tmc-color-text-inverse-muted: var( --tmc-palette-white-40 );
+	/* Not in Figma's Text group: the premium/violet badge copy, which the
+	   designs paint with the pink background's own main colour. */
+	--tmc-color-text-pink: var( --tmc-palette-pink-100 );
+	/* Not in Figma: the Dashboard design's Firewall Events card — the "Live"
+	   pill's copy and the Challenge action badge's copy. */
+	--tmc-color-text-success-strong: #1c8038;
+	--tmc-color-text-teal: #0f766e;
+	/* Not in Figma: a chart's axis labels while it draws data — Black at 80%,
+	   a step the palette does not have. */
+	--tmc-color-text-chart-axis: rgba( 36, 37, 40, 0.8 );
+
+	/* ── Icon — Figma Icon/* ─────────────────────────────────── */
+	--tmc-color-icon-primary: var( --tmc-palette-black-100 );
+	--tmc-color-icon-secondary: var( --tmc-palette-black-88 );
+	--tmc-color-icon-disabled: var( --tmc-palette-black-40 );
+	--tmc-color-icon-accent: var( --tmc-palette-blue-100 );
+	--tmc-color-icon-accent-hover: #0041db; /* Icon/Accent-hover */
+	--tmc-color-icon-critical: #d61e1e; /* Icon/Critical */
+	--tmc-color-icon-caution: #eb9400; /* Icon/Caution */
+	--tmc-color-icon-success: #2db950; /* Icon/Success */
+	--tmc-color-icon-silver: var( --tmc-palette-silver-100 );
+	--tmc-color-icon-inverse: var( --tmc-palette-white-100 ); /* Primary-Invers */
+	--tmc-color-icon-on-color: var( --tmc-palette-white-100 ); /* Primary-On-Color */
+	--tmc-color-icon-pink-strong: var( --tmc-palette-pink-200 ); /* the Malware Scan chart line */
+	/* Not in Figma: AI Bot Detection's Rate limited KPI icon, in Pink Main, the
+	   colour its series takes on the Request activity chart. */
+	--tmc-color-icon-pink: var( --tmc-palette-pink-100 );
+
+	/* ── Border — Figma Border/* ─────────────────────────────── */
+	--tmc-color-border-neutral-high: var( --tmc-palette-black-12 );
+	--tmc-color-border-neutral-med: var( --tmc-palette-black-7 );
+	--tmc-color-border-neutral-low: var( --tmc-palette-black-3 ); /* Figma: Black/4 */
+	--tmc-color-border-control: var( --tmc-palette-black-40 ); /* an unchecked checkbox's frame (`Checkbox solid`) */
+	--tmc-color-border-accent: var( --tmc-palette-blue-100 ); /* Accent/Main (= med) */
+	--tmc-color-border-accent-high: var( --tmc-palette-blue-12 ); /* Accent/high */
+	--tmc-color-border-accent-soft: var( --tmc-palette-blue-40 ); /* Settings' search box, focused */
+	--tmc-color-border-accent-low: var( --tmc-palette-blue-4 ); /* Border/Accent/low */
+	--tmc-color-border-success: #33ce5a; /* Border/Success */
+	--tmc-color-border-critical: #f32333; /* Border/Crititcal */
+	--tmc-color-border-caution: var( --tmc-palette-yellow-100 );
+	--tmc-color-border-caution-low: var( --tmc-palette-yellow-8 ); /* Caution/low */
+	--tmc-color-border-critical-low: var( --tmc-palette-red-8 ); /* Border/Crititcal/low — the critical Note */
+	/* The outline buttons' strokes (Figma 8660:71130, Border/<tone>/med). */
+	--tmc-color-border-success-med: rgba( 0, 183, 91, 0.14 ); /* Border/Success/med */
+	--tmc-color-border-critical-med: var( --tmc-palette-red-15 ); /* Border/Crititcal/med */
+	--tmc-color-border-caution-med: var( --tmc-palette-yellow-14 ); /* Border/Caution/med */
+	--tmc-color-border-success-low: var( --tmc-palette-green-8 ); /* Success/low */
+	--tmc-color-border-pink-low: var( --tmc-palette-pink-4 ); /* Pink/low */
+	--tmc-color-border-inverse: var( --tmc-palette-white-7 ); /* Primary-invers */
+	--tmc-color-border-neutral-inverse: var( --tmc-palette-white-100 ); /* Border/Neutral/Invers */
+	--tmc-color-border-inverse-low: var( --tmc-palette-white-3 ); /* Secondary-inver */
+	--tmc-color-border-inverse-strong: var( --tmc-palette-white-12 ); /* outline of the footer's Status pill */
+
+	/* ── Background — Figma Background/* ─────────────────────── */
+	--tmc-color-bg-page: #f9fafb; /* Page — not aliased in Figma */
+	--tmc-color-bg-primary: var( --tmc-palette-white-100 );
+	--tmc-color-bg-secondary: var( --tmc-palette-black-3 );
+	--tmc-color-bg-hover: var( --tmc-palette-black-3 );
+	--tmc-color-bg-disabled: var( --tmc-palette-black-7 );
+	--tmc-color-bg-subdued-secondary: var( --tmc-palette-black-3 );
+	--tmc-color-bg-card: var( --tmc-palette-white-100 ); /* Primary-cards */
+	--tmc-color-bg-card-secondary: var( --tmc-palette-black-7 ); /* Secondary-cards */
+	--tmc-color-bg-input: rgba( 16, 24, 40, 0.04 );
+	--tmc-color-bg-skeleton: rgba( 36, 37, 40, 0.02 );
+	--tmc-color-bg-inverse: var( --tmc-palette-black-100 ); /* Primary-invers */
+	--tmc-color-bg-inverse-subtle: var( --tmc-palette-white-3 ); /* tile on the dark footer */
+	--tmc-color-bg-chart-white: var( --tmc-palette-white-40 ); /* Charts white */
+	--tmc-color-bg-menu-accent: rgba( 255, 255, 255, 0.06 ); /* accent-menu */
+	--tmc-color-bg-menu-hover: rgba( 255, 255, 255, 0.06 ); /* accent-hover (white) */
+
+	--tmc-color-bg-accent: var( --tmc-palette-blue-100 );
+	--tmc-color-bg-accent-hover: #0041db; /* Background/Accent-hover */
+	--tmc-color-bg-accent-active: #002f9e; /* Background/Accent-Active */
+	--tmc-color-bg-accent-subdued: rgba( 21, 112, 239, 0.06 );
+	--tmc-color-bg-accent-subdued-hover: rgba( 21, 112, 239, 0.09 );
+	--tmc-color-bg-accent-subdued-active: rgba( 21, 112, 239, 0.14 );
+	--tmc-color-bg-accent-low: var( --tmc-palette-blue-4 ); /* Note fill, Figma: #1B5FFF 4% */
+	--tmc-color-bg-accent-med: var( --tmc-palette-blue-8 );
+
+	--tmc-color-bg-critical: var( --tmc-palette-red-100 );
+	--tmc-color-bg-critical-hover: #d90919;
+	--tmc-color-bg-critical-active: #bf0816;
+	--tmc-color-bg-critical-subdued: rgba( 243, 35, 51, 0.07 );
+	/* Tools → Database's find-and-replace preview: removed and added text. */
+	--tmc-color-bg-diff-removed: rgba( 243, 35, 51, 0.12 );
+	--tmc-color-text-diff-removed: #b91c1c;
+	--tmc-color-bg-diff-added: rgba( 0, 183, 91, 0.14 );
+	--tmc-color-text-diff-added: #15803d;
+	--tmc-color-bg-critical-subdued-hover: rgba( 243, 35, 51, 0.09 );
+	--tmc-color-bg-critical-subdued-active: rgba( 243, 35, 51, 0.14 );
+
+	--tmc-color-bg-success: #33ce5a; /* Background/Success-primary */
+	--tmc-color-bg-success-hover: #2db950; /* Background/Success-hover */
+	--tmc-color-bg-success-active: var( --tmc-palette-green-100 ); /* Background/Success-active */
+	--tmc-color-bg-success-subdued: rgba( 0, 183, 91, 0.07 );
+	--tmc-color-bg-success-subdued-hover: rgba( 0, 183, 91, 0.09 );
+	--tmc-color-bg-success-subdued-active: rgba( 0, 183, 91, 0.14 );
+	--tmc-color-bg-success-progress: #00b75b;
+	/* Not in Figma: the Dashboard design's "Live" pill and Challenge badge
+	   grounds (Firewall Events). */
+	--tmc-color-bg-success-live: rgba( 45, 185, 80, 0.12 );
+	--tmc-color-bg-teal-subdued: rgba( 13, 148, 136, 0.1 );
+	/* Not in Figma: the Settings Quick actions menu's tiles (Run a security
+	   scan, Purge edge cache). */
+	--tmc-color-bg-success-tile: #2db950;
+	--tmc-color-bg-ocean: #0e79a1;
+
+	--tmc-color-bg-caution: #ffa100; /* Caution-primary */
+	--tmc-color-bg-caution-hover: #eb9400; /* Background/Caution-primary-hover */
+	--tmc-color-bg-caution-active: #9e6400; /* Background/Caution-primary-active */
+	--tmc-color-bg-caution-subdued: rgba( 255, 161, 0, 0.07 );
+	--tmc-color-bg-caution-subdued-hover: rgba( 255, 161, 0, 0.09 );
+	--tmc-color-bg-caution-subdued-active: rgba( 255, 161, 0, 0.14 );
+
+	--tmc-color-bg-pink: var( --tmc-palette-pink-100 ); /* Pink Main */
+	--tmc-color-bg-pink-hover: var( --tmc-palette-pink-200 );
+
+	--tmc-color-text-muted: rgba( 36, 37, 40, 0.56 );
+	--tmc-color-text-subdued: rgba( 36, 37, 40, 0.72 );
+	--tmc-color-text-success-strong: #1f9d55;
+	--tmc-color-text-caution-strong: #b06a12;
+	--tmc-color-icon-muted: rgba( 36, 37, 40, 0.45 );
+	--tmc-color-bg-success-tint: rgba( 0, 183, 91, 0.1 );
+	--tmc-color-bg-caution-tint: rgba( 255, 161, 0, 0.12 );
+	--tmc-color-bg-caution-badge: #f5b642;
+	--tmc-color-bg-neutral-badge: rgba( 36, 37, 40, 0.08 );
+	--tmc-color-bg-accent-tint: rgba( 27, 95, 255, 0.06 );
+	--tmc-color-border-row: rgba( 36, 37, 40, 0.08 );
+	--tmc-color-bg-gradient-start: #9747ff;
+	--tmc-color-bg-pink-active: #4c10b2; /* Background/Pink-acrive */
+	--tmc-color-bg-pink-subdued: rgba( 124, 58, 237, 0.03 ); /* Background/Pink-subdued */
+	--tmc-color-bg-pink-subdued-hover: rgba( 124, 58, 237, 0.07 ); /* Figma: Pink/7 */
+	--tmc-color-bg-pink-subdued-active: rgba( 124, 58, 237, 0.12 ); /* Figma: Pink/12 */
+
+	--tmc-color-bg-silver: var( --tmc-palette-silver-100 ); /* Silver-primary */
+	--tmc-color-bg-silver-subdued: rgba( 100, 116, 139, 0.06 ); /* Background/Silver-subdued */
+	--tmc-color-bg-orange: var( --tmc-palette-orange-100 );
+	--tmc-color-bg-purple: var( --tmc-palette-purple-100 );
+	--tmc-color-bg-turquoise: var( --tmc-palette-turquoise-100 );
+	--tmc-color-bg-mint: var( --tmc-palette-mint-100 );
+	--tmc-color-bg-provider-phishtank: #1f6fb2;
+	--tmc-color-bg-provider-urlhaus: #c0392b;
+	--tmc-color-bg-provider-surbl: #e67e22;
+	--tmc-color-bg-provider-uribl: #673ab7;
+	--tmc-color-bg-provider-norton: #ffc700;
+
+	/* Solid severity fills — the Vulnerability Scanner's severity badges, open
+	   task list, legend and verdict pills. Literal: the mockups paint them with
+	   no Color dashboard variable behind them. Medium carries primary text,
+	   the others on-color text. */
+	--tmc-color-bg-severity-critical: #980b32;
+	--tmc-color-bg-severity-high: #ee0a47;
+	--tmc-color-bg-severity-medium: #ffd700;
+	--tmc-color-bg-severity-high-ssl: #f55200; /* High on SSL/TLS' Issues found */
+	--tmc-color-bg-score-track: #e7e8e9; /* ring tracks: SSL/TLS' SSL health score, Caching's estimated caching potential */
+	--tmc-color-border-secure-hop: #1f9d55; /* SSL/TLS' encryption diagram, an encrypted hop */
+	--tmc-color-bg-status-done: #4caf50;
+	--tmc-color-bg-scan-stage: rgba( 36, 37, 40, 0.78 );
+	--tmc-color-bg-scan-gauge-track: #e7e8e9;
+	--tmc-color-bg-scan-tabs-track: #f7f8fa;
+	--tmc-color-bg-scan-severity-critical: #ee0a47;
+	--tmc-color-bg-scan-severity-high: #ff6a2d;
+
+	/* ── Surface — Figma "Surface/*" (the newer iteration) ─────── */
+	/* The collection the VPN Security mockups are drawn in. It renames
+	   Background/* to Surface/* and moves some values (Success is #00B75B
+	   there, #2DB950/#33CE5A in the Background group), so its roles live
+	   beside the older ones instead of re-pointing them under every other
+	   page. Only the roles a screen actually reads are listed. */
+	--tmc-color-surface-neutral-low: var( --tmc-palette-black-3 ); /* Surface/Neutral/low */
+	--tmc-color-surface-neutral-med: var( --tmc-palette-black-7 ); /* Surface/Neutral/med */
+	--tmc-color-surface-neutral-high: var( --tmc-palette-black-12 ); /* Surface/Neutral/high — a disabled Slider's fill */
+	--tmc-color-surface-success: #00b75b; /* Surface/Success/Main */
+	/* Not in the mockup: Main darkened the way Accent/Main becomes Accent-hover. */
+	--tmc-color-surface-success-hover: #00a352;
+	--tmc-color-surface-success-subdued-active: rgba( 0, 183, 91, 0.08 ); /* Surface/Success/Success-subdued-active */
+	--tmc-color-surface-accent-hover: var( --tmc-palette-blue-200 ); /* Surface/Accent/Accent-hover */
+	--tmc-color-surface-accent-med: var( --tmc-palette-blue-12 ); /* Surface/accent/med */
+	/* The scan-type tiles of Scan Options and Scheduling (Figma 3997:22964) and
+	   the disabled box of the `filled` Checkbox (Figma 2077:661). */
+	--tmc-color-surface-accent-high: var( --tmc-palette-blue-12 ); /* Surface/Accent/high */
+	--tmc-color-surface-success-high: rgba( 0, 183, 91, 0.18 ); /* Surface/Success/high (#00B75B at 18%; the Palette has no such green) */
+	--tmc-color-surface-silver-low: var( --tmc-palette-silver-4 ); /* Surface/Silver/low */
+	--tmc-color-surface-neutral-high: var( --tmc-palette-black-12 ); /* Surface/Neutral/high */
+	--tmc-color-surface-neutral-med: var( --tmc-palette-black-7 ); /* Surface/neutral/med — Login Security To do's progress track */
+	--tmc-color-surface-accent-subdued-active: var( --tmc-palette-blue-4 ); /* Surface/Accent/accent-subdued-active */
+	--tmc-color-surface-critical-low: var( --tmc-palette-red-8 ); /* Surface/Critical/low */
+	/* Text painted in a Surface colour, as those mockups do. */
+	--tmc-color-text-success-surface: #00b75b; /* Text/Success (Surface iteration) */
+	--tmc-color-text-secondary-surface: var( --tmc-palette-black-80 ); /* Text/Secondary (Surface iteration) — the grey badges */
+	--tmc-color-icon-success-surface: #009e4f; /* Icon/Success (Surface iteration) — 2FA is enabled */
+	--tmc-color-icon-disabled-surface: var( --tmc-palette-black-68 ); /* Icon/Disabled (Surface iteration) — the Note's ✕ at rest; icon-disabled keeps the older 40% */
+	--tmc-color-surface-caution-low: var( --tmc-palette-yellow-8 ); /* Surface/Caution/low */
+	/* Not in Figma: the success Note, drawn by the message atom's Surface/<tone>/low
+	   pattern in the green its Border/Success/low already uses. */
+	--tmc-color-surface-success-low: var( --tmc-palette-green-8 );
+	/* The button set (Figma 8660:71130): each tone's main fill and its hover, and
+	   the med tint the minor and outline buttons take on hover (their low tint is
+	   the Surface/<tone>/low role above). */
+	--tmc-color-surface-accent-subdued-hover: var( --tmc-palette-blue-8 ); /* Surface/Accent/med — 8%; Surface/accent/med above is the older 12% */
+	--tmc-color-surface-neutral-main: var( --tmc-palette-black-88 ); /* Surface/Neutral/Main */
+	--tmc-color-surface-neutral-hover: var( --tmc-palette-black-100 ); /* Surface/Neutral/Hover */
+	--tmc-color-surface-success-strong: #009e4f; /* Surface/Success/200 */
+	--tmc-color-surface-success-med: rgba( 0, 183, 91, 0.14 ); /* Surface/Success/med */
+	--tmc-color-surface-critical: var( --tmc-palette-red-100 ); /* Surface/Critical/Main */
+	--tmc-color-surface-critical-strong: #d61e1e; /* Surface/Critical/200 */
+	--tmc-color-surface-critical-med: var( --tmc-palette-red-15 ); /* Surface/Critical/med */
+	--tmc-color-surface-caution: #ffa100; /* Surface/Caution/Main */
+	--tmc-color-surface-caution-hover: #eb9400; /* Surface/Caution/Caution-primary-hover */
+	--tmc-color-surface-caution-med: var( --tmc-palette-yellow-14 ); /* Surface/Caution/med */
+	/* The "sell" button's fill and its hover: a violet-to-accent gradient (no
+	   Figma variable; the values the set draws). */
+	--tmc-color-surface-sell: linear-gradient( 249.73deg, var( --tmc-color-bg-gradient-start ) 5.87%, var( --tmc-palette-blue-100 ) 94.13% );
+	--tmc-color-surface-sell-hover: linear-gradient( 249.73deg, #7a14ff 5.87%, var( --tmc-palette-blue-200 ) 94.13% );
+	--tmc-color-surface-pink-low: var( --tmc-palette-pink-4 );
+	--tmc-color-text-success-deep: #009e4f;
+	/* The browser-window illustration of Tools' Maintenance Mode preview: the
+	   window's close / minimise / zoom dots, as the design draws them. */
+	--tmc-color-window-close: #ee6a5f;
+	--tmc-color-window-minimize: #f5bd4f;
+	--tmc-color-window-zoom: #61c454;
+	--tmc-color-text-success-strong: #009e4f; /* Text/Success in the Dashboard mockup */
+	/* The tunnel and coupon pills' label: Success darkened to read on its own
+	   0.14 tint. */
+	--tmc-color-text-success-high: #008c46;
+	--tmc-color-surface-pink-low: var( --tmc-palette-pink-4 ); /* Surface/Pink/low */
+	--tmc-color-surface-pink-med: var( --tmc-palette-pink-10 ); /* Surface/Pink/med */
+	/* The CDN "How it works" benefit tile's teal, a literal in the mockup. */
+	--tmc-color-surface-teal-med: rgba( 18, 152, 156, 0.14 );
+	--tmc-color-icon-teal: #12989c;
+	/* The CDN "How it works" diagram, literals in the mockup: the origin
+	   window's ground, its amber dot, the edge rack's slots and the fonts chip. */
+	--tmc-color-diagram-origin: #eef3ff;
+	--tmc-color-diagram-dot-caution: #ffb800;
+	--tmc-color-diagram-rack: #e6ebf2;
+	--tmc-color-diagram-rack-led: #9aa6b8;
+	--tmc-color-diagram-rack-bar: #c4ccd8;
+	--tmc-color-diagram-window-bar: #eceef2;
+	--tmc-color-diagram-chip-fonts: #7c5cff;
+	--tmc-color-diagram-chip-js: #ffa200;
+	--tmc-color-diagram-visitor-border: rgba( 36, 37, 40, 0.06 );
+	--tmc-shadow-diagram: 0 2.5px 3.75px rgba( 28, 28, 30, 0.06 );
+	--tmc-shadow-diagram-chips: 0 3.16px 4.74px rgba( 28, 28, 30, 0.06 );
+	--tmc-shadow-diagram-raised: 0 5.17px 15.52px rgba( 28, 28, 30, 0.08 );
+	--tmc-shadow-diagram-label: 0 2.59px 5.17px rgba( 28, 28, 30, 0.08 );
+
+	/* ── ApexGuard — not a Durabl Figma group ──────────────────── */
+	/* ApexGuard's own app, as the VPN Security page draws it in its
+	   illustrations: its palette, not ours, so nothing else reads these. */
+	--tmc-color-apexguard-frame: #f2f2f7; /* device bezel, field */
+	--tmc-color-apexguard-tile: #f8f8f8;
+	--tmc-color-apexguard-accent: #3e9ff8;
+	--tmc-color-apexguard-success: #23cb71;
+	--tmc-color-apexguard-success-subdued: #e9f9f0;
+	--tmc-color-apexguard-text: #222222;
+	--tmc-color-apexguard-text-strong: #333333;
+	--tmc-color-apexguard-text-secondary: #494a4e;
+	--tmc-color-apexguard-text-muted: rgba( 60, 60, 67, 0.85 );
+	--tmc-color-apexguard-device: #badbfd; /* the offer's phone outline, its count card's border */
+
+	/* ── VPN promo banner — not a Durabl Figma group ───────────── */
+	/* The ApexGuard banner every admin page opens with (Figma 12389:432309,
+	   `components/VpnPromoBanner`): literal fills the design draws for it
+	   alone, so nothing else reads these. */
+	--tmc-color-promo-sky-top: #9fd2ff; /* the artwork's sky, painted before it loads */
+	--tmc-color-promo-sky-bottom: #fbfbfb;
+	--tmc-color-promo-close: #20273a; /* the close button's disc */
+	--tmc-color-promo-privacy: #0085ff; /* "Strict no-logs" */
+	--tmc-color-promo-devices: #38c03d; /* "Unlimited devices", the coupon's gift tile */
+	--tmc-color-promo-certified: #d955d4; /* "ISO 27001 certified" */
+	--tmc-shadow-promo: 0 4px 12px rgba( 3, 23, 71, 0.16 ); /* the card */
+	--tmc-shadow-promo-gift: 0 4px 12px rgba( 56, 192, 61, 0.12 ); /* the gift tile */
+
+	/* ── Chart series — not a Figma group ─────────────────────── */
+	/* Categorical series colours for multi-series charts and legends, in the
+	   order a chart assigns them by index (`lib/colors.js` CHART_SERIES).
+	   Each slot is a Background main colour, so a series matches the badge or
+	   pill of the same hue; slot 10 has no Background role. */
+	--tmc-color-chart-1: var( --tmc-color-bg-accent );
+	--tmc-color-chart-2: var( --tmc-color-bg-success );
+	--tmc-color-chart-3: var( --tmc-color-bg-critical );
+	--tmc-color-chart-4: var( --tmc-color-bg-caution );
+	--tmc-color-chart-5: var( --tmc-color-bg-pink );
+	--tmc-color-chart-6: var( --tmc-color-bg-turquoise );
+	--tmc-color-chart-7: var( --tmc-color-bg-orange );
+	--tmc-color-chart-8: var( --tmc-color-bg-purple );
+	--tmc-color-chart-9: var( --tmc-color-bg-silver );
+	--tmc-color-chart-10: var( --tmc-palette-violet-300 );
+
+	/* ── Elevation — not a Figma group ────────────────────────── */
+	/* The shadow shapes the designs repeat. A shadow is a colour too, so it is
+	   written here and nowhere else; a component picks one by what it is. */
+	--tmc-shadow-hairline: 0 0 1px rgba( 70, 70, 70, 0.08 ); /* cards, tiles */
+	--tmc-shadow-card: 0 2px 8px rgba( 28, 28, 30, 0.06 );
+	--tmc-shadow-elevated: 0 1px 2px rgba( 0, 0, 0, 0.1 ), -1px 3px 5.5px rgba( 0, 0, 0, 0.05 ); /* the Vulnerability Scanner's cards */
+	--tmc-shadow-elevated-accent: 0 1px 2px rgba( 0, 39, 135, 0.12 ), -1px 3px 5.5px rgba( 0, 39, 135, 0.12 ); /* Figma "Shadow block blue" — the Dashboard's Online Now card */
+	--tmc-shadow-raised: 0 0 4px rgba( 15, 23, 42, 0.16 ); /* toggles, thumbs, chips */
+	--tmc-shadow-popover: 0 4px 12px rgba( 117, 117, 117, 0.16 ); /* menus, tooltips */
+	--tmc-shadow-tooltip: 0 4px 8px rgba( 8, 9, 28, 0.08 ); /* Figma "Tooltip" — the Plans checkout's field bubbles; no spread, so it also serves `drop-shadow()` */
+	--tmc-shadow-dash: 0 2px 24px rgba( 28, 28, 30, 0.12 ); /* Figma "Shadow dash" — the Quick settings panel */
+	--tmc-shadow-select: 0 0 12px rgba( 15, 23, 42, 0.08 ); /* Figma "Select" — the select menu */
+	--tmc-shadow-menu: 0 0 14px rgba( 36, 37, 40, 0.12 ); /* Figma "Select", newer — WAF Custom Rules' row menu, Settings' card menus */
+	--tmc-shadow-modal: 0 8px 24px rgba( 0, 0, 0, 0.12 ); /* dialogs, drawers, toasts */
+	--tmc-shadow-dash: 0 2px 12px rgba( 28, 28, 30, 0.12 ); /* Figma "Shadow dash" — the Vulnerability Scanner's Quick actions menu */
+	--tmc-shadow-quick-actions: 0 0 14px var( --tmc-palette-black-12 ); /* Figma "Select" — the Quick actions menu */
+	--tmc-shadow-row-menu: 0 0 14px rgba( 36, 37, 40, 0.12 ); /* the Vulnerability Scanner's row actions menu */
+	--tmc-shadow-tab: 0 2px 12px rgba( 0, 0, 0, 0.06 ), 0 0 2px rgba( 70, 70, 70, 0.08 ); /* the active page tab (Analytics header) */
+	/* The VPN Security page's floating plates: the step cards, the diagram's
+	   labels and servers, the offer's chips. */
+	--tmc-shadow-float: 0 4px 14px rgba( 3, 23, 71, 0.08 );
+	--tmc-shadow-float-raised: 0 6px 18px rgba( 3, 23, 71, 0.12 );
+	--tmc-shadow-float-high: 0 8px 22px rgba( 3, 23, 71, 0.16 );
+	--tmc-shadow-float-low: 0 4px 6px rgba( 3, 23, 71, 0.04 );
+	--tmc-shadow-float-faint: 0 8px 11px rgba( 3, 23, 71, 0.04 ); /* VPN Security's offer: the app over the phone */
+	--tmc-shadow-float-tile: 0 4px 6px rgba( 3, 23, 71, 0.08 ); /* DDoS Protection's decision tiles */
+	--tmc-shadow-float-tight: 0 4px 6px rgba( 3, 23, 71, 0.08 );
+	--tmc-shadow-accent-soft: 0 4px 12px rgba( 27, 95, 255, 0.08 );
+	/* Caching → Overview, How it works (Figma 10696:257738): the browser
+	   sketch, the rules and refresh boxes, the refresh button. */
+	--tmc-shadow-diagram-browser: 0 2px 4px rgba( 27, 95, 255, 0.08 );
+	--tmc-shadow-diagram-box: 0 4px 7px rgba( 28, 28, 30, 0.08 );
+	--tmc-shadow-diagram-button: 0 3px 4px rgba( 27, 95, 255, 0.35 );
+	--tmc-shadow-panel: 0 4px 42px rgba( 0, 0, 0, 0.16 ); /* floating tool panels (Tools) */
+
+	/* ── Focus — not a Figma group ────────────────────────────── */
+	/* Figma draws no focus state, so the keyboard focus ring is the plugin's
+	   own: a 2px Accent/Main outline 2px outside the element. `assets/reset.css`
+	   draws it on every `:focus-visible` in the app, so a module names it only
+	   to move it: `--tmc-focus-inset` puts it inside an element whose edge a
+	   menu, a scroller or a table row would clip. */
+	--tmc-focus-ring: 2px solid var( --tmc-color-border-accent );
+	--tmc-focus-offset: 2px;
+	--tmc-focus-inset: -2px;
+	/* The corners a focused element with no radius of its own takes, so the
+	   ring round a text link is not square: a text link's own (`Button`'s
+	   `link`). */
+	--tmc-focus-radius: 4px;
+
+	/* ── Radius ──────────────────────────────────────────────── */
+	--tmc-radius-card: 12px; /* Radius/Cards */
+	--tmc-radius-x3: 12px; /* Radius/x3 — the 48px icon tiles of the 2FA tab's cards */
+	--tmc-radius-x4: 16px; /* Radius/x4 — the newer card designs (Login Security → Settings) */
+	--tmc-radius-control: 8px; /* Radius/Buttons + Inputs */
+	--tmc-radius-badge: 6px; /* status/method badges */
+
+	/* ── Spacing ─────────────────────────────────────────────── */
+	--tmc-space-card: 16px; /* card padding + card content gap */
+	--tmc-space-tile: 12px; /* tile padding, action-cluster gaps */
+	--tmc-space-columns: 20px; /* side-by-side column gap */
+	--tmc-space-8: 8px; /* fixed micro gap (never compacts) */
+	--tmc-space-24: 24px; /* drawer/form section rhythm */
+
+	/* Vertical page rhythm between cards (tightens under xl, like the
+	   existing pages' card rows). */
+	--tmc-gap-page: 8px;
+
+	/* ── Type scale ──────────────────────────────────────────── */
+	--tmc-font-section: 18px; /* card/section titles */
+	--tmc-font-body: 16px; /* labels */
+	--tmc-font-small: 15px; /* legends, rows, deltas, empty states */
+	--tmc-font-label: 12px; /* form-field labels */
+	--tmc-font-kpi: 24px; /* KPI values */
+
+	/* ── Component metrics ───────────────────────────────────── */
+	/* One fallback height for a card's empty ("No data") state, so empty cards
+	   line up with the graphic cards instead of each collapsing to its own
+	   height. Cards apply it via `min-height` on their empty modifier. */
+	--tmc-no-data-height: 309px;
+	/* A chart legend's label line (ChartLegend). The Caching Overview design
+	   sets it at 16px (Figma "B 14/reg 14/base") and re-points it there. */
+	--tmc-legend-line: 17px;
+}
+
+@media ( min-width: 1200px ) {
+	:host,
+	#durabl-tools-root,
+	#durabl-plans-root,
+	#durabl-settings-root,
+	#durabl-setup-root {
+		--tmc-gap-page: 20px;
+	}
+}
+
+/* Mobile compaction: 24→18, 16→10, 12→8, 20→16; fonts −2px (labels stay 12px). */
+@media ( max-width: 782px ) {
+	:host,
+	#durabl-tools-root,
+	#durabl-plans-root,
+	#durabl-settings-root,
+	#durabl-setup-root {
+		--tmc-space-24: 18px;
+		--tmc-space-card: 10px;
+		--tmc-space-tile: 8px;
+		--tmc-space-columns: 16px;
+		--tmc-font-section: 16px;
+		--tmc-font-body: 14px;
+		--tmc-font-small: 12px;
+		--tmc-font-kpi: 22px;
+	}
+}

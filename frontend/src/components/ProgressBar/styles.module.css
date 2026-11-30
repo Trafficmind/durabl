@@ -1,0 +1,14 @@
+.track {
+    width: 100%;
+    height: 8px;
+    border-radius: 8px;
+    /* Figma: Surface/Neutral/low. */
+    background: var( --tmc-color-bg-secondary );
+    overflow: hidden;
+}
+
+.fill {
+    height: 8px;
+    border-radius: 8px;
+    background: var( --tmc-color-bg-accent );
+}

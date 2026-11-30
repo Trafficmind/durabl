@@ -1,0 +1,1 @@
+export { WooCommerceSettingsCard } from './WooCommerceSettingsCard';

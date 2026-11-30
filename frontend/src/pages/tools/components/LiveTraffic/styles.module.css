@@ -1,0 +1,241 @@
+/* Tools → Live Traffic (Figma "Tools-Live Traffic"): one card holding the
+   section header with its actions, the request table and its pager. The card,
+   the actions and the table's chrome are the ones Audit Log shares
+   (`logTable.module.css`); this module adds the edge notice, the Filters
+   panel, the columns and the new-row tint. */
+
+.card {
+	composes: card from '../../logTable.module.css';
+}
+
+/* ── Section header actions: search, grouping, Filters, Refresh ── */
+.actions {
+	composes: actions from '../../logTable.module.css';
+}
+
+.search {
+	composes: search from '../../logTable.module.css';
+}
+
+/* The edge-logging notice takes a whole row above the table. */
+.edgeNotice {
+	flex-basis: 100%;
+	min-width: 0;
+}
+
+.edgeLink {
+	composes: link from '../../../../components/DomainLinkNotice/styles.module.css';
+}
+
+/* ── Filters panel (inside the shared FiltersToggle) ── */
+
+/* 16px from the fields to Reset/Apply (Figma 2160:2724). */
+.filtersPanelBody {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 16px;
+	width: 100%;
+}
+
+/* 12px between the fields, as in every Filters panel (Figma 2160:2724). */
+.filtersGrid {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	width: 100%;
+}
+
+/* Two fields a row in the 560px panel, the last one ("To") alone across it
+   (Live traffic · Filters design). */
+.filterField {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	flex: 1 1 200px;
+	min-width: 0;
+}
+
+.filterFieldLabel {
+	font-size: var( --tmc-font-label );
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+}
+
+.filterField .filterInput {
+	box-sizing: border-box;
+	width: 100%;
+	height: 36px;
+	min-height: 36px;
+	margin: 0;
+	padding: 7px 12px 8px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: var( --tmc-radius-control );
+	background: var( --tmc-color-bg-card );
+	box-shadow: none;
+	font-size: var( --tmc-font-small );
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+	transition: border-color 0.3s ease;
+}
+
+.filterField .filterInput::placeholder {
+	color: var( --tmc-color-text-disabled );
+	opacity: 1;
+}
+
+.filterField .filterInput:focus {
+	outline: none;
+	border-color: var( --tmc-color-border-accent );
+	box-shadow: none;
+}
+
+/* Reset and Apply 12px apart (Figma 2160:2558). */
+.filterActions {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+/* ── Table ── */
+.content {
+	composes: content from '../../logTable.module.css';
+}
+
+.headRow {
+	composes: headRow from '../../logTable.module.css';
+}
+
+.rowExpanded {
+	composes: rowExpanded from '../../logTable.module.css';
+}
+
+/* A row that arrived since the previous read takes the caution surface, over
+   DataTable's accent tint and its two shadows, like the open row's
+   (`logTable.module.css`). Figma's Surface/Caution/low (yellow at 8%) has no
+   background role in tokens.css yet, so the new-row tint is the nearest one,
+   Caution-subdued. */
+.content [role='row']:has( .rowNew ) {
+	background: var( --tmc-color-surface-caution-low );
+	box-shadow: none;
+}
+
+.headCell {
+	composes: headCell from '../../logTable.module.css';
+}
+
+.headCentered {
+	text-align: center;
+}
+
+.cellText {
+	composes: cellText from '../../logTable.module.css';
+}
+
+.cellSecondary {
+	composes: cellSecondary from '../../logTable.module.css';
+}
+
+/* Columns. Every cell pads 16px on each side, except the outer side of the
+   first and the last, which the card's padding gives. */
+.colLocation,
+.colUrl,
+.colTime,
+.colIp,
+.colStatus,
+.colGroup,
+.colCount,
+.colAction {
+	box-sizing: border-box;
+	min-width: 0;
+	padding: 0 16px;
+}
+
+.colExpand {
+	composes: colExpand from '../../logTable.module.css';
+}
+
+.colLocation {
+	flex: 0 0 94px;
+}
+
+.colUrl {
+	flex: 1 1 0;
+}
+
+.colTime {
+	flex: 0 0 300px;
+}
+
+.colIp {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	flex: 0 0 300px;
+}
+
+.colStatus {
+	display: flex;
+	justify-content: center;
+	flex: 0 0 180px;
+	padding-right: 0;
+}
+
+/* The status reads "404 Not Found"; a long phrase is cut with an ellipsis and
+   shown whole on hover. */
+.statusBadge {
+	max-width: 100%;
+	min-width: 0;
+}
+
+.statusBadge > span {
+	min-width: 0;
+}
+
+/* Grouped view. */
+.colGroup {
+	flex: 2 1 0;
+	padding-left: 0;
+}
+
+.colCount {
+	flex: 1 1 0;
+}
+
+/* Block IP. Each row of this flex table is laid out on its own, so a column
+   sized by its content was ~100px in the rows and 16px under its empty head,
+   and every head drifted off its values. One fixed width instead: 16px plus
+   the button at its widest label, "Blocking…" (104px). */
+.colAction {
+	display: flex;
+	justify-content: flex-end;
+	flex: 0 0 120px;
+	padding-right: 0;
+}
+
+.expandCell {
+	composes: expandCell from '../../logTable.module.css';
+}
+
+/* Location: a 22px round flag and the country code. */
+.location {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+}
+
+.colUrl .urlLabel {
+	display: block;
+	max-width: 100%;
+	margin-block: -2px;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+/* ── Expanded row ── */
+.expandedWrap {
+	composes: expandedWrap from '../../logTable.module.css';
+}

@@ -1,0 +1,151 @@
+/* Trigger: the shared Filters pill at the header's 44px control height (next
+   to the period select), 16px label, and — unlike Filters — a neutral grey fill
+   while open, not the accent one (Figma 8684:86664). `> button` (class +
+   element) outranks FiltersToggle's single-class rules whatever order the two
+   CSS modules are bundled in. */
+.toggle > button {
+    height: 44px;
+    padding: 0 12px;
+    background: var( --tmc-color-bg-card );
+    border-color: var( --tmc-color-border-neutral-med );
+    color: var( --tmc-color-text-primary );
+}
+
+.toggle > button > span:not( .count ) {
+    font-size: 16px;
+    line-height: 20px;
+}
+
+.toggle > button:hover:not( :disabled ),
+.toggle > button[aria-expanded='true'] {
+    background: var( --tmc-color-bg-secondary );
+    border-color: var( --tmc-color-border-neutral-med );
+    color: var( --tmc-color-text-primary );
+}
+
+/* Number of settings switched on: a 20px filled accent circle. */
+.count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var( --tmc-color-bg-accent );
+    color: var( --tmc-color-text-on-color );
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+/* The panel (Figma 11714:129221): borderless, 16px corners, "Shadow dash",
+   centred 6px under the button. Only its top is padded: the rows run edge to
+   edge so their hover fills the panel's width. `.toggle .panel` (two classes)
+   outranks FiltersToggle's panel chrome in either bundle order. */
+.toggle .panel {
+    top: calc( 100% + 6px );
+    border: 0;
+    border-radius: 16px;
+    box-shadow: var( --tmc-shadow-dash );
+}
+
+/* Panel head: the title, 16px in from the sides and above the first row. */
+.head {
+    padding: 0 16px 16px;
+}
+
+.title {
+    display: block;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 20px;
+    color: var( --tmc-color-text-primary );
+}
+
+.rows {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* One switch per row: title over description, toggle on the right, 16px
+   around the row and a rule under every row but the last. The last row takes
+   the panel's bottom corners, so its hover fill does not square them off. */
+.row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 0;
+    padding: 16px;
+    border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+.row:last-child {
+    border-bottom: 0;
+    border-radius: 0 0 16px 16px;
+}
+
+/* A row whose switch or link can be used answers anywhere on it: the whole
+   row is the click target and fills on hover (Figma). */
+.rowInteractive {
+    cursor: pointer;
+}
+
+.rowInteractive:hover {
+    background: var( --tmc-color-bg-hover );
+}
+
+.text {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.rowTitle {
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 20px;
+    color: var( --tmc-color-text-primary );
+}
+
+.rowDescription {
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 20px;
+    color: var( --tmc-color-text-secondary );
+}
+
+/* The row's switch is on: the description reads as dark as the title. */
+.rowDescriptionActive {
+    color: var( --tmc-color-text-primary );
+}
+
+/* The line naming a value that is not yet the one running locally. */
+.rowNote {
+    font-size: 12px;
+    line-height: 16px;
+    color: var( --tmc-color-text-primary );
+}
+
+/* A row's link action (e.g. DNS records' "Manage"); it stretches over the
+   whole row, so a click anywhere on the row follows it. */
+.action {
+    flex-shrink: 0;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 16px;
+    color: var( --tmc-color-text-accent-hover );
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.action::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}

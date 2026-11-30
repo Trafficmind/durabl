@@ -1,0 +1,131 @@
+/* IP Access List table (Figma 10595:225573). The card/header/table shell lives
+   in components/DataTable and the toolbar, the 32px between cells and the
+   Create rule button in `common/ruleTable.module.css`; this module holds the
+   column widths, the value cell and the expanded change history. */
+
+/* The chevron (28px), Type (Figma's 86px cell less its padding), Value, Action
+   and Source sharing the rest, the trash (28px). */
+.colChevron {
+	flex: 0 0 28px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.colType {
+	flex: 0 0 64px;
+	min-width: 0;
+}
+
+.colValue,
+.colAction,
+.colSource {
+	flex: 1 1 0;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+}
+
+.colActions {
+	flex: 0 0 28px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+/* The chevron and the trash (Figma 10595:225591, 10595:225598): a 20px icon
+   4px inside a 28px box, the trash with 4px corners and the chevron with the
+   expandable rows' 8px. The element selector outranks ExpandToggle's and
+   IconButton's own single-class rules. */
+.colChevron > button,
+.colActions > button {
+	width: 28px;
+	height: 28px;
+	padding: 4px;
+	border-radius: 4px;
+}
+
+.colChevronCell {
+	min-height: 40px;
+}
+
+.colChevron > button {
+	border-radius: 8px;
+	color: var( --tmc-color-text-secondary );
+}
+
+/* The whole row opens it, so the whole row lights its chevron. */
+[role='row']:hover > .colChevron > button {
+	background: var( --tmc-color-bg-hover );
+}
+
+/* Figma's 1.3px stroke in a 20px glyph: 1.56 in the icon's 24-unit box. */
+.colChevron > button svg {
+	width: 20px;
+	height: 20px;
+	stroke-width: 1.56;
+}
+
+/* Action and Source pills 10px in from their sides (Badge's own is 8px). */
+.colAction > span,
+.colSource > span,
+.colHistoryAction > span {
+	padding-inline: 10px;
+}
+
+/* Value cell — a 22px flag 12px before the value, 14px on a 16px line. */
+.value {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+	line-height: 16px;
+}
+
+.value > :first-child {
+	flex-shrink: 0;
+}
+
+.valueText {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Expanded change history: a grey band across the whole box under its row (the
+   box pads its rows 16px; the band takes that back), its head 16px from the
+   top, a rule closing it off from the next row. Doubled: the frameless table's
+   own padding is an equal-specificity class in another module. */
+.history.history {
+	margin: 0 -16px;
+	padding: 16px 16px 0;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+	border-radius: 0;
+	background: var( --tmc-color-bg-secondary );
+}
+
+/* Date and Released print the same full timestamp, whose widest value, "May
+   30, 2026, 04:44:44" in Inter 14px, is 162px: both are fixed at the width
+   that holds it, so neither is cut short on a narrower screen. */
+.colDate,
+.colReleased {
+	flex: 0 0 170px;
+	min-width: 0;
+}
+
+.colIp,
+.colHistoryAction,
+.colPeriod {
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+.colHistoryAction {
+	display: flex;
+	align-items: center;
+}
+
+/* The address, as the value it was recorded for. */
+.historyIp {
+	font-weight: 400;
+}

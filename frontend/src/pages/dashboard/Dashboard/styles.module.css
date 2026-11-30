@@ -1,0 +1,56 @@
+/* The Dashboard mockup is drawn in the Surface collection: its cards are
+   rounder and its tinted grounds lighter than the Background roles. */
+.page {
+    --tmc-radius-card: 16px;
+    --tmc-color-bg-accent-subdued: var( --tmc-color-surface-accent-subdued-active );
+    --tmc-color-bg-success-subdued: var( --tmc-color-surface-success-subdued-active );
+    --tmc-color-text-success: var( --tmc-color-text-success-strong );
+    --tmc-color-bg-critical-subdued: var( --tmc-color-surface-critical-low );
+    --tmc-color-bg-caution-subdued: var( --tmc-color-surface-caution-low );
+}
+
+/* The Crawl Control wrapper and the Requests Trend lock are the flex items of
+   their row, so they take the basis the cards themselves would carry — the
+   same for both, for two equal halves. The Crawl Control wrapper is a column
+   flex box so its card stretches to the row's height, as the lock's content
+   does for Requests Trend. */
+.crawlSection {
+    flex: 1 1 600px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.trendSection {
+    flex: 1 1 600px;
+    min-width: 0;
+}
+
+/* Top Attacks Blocked and Firewall Events: the design's 470 : 666 split, the
+   bases in the same ratio so it holds at any width, each card stretched to the
+   row's height so both links sit on one line. */
+.eventsSection,
+.attacksSection {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.attacksSection {
+    flex: 470 1 376px;
+}
+
+.eventsSection {
+    flex: 666 1 533px;
+}
+
+/* Mirrors PageContainer's own phone breakpoint, where the row stacks and a
+   600px basis would become a 600px height. */
+@media (max-width: 768px) {
+    .crawlSection,
+    .trendSection,
+    .eventsSection,
+    .attacksSection {
+        flex-basis: auto;
+    }
+}

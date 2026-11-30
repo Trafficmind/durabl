@@ -1,0 +1,85 @@
+.card {
+	width: auto;
+	position: relative;
+}
+
+/* Getting started's scan report step lands on the Vulnerability Scanner card
+   (`#scan-reports`). The landing ring shows where focus went, so the focus
+   outline is not drawn. */
+.landingTarget {
+	composes: target from '../../../../../../assets/landing.module.css';
+}
+
+.landingTarget:focus {
+	outline: none;
+}
+
+.landed {
+	composes: landed from '../../../../../../assets/landing.module.css';
+}
+
+/* The event's controls and its switch, on the row's right. */
+.rowControl {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 16px;
+}
+
+.controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+}
+
+.lead {
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+.joiner {
+	font-size: 15px;
+	line-height: 20px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.select {
+	min-width: 140px;
+}
+
+.roles {
+	min-width: 180px;
+}
+
+.number {
+	width: 150px;
+}
+
+/* The number field with its refusal under it. */
+.numberControl {
+	display: inline-flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 4px;
+}
+
+.fieldError {
+	font-size: var( --tmc-font-small );
+	line-height: 16px;
+	color: var( --tmc-color-text-critical );
+}
+
+@media ( max-width: 782px ) {
+	.rowControl {
+		justify-content: space-between;
+	}
+
+	.controls {
+		justify-content: flex-start;
+	}
+}

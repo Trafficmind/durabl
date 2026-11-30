@@ -1,0 +1,134 @@
+/* Toolbar (Figma 11025:266541): search and the two filters at the left, 12px
+   apart; the actions at the right, 10px apart. */
+.toolbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+	width: 100%;
+}
+
+.filters,
+.actions {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+}
+
+.filters {
+	gap: 12px;
+}
+
+.actions {
+	gap: 10px;
+	/* Stays at the right when the row wraps it onto a line of its own. */
+	margin-left: auto;
+}
+
+.search {
+	width: 160px;
+}
+
+/* Hug the label: 10px in from each side and 8px between the label and its 16px
+   chevron, so "All types" is 101px (Figma). Figma's stroke sits inside that
+   padding, which CSS draws outside it: 9px + the 1px border. Doubled to outrank
+   Select's own `.compact .trigger`. */
+.filter {
+	width: max-content;
+}
+
+.filter.filter > button {
+	gap: 8px;
+	padding-inline: 9px;
+}
+
+/* The 18px rule between the actions and the bulk delete (Figma). */
+.divider {
+	width: 1px;
+	height: 18px;
+	background: var( --tmc-color-border-neutral-med );
+}
+
+/* The table's own box takes 16px corners (Figma radius/x4), the card keeps 12px. */
+.boxedContent {
+	--tmc-radius-card: 16px;
+}
+
+/* Column widths (Pages Edits 4, p. 11, the design's AFTER board): the text
+   columns grow 10 : 40 : 20 : 18 : 12 from 0, after the 20px checkbox column
+   where there is one (none on a read-only table), so a long host name has the
+   widest column; the ⋮ column is 48px. */
+.colType {
+	flex: 10 1 0;
+	min-width: 0;
+}
+
+.colName {
+	flex: 40 1 0;
+	min-width: 0;
+}
+
+.colValue {
+	flex: 20 1 0;
+	min-width: 0;
+}
+
+.colProxy {
+	flex: 18 1 0;
+	min-width: 0;
+}
+
+.colTtl {
+	flex: 12 1 0;
+	min-width: 0;
+}
+
+.colActions {
+	flex: 0 0 48px;
+}
+
+.valueCell {
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.actionsCell {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+}
+
+@media (max-width: 768px) {
+
+	.toolbar {
+		gap: 8px;
+	}
+
+	.filters,
+	.actions {
+		width: 100%;
+		gap: 8px;
+	}
+
+	.search {
+		width: 100%;
+	}
+
+	.filter {
+		flex: 1 1 calc(50% - 4px);
+		width: auto;
+	}
+
+	/* The actions share the row; their size stays the Button's own. */
+	.actions > button {
+		flex: 1 1 auto;
+	}
+
+	.divider {
+		display: none;
+	}
+}
+

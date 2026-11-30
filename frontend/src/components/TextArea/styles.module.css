@@ -1,0 +1,77 @@
+/* `TextInput`'s look over several lines. Qualified with `textarea` because
+   wp-admin's forms.css styles that element at a specificity a lone class loses
+   to on the three plain-mounted pages. */
+textarea.textarea {
+	box-sizing: border-box;
+	display: block;
+	width: 100%;
+	margin: 0;
+	padding: 12px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: var( --tmc-radius-control );
+	box-shadow: none;
+	background: var( --tmc-color-bg-card );
+	font-family: inherit;
+	font-size: var( --tmc-font-small );
+	font-weight: 400;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+	resize: vertical;
+	transition: border-color 0.3s ease;
+}
+
+/* Fills its container's height instead of sizing by `rows`: `flex: 1` in a
+   flex column, `height: 100%` in a block with a set height. Not resizable, since
+   the container decides the height. */
+textarea.fill {
+	flex: 1;
+	height: 100%;
+	resize: none;
+}
+
+/* Monospace text: tokens, configuration. The stack the Tools tabs use. */
+textarea.mono {
+	font-family: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
+		monospace;
+}
+
+/* `size="lg"`: 16px text, on the base rule's 20px lines. After the base rule,
+   which it ties with on specificity. */
+textarea.lg {
+	font-size: var( --tmc-font-body );
+	line-height: 20px;
+}
+
+/* Read-only keeps the card surface: wp-admin greys `textarea[readonly]` at the
+   base rule's specificity, so the outcome would depend on stylesheet order. */
+textarea.textarea[readonly] {
+	background: var( --tmc-color-bg-card );
+}
+
+textarea.textarea::placeholder {
+	color: var( --tmc-color-text-disabled );
+	opacity: 1;
+}
+
+textarea.textarea:focus {
+	outline: none;
+	border-color: var( --tmc-color-border-accent );
+	box-shadow: none;
+}
+
+textarea.invalid,
+textarea.invalid:focus {
+	border-color: var( --tmc-color-border-critical );
+}
+
+textarea.textarea:disabled {
+	cursor: not-allowed;
+	opacity: 0.5;
+}
+
+/* `autoGrow`: the height follows the text (set inline from its scroll height).
+   Qualified like the base rule, whose `resize: vertical` would win otherwise. */
+textarea.autoGrow {
+	overflow: hidden;
+	resize: none;
+}

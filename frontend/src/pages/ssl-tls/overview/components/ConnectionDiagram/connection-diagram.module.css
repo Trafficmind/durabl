@@ -1,0 +1,83 @@
+.diagram {
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+	width: 100%;
+}
+
+.node {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	flex: 0 0 auto;
+	justify-content: space-between;
+	height: 95px;
+	padding-top: 10px;
+	box-sizing: border-box;
+}
+
+.label {
+	font-size: 15px;
+	line-height: 16px;
+	color: var( --tmc-color-text-secondary );
+	text-align: center;
+	white-space: nowrap;
+}
+
+.connector {
+	display: flex;
+	flex: 0 1 130px;
+	align-items: center;
+	gap: 4px;
+	min-width: 60px;
+	margin-top: 28px;
+	padding: 0 6px;
+	color: var( --tmc-color-border-neutral-high );
+}
+
+.connectorLocked {
+	color: var( --tmc-color-border-secure-hop );
+}
+
+.line {
+	flex: 1;
+	height: 1.5px;
+	background: currentColor;
+	opacity: 0.6;
+}
+
+.lock {
+	box-sizing: border-box;
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	border: 1px solid currentColor;
+	border-radius: 13px;
+	background: color-mix( in srgb, currentColor 8%, var( --tmc-color-bg-card ) );
+}
+
+.lock svg,
+.arrow {
+	display: block;
+	flex-shrink: 0;
+}
+
+.originWrap {
+	position: relative;
+	display: inline-flex;
+}
+
+.medal {
+	position: absolute;
+	bottom: -1px;
+	left: 5px;
+}
+
+@media ( max-width: 768px ) {
+	.connector {
+		min-width: 40px;
+	}
+}

@@ -1,0 +1,1 @@
+export { CurrentCertificateCard } from './CurrentCertificateCard';

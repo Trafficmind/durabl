@@ -1,0 +1,159 @@
+/* 4 cards per row on desktop, stepping down to 3 / 2 / 1 as the screen
+   narrows (never a horizontal scroll). Gap tightens to 8px below xl.
+   min-height holds the full two-row grid height so the block stays the same
+   size whether it has one card, a full grid, or the empty-state — matching the
+   NoData fallback height (330px) so loading never changes the block's size. */
+.cardGrid {
+	display: grid;
+	grid-template-columns: repeat( 5, minmax( 0, 1fr ) );
+	gap: 8px;
+	align-content: start;
+	min-height: 330px;
+}
+
+@media ( min-width: 1200px ) {
+	.cardGrid {
+		gap: 16px;
+	}
+}
+
+@media ( max-width: 1199.98px ) {
+	.cardGrid {
+		grid-template-columns: repeat( 3, minmax( 0, 1fr ) );
+	}
+}
+
+@media ( max-width: 767.98px ) {
+	.cardGrid {
+		grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	}
+}
+
+@media ( max-width: 479.98px ) {
+	.cardGrid {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* "View all" in Text/Disabled (Figma), not the muted link's secondary grey.
+   Doubled to outrank the Button's `.link.muted`; under the pointer the muted
+   link's own hover still turns it primary. */
+.viewAll.viewAll {
+	--button-color: var( --tmc-color-text-disabled );
+}
+
+/* Company card (Figma 2490:5248): a flat bordered box, 16px padding, 24px gap
+   between name and stat blocks. */
+.card {
+	composes: surface from '../../../../../assets/surfaces.module.css';
+	box-sizing: border-box;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 24px;
+	padding: var( --tmc-space-card );
+	cursor: pointer;
+}
+
+.card:hover {
+	background: var( --tmc-color-bg-hover );
+}
+
+.nameBlock {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+}
+
+.companyName {
+	margin: 0;
+	padding: 0;
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 19px;
+	color: var( --tmc-color-text-primary );
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	align-self: stretch;
+
+}
+
+.badgeRow {
+	display: flex;
+	gap: 4px;
+	min-width: 0;
+	overflow: hidden;
+}
+
+.crawlerBadge {
+	flex-shrink: 1;
+	min-width: 0;
+	/* Figma: 24px tall — a 15px text line, 4px above and 5px below. */
+	padding: 4px 10px 5px;
+	border-radius: 6px;
+	background: var( --tmc-color-surface-neutral-low );
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 15px;
+	/* The grey badge: Surface/Neutral/low, Text/Secondary (Figma 10359:172486). */
+	color: var( --tmc-color-text-secondary-surface );
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+/* The "+N" overflow badge never truncates. */
+.crawlerBadge:last-child {
+	flex-shrink: 0;
+}
+
+.statBlock {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.statLabel {
+	margin: 0;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: normal;
+	color: var( --tmc-color-text-secondary );
+}
+
+/* Figma (2490:5158) centres this row in the stat block's 98px width, which
+   sets the figure 2.5px in from the label above it. */
+.valueRow {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding-left: 2.5px;
+}
+
+.statValue {
+	font-size: 24px;
+	font-weight: 600;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+	white-space: nowrap;
+}
+
+.trend {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+}
+
+.trendPercent {
+	font-size: 15px;
+	font-weight: 400;
+	line-height: normal;
+	color: var( --tmc-color-text-accent );
+}
+
+.noDataContainer {
+	grid-template-columns: 1fr;
+}

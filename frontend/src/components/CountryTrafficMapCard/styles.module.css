@@ -1,0 +1,66 @@
+/* Card surface, 16px padding, 16px gap and the title/subtitle row come from
+   PageCard; only the height and the map box live here. Fixed (not min-height)
+   while the card sits next to TopCountries in a default (stretch) flex row: a
+   height that varied with the viewport width made the card beside it a moving
+   target — visible as a height jump, and occasionally content overflow. 410px
+   per the Real-time HTTP design. Once the row stacks (1200px and below, see the
+   media rule at the end) the card hugs its map instead. */
+.card {
+	height: 410px;
+}
+
+/* The map box runs to the card's sides and bottom edge (Figma 8807:103854):
+   the body is pulled out over the card's side and bottom padding. */
+.body {
+	display: flex;
+	align-items: flex-start;
+	margin: 0 calc( -1 * var( --card-pad, 0px ) ) calc( -1 * var( --card-pad, 0px ) );
+	overflow: hidden;
+	border-radius: 0 0 var( --tmc-radius-card ) var( --tmc-radius-card );
+}
+
+/* 300px tall across the card, with the whole world scaled into it
+   (`xMidYMid meet`): never cropped, never stretched. The map is a Miller world
+   at 900 × 440 (MapChart's width × this card's viewBox height), about the
+   design's 2:1, so a box narrower than ~614px leaves even bands above and below
+   it, and a wider one at its sides. `slice` on the old 2.5:1 equirectangular
+   map filled the box but cut a third of the world off a 1220px window's card,
+   from Alaska and the US west coast to East Asia and Australia. */
+.map {
+	width: 100%;
+	height: 300px;
+}
+
+/* Stacked (CountryTrafficSection breaks the row at 1200px), the card spans the
+   row and nothing beside it needs its height: the card hugs the map at the
+   map's own 45:22, so a wide map no longer runs out of its bottom (70px at a
+   1168px window) and a narrow one is no longer stretched to fill a floor
+   height (2.3× taller than drawn at 375px, with no min-height to fill). */
+@media (max-width: 1200px) {
+   /* `auto`, not 0: on a phone the row is a column of `flex: 1 1 0` cards,
+      and a zero floor lets this one shrink to its padding. */
+   .card {
+	   height: auto;
+	   min-height: auto;
+   }
+
+   .body {
+	   height: auto;
+   }
+
+   /* The map's own viewBox (MapChart's 900 wide × this card's 440), set as a
+      box rather than left to the SVG: a 100% height chained through boxes of
+      auto height resolves to nothing on a phone. */
+   .map {
+	   height: auto;
+	   aspect-ratio: 45 / 22;
+   }
+
+   /* A 45:22 box is ~140px tall on a 320px phone, short of MapChart's centred
+      message (its longest, the country-detection consent copy, is ~148px), so
+      while the map shows one it keeps a floor, and the skeleton map is scaled
+      into it with even bands above and below (`meet`). */
+   .mapMessage {
+	   min-height: 160px;
+   }
+}

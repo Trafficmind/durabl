@@ -1,0 +1,322 @@
+.intro {
+	display: grid;
+	grid-template-columns: minmax( 0, 1fr ) 340px;
+	gap: var( --tmc-gap-page );
+}
+
+.card {
+	box-sizing: border-box;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 16px;
+	border-radius: 16px;
+	background: var( --tmc-color-bg-card );
+	box-shadow: var( --tmc-shadow-elevated );
+	color: var( --tmc-color-text-primary );
+}
+
+.titles {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.title {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 600;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+}
+
+.subtitle {
+	margin: 0;
+	font-size: 16px;
+	line-height: 20px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.stageArea {
+	/* No `justify-content: center`: a centred child wider than the area spills
+	   out of both sides, and the left half cannot be scrolled to. The diagram's
+	   own `margin: 0 auto` centres it and turns into a scroll when it overflows. */
+	display: flex;
+	overflow-x: auto;
+	padding: 24px;
+	border-radius: 16px;
+	background: var( --tmc-color-surface-accent-subdued-active );
+}
+
+/* Every position below is the design's, in its 248px-tall diagram. */
+.diagram {
+	position: relative;
+	flex-shrink: 0;
+	width: 971px;
+	height: 248px;
+	margin: 0 auto;
+}
+
+.connectors,
+.visitors,
+.edgeLogo,
+.site {
+	position: absolute;
+	display: block;
+}
+
+.connectors {
+	top: 0;
+	left: 0;
+	overflow: visible;
+}
+
+.stage {
+	position: absolute;
+	top: 0;
+	font-size: 15px;
+	line-height: 20px;
+	white-space: nowrap;
+	color: var( --tmc-color-text-primary );
+}
+
+.visitors {
+	top: 112px;
+	left: 0;
+}
+
+.edgeLogo {
+	top: 117.8px;
+	left: 139px;
+}
+
+.site {
+	top: 68px;
+	left: 806px;
+}
+
+.column {
+	position: absolute;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.verdicts {
+	top: 64px;
+	left: 268px;
+	width: 134px;
+}
+
+.decisions {
+	top: 36px;
+	left: 637px;
+	width: 128px;
+}
+
+.chip {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 10px;
+	border-radius: 8px;
+	background: var( --tmc-color-bg-card );
+}
+
+.signals {
+	position: absolute;
+	top: 52px;
+	left: 445px;
+	display: flex;
+	flex-direction: column;
+	width: 149px;
+	overflow: hidden;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+	border-radius: 8px;
+}
+
+.signal {
+	border-radius: 0;
+}
+
+.signal:not( :last-child ) {
+	border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+.chipIcon {
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+}
+
+.chipLabel {
+	font-size: 15px;
+	line-height: 16px;
+	white-space: nowrap;
+	color: var( --tmc-color-text-primary );
+}
+
+.success {
+	background: var( --tmc-color-surface-success-subdued-active );
+	color: var( --tmc-color-icon-success );
+}
+
+.caution {
+	background: var( --tmc-color-surface-caution-low );
+	color: var( --tmc-color-icon-caution );
+}
+
+.critical {
+	background: var( --tmc-color-surface-critical-low );
+	color: var( --tmc-color-icon-critical );
+}
+
+.accent {
+	background: var( --tmc-color-surface-accent-subdued-active );
+	color: var( --tmc-color-icon-accent );
+}
+
+.steps {
+	display: grid;
+	grid-template-columns: repeat( 4, minmax( 0, 1fr ) );
+	gap: 16px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.step {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin: 0;
+	padding: 12px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: 16px;
+	background: var( --tmc-color-bg-card );
+}
+
+.stepNumber {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	background: var( --tmc-color-icon-accent );
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 16px;
+	color: var( --tmc-color-text-on-color );
+}
+
+.stepBody,
+.benefitBody {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	line-height: 20px;
+}
+
+.stepTitle,
+.benefitTitle {
+	font-size: 16px;
+	font-weight: 500;
+	color: var( --tmc-color-text-primary );
+}
+
+.stepText {
+	font-size: 15px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.benefitList {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.benefit {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	margin: 0;
+	padding: 24px 0;
+}
+
+.benefit:first-child {
+	padding-top: 0;
+}
+
+.benefit:not( :last-child ) {
+	border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+.benefitIcon {
+	flex-shrink: 0;
+	display: flex;
+	padding: 10px;
+	border-radius: 50%;
+	background: var( --tmc-color-surface-accent-subdued-active );
+	color: var( --tmc-color-icon-accent );
+}
+
+.benefitBody {
+	flex: 1;
+	min-width: 0;
+}
+
+.benefitText {
+	font-size: 16px;
+	color: var( --tmc-color-text-secondary );
+}
+
+/* Key benefits moves under the diagram while the row cannot give it 971px:
+   the stage area is 708px narrower than the viewport beside the 340px column,
+   so the diagram fits side by side from 1679px up. */
+@media ( max-width: 1678px ) {
+	.intro {
+		grid-template-columns: minmax( 0, 1fr );
+	}
+
+	.benefitList {
+		display: grid;
+		grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+		column-gap: 24px;
+	}
+
+	.benefit:not( :last-child ) {
+		border-bottom: 0;
+	}
+
+	.benefit:nth-child( 2 ) {
+		padding-top: 0;
+	}
+}
+
+@media ( max-width: 1100px ) {
+	.steps {
+		grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	}
+}
+
+@media ( max-width: 782px ) {
+	.steps,
+	.benefitList {
+		grid-template-columns: minmax( 0, 1fr );
+	}
+
+	.benefit:nth-child( 2 ) {
+		padding-top: 24px;
+	}
+}

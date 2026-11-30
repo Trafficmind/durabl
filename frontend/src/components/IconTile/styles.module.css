@@ -1,0 +1,66 @@
+.tile {
+	box-sizing: border-box;
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: var( --tmc-radius-control );
+	background: var( --tmc-color-bg-card );
+}
+
+/* `rounded` (the 2FA tab's cards, Figma 8750:79980 and 11314:277054). */
+.rounded {
+	border-radius: var( --tmc-radius-x3 );
+}
+
+.primary {
+	color: var( --tmc-color-icon-primary );
+}
+
+.secondary {
+	color: var( --tmc-color-icon-secondary );
+}
+
+.disabled {
+	color: var( --tmc-color-icon-disabled );
+}
+
+/* `success` (Figma 11639:104709): the icon in Icon/Success on the success tint,
+   with no border — transparent, so the tile keeps its size. */
+.success {
+	border-color: transparent;
+	background: var( --tmc-color-surface-success-subdued-active );
+	color: var( --tmc-color-icon-success-surface );
+}
+
+/* `sm` (Login Security's settings rows, Figma 11292:100733): 40px, 4px of
+   padding round a 20px icon. An icon element drawn at 24px is scaled to it. */
+.sm {
+	width: 40px;
+	height: 40px;
+	padding: 4px;
+}
+
+.sm svg {
+	width: 20px;
+	height: 20px;
+}
+
+/* Figma strokes these icons at 1.3px on its 20px grid. A 24-unit (lucide)
+   icon scaled into the 20px slot needs 1.3 × 24 / 20 = 1.56 units for the same
+   line; the CSS property outranks the icon's own `stroke-width` attribute. Icons
+   drawn on another grid keep their own stroke. */
+.sm svg[viewBox='0 0 24 24'] {
+	stroke-width: 1.56;
+}
+
+/* `sm` with `scaleIcon={ false }` (Settings' switch rows, Origin protection's
+   precautions): the same 40px tile, with no padding and no rule on the icon,
+   so it keeps the size and the stroke it is drawn with. */
+.smUnscaled {
+	width: 40px;
+	height: 40px;
+}

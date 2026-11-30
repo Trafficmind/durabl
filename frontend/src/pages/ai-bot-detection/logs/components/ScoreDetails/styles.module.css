@@ -1,0 +1,192 @@
+/* The score breakdown card (Figma 12120:376181): a white card inside the
+   expanded row's tinted panel, its title over a rule running the card's width,
+   then the modules as one grid whose columns hug their widest value and leave
+   the rest to Signals. */
+.card {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 16px 0;
+	border-radius: 16px;
+	background: var( --tmc-color-bg-card );
+}
+
+.head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 16px;
+	padding: 0 16px 16px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-med );
+	font-size: 16px;
+	font-weight: 400;
+	line-height: 20px;
+}
+
+.title {
+	margin: 0;
+	font: inherit;
+	color: var( --tmc-color-text-disabled );
+}
+
+.summary {
+	color: var( --tmc-color-text-primary );
+}
+
+.skip {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 8px;
+	margin: 0;
+	padding: 0 16px;
+	font-size: 15px;
+	line-height: 16px;
+	color: var( --tmc-color-text-primary );
+}
+
+.skipLabel {
+	font-weight: 500;
+}
+
+.grid {
+	display: grid;
+	grid-template-columns: max-content fit-content( 100% ) repeat( 3, minmax( max-content, 1fr ) );
+	margin-bottom: -4px;
+	padding-bottom: 4px;
+	overflow-x: auto;
+}
+
+.row {
+	display: contents;
+}
+
+.cell {
+	box-sizing: border-box;
+	display: flex;
+	align-items: flex-start;
+	min-width: 0;
+	padding: 12px 16px;
+	font-size: 15px;
+	line-height: 16px;
+	color: var( --tmc-color-text-primary );
+}
+
+.row:last-child .cell {
+	padding-bottom: 0;
+}
+
+.headCell {
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+.numeric {
+	justify-content: flex-end;
+	white-space: nowrap;
+	text-align: right;
+}
+
+.signals {
+	flex-direction: column;
+}
+
+.muted .cell {
+	color: var( --tmc-color-text-disabled );
+}
+
+/* ── A number that explains itself ── */
+/* No user-select: none — the browser leaves such text out of a copied
+   selection, and the numbers have to survive copying the table. */
+.explained {
+	position: relative;
+	display: inline-block;
+	cursor: help;
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* CSS tooltip (no portal → shadow-DOM safe). Its right edge on the number's,
+   which sits at the end of a right-aligned column, so it opens into the card. */
+.mathTooltip {
+	position: absolute;
+	right: 0;
+	bottom: calc( 100% + 8px );
+	z-index: 10;
+	display: none;
+	width: max-content;
+	max-width: 320px;
+	padding: 8px;
+	background: var( --tmc-color-bg-card );
+	border-radius: 8px;
+	box-shadow: var( --tmc-shadow-popover );
+	font-size: 12px;
+	line-height: 15px;
+	color: var( --tmc-color-text-primary );
+	text-align: left;
+}
+
+.explained:hover .mathTooltip,
+.explained:focus .mathTooltip,
+.explained:focus-visible .mathTooltip {
+	display: block;
+}
+
+.mathStep {
+	display: block;
+	white-space: nowrap;
+}
+
+/* ── Signals column ── */
+.conditions {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	width: 100%;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.conditionItem {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+/* The rules box (Figma 12120:376213): a 3% ground with 12px corners, each rule
+   a line of id, description, severity and hits, a light rule between them. */
+.rules {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	align-self: flex-start;
+	max-width: 100%;
+	margin: 0;
+	padding: 12px;
+	border-radius: 12px;
+	background: var( --tmc-color-surface-neutral-low );
+	list-style: none;
+}
+
+.rule {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	white-space: nowrap;
+}
+
+.rule:not( :last-child ) {
+	padding-bottom: 12px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+.ruleId,
+.ruleCount {
+	white-space: nowrap;
+	color: var( --tmc-color-text-disabled );
+}
+
+.ruleDescription {
+	flex: 1 1 auto;
+	min-width: 0;
+}

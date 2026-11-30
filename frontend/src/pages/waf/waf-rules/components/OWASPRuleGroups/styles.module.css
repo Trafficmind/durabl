@@ -1,0 +1,46 @@
+.card {
+	min-height: 630px;
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+}
+
+.item {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	padding: 12px 8px;
+	border: none;
+	border-radius: 8px;
+	background: none;
+	font-family: 'Inter', sans-serif;
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+	text-align: left;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	cursor: pointer;
+}
+
+/* Hover and the chosen group are the same grey, text unchanged (Figma
+   2936:11224). */
+.item:hover {
+	background: var( --tmc-color-bg-hover );
+}
+
+.itemActive,
+.itemActive:hover {
+	background: var( --tmc-color-bg-secondary );
+}
+
+/* The group's name: the `TruncatedLabel` is the box that clips. */
+.itemLabel {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}

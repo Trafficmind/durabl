@@ -1,0 +1,67 @@
+<style>
+.durabl-firewall-off-section {
+    margin: 0 0 24px 0;
+}
+
+.durabl-firewall-off-note {
+    margin: 0 0 24px 0;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 20px;
+    color: #3E3F42;
+}
+
+.durabl-firewall-off-actions {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.durabl-firewall-off-action {
+    width: 269px;
+    padding: 0;
+    text-align: center;
+    direction: ltr;
+}
+
+.durabl-firewall-off-action-gap {
+    width: 12px;
+    font-size: 0;
+    line-height: 0;
+}
+
+.durabl-firewall-off-button,
+.durabl-firewall-off-button-secondary {
+    display: block;
+    padding: 11px 17px;
+    border-radius: 8px;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 500;
+    text-decoration: none;
+    text-align: center;
+}
+
+.durabl-firewall-off-button {
+    border: 1px solid #1B5FFF;
+    background-color: #1B5FFF;
+    color: #FFFFFF;
+}
+
+.durabl-firewall-off-button-secondary {
+    border: 1px solid #F0F0F0;
+    background-color: #FFFFFF;
+    color: #242528;
+}
+</style>
+<div class="durabl-firewall-off-section">
+    {{summary:html}}
+</div>
+{{#if note}}
+<p class="durabl-firewall-off-note">{{note}}</p>
+{{/if}}
+<table role="presentation" align="right" cellpadding="0" cellspacing="0" border="0" dir="rtl" class="durabl-firewall-off-actions durabl-email-actions">
+    <tr>
+        {{#if firewall_url}}<td align="center" class="durabl-firewall-off-action durabl-email-action"><a href="{{firewall_url:url}}" class="durabl-firewall-off-button">{{firewall_label}}</a></td>{{/if}}{{#if audit_url}}<td class="durabl-firewall-off-action-gap durabl-email-action-gap">&nbsp;</td><td align="center" class="durabl-firewall-off-action durabl-email-action"><a href="{{audit_url:url}}" class="durabl-firewall-off-button-secondary">{{audit_label}}</a></td>{{/if}}
+    </tr>
+</table>

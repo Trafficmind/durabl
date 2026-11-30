@@ -1,0 +1,1 @@
+export { VpnGlyph } from './VpnGlyph';

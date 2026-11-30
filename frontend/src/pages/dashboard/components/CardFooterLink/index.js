@@ -1,0 +1,1 @@
+export { CardFooterLink } from './CardFooterLink';

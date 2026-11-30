@@ -1,0 +1,28 @@
+/* "Reset Durabl settings" (Settings design): the text on the left, the button
+   on the right; the button drops under the text when narrow. */
+.reset {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 16px;
+	padding-top: 16px;
+}
+
+.text {
+	display: flex;
+	flex: 1 1 480px;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.title {
+	font-weight: 500;
+	color: var( --tmc-color-text-primary );
+}
+
+.description {
+	color: var( --tmc-color-text-secondary );
+}

@@ -1,0 +1,32 @@
+<style>
+.durabl-login-security-reminder-actions {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.durabl-login-security-reminder-actions-cell {
+    text-align: right;
+}
+
+.durabl-login-security-reminder-button {
+    display: inline-block;
+    padding: 11px 17px;
+    border: 1px solid #1B5FFF;
+    border-radius: 8px;
+    background-color: #1B5FFF;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 500;
+    color: #FFFFFF;
+    text-decoration: none;
+    white-space: nowrap;
+}
+</style>
+{{#if setup_url}}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="durabl-login-security-reminder-actions">
+    <tr>
+        <td align="right" class="durabl-login-security-reminder-actions-cell"><a href="{{setup_url:url}}" class="durabl-login-security-reminder-button">{{setup_label}}</a></td>
+    </tr>
+</table>
+{{/if}}

@@ -1,0 +1,35 @@
+.grid {
+	display: grid;
+	grid-template-columns: repeat( 4, minmax( 0, 1fr ) );
+	gap: 16px;
+}
+
+.disc {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 999px;
+	background: var( --tmc-color-bg-accent-low );
+	color: var( --tmc-color-icon-accent );
+}
+
+.disc svg {
+	display: block;
+}
+
+/* Column counts by the page width (see the page's container). */
+@container ( max-width: 1100px ) {
+	.grid {
+		grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	}
+}
+
+@container ( max-width: 600px ) {
+	.grid {
+		grid-template-columns: minmax( 0, 1fr );
+		gap: 12px;
+	}
+}

@@ -1,0 +1,151 @@
+/* Tools design: the Maintenance Mode panel. */
+.switchRow {
+	display: flex;
+	align-items: center;
+	gap: 24px;
+	margin: 0 24px;
+	padding-bottom: 24px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+/* A click anywhere on the row flips its switch (`clickableRowProps`). The
+   hover ground runs edge to edge, from the header's rule down to the row's. */
+.switchRow[data-switch-row] {
+	position: relative;
+	isolation: isolate;
+	cursor: pointer;
+}
+
+.switchRow[data-switch-row]::before {
+	content: "";
+	position: absolute;
+	inset: -24px -24px 0;
+	z-index: -1;
+	transition: background-color 0.3s ease;
+}
+
+.switchRow[data-switch-row]:hover::before {
+	background: var( --tmc-color-bg-hover );
+}
+
+.pageRow {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 0 24px;
+}
+
+.text {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+	line-height: 20px;
+}
+
+.title {
+	font-size: 18px;
+	font-weight: 500;
+	color: var( --tmc-color-text-primary );
+}
+
+.description {
+	font-size: 16px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.switchRow .description {
+	max-width: 357px;
+}
+
+/* Maintenance mode is on: the description reads as dark as the title. */
+.description.descriptionActive {
+	color: var( --tmc-color-text-primary );
+}
+
+.pageActions {
+	display: flex;
+	gap: 12px;
+}
+
+/* A browser window around the page: its bar, then the page. */
+.window {
+	margin: 0 24px;
+	padding-bottom: 16px;
+	overflow: hidden;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: 16px;
+}
+
+.windowBar {
+	display: flex;
+	align-items: center;
+	gap: 21px;
+	padding: 12px;
+	background: var( --tmc-color-bg-secondary );
+}
+
+.dots {
+	display: flex;
+	gap: 6px;
+}
+
+.dots > span {
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+}
+
+.dotClose {
+	background: var( --tmc-color-window-close );
+}
+
+.dotMinimize {
+	background: var( --tmc-color-window-minimize );
+}
+
+.dotZoom {
+	background: var( --tmc-color-window-zoom );
+}
+
+.address {
+	display: flex;
+	flex: 1 1 auto;
+	align-items: center;
+	gap: 4px;
+	padding: 4px 8px;
+	border-radius: 6px;
+	background: var( --tmc-color-bg-secondary );
+	font-size: 15px;
+	line-height: 20px;
+	color: var( --tmc-color-text-disabled );
+}
+
+/* The page as the board draws it: centred, a 24px heading over 16px text. */
+.page {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 12px;
+	padding: 48px 16px 32px;
+	text-align: center;
+	color: var( --tmc-color-text-secondary );
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.page > * {
+	max-width: 320px;
+	margin: 0;
+}
+
+.page h2,
+.page h3 {
+	max-width: none;
+	margin: 0;
+	font-size: 24px;
+	font-weight: 600;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+}

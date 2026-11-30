@@ -1,0 +1,61 @@
+/* The decision card (Figma 12120:376167): a white card inside the expanded
+   row's tinted panel, its title over a rule running the card's width, then
+   every label in one line with its value under it. */
+.card {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 16px 0;
+	border-radius: 16px;
+	background: var( --tmc-color-bg-card );
+}
+
+.head {
+	padding: 0 16px 16px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+.title {
+	margin: 0;
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
+	color: var( --tmc-color-text-disabled );
+}
+
+.items {
+	display: grid;
+	grid-template-rows: auto auto;
+	grid-auto-flow: column;
+	grid-auto-columns: minmax( max-content, auto );
+	justify-content: start;
+	overflow-x: auto;
+}
+
+.label,
+.value {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	padding: 16px;
+	font-size: 15px;
+	line-height: 16px;
+	color: var( --tmc-color-text-primary );
+}
+
+.label {
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+.value {
+	word-break: break-word;
+}
+
+/* A User-Agent can run to hundreds of characters; it wraps inside its cell
+   instead of widening the card. */
+.userAgent {
+	display: block;
+	max-width: 520px;
+	overflow-wrap: anywhere;
+}

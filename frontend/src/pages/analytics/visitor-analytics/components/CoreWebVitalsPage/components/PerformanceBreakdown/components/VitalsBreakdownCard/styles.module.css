@@ -1,0 +1,196 @@
+/* Empty state: the shared no-data height, so an empty card still lines up with
+   the graphic cards beside it instead of collapsing to its own content. */
+.cardEmpty {
+	min-height: var( --tmc-no-data-height );
+}
+
+/* PageCard puts every child in one wrapper div, so its column layout ends
+   there. Carrying the column down to the wrapper is what gives `.infoTable`
+   something to grow inside. Spacing stays on the children's own margins; adding
+   a `gap` here would double it. */
+.cardContent {
+	display: flex;
+	flex-direction: column;
+}
+
+/* Only the empty card has a `min-height` and therefore leftover height to hand
+   down. A populated card sizes to its rows, so growing the wrapper there would
+   be a layout change with nothing to gain from it. */
+.cardEmpty .cardContent {
+	flex: 1;
+}
+
+/* The table area becomes the empty card's body: it takes the leftover height
+   and centres the message in it. `justify-content` rather than a percentage
+   height on the message, which would need a definite height to resolve
+   against. The bottom rule and its spacing go with the axis they separated. */
+.cardEmpty .infoTable {
+	flex: 1;
+	justify-content: center;
+	padding-bottom: 0;
+	margin-bottom: 0;
+	box-shadow: none;
+}
+
+/* Status + percentages — a 61px strip, 12px above the tabs (Figma 8847:71602). */
+.status {
+	box-sizing: border-box;
+	height: 61px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 12px;
+}
+
+/* Left-aligned, the figure indented under the label text (dot 8px + gap
+   8px); `space-between` on `.status` then pins Good to the left edge, Poor to
+   the right and Needs Improvement where the free space splits evenly (Figma). */
+.stat {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 4px;
+}
+
+.statLegend {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 16px;
+	color: var( --tmc-color-text-primary );
+	white-space: nowrap;
+}
+
+.statValue {
+	padding-left: 16px;
+	font-size: 24px;
+	font-weight: 600;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+}
+
+.dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	flex-shrink: 0;
+}
+
+.dotGood {
+	background: var( --tmc-color-bg-success );
+}
+
+.dotNeeds {
+	background: var( --tmc-color-bg-caution );
+}
+
+.dotPoor {
+	background: var( --tmc-color-bg-critical );
+}
+
+/* Dimension switcher (the shared HeaderSwitcher, full width) — 36px, 12px
+   above the rows. */
+.tabsRow {
+	margin-bottom: 12px;
+}
+
+/* Rows — 5 × 35px + 4 × 12px gap + 12px padding-bottom = 235px (Figma). */
+.infoTable {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding-bottom: 12px;
+	margin-bottom: 12px;
+	box-shadow: inset 0 -1px 0 0 var( --tmc-color-border-neutral-low );
+}
+
+/* A 17px secondary name over the bar, 8px apart (35px a row). */
+.barRow {
+	box-sizing: border-box;
+	height: 35px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.barLabel {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 17px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.barWrap {
+	padding-top: 2px;
+}
+
+/* Cursor-following count tooltip. Fixed to the viewport at the pointer (offset
+   set inline) with pointer-events off — same pattern as MapChart. */
+.tip {
+	position: fixed;
+	z-index: 1000;
+	pointer-events: none;
+}
+
+.barTrack {
+	position: relative;
+	display: flex;
+	width: 100%;
+	height: 8px;
+	border-radius: 8px;
+	background: var( --tmc-color-border-neutral-med );
+	overflow: hidden;
+}
+
+/* Segments are split by a 1px card-coloured line, and the last one ends
+   round on the track (Figma). */
+.seg {
+	box-sizing: border-box;
+	flex-shrink: 0;
+	height: 8px;
+}
+
+.seg + .seg {
+	border-left: 1px solid var( --tmc-color-bg-card );
+}
+
+.seg:last-child {
+	border-radius: 0 8px 8px 0;
+}
+
+.segGood {
+	background: var( --tmc-color-bg-success );
+}
+
+.segNeeds {
+	background: var( --tmc-color-bg-caution );
+}
+
+.segPoor {
+	background: var( --tmc-color-bg-critical );
+}
+
+/* Shared count axis. */
+/* The app's axis style: the scale is drawn only under bars, so it always
+   labels data and takes the chart axis colour. */
+.axis {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: normal;
+	color: var( --tmc-color-text-chart-axis );
+}
+
+/* 42px per tick (Figma 3337:16912), so the labels sit on even steps. */
+.tick {
+	width: 42px;
+	white-space: nowrap;
+}

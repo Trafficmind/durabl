@@ -1,0 +1,54 @@
+/* The address warning, then the rows: the card's own 16px under the header's
+   line opens the first of them. */
+.content {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+/* Figma 11495:321689: 16px above and below each row on a faint line; the first
+   row's 16px above is the card's gap, the last row's 16px under it the card's
+   padding. A row wraps by its own width, not the viewport's: the text keeps a line
+   of at least 240px beside its tile, and the button drops to the next line only
+   once the three no longer fit — on a phone and in a narrow stacked account column
+   alike (`lib/mountAccountApp`). */
+.row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	padding: 16px 0;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+.row:first-child {
+	padding-top: 0;
+}
+
+.row:last-child {
+	padding-bottom: 0;
+	border-bottom: none;
+}
+
+.rowText {
+	display: flex;
+	flex: 1 1 240px;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+/* Figma B 16/med/paragraph, Text/Primary. */
+.rowTitle {
+	color: var( --tmc-color-text-primary );
+	font-size: var( --tmc-font-body );
+	font-weight: 500;
+	line-height: 20px;
+}
+
+/* Figma B 16/reg/paragraph, Text/Secondary. */
+.rowDescription {
+	color: var( --tmc-color-text-secondary );
+	font-size: var( --tmc-font-body );
+	line-height: 20px;
+}

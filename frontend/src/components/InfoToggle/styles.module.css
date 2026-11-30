@@ -1,0 +1,28 @@
+.wrap {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.wrap[data-switch-row] {
+	cursor: pointer;
+}
+
+/* Figma: 14px; secondary while off, primary once on. */
+.label {
+	font-size: 15px;
+	line-height: 17px;
+	color: var( --tmc-color-text-secondary );
+	white-space: nowrap;
+}
+
+.labelActive {
+	color: var( --tmc-color-text-primary );
+}
+
+/* `lg`: a 16/20 label and 12px before the toggle. */
+.lg .label {
+	margin-right: 4px;
+	font-size: 16px;
+	line-height: 20px;
+}

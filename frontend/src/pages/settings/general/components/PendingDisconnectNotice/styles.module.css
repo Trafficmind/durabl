@@ -1,0 +1,11 @@
+/* The banner below sits 16px under the note; doubled to outrank Note's
+   own class. */
+.notice.notice {
+	margin-bottom: 16px;
+}
+
+/* The text takes the room, so the retry sits at the note's end, as in
+   EdgeRuleNotice. */
+.text {
+	flex: 1 1 auto;
+}

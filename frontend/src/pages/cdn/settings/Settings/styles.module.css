@@ -1,0 +1,238 @@
+/* The title narrows first, down to 160px; past that the toggle's label
+   wraps. Doubled to outrank PageCard's own non-shrinking actions row. */
+.header > :first-child {
+	flex: 1 1 0;
+	min-width: 160px;
+}
+
+.autoToggle.autoToggle {
+	display: flex;
+	align-items: center;
+	flex: 0 1 auto;
+	min-width: 0;
+	justify-content: flex-end;
+}
+
+.autoToggle > div > span:nth-child(2) {
+	min-width: 0;
+	white-space: normal;
+	margin-right: 4px;
+	line-height: 20px;
+}
+
+.fieldsRow {
+	display: flex;
+	gap: 16px;
+	width: 100%;
+}
+
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+.fieldLabel {
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 16px;
+	color: var( --tmc-color-text-primary );
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.typesRow {
+	display: flex;
+	gap: 12px;
+	width: 100%;
+}
+
+.typeTile {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	flex: 1 1 0;
+	min-width: 0;
+	padding: 8px 11px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: var( --tmc-radius-control );
+	background: var( --tmc-color-bg-card );
+	transition: background-color 0.3s ease;
+	cursor: pointer;
+}
+
+/* The whole tile is its checkbox's label, so it fills on hover, as the folder
+   tiles below do. */
+.typeTile:hover {
+	background: var( --tmc-color-bg-hover );
+}
+
+/* Keyboard focus rings the whole tile, the checkbox's label, rather than the
+   box inside it (`Checkbox`'s `inTile`). */
+.typeTile:has( :focus-visible ) {
+	outline: var( --tmc-focus-ring );
+	outline-offset: var( --tmc-focus-offset );
+}
+
+.typeLead {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+fieldset:disabled .typeTile {
+	cursor: default;
+}
+
+fieldset:disabled .typeTile:hover {
+	background: var( --tmc-color-bg-card );
+}
+
+.typeLabel {
+	font-size: 15px;
+	font-weight: 400;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.typeIcon {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	border-radius: 4px;
+	flex-shrink: 0;
+}
+
+.iconAccent {
+	background: var( --tmc-color-bg-accent-subdued );
+	color: var( --tmc-color-text-accent );
+}
+
+.iconCaution {
+	background: var( --tmc-color-bg-caution-subdued );
+}
+
+.iconNeutral {
+	background: var( --tmc-color-border-neutral-med );
+}
+
+.foldersRow {
+	display: grid;
+	grid-template-columns: repeat( 3, minmax( 0, 1fr ) );
+	gap: 16px;
+	width: 100%;
+}
+
+.folderSwitch {
+	display: contents;
+}
+
+.folderTile.folderTile {
+	border-radius: 16px;
+	transition: background-color 0.3s ease;
+}
+
+.folderSwitch[data-switch-row] > .folderTile {
+	cursor: pointer;
+}
+
+.folderSwitch[data-switch-row]:hover > .folderTile.folderTile {
+	background: var( --tmc-color-bg-hover );
+}
+
+.folderSwitch:last-child:nth-child(3n + 2) > .folderTile {
+	grid-column: span 2;
+}
+
+.folderTitle.folderTitle,
+.folderSubtitle.folderSubtitle {
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.folderTitle.folderTitle {
+	font-weight: 500;
+}
+
+@media ( max-width: 1200px ) {
+	.typesRow {
+		flex-wrap: wrap;
+	}
+
+	.typeTile {
+		flex: 1 1 200px;
+	}
+
+	.foldersRow {
+		grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	}
+
+	.folderSwitch:last-child:nth-child(3n + 2) > .folderTile {
+		grid-column: auto;
+	}
+
+	.folderSwitch:last-child:nth-child(odd) > .folderTile {
+		grid-column: span 2;
+	}
+}
+
+@media ( max-width: 768px ) {
+	.foldersRow {
+		grid-template-columns: minmax( 0, 1fr );
+	}
+
+	.folderSwitch:last-child:nth-child(odd) > .folderTile {
+		grid-column: auto;
+	}
+}
+
+/* Once the title would start to wrap, the toggle takes its own row under
+   it: the label at the left, the switch at the right. */
+@media ( max-width: 720px ) {
+	.header {
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.header > :first-child {
+		flex: none;
+	}
+
+	.autoToggle.autoToggle {
+		width: 100%;
+	}
+
+	.autoToggle > div {
+		flex: 1;
+	}
+
+	.autoToggle > div > span:nth-child(2) {
+		flex: 1;
+	}
+}
+
+@media ( max-width: 600px ) {
+	.fieldsRow {
+		flex-wrap: wrap;
+	}
+
+	.field {
+		flex: 1 1 40%;
+	}
+
+	.typeTile {
+		flex: 1 1 40%;
+	}
+}

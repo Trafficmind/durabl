@@ -1,0 +1,72 @@
+.wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+/* Self-contained input — border/radius/height/padding/bg all defined here.
+   The design-system field: 36px tall, 8px radius, hairline border, accent
+   focus with no glow. Scoped by the wrapper: on a plain mount (Tools,
+   Settings) wp-admin's `input[type=text]` reaches the field and outranks a
+   single class, drawing its own border, radius, padding and a 40px
+   `min-height`. */
+.wrapper .input {
+    box-sizing: border-box;
+    min-height: 0;
+    margin: 0;
+    box-shadow: none;
+    width: 100%;
+    height: 36px;
+    padding: 7px 36px 8px 12px;
+    background: var( --tmc-color-bg-card );
+    border: 1px solid var( --tmc-color-border-neutral-med );
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: normal;
+    color: var( --tmc-color-text-primary );
+    transition: border-color 0.3s ease;
+}
+
+.wrapper .input::placeholder {
+    color: var( --tmc-color-text-disabled );
+}
+
+.wrapper .input:focus {
+    outline: none;
+    border-color: var( --tmc-color-border-accent );
+    box-shadow: none;
+}
+
+.icon {
+    position: absolute;
+    right: 12px;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+    color: var( --tmc-color-text-primary );
+}
+
+/* Leading (icon-left) variant — icon pinned left, input padding flips. */
+.wrapperLeading .icon {
+    right: auto;
+    left: 12px;
+}
+
+.wrapperLeading .input {
+    padding: 7px 12px 8px 36px;
+}
+
+/* Large: 44px tall, 16px text and a 20px icon, the height of a `size="lg"`
+   Select or Button beside it (Tools → Settings' exclusion rules). The text
+   starts 8px past the icon, on whichever side it sits. */
+.lg .input {
+    height: 44px;
+    padding: 0 40px 0 12px;
+    font-size: var( --tmc-font-body );
+}
+
+.wrapperLeading.lg .input {
+    padding: 0 12px 0 40px;
+}

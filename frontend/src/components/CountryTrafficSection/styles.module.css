@@ -1,0 +1,20 @@
+/* Map card + ranked-bar card, side by side. The flex row and its gap come from
+   PageContainer; this only keeps the stacking breakpoint.
+
+   PageContainer stacks at 768px, but these two cards need to stack much earlier:
+   the map's aspect-ratio box and the country bars both get unreadable at half
+   of a ~1000px viewport, which is why the section has always broken at 1200px.
+   Without this rule they would stay side by side from 768px up. */
+@media ( max-width: 1200px ) {
+	.row > * {
+		flex-basis: 100%;
+	}
+}
+
+/* Fixed (not min-height), matching CountryTrafficMapCard's 410px while the two
+   sit side by side, so align-items: stretch never has to reconcile two
+   different natural heights. Stacked (1200px and below), the map card hugs its
+   map and this one keeps 410px, with nothing beside it to match. */
+.countriesCard {
+	height: 410px;
+}

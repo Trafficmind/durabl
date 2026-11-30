@@ -1,0 +1,83 @@
+/* In the intro's side column this card takes the height Caching potential
+   leaves (PageCard's own `flex: 1 1 0` would split it between the two), and
+   shares its 16px rounding. */
+.card.card {
+	flex: 1 1 auto;
+	border-radius: 16px;
+}
+
+.grid {
+	display: grid;
+	grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	gap: 16px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.item {
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+	padding: 12px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: 12px;
+	color: var( --tmc-color-text-primary );
+}
+
+.icon {
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+}
+
+.success {
+	background: var( --tmc-color-bg-success-subdued-active );
+	color: var( --tmc-color-icon-success );
+}
+
+.pink {
+	background: var( --tmc-color-bg-pink-subdued-active );
+	color: var( --tmc-color-text-pink );
+}
+
+.caution {
+	background: var( --tmc-color-bg-caution-subdued-active );
+	color: var( --tmc-color-icon-caution );
+}
+
+.accent {
+	background: var( --tmc-color-bg-accent-med );
+	color: var( --tmc-color-icon-accent );
+}
+
+.body {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.itemTitle {
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
+}
+
+.itemText {
+	font-size: 16px;
+	line-height: 20px;
+	color: var( --tmc-color-text-secondary );
+}
+
+@media ( max-width: 782px ) {
+	.grid {
+		grid-template-columns: minmax( 0, 1fr );
+	}
+}

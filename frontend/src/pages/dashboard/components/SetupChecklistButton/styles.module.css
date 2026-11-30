@@ -1,0 +1,38 @@
+/* Figma 11686:123238 draws this as the Fields atom, not a set button: 12px
+   from the edge to the text and from the badge to the edge, the badge 8px
+   from the text, a 16/20 regular label. Against Button's `lg` — a 1px border
+   inside, a 4px gap and the label's own 2px either side — that is 9px to the
+   label, 11px to the badge and a 6px gap. Doubled to outrank Button's size
+   class whichever stylesheet loads last. */
+.button.button {
+	gap: 6px;
+	padding: 0 11px 0 9px;
+	font-weight: 400;
+}
+
+.button.open {
+	border-color: transparent;
+	background: var( --tmc-color-surface-neutral-med );
+}
+
+/* No badge: the label ends 12px from the edge too. */
+.button.plain {
+	padding-right: 9px;
+}
+
+.badge {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 20px;
+	height: 20px;
+	padding: 2px;
+	border-radius: 999px;
+	background: var( --tmc-color-bg-accent );
+	color: var( --tmc-color-text-on-color );
+	font-size: 12px;
+	font-weight: 600;
+	line-height: normal;
+	font-variant-numeric: lining-nums proportional-nums;
+}

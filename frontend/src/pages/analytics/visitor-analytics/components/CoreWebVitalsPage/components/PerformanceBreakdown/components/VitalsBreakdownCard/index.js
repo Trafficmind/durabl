@@ -1,0 +1,1 @@
+export { VitalsBreakdownCard } from './VitalsBreakdownCard';

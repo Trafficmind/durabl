@@ -1,0 +1,650 @@
+/* Figma 3997:23191: a 20px chevron 4px from a 15/20 label. The link is set in
+   by 9px so the chevron's glyph (7.5px into its box) lines up with the header
+   card's text, and sits 14px above the header card rather than the page's 20. */
+.headerBack {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  margin: 0 0 -6px 9px;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var( --tmc-color-text-disabled );
+  text-decoration: none;
+}
+
+.headerBack:hover {
+  color: var( --tmc-color-text-primary );
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* ── Loading skeleton (layout-shaped placeholders) ── */
+.sk {
+    composes: surface from '../../../assets/surfaces.module.css';
+  box-sizing: border-box;
+  animation: tm-sk-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes tm-sk-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* The heights of the loaded blocks; the checks list and Advanced follow the
+   server's option lists, so theirs are an estimate. */
+.skMode {
+  height: 272px;
+}
+
+.skType {
+  height: 114px;
+}
+
+.skChecks {
+  height: 1327px;
+}
+
+.skGauge {
+  height: 113px;
+}
+
+.skPerformance {
+  height: 224px;
+}
+
+.skAdvanced {
+  height: 615px;
+}
+
+
+/* The "Unsaved changes" bar sits 20px under the cards, and 10px on phones,
+   the page's own gaps. It is outside the page's column, so it sets its own
+   spacing. */
+.unsavedBar {
+  margin-top: 20px;
+}
+
+@media (max-width: 768px) {
+  .unsavedBar {
+    margin-top: 10px;
+  }
+}
+
+/* ── Scan-running lock ── */
+.locked {
+  opacity: 0.55;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ── Two-column layout (Figma 3997:22979 left 372 : 3997:23424 right 763, gap 20) ──
+   Figma draws the 18px card titles in 22px boxes (Inter's 21.8px "auto"); the
+   browser's `normal` gives 21. Scoped to the columns: the page header's own
+   title must keep its line. The 20px gap is `PageContainer`'s, not this
+   class's: render the columns through it, the skeleton included. */
+.settingsColumns {
+  --card-title-line-height: 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 372fr) minmax(0, 763fr);
+  align-items: start;
+}
+
+.modeScheduleText {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 17px;
+  color: var( --tmc-color-text-primary );
+}
+
+.modeCard {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ── Scan options card (Figma 3997:22979) ──
+   One card of three blocks 16px apart, each ruled across the card's width —
+   the blocks pull out over the card's side padding (`--card-pad`) and pad
+   themselves back in. Figma strokes inside, so a rule is the last pixel of
+   the block's 16px bottom padding. */
+.scanTypeGaugeCard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Scan Type row (3997:22980): 97px gauge, 113px with its padding and rule. */
+.gaugeRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-inline: calc( -1 * var( --card-pad, 0px ) );
+  padding: 0 var( --card-pad, 0px ) 15px;
+  border-bottom: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+/* Performance Options (3997:23860) and Advanced Scan Options (3997:23904). */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-inline: calc( -1 * var( --card-pad, 0px ) );
+  padding-inline: var( --card-pad, 0px );
+}
+
+.sectionRuled {
+  padding-bottom: 15px;
+  border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+/* A section's heading is a label: 15/500 in Text/Disabled. */
+.sectionTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var( --tmc-color-text-disabled );
+}
+
+/* Advanced's switches, ruled off from the fields under them, inside the
+   section's padding (3997:23907). */
+.checkGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+.gaugeText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Figma 3997:22988: a 31px title box and a 19px subtitle box, 4px apart. */
+.gaugeTitle {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 31px;
+  color: var( --tmc-color-text-primary );
+}
+
+.gaugeSubtitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 19px;
+  color: var( --tmc-color-text-primary );
+}
+
+/* ── Fields (Performance / Advanced / the schedule) ── */
+.fieldList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+/* Two fields side by side (Performance's timeouts, 12168:377876). */
+.fieldRow {
+  display: flex;
+  gap: 16px;
+}
+
+.fieldRow > .field {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Positioned: a field's error (`FieldBubble` `stack`) floats under it. */
+.field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+/* A field is 60px tall (16 + 8 + 36), as in Figma's "Fields". */
+.fieldLabel {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 16px;
+  color: var( --tmc-color-text-primary );
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.checkField {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+/* What a ticked option will not do — a standing state of the settings, so the
+   caution colour rather than an error block. */
+.checkWarning {
+  margin: 0 0 0 28px;
+  font-size: 12px;
+  color: var( --tmc-color-text-caution );
+}
+
+.controlRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+/* 101px under its label: a 125px field. 10px to the text with the border. */
+.fieldTextarea {
+  box-sizing: border-box;
+  width: 100%;
+  height: 101px;
+  padding: 9px;
+  border: 1px solid var( --tmc-color-border-neutral-med );
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 16px;
+  color: var( --tmc-color-text-primary );
+  resize: none;
+  outline: none;
+  transition: border-color 0.3s ease;
+}
+
+.fieldTextarea::placeholder {
+  color: var( --tmc-color-text-disabled );
+}
+
+.fieldTextarea:focus {
+  border-color: var( --tmc-color-border-accent );
+}
+
+/* Refused by the server: the critical border, kept while focused. */
+.fieldTextarea.fieldTextareaInvalid,
+.fieldTextarea.fieldTextareaInvalid:focus {
+  border-color: var( --tmc-color-border-critical );
+}
+
+/* One refused line of the server's per line. */
+.fieldErrorLine {
+  display: block;
+}
+
+/* Centred on the 22px title (Figma: the 20px row sits 1px down). */
+.modeSchedule {
+  display: flex;
+  align-self: center;
+  align-items: center;
+}
+
+.modeScheduleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: default;
+}
+
+.modeOptions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Full-width row: an option not chosen yet takes a click anywhere on it and
+   fills to the card's edges under the pointer. */
+.modeOption {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  cursor: default;
+}
+
+.modeOptionMain {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: fit-content;
+}
+
+/* The option's text, labelling the radio beside it. Label, text and radio take
+   the row's cursor: a pointer on an option not chosen yet
+   (`.modeOptionClickable`), none on the chosen one, which takes no click. */
+.modeOptionLabel {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: inherit;
+}
+
+/* The shared radio (assets/radio.module.css), in the row before its label.
+   Figma's "Radio btn" (2124:1115) rings the unchosen one in Border/Neutral/high;
+   `.radio:checked` outranks this and keeps the accent ring. */
+.modeRadioInput {
+  composes: radio from '../../../assets/radio.module.css';
+  border-color: var( --tmc-color-border-neutral-high ) !important;
+}
+
+/* Figma 3997:23498: a 19px title box, 4px, a 17px description box. */
+.modeOptionText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 19px;
+  color: var( --tmc-color-text-primary );
+}
+
+/* Automatic-mode Frequency + Start time dropdowns (Figma 12158:377748): the
+   card's width shared, 16px apart, ruled off 16px above them. The block runs
+   out over the card's side padding to its border, so the rule meets the card's
+   edges, and pads the fields back to the 16px inset. They wrap to a line each
+   where the card is narrow. */
+.scheduleFields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-inline: calc( 1px - var( --card-pad, 16px ) );
+  padding: 16px calc( var( --card-pad, 16px ) - 1px ) 0;
+  border-top: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+.scheduleFields .field {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.modeOptionDesc {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 17px;
+  color: var( --tmc-color-text-secondary-surface );
+}
+
+/* ── Scan-type cards (3997:23230 / 23232 / 23231 / 23233) ── */
+.typeGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Figma strokes inside: the 1px border comes out of the 16px padding, so the
+   content keeps its 16px inset and the card is 114px tall. */
+.typeCard {
+    composes: surface from '../../../assets/surfaces.module.css';
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
+  padding: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.typeCard:disabled {
+  cursor: default;
+}
+
+.typeCardActive {
+  border-color: var( --tmc-color-border-accent );
+}
+
+.typeIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 8px;
+}
+
+/* Tile grounds and glyphs as Figma 3997:22964 binds them (Surface/* grounds). */
+.typeIconLimited {
+  background: var( --tmc-color-surface-success-high );
+  color: var( --tmc-color-icon-success-surface );
+}
+
+.typeIconHigh {
+  background: var( --tmc-color-surface-pink-low );
+  color: var( --tmc-color-text-pink );
+}
+
+.typeIconStandard {
+  background: var( --tmc-color-surface-accent-high );
+  color: var( --tmc-color-icon-accent );
+}
+
+.typeIconCustom {
+  background: var( --tmc-color-surface-silver-low );
+  color: var( --tmc-color-icon-silver );
+}
+
+.typeText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+.typeTitle {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 19px;
+  color: var( --tmc-color-text-primary );
+}
+
+.typeDesc {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 17px;
+  color: var( --tmc-color-text-secondary-surface );
+}
+
+/* ── Checks list (Figma 3997:23665) ──
+   Rows 12px apart, each ruled 12px under its content. Figma strokes inside, so
+   the rule is the last pixel of that 12px: a plain row is 32px and the pitch
+   44px (51px under a row with the 27px Premium pill). A row runs out over the
+   card's side padding to its border, so the rule meets the card's edges, and
+   pads its content back to the 16px inset. */
+.checksList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.checkRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline: calc( 1px - var( --card-pad, 16px ) );
+  padding: 0 calc( var( --card-pad, 16px ) - 1px ) 11px;
+  border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+.checkRow:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.checkText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.checkLabel {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var( --tmc-color-text-primary );
+  cursor: inherit;
+}
+
+.checkHelper {
+  margin: 0;
+  font-size: 12px;
+  line-height: 15px;
+  color: var( --tmc-color-text-secondary-surface );
+}
+
+/* The reset gives a link the surrounding colour, so the consent note's link
+   would read as more grey helper text without its own. */
+.checkHelperLink {
+  color: var( --tmc-color-text-accent );
+  text-decoration: underline;
+}
+
+.checkHelperLink:hover,
+.checkHelperLink:focus-visible {
+  color: var( --tmc-color-text-accent-hover );
+}
+
+.mainChecksCard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (max-width: 991px) {
+  .settingsColumns {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .typeGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .scanTypeGaugeCard,
+  .mainChecksCard,
+  .typeGrid {
+    gap: 8px;
+  }
+}
+.modeScheduleClickable {
+  cursor: pointer;
+}
+
+.modeOptionClickable,
+.checkFieldClickable,
+.checkRowClickable {
+  cursor: pointer;
+}
+
+/* A row that takes no click says so across its whole width, as its box does.
+   The row alone sets the cursor: its label and text inherit it, so no word in
+   a row points while the row around it does not. A label inherits only because
+   it says so (`cursor: inherit`): the browser's own sheet gives every <label>
+   `cursor: default`. A link keeps its own. */
+.checkFieldLocked,
+.checkRowLocked {
+  cursor: not-allowed;
+}
+
+.modeOption::before,
+.checkField::before,
+.checkRow::before {
+  content: "";
+  position: absolute;
+  inset: -6px calc( -1 * var( --card-pad, 16px ) );
+  z-index: -1;
+  transition: background-color 0.3s ease;
+}
+
+/* Inside the bordered Scan Mode and Scan Checks cards the fill stops at the
+   border and meets the lines above and below the list: the first band runs up
+   to the header's line (the card's 16px gap), the last down to the schedule's
+   line (the 16px gap before it) or, with no schedule shown, to the card's
+   border. A check row's band takes the 12px gap above it and runs down to its
+   rule, so the bands meet; the last one runs down to the card's border. */
+.modeOption::before {
+  inset-inline: calc( 1px - var( --card-pad, 16px ) );
+}
+
+.modeOption:first-child::before {
+  top: -16px;
+}
+
+.modeOption:last-child::before {
+  bottom: -16px;
+}
+
+.modeOptions:last-child .modeOption:last-child::before {
+  bottom: calc( 1px - var( --card-pad, 16px ) );
+  border-bottom-right-radius: calc( var( --tmc-radius-card ) - 1px );
+  border-bottom-left-radius: calc( var( --tmc-radius-card ) - 1px );
+}
+
+.checkRow::before {
+  inset: -12px 0 0;
+}
+
+.checkRow:first-child::before {
+  top: -16px;
+}
+
+/* PageCard's gap under the header's line is 8px on phones. */
+@media (max-width: 768px) {
+  .modeOption:first-child::before,
+  .checkRow:first-child::before {
+    top: -8px;
+  }
+}
+
+.checkRow:last-child::before {
+  bottom: calc( 1px - var( --card-pad, 16px ) );
+  border-bottom-right-radius: calc( var( --tmc-radius-card ) - 1px );
+  border-bottom-left-radius: calc( var( --tmc-radius-card ) - 1px );
+}
+
+.modeOptionClickable:hover::before,
+.checkFieldClickable:hover::before,
+.checkRowClickable:hover::before {
+  background: var( --tmc-color-bg-hover );
+}
+
+.checkField,
+.checkRow {
+  position: relative;
+  isolation: isolate;
+}
+
+.typeCard {
+  transition: background-color 0.3s ease, border-color 0.15s;
+}
+
+.typeCard:not( :disabled ):not( .typeCardActive ):hover {
+  background: var( --tmc-color-bg-hover );
+}

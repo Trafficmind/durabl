@@ -1,0 +1,40 @@
+/* Fills the card, so the title and select sit centred in a row the CAPTCHA
+   card's three-line description makes taller (Figma 2966:7613). */
+.card {
+	box-sizing: border-box;
+	flex: 1 1 auto;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: center;
+	gap: 12px;
+}
+
+.header {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.title {
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+	white-space: nowrap;
+}
+
+/* Fixed width so the options menu (which matches the trigger's width) has
+   enough room for the longest label ("Very High") without clipping. */
+.select {
+	width: 146px;
+}
+
+/* A link can land on a card (`#owasp-mode` from the Dashboard checklist). */
+.landingTarget {
+	composes: target from '../../../../../assets/landing.module.css';
+}
+
+.landed {
+	composes: landed from '../../../../../assets/landing.module.css';
+}

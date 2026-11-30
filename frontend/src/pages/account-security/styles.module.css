@@ -1,0 +1,6 @@
+.layout {
+	display: flex;
+	flex-direction: column;
+	gap: var( --tmc-gap-page );
+	width: 100%;
+}

@@ -1,0 +1,162 @@
+/* Doubled to outrank PageCard's own padding and gap in either bundle order. */
+.card.card {
+	gap: 8px;
+	padding: 16px 0;
+	border-radius: 16px;
+}
+
+.head {
+	align-items: center;
+	padding: 0 16px 4px;
+}
+
+.body {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+}
+
+/* The empty message sits in the middle of the room the card is given (it is
+   stretched beside Security checks), not under the title. */
+.empty {
+	display: flex;
+	flex: 1;
+	padding: 0 16px;
+}
+
+.count {
+	overflow: hidden;
+	font-size: 15px;
+	line-height: 20px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: var( --tmc-color-text-secondary );
+}
+
+.list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.item {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+	padding: 4px 16px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+.item:last-child {
+	border-bottom: 0;
+}
+
+.item:has( a.chevron ):hover {
+	background: var( --tmc-color-bg-hover );
+}
+
+.severity {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 74px;
+	height: 26px;
+	box-sizing: border-box;
+	padding: 3px 10px 4px;
+	border-radius: 6px;
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 16px;
+	white-space: nowrap;
+}
+
+.high {
+	background: var( --tmc-color-bg-severity-high-ssl );
+	color: var( --tmc-color-text-on-color );
+}
+
+.medium {
+	background: var( --tmc-color-bg-severity-medium );
+	color: var( --tmc-color-icon-primary );
+}
+
+.low {
+	background: var( --tmc-color-bg-accent );
+	color: var( --tmc-color-text-on-color );
+}
+
+.text {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.note {
+	font-size: 12px;
+	line-height: 16px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.title {
+	overflow: hidden;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 20px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: var( --tmc-color-text-primary );
+}
+
+.link {
+	position: relative;
+	z-index: 1;
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var( --tmc-color-text-accent );
+	font-family: inherit;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 20px;
+	text-decoration: none;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.link:disabled {
+	cursor: default;
+	opacity: 0.5;
+}
+
+.link:hover:not( :disabled ) {
+	color: color-mix( in srgb, var( --tmc-color-text-accent ) 68%, transparent );
+}
+
+.chevron {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	padding: 4px;
+	border-radius: 8px;
+	color: var( --tmc-color-icon-muted );
+	text-decoration: none;
+}
+
+.item:hover a.chevron {
+	background: var( --tmc-color-bg-hover );
+}
+
+a.chevron::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}

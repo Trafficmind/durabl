@@ -1,0 +1,131 @@
+/* Figma "Toggle", size M (component set 8684:84542). The set also has a
+   size S (36×18, 14px knob, 18px travel) with no counterpart here: Toggle
+   takes no size prop. */
+.toggle {
+    /* Explicit border-box: content-box would inflate the pill to 44×24 with
+       uneven thumb gaps. */
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    width: 40px;
+    height: 20px;
+    /* 1px border + 1px inset = the 2px gap around the 16px knob (Figma). */
+    padding: 1px;
+    border: 1px solid var( --tmc-color-border-neutral-med );
+    border-radius: 999px;
+    flex-shrink: 0;
+    cursor: pointer;
+    background: var( --tmc-color-bg-secondary );
+    /* The track's colour eases over 0.3s, on a hover as on a switch. */
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+/* On (Figma "Active"): a solid blue track and a white knob; the border takes
+   the track colour, so it reads as no outline. */
+.toggleOn {
+    border-color: var( --tmc-color-bg-accent );
+    background: var( --tmc-color-bg-accent );
+}
+
+/* Figma "Hover/Active": Surface/Accent/Accent-hover.
+   Hover follows the disabled look, not `:disabled`: a save disables the
+   switch while it runs, so gating on `:disabled` dropped the hover colours
+   the moment a hovered switch was clicked and put them back when the save
+   ended. A switch in a disabled fieldset never takes the class, so it is
+   left out by its ancestor. */
+.toggleOn:hover:not( .toggleDisabled ):not( fieldset:disabled * ),
+[data-switch-row]:hover .toggleOn:not( .toggleDisabled ):not( fieldset:disabled * ) {
+    border-color: var( --tmc-color-surface-accent-hover );
+    background: var( --tmc-color-surface-accent-hover );
+}
+
+/* Off (Figma "Inactive"): a grey track and a white knob, both outlined. */
+.toggleOff {
+    border-color: var( --tmc-color-border-neutral-med );
+    background: var( --tmc-color-bg-secondary );
+}
+
+/* Neither on nor off — the real value hasn't loaded. Not in the Figma set:
+   the off track (no misleading colour cue) with the thumb parked at the
+   midpoint, the fixed-size analogue of an indeterminate checkbox. It has no
+   hover look. Disabled, it takes Figma's "Disabled/Inactive" instead, knob on
+   the left (see `.toggleThumbUnknown`); assistive tech still hears `mixed`. */
+.toggleUnknown {
+    border-color: var( --tmc-color-border-neutral-med );
+    background: var( --tmc-color-bg-secondary );
+}
+
+/* Disabled (Figma "Disabled/Active", "Disabled/Inactive"): the off track and
+   a grey knob whichever side it is on — no blue, no fade. Last, so it wins
+   over the on/off rules above.
+   The look is a class, not `:disabled`: useDisabledLook holds it back for
+   1s when a switch becomes disabled mid-save, so the track turns blue with
+   the knob; a switch rendered disabled is grey at once. A switch disabled
+   only by an ancestor <fieldset disabled> (DisabledFieldset, NetworkReadOnly)
+   never sees its own prop, so `fieldset:disabled` greys it directly. */
+.toggle:disabled {
+    cursor: default;
+}
+
+[data-switch-row] .toggle:disabled:not( fieldset:disabled * ) {
+    cursor: pointer;
+}
+
+.toggle.toggleDisabled,
+fieldset:disabled .toggle {
+    border-color: var( --tmc-color-border-neutral-med );
+    background: var( --tmc-color-bg-secondary );
+}
+
+.toggleThumb {
+    display: block;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var( --tmc-color-bg-card );
+    flex-shrink: 0;
+    /* Slide the thumb (track inner = 36px, thumb = 16px → 20px travel). */
+    transform: translateX(0);
+    transition: transform 0.2s ease, background-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+/* Outlined knob while off/unknown; an inset ring keeps it 16px. */
+.toggleOff .toggleThumb,
+.toggleUnknown .toggleThumb {
+    box-shadow: inset 0 0 0 1px var( --tmc-color-border-neutral-high );
+}
+
+/* Grey knob (Figma "Disabled/Active", "Disabled/Inactive"): a translucent
+   fill with a lighter ring, so the track shows through it. */
+.toggleDisabled .toggleThumb,
+fieldset:disabled .toggleThumb {
+    background: var( --tmc-color-bg-secondary );
+    box-shadow: inset 0 0 0 1px var( --tmc-color-border-neutral-med );
+}
+
+/* Figma "Hover/inactive" draws the same grey knob. Pointer devices only: a
+   touch screen keeps `:hover` after a tap, which would leave an off switch
+   looking disabled. */
+@media ( hover: hover ) {
+    .toggleOff:hover:not( .toggleDisabled ):not( fieldset:disabled * ) .toggleThumb,
+    [data-switch-row]:hover .toggleOff:not( .toggleDisabled ):not( fieldset:disabled * ) .toggleThumb {
+        background: var( --tmc-color-bg-secondary );
+        box-shadow: inset 0 0 0 1px var( --tmc-color-border-neutral-med );
+    }
+}
+
+.toggleOn .toggleThumb {
+    transform: translateX(20px);
+}
+
+.toggleThumbUnknown {
+    transform: translateX(10px);
+}
+
+/* A disabled switch is never drawn in the middle: Figma's disabled states
+   have the knob on a side, and an unknown value reads as off-and-greyed. */
+.toggleDisabled .toggleThumbUnknown,
+fieldset:disabled .toggleThumbUnknown {
+    transform: translateX(0);
+}

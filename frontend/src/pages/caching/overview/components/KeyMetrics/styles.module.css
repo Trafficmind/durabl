@@ -1,0 +1,119 @@
+/* The two view-mode tabs, side by side as two of the KPI row's three equal
+   columns (Figma 10696:255681), and still side by side over Cache status
+   where the row is too narrow for three: 2 + 1 on every screen. Where the tab
+   list sits in the row is the overview's call (`className`). */
+.tabs {
+	display: grid;
+	grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	gap: 16px;
+	min-width: 0;
+}
+
+/* Figma "KPI": a raised card like PageCard's, 12px in from every edge, the
+   sparkline under the value. The accent ring below rests transparent in the
+   same shadow list, so hover fades it in and out as on the shared KpiCard
+   (Real-time HTTP). A ring that existed on hover alone made the list longer
+   and put an inset shadow where the resting one had an outer one, which the
+   browser cannot interpolate, so the ring switched on at once. */
+.tile {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: var( --tmc-space-8 );
+	min-width: 0;
+	min-height: 137px;
+	padding: var( --tmc-space-tile );
+	border-radius: var( --tmc-radius-card );
+	background: var( --tmc-color-bg-card );
+	box-shadow: inset 0 0 0 1px transparent, var( --tmc-shadow-elevated );
+	transition: box-shadow 0.15s ease;
+	cursor: pointer;
+}
+
+/* Hover previews the selection ring, faintly, on the tile not selected, as the
+   shared KpiCard does (Real-time HTTP); Figma 3133:11681 draws it solid, which
+   left a hovered tile looking selected. */
+.tile:not( .tileActive ):hover {
+	box-shadow: inset 0 0 0 1px color-mix( in srgb, var( --tmc-color-border-accent ) 40%, transparent ), var( --tmc-shadow-elevated );
+}
+
+/* The selected metric: a solid accent ring inside the card's own shadow. The
+   current selection isn't clickable, so it drops the pointer. */
+.tileActive {
+	box-shadow: inset 0 0 0 1px var( --tmc-color-border-accent ), var( --tmc-shadow-elevated );
+	cursor: default;
+}
+
+.tile:focus {
+	outline: none;
+}
+
+.tile:focus-visible {
+	outline: var( --tmc-focus-ring );
+	outline-offset: var( --tmc-focus-offset );
+}
+
+/* The sparkline SVG sets its own cursor — force the tile's pointer over the
+   chart area too (clicks already bubble up to the tile's onClick). */
+.tile .spark,
+.tile .spark * {
+	cursor: pointer;
+}
+
+.tileActive .spark,
+.tileActive .spark * {
+	cursor: default;
+}
+
+/* Icon and label on the left, the trend badge at the far right. */
+.labelRow {
+	display: flex;
+	align-items: center;
+	gap: var( --tmc-space-8 );
+	min-width: 0;
+}
+
+.iconBox {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	padding: 4px;
+	border-radius: var( --tmc-radius-control );
+	background: var( --tmc-color-bg-accent-subdued );
+	color: var( --tmc-color-text-accent );
+	flex-shrink: 0;
+}
+
+.label {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	font-size: var( --tmc-font-body );
+	font-weight: 400;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.value {
+	font-size: var( --tmc-font-kpi );
+	font-weight: 600;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+	white-space: nowrap;
+}
+
+/* Pinned to the card's bottom padding. */
+.spark {
+	flex-shrink: 0;
+	min-width: 0;
+	height: 40px;
+	margin-top: auto;
+}
+
+.spark :focus:not( :focus-visible ) {
+	outline: none;
+}

@@ -1,0 +1,31 @@
+/* The dialog card, so the ✕ can be placed in its corner. The title keeps clear
+   of it. */
+.card {
+	position: relative;
+}
+
+.card h2 {
+	padding-right: 32px;
+}
+
+.close {
+	position: absolute;
+	top: 20px;
+	right: 20px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: var( --tmc-color-text-secondary );
+	cursor: pointer;
+}
+
+.close:hover:not( :disabled ) {
+	background: var( --tmc-color-bg-hover );
+	color: var( --tmc-color-text-primary );
+}

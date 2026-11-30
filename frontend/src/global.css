@@ -1,0 +1,59 @@
+/* Rules that cannot live in a CSS module, and nothing else:
+ *   1. the app root — no module renders the mount element
+ *   2. class names a library generates — a module would mangle them
+ *
+ * Design values go in `assets/tokens.css`, element defaults in
+ * `assets/reset.css`. This is not a utility sheet.
+ */
+
+/* ── 1. App root ─────────────────────────────────────────────── */
+
+/* Inter is the design-system font shared with the platform; this overrides
+   the wp-admin body stack the root would otherwise inherit. The @font-face set
+   is declared document-level in `assets/fonts.css` (enqueued in Admin.php) so
+   it also resolves inside Shadow DOM — a @font-face declared inside a shadow
+   tree does not apply.
+
+   Figures are lining and tabular everywhere, as every style of the design's
+   type scale sets them (lnum + tnum), so numbers line up in tables, counters
+   and charts alike; modules do not repeat it, and a place that wants the
+   font's proportional figures opts out with `proportional-nums`. Form
+   controls inherit it through `assets/reset.css`.
+
+   The width cap centres plugin content on wide viewports. The side gap comes
+   from the wp-admin `.wrap` margins the root already sits in — no inline
+   padding here, which stacked on `.wrap` and doubled the gap. */
+:host,
+[id^='durabl-'][id$='-root'] {
+	max-width: 1440px;
+	margin-inline: auto;
+	font-family: 'Inter', sans-serif;
+	font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* ── 2. Third-party global classes ───────────────────────────── */
+
+/* Recharts v3 renders click-focusable elements INSIDE the chart svg — the root
+   surface (tabIndex 0 via accessibilityLayer) and its z-index portal layers
+   (`<g tabIndex={-1}>`, see recharts ZIndexPortal). Clicking a chart focuses
+   one of those, which must draw nothing. Every chart passes
+   `accessibilityLayer={ false }`, so no surface is a Tab stop: its tooltip
+   follows the pointer and the keyboard has nothing to do there. Should one be
+   reached from the keyboard all the same, it draws the app's ring
+   (`assets/reset.css`) inside the svg's edge, which a card clips. Only these
+   recharts-owned structural nodes are touched — never every descendant, so an
+   interactive control inside a chart keeps its own. */
+.recharts-wrapper,
+.recharts-wrapper:focus,
+.recharts-wrapper g[tabindex]:focus,
+.recharts-wrapper g[tabindex]:focus-visible,
+.recharts-surface,
+.recharts-surface:focus:not( :focus-visible ) {
+	outline: none;
+	cursor: pointer;
+}
+
+.recharts-surface:focus-visible {
+	outline: var( --tmc-focus-ring );
+	outline-offset: var( --tmc-focus-inset );
+}

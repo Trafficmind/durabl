@@ -1,0 +1,5 @@
+.reports {
+	display: flex;
+	flex-direction: column;
+	gap: var( --tmc-gap-page );
+}

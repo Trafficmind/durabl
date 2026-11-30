@@ -1,0 +1,6 @@
+/* Legend labels 16px high (Figma 9214:109833: 14px text on a 16px line),
+   where the shared legend sets 17px. The label is the span carrying the
+   full name in its `title`. */
+.chartContent span[title] {
+	line-height: 16px;
+}

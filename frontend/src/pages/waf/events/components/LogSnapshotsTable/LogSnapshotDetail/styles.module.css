@@ -1,0 +1,151 @@
+/* Expanded Event log row detail (Figma 10595:233001) — a grey band across the
+   whole box under its row (the box pads its rows 16px; the band takes that
+   back), 24px inside, a rule closing it off from the next row, with Matched
+   service, collapsible Coraza rule groups, and Request Details. */
+.panel {
+	box-sizing: border-box;
+	margin: 0 -16px;
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+	padding: 24px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+	background: var( --tmc-color-bg-secondary );
+}
+
+.section {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.sectionTitle {
+	margin: 0;
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+/* ── Matched service — three 200px icon tiles, 70px apart, separated by
+   right borders. ── */
+.matchedRow {
+	display: flex;
+	align-items: stretch;
+	flex-wrap: wrap;
+	gap: 70px;
+}
+
+.matchedItem {
+	box-sizing: border-box;
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	width: 200px;
+}
+
+.divider {
+	border-right: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+.iconBox {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	padding: 4px;
+	border-radius: 8px;
+}
+
+.accent {
+	background: var( --tmc-color-bg-accent-subdued );
+	color: var( --tmc-color-icon-accent );
+}
+
+.critical {
+	background: var( --tmc-color-bg-critical-subdued );
+	color: var( --tmc-color-icon-critical );
+}
+
+.caution {
+	background: var( --tmc-color-bg-caution-subdued );
+	color: var( --tmc-color-text-caution );
+}
+
+.itemText {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding-top: 4px;
+	min-width: 0;
+}
+
+.itemLabel {
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 20px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.itemValue {
+	font-size: 15px;
+	font-weight: 500;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+}
+
+/* ── Request Details — two label/value columns split by a divider. ── */
+.requestGrid {
+	display: flex;
+	gap: 48px;
+	align-items: flex-start;
+	flex-wrap: wrap;
+}
+
+/* The left column takes about two thirds (Figma 633px of 1000). */
+.requestCol {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+.requestCol.divider {
+	flex-grow: 2;
+}
+
+.requestCol.divider {
+	padding-right: 48px;
+}
+
+.detailRow {
+	display: flex;
+	gap: 48px;
+	align-items: flex-start;
+}
+
+.detailLabel {
+	flex-shrink: 0;
+	width: 100px;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 20px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.detailValue {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+.detailText {
+	min-width: 0;
+	word-break: break-word;
+}

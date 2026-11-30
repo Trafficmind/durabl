@@ -1,0 +1,57 @@
+.badgeSuccess {
+	background: var( --tmc-color-bg-success-subdued );
+	color: var( --tmc-color-text-success );
+}
+
+.badgeFailed {
+	background: var( --tmc-color-bg-critical-subdued );
+	color: var( --tmc-color-text-critical );
+}
+
+/* The lockout a failed attempt caused, under its badge: it wraps inside the
+   fixed Status column (`columnTracks.js`) rather than widening it. */
+.reason {
+	display: block;
+	overflow-wrap: anywhere;
+	margin-top: 4px;
+	font-size: 12px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.ip {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+}
+
+/* Unknown-country fallback globe, as in Live Traffic. */
+.ipGlobe {
+	flex-shrink: 0;
+	color: var( --tmc-color-text-accent );
+}
+
+.ipText {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* As the shared pager's own picker (`TablePagination`'s `.perPage`): at
+   least 103px and as wide as its label, so "20 items" is never cut. */
+.pageSize {
+	flex: 0 0 auto;
+	min-width: 103px;
+}
+
+.pageSize > button {
+	gap: 8px;
+}
+
+/* Status: its track is the shared end track plus one column gap
+   (`ACTIVITY_TRACKS.endAfterGap`); the padding hands that gap back, so the
+   badge starts where Logged-in users' Log out does. */
+.endCell {
+	box-sizing: border-box;
+	padding-inline-start: 12px;
+}

@@ -1,0 +1,59 @@
+/* One detected source (Settings design, Detected sources): the address over
+   its pages, the actions at the end, a rule between rows. */
+.row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	/* wp-admin gives every list item a bottom margin. */
+	margin: 0;
+	padding: 10px 14px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-inverse );
+}
+
+.row:last-child {
+	border-bottom: none;
+}
+
+.text {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.source {
+	display: block;
+	min-width: 0;
+	overflow: hidden;
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.pages {
+	font-size: 14px;
+	line-height: 18px;
+	color: var( --tmc-color-text-secondary );
+	overflow-wrap: anywhere;
+}
+
+/* The "others" link sits in the sentence, underlined like a link. */
+.others.others {
+	display: inline;
+	min-height: 0;
+	padding: 0;
+	font-size: 14px;
+	line-height: 18px;
+	text-decoration: underline;
+	vertical-align: baseline;
+}
+
+.actions {
+	display: flex;
+	flex-shrink: 0;
+	gap: 8px;
+}

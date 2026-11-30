@@ -1,0 +1,14 @@
+/* Landed on from the Dashboard checklist (`#privacy`). */
+.section {
+	composes: target from '../../../../../assets/landing.module.css';
+}
+
+.landed {
+	composes: landed from '../../../../../assets/landing.module.css';
+}
+
+.subtitle {
+	font-size: 16px;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}

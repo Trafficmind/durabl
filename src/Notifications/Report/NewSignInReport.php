@@ -1,0 +1,218 @@
+<?php
+
+namespace Durabl\Plugin\Notifications\Report;
+
+use Durabl\Plugin\LoginSecurity\LoginMethod;
+use Durabl\Plugin\Tools\Sentences;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * "New sign-in for {role} {username}": the wording of the `login.sign_in` event, raised when an
+ * account with a monitored role signs in ({@see \Durabl\Plugin\Notifications\Events\Login\SignInNotifier}).
+ * {@see self::facts()} reads the event's `data`, {@see self::template()} words it for the `new-sign-in` email template.
+ */
+final class NewSignInReport {
+
+	/**
+	 * The facts of the email from the `login.sign_in` event's data, all of it filled by the
+	 * producer so the panel's copy says the same (D2); only the role name is translated here.
+	 *
+	 * @param array<string,mixed> $data
+	 * @return array<string,mixed>
+	 */
+	public static function facts( array $data ): array {
+		return array(
+			'user_id'    => max( 0, (int) ( $data['user_id'] ?? 0 ) ),
+			'username'   => (string) ( $data['user_login'] ?? '' ),
+			'name'       => (string) ( $data['name'] ?? '' ),
+			'role'       => self::role_name( (string) ( $data['role'] ?? '' ) ),
+			'role_slug'  => (string) ( $data['role'] ?? '' ),
+			'at'         => ReportFacts::from_mysql( $data['occurred_at'] ?? '' ),
+			'ip'         => (string) ( $data['ip'] ?? '' ),
+			'network'    => (string) ( $data['network'] ?? '' ),
+			'country'    => strtoupper( (string) ( $data['country'] ?? '' ) ),
+			'location'   => ReportFormat::country( (string) ( $data['country'] ?? '' ) ),
+			'browser'    => (string) ( $data['browser'] ?? '' ),
+			'os'         => (string) ( $data['os'] ?? '' ),
+			'method'     => (string) ( $data['method'] ?? '' ),
+			'new_device' => ! empty( $data['new_device'] ),
+			'sessions'   => is_array( $data['sessions'] ?? null ) ? array_values( array_filter( $data['sessions'], 'is_array' ) ) : array(),
+			'attempts'   => is_array( $data['attempts'] ?? null ) ? array_values( array_filter( $data['attempts'], 'is_array' ) ) : array(),
+		);
+	}
+
+	/**
+	 * The data of the `new-sign-in` email template.
+	 *
+	 * @param array<string,mixed> $facts
+	 * @return array<string,mixed>
+	 */
+	public static function template( array $facts ): array {
+		$login   = (string) ( $facts['username'] ?? '' );
+		$role    = (string) ( $facts['role'] ?? '' );
+		$at      = ReportFacts::timestamp( $facts['at'] ?? null );
+		$user_id = (int) ( $facts['user_id'] ?? 0 );
+		$intro   = self::intro( $facts );
+		$prior   = self::previous_sign_in( $facts );
+
+		return array(
+			/* translators: 1: the site's host, 2: the account's role in lower case, such as "editor", 3: the account's username. */
+			'subject'       => sprintf( __( '[%1$s] New %2$s sign-in: %3$s', 'durabl' ), ReportLinks::host(), self::subject_role( (string) ( $facts['role_slug'] ?? '' ) ), ReportFormat::subject_name( $login ) ),
+			/* translators: 1: the account's role, 2: the account's username. */
+			'heading'       => sprintf( __( 'New sign-in for %1$s %2$s', 'durabl' ), $role, $login ),
+			'intro'         => Sentences::join( $intro, $prior ),
+			'footer_reason' => ReportLinks::footer(),
+			'details'       => array(
+				array( __( 'Username', 'durabl' ), $login ),
+				array( __( 'Name', 'durabl' ), (string) ( $facts['name'] ?? '' ) ),
+				array( __( 'Role', 'durabl' ), $role ),
+				array( __( 'Time', 'durabl' ), $at > 0 ? ReportFormat::datetime( $at ) : '' ),
+				array( __( 'IP address', 'durabl' ), (string) ( $facts['ip'] ?? '' ) ),
+				array( __( 'Network', 'durabl' ), (string) ( $facts['network'] ?? '' ) ),
+				array( __( 'Location', 'durabl' ), (string) ( $facts['location'] ?? '' ), (string) ( $facts['country'] ?? '' ) ),
+				array( __( 'Device', 'durabl' ), self::device( (string) ( $facts['browser'] ?? '' ), (string) ( $facts['os'] ?? '' ) ) ),
+				array( __( 'Sign-in method', 'durabl' ), self::method( (string) ( $facts['method'] ?? '' ) ) ),
+			),
+			'sessions'      => array_map(
+				static function ( array $row ): array {
+					$signed_in = ReportFacts::timestamp( $row['signed_in'] ?? null );
+					$code      = strtoupper( (string) ( $row['country'] ?? '' ) );
+
+					return array(
+						'signed_in'    => $signed_in > 0 ? ReportFormat::short_datetime( $signed_in ) : '',
+						'country_code' => $code,
+						'location'     => ReportFormat::country( $code ),
+						'device'       => self::device( (string) ( $row['browser'] ?? '' ), (string) ( $row['os'] ?? '' ) ),
+					);
+				},
+				is_array( $facts['sessions'] ?? null ) ? $facts['sessions'] : array()
+			),
+			'attempts'      => array_map(
+				static function ( array $row ): array {
+					$time = ReportFacts::timestamp( $row['at'] ?? null );
+					$code = strtoupper( (string) ( $row['country'] ?? '' ) );
+
+					return array(
+						'time'         => $time > 0 ? ReportFormat::short_datetime( $time ) : '',
+						'ip'           => (string) ( $row['ip'] ?? '' ),
+						'country_code' => $code,
+						'location'     => ReportFormat::country( $code ),
+						'success'      => ! empty( $row['success'] ),
+					);
+				},
+				is_array( $facts['attempts'] ?? null ) ? $facts['attempts'] : array()
+			),
+			'sign_out_url'  => $user_id > 0 ? ReportLinks::admin( 'user-edit.php?user_id=' . $user_id ) : '',
+			'review_url'    => ReportLinks::page( ReportLinks::LOGIN_SECURITY, 'activity' ),
+			'manage_url'    => ReportLinks::notifications(),
+		);
+	}
+
+	/**
+	 * The first line: what made the sign-in worth an email.
+	 *
+	 * @param array<string,mixed> $facts
+	 */
+	private static function intro( array $facts ): string {
+		return ! empty( $facts['new_device'] )
+			? __( 'This is the first time the account has signed in from this browser', 'durabl' )
+			: __( 'An account with a monitored role signed in to the site', 'durabl' );
+	}
+
+	/**
+	 * "Its previous sign-in was on … from …": the newest successful attempt before this sign-in among
+	 * the recent attempts, or '' when they hold none.
+	 *
+	 * @param array<string,mixed> $facts
+	 */
+	private static function previous_sign_in( array $facts ): string {
+		$current = ReportFacts::timestamp( $facts['at'] ?? null );
+		$seen    = false;
+		foreach ( is_array( $facts['attempts'] ?? null ) ? $facts['attempts'] : array() as $row ) {
+			if ( empty( $row['success'] ) ) {
+				continue;
+			}
+			$time = ReportFacts::timestamp( $row['at'] ?? null );
+			// The newest success within a minute of this sign-in is this sign-in itself.
+			if ( ! $seen && ( $current <= 0 || $time >= $current - MINUTE_IN_SECONDS ) ) {
+				$seen = true;
+				continue;
+			}
+			if ( $time <= 0 ) {
+				return '';
+			}
+			$location = ReportFormat::country( (string) ( $row['country'] ?? '' ) );
+
+			return '' !== $location
+				/* translators: 1: date and time, 2: country. */
+				? sprintf( __( 'Its previous sign-in was on %1$s from %2$s', 'durabl' ), ReportFormat::datetime( $time ), $location )
+				/* translators: %s: date and time. */
+				: sprintf( __( 'Its previous sign-in was on %s', 'durabl' ), ReportFormat::datetime( $time ) );
+		}
+
+		return '';
+	}
+
+	/**
+	 * "Chrome on Windows", or the one family known.
+	 */
+	private static function device( string $browser, string $os ): string {
+		if ( '' !== $browser && '' !== $os ) {
+			/* translators: 1: browser, 2: operating system. */
+			return sprintf( __( '%1$s on %2$s', 'durabl' ), $browser, $os );
+		}
+
+		return '' !== $browser ? $browser : $os;
+	}
+
+	private static function method( string $method ): string {
+		switch ( $method ) {
+			case LoginMethod::PASSWORD:
+				return __( 'Password', 'durabl' );
+			case LoginMethod::PASSWORD_2FA:
+				return __( 'Password and second factor', 'durabl' );
+			case LoginMethod::PASSKEY:
+				return __( 'Passkey', 'durabl' );
+			default:
+				return '';
+		}
+	}
+
+	/**
+	 * The role as the subject names it: a core role as a lower-case word, another role by the
+	 * site's name for it, a role the site does not define by its slug in words, and a role with
+	 * no word at all as "user".
+	 */
+	private static function subject_role( string $slug ): string {
+		switch ( $slug ) {
+			case 'administrator':
+				return _x( 'administrator', 'role in an email subject', 'durabl' );
+			case 'editor':
+				return _x( 'editor', 'role in an email subject', 'durabl' );
+			case 'author':
+				return _x( 'author', 'role in an email subject', 'durabl' );
+			case 'contributor':
+				return _x( 'contributor', 'role in an email subject', 'durabl' );
+			case 'subscriber':
+				return _x( 'subscriber', 'role in an email subject', 'durabl' );
+		}
+
+		$names = wp_roles()->get_names();
+		$name  = isset( $names[ $slug ] )
+			? translate_user_role( (string) $names[ $slug ] )
+			: trim( str_replace( array( '_', '-' ), ' ', $slug ) );
+
+		// A slug with nothing to say (empty, or separators only) never leaves a gap in the subject.
+		return '' !== trim( $name ) ? $name : _x( 'user', 'role in an email subject', 'durabl' );
+	}
+
+	/**
+	 * The translated name of a role slug; a role the main site does not define keeps its slug.
+	 */
+	private static function role_name( string $role ): string {
+		$names = wp_roles()->get_names();
+
+		return isset( $names[ $role ] ) ? translate_user_role( (string) $names[ $role ] ) : $role;
+	}
+}

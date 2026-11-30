@@ -1,0 +1,126 @@
+/* Doubled to outrank PageCard's own padding and gap in either bundle order. */
+.card.card {
+	padding-top: 16px;
+	border-radius: 16px;
+}
+
+.head {
+	align-items: center;
+	padding: 0 16px;
+}
+
+.body {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	min-width: 0;
+	padding: 0 16px 16px;
+	line-height: 20px;
+}
+
+/* A Badge with 10px sides. Doubled to outrank Badge's own padding, which sits
+   in another module at equal specificity. */
+.pill.pill {
+	padding-inline: 10px;
+}
+
+.identity {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.issuer {
+	font-size: 16px;
+	font-weight: 500;
+	color: var( --tmc-color-text-primary );
+}
+
+.hosts {
+	overflow: hidden;
+	font-size: 15px;
+	color: var( --tmc-color-text-secondary );
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.validity {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding-bottom: 16px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+.validityHead {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 8px;
+	white-space: nowrap;
+}
+
+.remaining {
+	font-size: 15px;
+	font-weight: 500;
+	color: var( --tmc-color-text-primary );
+}
+
+.remainingWarn {
+	color: var( --tmc-color-text-critical );
+}
+
+.dates {
+	font-size: 15px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.bar {
+	display: block;
+	height: 8px;
+	overflow: hidden;
+	border-radius: 8px;
+	background: var( --tmc-color-border-neutral-med );
+}
+
+.barFill {
+	display: block;
+	height: 100%;
+	border-radius: 8px;
+	background: var( --tmc-color-bg-accent );
+}
+
+.barFillWarn {
+	background: var( --tmc-color-bg-critical );
+}
+
+.details {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	margin: 0;
+}
+
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.field dt {
+	font-size: 15px;
+	font-weight: 400;
+	color: var( --tmc-color-text-secondary );
+}
+
+.field dd {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 500;
+	white-space: nowrap;
+	color: var( --tmc-color-text-primary );
+}

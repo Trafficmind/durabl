@@ -1,0 +1,4 @@
+/* "Current session" after the name; the name gives way, the badge does not. */
+.currentBadge {
+	flex: 0 0 auto;
+}

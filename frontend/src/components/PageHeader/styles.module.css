@@ -1,0 +1,544 @@
+
+/* Title block on the left, actions vertically centred against it — the
+   period pill sits midway between the title and subtitle lines. */
+.head {
+    align-items: center;
+}
+
+/* Right-side action group: caller's actions, period selector, Print (Figma
+   12px gap). */
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: flex-end;
+}
+
+/* Print is the shared Button (the set's m neutral outline); this class only
+   hides it on phones and in print. Doubled where it must outrank the
+   Button's own `display`. */
+/* The Filters button + its dropdown panel now live in the shared
+   components/FiltersToggle (promoted from here — this file used to hand-roll
+   its own copy of the button/overlay/panel). */
+
+/* Period selector — the shared Select at its header size (`size="lg"`, 44
+   tall) with the Figma pill's 15px label and 8px between the label and the
+   calendar. The pill hugs its label like
+   Figma's auto layout, so that 8px holds for every period instead of a fixed
+   width parking the slack between the two. `> button` / `> button > span`
+   (class + element) outrank the Select's own single-class rules whatever
+   order the two CSS modules are bundled in. */
+.periodSelect {
+    flex-shrink: 0;
+}
+
+/* `.actions` in front outranks Select's own trigger gap. */
+.actions .periodSelect > button {
+    gap: 8px;
+}
+
+.periodSelect > button > span {
+    flex: 0 0 auto;
+}
+
+/* Disabled the way Print and a disabled Button beside it are: the whole pill
+   faded, its frame included, its label and icon at their own colour. The
+   Select's own disabled state dims only the label and icon, which left this
+   frame darker than its neighbours' in a gated header. */
+.actions .periodSelect > button:disabled {
+    color: var( --tmc-color-text-primary );
+    opacity: 0.5;
+}
+
+.actionsContainer {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.note {
+    min-width: 0;
+    text-align: right;
+}
+
+.note:empty {
+    display: none;
+}
+
+/* The note goes above the buttons, in one right-aligned column. */
+@media screen and ( max-width: 1250px ) {
+    .head {
+        align-items: flex-start;
+    }
+
+    .actionsContainer {
+        flex-direction: column;
+        align-items: flex-end;
+    }
+
+    .actions {
+        flex-wrap: wrap;
+    }
+}
+
+/* The account keeps the top right corner, by one rule at every width down to
+   782px, so nothing moves at a breakpoint: the controls and the account share
+   the line beside the title while the title keeps 320px (the 16px is the
+   head's gap); past that the row wraps in reverse, so the account takes the
+   upper line and the controls wrap under it. The right side stays centred on
+   the title as on a wide screen, and the title keeps to the top, so a wrapped
+   right side grows down from the corner. Only on a header the account is
+   drawn in: one without it (a subsite's screen, Plans) keeps the layout
+   above. */
+.head:has( .headerAccountGroup ) {
+    align-items: center;
+}
+
+.head:has( .headerAccountGroup ) .titleContainer {
+    align-self: flex-start;
+}
+
+.actionsContainer:has( > .headerAccountGroup ) {
+    flex-direction: row;
+    flex-shrink: 0;
+    flex-wrap: wrap-reverse;
+    align-items: center;
+    justify-content: flex-end;
+    max-width: calc( 100% - 336px );
+}
+
+/* Alone on its line, the controls give way to the line's width and wrap
+   among themselves. */
+.actionsContainer:has( > .headerAccountGroup ) > .actions {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+/* With a note, up to 1250px, the column above, the account at its top. */
+@media screen and ( max-width: 1250px ) {
+    .actionsContainer:has( > .note:not( :empty ) ):has( > .headerAccountGroup ) {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: flex-end;
+    }
+
+    .actionsContainer:has( > .note:not( :empty ) ) > .headerAccountGroup {
+        order: -1;
+    }
+}
+
+/* Up to 782px nothing fits beside the title but the account: the title block
+   and the account make the first row, the note and the controls full-width
+   rows under them. The actions container steps aside (`display: contents`),
+   so its children are the grid's. */
+@media screen and ( max-width: 782px ) {
+    .head:has( .headerAccountGroup ) {
+        display: grid;
+        grid-template-columns: minmax( 0, 1fr ) auto;
+        align-items: start;
+        gap: 12px 16px;
+    }
+
+    .head:has( .headerAccountGroup ) .actionsContainer {
+        display: contents;
+    }
+
+    .head:has( .headerAccountGroup ) .titleContainer {
+        grid-area: 1 / 1;
+    }
+
+    .head:has( .headerAccountGroup ) .headerAccountGroup {
+        grid-area: 1 / 2;
+    }
+
+    .head:has( .headerAccountGroup ) .note,
+    .head:has( .headerAccountGroup ) .actions {
+        grid-column: 1 / -1;
+    }
+
+    /* Nothing is left before the account on its row to rule it off from. */
+    .headerAccountDivider {
+        display: none;
+    }
+}
+
+/* Mobile: stack the title above the actions, shrink the heading, drop the
+   Print button (printing from the mobile admin isn't a real flow), and use
+   compact spacing (16px → 10px, 12px → 8px). */
+@media screen and ( max-width: 782px ) {
+    .head {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .actionsContainer {
+        align-items: flex-start;
+    }
+}
+
+@media ( max-width: 782px ) {
+    .note {
+        align-self: stretch;
+        text-align: left;
+    }
+
+    .actions {
+        width: 100%;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .printButton.printButton {
+        display: none;
+    }
+}
+
+/* Print: keep the title and period on one line (Chrome's narrow print box
+   would otherwise trigger the mobile column layout above and stack the period
+   below the title — Safari's wider print box keeps them inline, so force the
+   row for a consistent header across browsers). `align-items: flex-start` so
+   the period pill lines up with the title's top edge and can never overlap the
+   subtitle. Drop the interactive controls that mean nothing in a static PDF. */
+@media print {
+    .actions {
+        width: auto !important;
+        flex: 0 0 auto !important;
+        flex-wrap: nowrap !important;
+    }
+    .printButton,
+    .filtersWrap {
+        display: none !important;
+    }
+    .head {
+        align-items: flex-start !important;
+    }
+}
+
+.title {
+    font-size: 26px;
+}
+
+.titleContainer {
+    gap: 8px;
+}
+
+.content {
+    width: 100%;
+    overflow-x: auto;
+}
+
+@media ( max-width: 768px ) {
+    .title {
+        font-size: 20px;
+    }
+    
+    .titleContainer {
+        gap: 4px;
+    }
+
+}
+/* Row above the title (Figma 9727:112401), ruled off from it: 16px to the
+   rule, then the card's own 16px gap to the title. Figma's rule is a stroke
+   centred on a zero-height line, so it takes no height of its own — 15px plus
+   the 1px border keeps the card at the design's 164px. The rule runs from
+   edge to edge of the card (Figma 10696:259248): the row is pulled out over
+   the card's side padding and pads its content back by the same amount, so
+   the content stays where it was; `--card-pad` follows the card's padding at
+   every width. */
+.topContent {
+    container-type: inline-size;
+    margin-inline: calc( -1 * var( --card-pad, 0px ) );
+    padding-inline: var( --card-pad, 0px );
+    padding-bottom: 15px;
+    border-bottom: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+/* ═══ WAF summary, Quick actions and the account (Figma 9749:120648) ═══ */
+
+.headerTop {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+/* Without a search box Quick actions keeps the top right corner at every width:
+   the chips take the rest of the line and wrap under themselves. */
+.headerTopQuick {
+    flex-wrap: nowrap;
+}
+
+.headerTopQuick .headerChips {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.headerTopQuick > :global( .tm-dropdown-container ) {
+    flex-shrink: 0;
+}
+
+/* The page's search box (Settings) and Quick actions, right-aligned; the
+   search grows into the space the chips leave. */
+.headerTopActions {
+    display: flex;
+    flex: 1 1 420px;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    min-width: 0;
+}
+
+.headerChips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.headerChip {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 36px;
+    margin: 0;
+    padding: 5px 9px;
+    border: 1px solid var( --tmc-color-border-neutral-med );
+    border-radius: 8px;
+    font-size: 15px;
+    line-height: 16px;
+    color: var( --tmc-color-text-primary );
+    white-space: nowrap;
+}
+
+.headerChip strong {
+    font-weight: 500;
+}
+
+/* Figma 10388:57752; on hover an accent-tinted fill and a faint accent
+     outline. The border is always there (transparent at rest, plus 1px = the
+     design's 4px / 10px insets), so the hover does not shift the block. */
+.headerAccount {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 9px 3px 3px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+/* The same block as a button, where it opens the Connect dialog. */
+.headerAccountButton {
+    background: none;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+/* Keyboard focus draws the app's ring alone: the hover's border inside it
+   read as a second one. */
+.headerAccount:hover:not( :focus-visible ) {
+    background: var( --tmc-color-surface-accent-subdued-active );
+    border-color: var( --tmc-color-border-accent-low );
+}
+
+.headerAccountLogo {
+    position: relative;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: var( --tmc-color-surface-accent-subdued-active );
+}
+
+.headerAccountLogo img {
+    display: block;
+    width: 28px;
+    height: 16px;
+}
+
+.headerAccountDot {
+    position: absolute;
+    top: -1px;
+    left: 29px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var( --header-account-dot );
+    box-shadow: 0 0 0 2px var( --header-account-halo );
+}
+
+.headerAccountDot[data-state='reconnect'] {
+    --header-account-dot: var( --tmc-color-icon-caution );
+    --header-account-halo: color-mix( in srgb, var( --tmc-color-border-caution ) 8%, transparent );
+}
+
+.headerAccountDot[data-state='connected'] {
+    --header-account-dot: var( --tmc-color-text-success-strong );
+    --header-account-halo: color-mix( in srgb, var( --tmc-color-surface-success ) 8%, transparent );
+}
+
+.headerAccountDot[data-state='disconnect'] {
+    --header-account-dot: var( --tmc-color-icon-critical );
+    --header-account-halo: color-mix( in srgb, var( --tmc-color-bg-critical ) 7%, transparent );
+}
+
+.headerAccountDot[data-state='copy'] {
+    --header-account-dot: var( --tmc-color-icon-accent );
+    --header-account-halo: var( --tmc-color-border-accent-low );
+}
+
+.headerAccountDot[data-state='disconnected'] {
+    --header-account-dot: var( --tmc-color-border-neutral-high );
+    --header-account-halo: color-mix( in srgb, var( --tmc-color-text-primary ) 3%, transparent );
+}
+
+/* The account and the rule before it (Figma 10686:234301), spaced like the
+   header's other controls (`gap: inherit`): with the 12px gap either side the
+   rule's 4px margins space both 16px off it. On a line of its own, above the
+   controls, the group is right-aligned, so the hidden rule's room sits on its
+   left, out of sight. It never shrinks, so it counts its whole width towards
+   the row's minimum too (its value's ellipsis would make that smaller), and
+   the title gives way first. */
+.headerAccountGroup {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: inherit;
+    min-width: max-content;
+}
+
+.headerAccountDivider {
+    flex-shrink: 0;
+    width: 1px;
+    height: 24px;
+    margin: 0 4px;
+    background: var( --tmc-color-border-neutral-med );
+}
+
+.headerAccountDividerHidden {
+    visibility: hidden;
+}
+
+.headerAccountText {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.headerAccountLabel {
+    font-size: 15px;
+    line-height: 16px;
+    color: var( --tmc-color-text-primary );
+    white-space: nowrap;
+}
+
+.headerAccountValue {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 16px;
+    color: var( --tmc-color-text-primary );
+    white-space: nowrap;
+    /* A long account email ends in an ellipsis (the full address opens on
+       hover) so the block stays near the design's width and the page
+       subtitle keeps its one line. Wide enough for "Disconnected". */
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    /* The 16px line is shorter than the font's glyph box, so the clip would
+       cut the descenders. A 2px padding widens the clip box past the glyphs;
+       the matching negative margin keeps the block's height. */
+    margin-block: -2px;
+    padding-block: 2px;
+}
+
+/* Up to 520px the title and the controls stack, the controls under the title
+   and left-aligned. */
+@media ( max-width: 520px ) {
+    .head {
+        flex-direction: column;
+    }
+
+    .actionsContainer,
+    .actions {
+        justify-content: flex-start;
+    }
+
+    /* With the account, the title and the account stay on the first row,
+       centred on each other, and the subtitle runs the full width under them:
+       beside the account it would have a column a hundred-odd pixels wide.
+       The note and the controls keep the stacked header's spacing, 16px from
+       the subtitle and 12px from each other. */
+    .head:has( .headerAccountGroup ) {
+        align-items: center;
+        row-gap: 4px;
+    }
+
+    .head:has( .headerAccountGroup ) .titleContainer {
+        display: contents;
+    }
+
+    .head:has( .headerAccountGroup ) .title {
+        grid-area: 1 / 1;
+    }
+
+    .head:has( .headerAccountGroup ) .subtitle {
+        grid-column: 1 / -1;
+    }
+
+    .head:has( .headerAccountGroup ) .note,
+    .head:has( .headerAccountGroup ) .actions {
+        margin-top: 12px;
+    }
+
+    .head:has( .headerAccountGroup ) .note + .actions {
+        margin-top: 8px;
+    }
+}
+
+
+.headerChipSelect {
+    margin: 0;
+}
+
+@container ( max-width: 845px ) {
+    .headerTopQuick .headerChips {
+        display: grid;
+        grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+    }
+}
+
+@container ( max-width: 574px ) {
+    .headerTopQuick {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .headerTopQuick .headerChips {
+        grid-template-columns: minmax( 0, 1fr );
+    }
+
+    .headerTopQuick > :global( .tm-dropdown-container ) > div:first-child {
+        flex: 1 1 auto;
+    }
+
+    .headerTopQuick > :global( .tm-dropdown-container ) button[aria-haspopup] {
+        width: 100%;
+    }
+
+    .headerTopQuick > :global( .tm-dropdown-container ) button[aria-haspopup] > span {
+        flex: 1;
+        text-align: left;
+    }
+}

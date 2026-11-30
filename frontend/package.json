@@ -1,0 +1,73 @@
+{
+    "name": "durabl-frontend",
+    "version": "1.0.0",
+    "prettier": "@wordpress/prettier-config",
+    "private": true,
+    "scripts": {
+        "build": "wp-scripts build --config webpack.config.js && npm run build:statistics && npm run build:passkey-login && npm run build:recaptcha-login && npm run build:shop-login && npm run build:challenge && npm run build:csp-learning",
+        "build:statistics": "terser ../assets/js/statistics.js --compress --mangle --comments false --output ../assets/js/statistics.min.js",
+        "build:passkey-login": "terser ../assets/js/passkey-login.js --compress --mangle --comments false --output ../assets/js/passkey-login.min.js",
+        "build:recaptcha-login": "terser ../assets/js/recaptcha-login.js --compress --mangle --comments false --output ../assets/js/recaptcha-login.min.js",
+        "build:shop-login": "terser ../assets/js/shop-login.js --compress --mangle --comments false --output ../assets/js/shop-login.min.js",
+        "build:challenge": "terser ../assets/js/challenge.js --compress --mangle --comments false --output ../assets/js/challenge.min.js",
+        "build:csp-learning": "terser ../assets/js/csp-learning.js --compress --mangle --comments false --output ../assets/js/csp-learning.min.js",
+        "start": "wp-scripts start --config webpack.config.js",
+        "lint:js": "wp-scripts lint-js --cache --cache-strategy content --cache-location node_modules/.cache/eslint/ src",
+        "lint:js:fix": "wp-scripts lint-js --fix src",
+        "test:unit": "wp-scripts test-unit-js"
+    },
+    "engines": {
+        "node": ">=24"
+    },
+    "dependencies": {
+        "@emotion/cache": "^11.14.0",
+        "@emotion/react": "^11.14.0",
+        "@tanstack/react-query": "^5.101.0",
+        "@wordpress/element": "^6.46.0",
+        "@wordpress/i18n": "^6.29.0",
+        "classnames": "^2.5.1",
+        "dayjs": "^1.11.10",
+        "prop-types": "^15.8.1",
+        "qrcode.react": "^4.2.0",
+        "react": "^18.3.1",
+        "react-datepicker": "^6.9.0",
+        "react-dom": "^18.3.1",
+        "react-select": "^5.10.2",
+        "react-simple-maps": "^3.0.0",
+        "recharts": "^3.7.0",
+        "simplebar-react": "^3.2.4",
+        "world-atlas": "^2.0.2"
+    },
+    "devDependencies": {
+        "@wordpress/api-fetch": "*",
+        "@wordpress/dependency-extraction-webpack-plugin": "^6.45.0",
+        "@wordpress/scripts": "^30.0.0",
+        "copy-webpack-plugin": "^10.2.4",
+        "raw-loader": "^4.0.2",
+        "terser": "^5.47.1"
+    },
+    "overrides": {
+        "d3-color": "^3.1.0",
+        "@babel/core": "^7.29.7",
+        "adm-zip": "^0.6.1",
+        "webpack-dev-server": "^5.2.6",
+        "qs": "^6.16.0",
+        "sockjs": {
+            "uuid": "^11.1.1"
+        },
+        "serialize-javascript": "^7.1.2",
+        "markdownlint-cli": {
+            ".": "^0.49.1",
+            "js-yaml": "^5.5.0"
+        },
+        "puppeteer-core": "^25.12.0",
+        "@wordpress/e2e-test-utils-playwright": "^2.1.0",
+        "minimatch@9.0.3": "^9.0.9",
+        "@istanbuljs/load-nyc-config": {
+            "js-yaml": "^4.1.1"
+        },
+        "smol-toml": "^1.9.1",
+        "katex": "^0.18.2",
+        "postcss-selector-parser": "^7.1.6"
+    }
+}

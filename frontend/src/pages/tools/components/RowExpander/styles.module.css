@@ -1,0 +1,23 @@
+/* The expand control: 28px, 4px around a 20px chevron. Hovered or open it
+   takes the low surface; DataTable lights it the same way while the pointer is
+   anywhere on its row. */
+.expander {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 4px;
+	border: none;
+	border-radius: var( --tmc-radius-control );
+	background: none;
+	color: var( --tmc-color-icon-primary );
+	cursor: pointer;
+	line-height: 0;
+}
+
+.expander:hover,
+.open {
+	background: var( --tmc-color-bg-secondary );
+}

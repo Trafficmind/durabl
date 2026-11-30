@@ -1,0 +1,821 @@
+/* "How the Trafficmind CDN works" (Figma 11418:307374). An
+   accent-outlined panel on a faint blue ground, unlike the raised cards around
+   it: it explains the product rather than reporting on it. */
+.card {
+	container-type: inline-size;
+	min-width: 0;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+	padding: 24px;
+	background: var( --tmc-color-surface-accent-subdued-active );
+	border: 1px solid var( --tmc-color-border-accent );
+	border-radius: 16px;
+	color: var( --tmc-color-text-primary );
+}
+
+.head {
+	display: flex;
+	flex-direction: column;
+	gap: 32px;
+}
+
+.brands {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.durablLogo {
+	display: block;
+	width: 86px;
+	height: 24px;
+}
+
+.trafficmindLogo {
+	display: block;
+	width: 137px;
+	height: 24px;
+}
+
+.times {
+	flex-shrink: 0;
+	color: var( --tmc-color-text-secondary );
+}
+
+.intro {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.title {
+	margin: 0;
+	font-size: 26px;
+	font-weight: 600;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+}
+
+.text {
+	margin: 0;
+	font-size: 16px;
+	line-height: 20px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.flow {
+	--flow-columns: minmax( 160px, 188px ) minmax( 40px, 140px ) 60px minmax( 40px, 140px ) 160px 140px 194px;
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+	padding-bottom: 24px;
+	border-bottom: 1px solid var( --tmc-color-border-accent-high );
+}
+
+.steps {
+	display: grid;
+	grid-template-columns: var( --flow-columns );
+	justify-content: center;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.step {
+	justify-self: center;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+	white-space: nowrap;
+}
+
+.step:nth-child( 2 ) {
+	grid-column: 3;
+}
+
+.step:nth-child( 3 ) {
+	grid-column: 5;
+}
+
+.step:nth-child( 4 ) {
+	grid-column: 7;
+}
+
+.stepNumber {
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	background: var( --tmc-color-icon-accent );
+	color: var( --tmc-color-text-on-color );
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 16px;
+}
+
+.stepTitle {
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
+}
+
+.diagram {
+	display: grid;
+	grid-template-columns: var( --flow-columns );
+	grid-template-rows: 214px;
+	align-items: center;
+	justify-content: center;
+}
+
+.stage {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 16px;
+	min-width: 0;
+}
+
+.caption {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 10px;
+	border-radius: 10px;
+	font-size: 15px;
+	line-height: 20px;
+	text-align: center;
+}
+
+.captionNeutral {
+	align-self: stretch;
+	background: var( --tmc-color-bg-secondary );
+	color: var( --tmc-color-text-primary );
+}
+
+.captionAccent {
+	background: var( --tmc-color-surface-accent-subdued-active );
+	color: var( --tmc-color-text-accent-hover );
+}
+
+.captionLine {
+	white-space: nowrap;
+}
+
+/* A browser window's three dots. */
+.dots {
+	display: flex;
+	gap: 5px;
+}
+
+.dots > span {
+	width: 7.5px;
+	height: 7.5px;
+	border-radius: 50%;
+}
+
+.dotsSmall {
+	gap: 2.59px;
+}
+
+.dotsSmall > span {
+	width: 4px;
+	height: 4px;
+}
+
+.dotCritical {
+	background: var( --tmc-color-bg-severity-high );
+}
+
+.dotCaution {
+	background: var( --tmc-color-diagram-dot-caution );
+}
+
+.dotSuccess {
+	background: var( --tmc-color-bg-success-progress );
+}
+
+/* The origin: a browser frame around the WordPress mark and its database. */
+.origin {
+	box-sizing: border-box;
+	width: 160px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 10px;
+	border: 1.25px solid var( --tmc-color-border-accent );
+	border-radius: 12.5px;
+	background: var( --tmc-color-diagram-origin );
+	box-shadow: var( --tmc-shadow-diagram );
+}
+
+.originBody {
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	gap: 10px;
+	padding: 12.5px 0 7.5px;
+	border-radius: 7.5px;
+	background: var( --tmc-color-bg-card );
+	color: var( --tmc-color-icon-primary );
+}
+
+.arrow {
+	display: flex;
+	justify-content: flex-end;
+	overflow: hidden;
+	color: var( --tmc-color-border-accent );
+}
+
+.arrowStacked {
+	display: none;
+}
+
+.arrow svg,
+.fanOut svg {
+	display: block;
+	flex-shrink: 0;
+	margin: 0 -0.5px;
+}
+
+.chips {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 9.47px;
+	padding: 9.47px;
+	border: 1.58px solid var( --tmc-color-border-neutral-high );
+	border-radius: 12.63px;
+	background: var( --tmc-color-bg-card );
+	box-shadow: var( --tmc-shadow-diagram-chips );
+}
+
+.chip {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 37.9px;
+	height: 37.9px;
+	border-radius: 9.47px;
+	color: var( --tmc-color-text-on-color );
+	font-size: 14.21px;
+	font-weight: 700;
+	line-height: 14.21px;
+}
+
+.chipImages {
+	background: var( --tmc-color-bg-success-progress );
+}
+
+.chipCss {
+	background: var( --tmc-color-bg-accent );
+}
+
+.chipJs {
+	background: var( --tmc-color-diagram-chip-js );
+}
+
+.chipFonts {
+	background: var( --tmc-color-diagram-chip-fonts );
+	font-size: 17.37px;
+	line-height: 17.37px;
+}
+
+/* The edge: the Trafficmind cloud over a rack of six nodes. */
+.edge {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10.32px;
+}
+
+.cloud {
+	display: block;
+	width: 160px;
+	height: 90.32px;
+}
+
+.nodes {
+	display: grid;
+	grid-template-columns: repeat( 3, 43.87px );
+	gap: 6.45px;
+}
+
+.node {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	gap: 3.87px;
+	height: 15.48px;
+	padding: 0 5.16px;
+	border-radius: 3.87px;
+	background: var( --tmc-color-diagram-rack );
+}
+
+.nodeLed {
+	flex-shrink: 0;
+	width: 3.87px;
+	height: 3.87px;
+	border-radius: 50%;
+	background: var( --tmc-color-diagram-rack-led );
+}
+
+.nodeBar {
+	flex: 1;
+	height: 2.58px;
+	border-radius: 1.29px;
+	background: var( --tmc-color-diagram-rack-bar );
+}
+
+/* CDN → visitors: one dashed arrow to each visitor. */
+.fanOut {
+	align-self: start;
+	display: flex;
+	padding-top: 33.35px;
+	color: var( --tmc-color-border-accent );
+}
+
+.visitors {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.visitor {
+	position: relative;
+	width: 194px;
+	height: 62px;
+}
+
+.visitorBack {
+	position: absolute;
+	top: 3px;
+	right: 0;
+	left: 0;
+	height: 52px;
+	box-sizing: border-box;
+	border: 1.29px solid var( --tmc-color-diagram-visitor-border );
+	border-radius: 10.35px;
+	background: var( --tmc-color-bg-card );
+	box-shadow: var( --tmc-shadow-diagram-raised );
+}
+
+.pin {
+	position: absolute;
+	top: 14px;
+	left: 14px;
+}
+
+.pinCritical {
+	color: var( --tmc-color-bg-severity-high );
+}
+
+.pinCaution {
+	color: var( --tmc-color-diagram-chip-js );
+}
+
+.pinSuccess {
+	color: var( --tmc-color-bg-success-progress );
+}
+
+.browser {
+	position: absolute;
+	inset: 0 0 0 49px;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 3.88px;
+	padding: 5.17px 7.76px 6.47px;
+	border: 1.29px solid var( --tmc-color-border-row );
+	border-radius: 7.76px;
+	background: var( --tmc-color-bg-card );
+	box-shadow: var( --tmc-shadow-diagram-label );
+}
+
+.browserBar {
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	height: 9px;
+	padding: 0 3.88px;
+	border-radius: 5.17px;
+	background: var( --tmc-color-diagram-window-bar );
+}
+
+.city {
+	font-size: 15.52px;
+	font-weight: 500;
+	line-height: 19.4px;
+	color: var( --tmc-color-text-primary );
+	white-space: nowrap;
+}
+
+.browserLine {
+	flex-shrink: 0;
+	height: 6px;
+	border-radius: 3.88px;
+	background: var( --tmc-color-diagram-window-bar );
+}
+
+.benefits {
+	display: flex;
+	align-items: flex-start;
+	gap: 16px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.benefit {
+	flex: 1 1 0;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin: 0;
+}
+
+.benefitIcon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	align-self: flex-start;
+	padding: 10px;
+	border-radius: 50%;
+}
+
+.benefitSuccess {
+	background: var( --tmc-color-bg-success-subdued-active );
+	color: var( --tmc-color-text-success-strong );
+}
+
+.benefitAccent {
+	background: var( --tmc-color-bg-accent-med );
+	color: var( --tmc-color-icon-accent );
+}
+
+.benefitPink {
+	background: var( --tmc-color-surface-pink-med );
+	color: var( --tmc-color-text-pink );
+}
+
+.benefitTeal {
+	background: var( --tmc-color-surface-teal-med );
+	color: var( --tmc-color-icon-teal );
+}
+
+.benefitBody {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	line-height: 20px;
+}
+
+.benefitTitle {
+	font-size: 16px;
+	font-weight: 500;
+}
+
+.benefitText {
+	font-size: 15px;
+	color: var( --tmc-color-text-secondary );
+}
+
+/* Below the width the diagram's columns need side by side, the stages stack
+   with each step's title above its stage and a downward arrow between them;
+   the benefits wrap two a row. Not beside Latency by visitor location, where the
+   compact diagram below takes its place. */
+@media ( max-width: 1599.98px ) {
+@container ( max-width: 793.98px ) {
+	.flow {
+		align-items: center;
+		gap: 12px;
+	}
+
+	.steps,
+	.diagram {
+		display: contents;
+	}
+
+	.benefits {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 16px;
+	}
+
+	.benefit {
+		flex: 1 1 40%;
+	}
+
+	.step:nth-child( 1 ) {
+		order: 1;
+	}
+
+	.diagram > :nth-child( 1 ) {
+		order: 2;
+	}
+
+	.diagram > :nth-child( 2 ) {
+		order: 3;
+	}
+
+	.step:nth-child( 2 ) {
+		order: 4;
+	}
+
+	.diagram > :nth-child( 3 ) {
+		order: 5;
+	}
+
+	.diagram > :nth-child( 4 ) {
+		order: 6;
+	}
+
+	.step:nth-child( 3 ) {
+		order: 7;
+	}
+
+	.diagram > :nth-child( 5 ) {
+		order: 8;
+	}
+
+	.diagram > :nth-child( 7 ) {
+		order: 9;
+	}
+
+	.step:nth-child( 4 ) {
+		order: 10;
+	}
+
+	.diagram > :nth-child( 8 ) {
+		order: 11;
+	}
+
+	.fanOut {
+		display: none;
+	}
+
+	.arrow {
+		position: relative;
+		width: 7.36px;
+		height: 48px;
+	}
+
+	.arrowStacked {
+		display: flex;
+	}
+
+	.arrow svg {
+		position: absolute;
+		top: -93px;
+		left: 7.36px;
+		margin: 0;
+		transform: rotate( 90deg );
+		transform-origin: 0 0;
+	}
+}
+}
+
+/* Beside Latency by visitor location (Figma 10786:201532) the diagram keeps its
+   row at a smaller scale: the steps share one row, the stages take the free
+   width between short arrows, and the fan-out narrows onto smaller visitors. */
+@media ( min-width: 1600px ) {
+	.flow {
+		--flow-columns: 150px 47px 68px 55px 124px 71px 150px;
+		flex: 1 1 auto;
+		justify-content: center;
+		gap: 16px;
+		padding-bottom: 0;
+		border-bottom: 0;
+	}
+
+	.stepNumber {
+		display: none;
+	}
+
+	.diagram {
+		grid-template-rows: 194px;
+		align-items: start;
+	}
+
+	.diagram > :nth-child( 1 ) {
+		gap: 24px;
+		padding-top: 34px;
+	}
+
+	.diagram > :nth-child( 5 ) {
+		gap: 14px;
+		padding-top: 25px;
+	}
+
+	.caption {
+		padding: 8px;
+		border-radius: 8px;
+		font-size: 15px;
+		line-height: 16px;
+	}
+
+	.captionAccent {
+		color: var( --tmc-color-text-accent );
+	}
+
+	.captionNeutral {
+		align-self: center;
+		width: 150px;
+	}
+
+	.origin {
+		width: 128px;
+		gap: 8px;
+		padding: 7px;
+		border-width: 1px;
+		border-radius: 10px;
+	}
+
+	.dots {
+		gap: 4px;
+	}
+
+	.dots > span {
+		width: 6px;
+		height: 6px;
+	}
+
+	.originBody {
+		gap: 8px;
+		padding: 10px 0 6px;
+		border-radius: 6px;
+	}
+
+	.originBody svg:first-child {
+		width: 40px;
+		height: 40px;
+	}
+
+	.originBody svg:last-child {
+		width: 26px;
+		height: 26px;
+	}
+
+	.diagram > :nth-child( 2 ) {
+		margin-left: -11px;
+	}
+
+	.diagram > :nth-child( 2 ),
+	.diagram > :nth-child( 4 ) {
+		margin-top: 74px;
+	}
+
+	.chips {
+		justify-self: start;
+		margin-top: 44px;
+		display: grid;
+		grid-template-columns: repeat( 2, 24px );
+		gap: 6px;
+		padding: 7px;
+		border-width: 1px;
+		border-radius: 8px;
+	}
+
+	.chip {
+		width: 24px;
+		height: 24px;
+		border-radius: 6px;
+		font-size: 8px;
+		line-height: 9px;
+	}
+
+	.chip svg {
+		width: 13px;
+		height: 13px;
+	}
+
+	.chipFonts {
+		font-size: 9px;
+		line-height: 11px;
+	}
+
+	.edge {
+		gap: 8px;
+	}
+
+	.cloud {
+		width: 124px;
+		height: 70px;
+	}
+
+	.nodes {
+		grid-template-columns: repeat( 3, 34px );
+		gap: 5px;
+	}
+
+	.node {
+		gap: 3px;
+		height: 12px;
+		padding: 0 4px;
+		border-radius: 3px;
+	}
+
+	.nodeLed {
+		width: 3px;
+		height: 3px;
+	}
+
+	.nodeBar {
+		height: 2px;
+	}
+
+	.fanOut {
+		margin-top: 22px;
+		padding-top: 0;
+	}
+
+	.fanOut svg {
+		width: 71px;
+		height: 112px;
+	}
+
+	.fanOut path:nth-of-type( 1 ) {
+		color: var( --tmc-color-bg-severity-high );
+	}
+
+	.fanOut path:nth-of-type( 2 ) {
+		color: var( --tmc-color-diagram-chip-js );
+	}
+
+	.fanOut path:nth-of-type( 3 ) {
+		color: var( --tmc-color-bg-success-progress );
+	}
+
+	.visitors {
+		gap: 6px;
+	}
+
+	.visitor {
+		width: 150px;
+		height: 48px;
+	}
+
+	.visitorBack {
+		top: 2px;
+		height: 40px;
+		border-width: 1px;
+		border-radius: 8px;
+	}
+
+	.pin {
+		top: 11px;
+		left: 11px;
+		width: 18px;
+		height: 22px;
+	}
+
+	.browser {
+		inset: 0 0 0 38px;
+		gap: 3px;
+		padding: 4px 6px 5px;
+		border-width: 1px;
+		border-radius: 6px;
+	}
+
+	.browserBar {
+		height: 7px;
+		padding: 0 3px;
+		border-radius: 4px;
+	}
+
+	.dotsSmall {
+		gap: 2px;
+	}
+
+	.dotsSmall > span {
+		width: 3px;
+		height: 3px;
+	}
+
+	.city {
+		font-size: 12px;
+		line-height: 15px;
+	}
+
+	.browserLine {
+		height: 5px;
+		border-radius: 3px;
+	}
+}
+
+@media ( max-width: 782px ) {
+	.card {
+		padding: 16px;
+	}
+
+	.title {
+		font-size: 20px;
+	}
+}

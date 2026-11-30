@@ -1,0 +1,326 @@
+.grid {
+	display: grid;
+	grid-template-columns: repeat( 3, minmax( 0, 1fr ) );
+	gap: 16px;
+}
+
+.step {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 16px;
+	min-width: 0;
+}
+
+.caption {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	text-align: center;
+}
+
+.heading {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.number {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	border-radius: 999px;
+	background: var( --tmc-color-bg-accent );
+	color: var( --tmc-color-text-on-color );
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 16px;
+}
+
+.title {
+	margin: 0;
+	color: var( --tmc-color-text-primary );
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
+}
+
+.text {
+	max-width: 215px;
+	margin: 0;
+	color: var( --tmc-color-text-secondary );
+	font-size: 15px;
+	line-height: 20px;
+}
+
+.step:nth-child( 2 ) .text {
+	max-width: 244px;
+}
+
+.step:nth-child( 3 ) .text {
+	max-width: 237px;
+}
+
+/* The frame each screen is cropped in. */
+.window {
+	position: relative;
+	box-sizing: border-box;
+	overflow: hidden;
+	height: 189px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: 16px;
+	background: var( --tmc-color-bg-card );
+}
+
+.mono {
+	color: var( --tmc-color-apexguard-text );
+	line-height: 17px;
+	font-family: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-weight: 500;
+}
+
+/* ── Step 1: a phone, cropped to its lower half ───────────────── */
+
+.phone {
+	position: absolute;
+	top: -80px;
+	left: 50%;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 10px;
+	width: 292px;
+	height: 251px;
+	padding: 0 22px 16px;
+	border: 10px solid var( --tmc-color-apexguard-frame );
+	border-radius: 24px;
+	transform: translateX( -50% );
+}
+
+.giftDisc {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 999px;
+	background: var( --tmc-color-apexguard-success-subdued );
+	color: var( --tmc-color-apexguard-success );
+}
+
+.giftDisc svg,
+.copyButton svg,
+.ticketTile svg {
+	display: block;
+	flex-shrink: 0;
+}
+
+.freeMonth {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	color: var( --tmc-color-apexguard-text );
+	font-size: 17px;
+	font-weight: 600;
+	line-height: 22px;
+}
+
+.free {
+	color: var( --tmc-color-apexguard-success );
+}
+
+.codeLine {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	color: var( --tmc-color-apexguard-text-secondary );
+	font-size: 13px;
+	line-height: 16px;
+}
+
+.copyButton {
+	display: flex;
+	align-self: stretch;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	height: 34px;
+	border-radius: 6px;
+	background: var( --tmc-color-apexguard-success );
+	color: var( --tmc-color-text-on-color );
+	font-size: 12px;
+	font-weight: 600;
+}
+
+/* ── Step 2: a tablet, cropped to its upper half ──────────────── */
+
+.tablet {
+	position: absolute;
+	top: 20px;
+	bottom: -30px;
+	left: 50%;
+	box-sizing: border-box;
+	width: min( 377px, calc( 100% - 40px ) );
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	padding: 20px 16px 0;
+	border: 10px solid var( --tmc-color-apexguard-frame );
+	border-bottom: none;
+	border-radius: 22px 22px 0 0;
+	transform: translateX( -50% );
+}
+
+.redeemHead {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.ticketTile {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	border-radius: 5px;
+	background: var( --tmc-color-apexguard-tile );
+	color: var( --tmc-color-apexguard-text );
+}
+
+.redeemTitle {
+	color: var( --tmc-color-apexguard-text );
+	font-size: 17px;
+	font-weight: 600;
+	line-height: 20.6px;
+}
+
+.accent {
+	color: var( --tmc-color-apexguard-accent );
+}
+
+.redeemHint {
+	color: var( --tmc-color-apexguard-text-secondary );
+	font-size: 12.5px;
+	line-height: 16px;
+	text-align: center;
+}
+
+.redeemField {
+	box-sizing: border-box;
+	display: flex;
+	align-self: stretch;
+	align-items: center;
+	gap: 8px;
+	height: 38px;
+	margin-top: 8px;
+	padding: 0 4px 0 12px;
+	border-radius: 8px;
+	background: var( --tmc-color-bg-secondary );
+}
+
+.redeemCode {
+	flex: 1 1 0;
+	min-width: 0;
+	overflow: hidden;
+	color: var( --tmc-color-apexguard-text );
+	font-family: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 17px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.redeemButton {
+	display: flex;
+	align-items: center;
+	height: 30px;
+	padding: 0 14px;
+	border-radius: 6px;
+	background: var( --tmc-color-bg-accent );
+	color: var( --tmc-color-text-on-color );
+	font-size: 12px;
+	font-weight: 600;
+}
+
+/* ── Step 3: the app's connect panel ──────────────────────────── */
+
+.bezel {
+	position: absolute;
+	top: 20px;
+	left: 50%;
+	box-sizing: border-box;
+	width: min( 377px, calc( 100% - 40px ) );
+	padding: 10px;
+	border-radius: 20px;
+	background: var( --tmc-color-apexguard-frame );
+	transform: translateX( -50% );
+}
+
+.panel {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	height: 127px;
+	padding: 14px 16px;
+	border-radius: 12px;
+	background: var( --tmc-color-bg-card );
+}
+
+.location {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.location svg {
+	display: block;
+	flex-shrink: 0;
+}
+
+.locationText {
+	display: flex;
+	flex-direction: column;
+}
+
+.country {
+	color: var( --tmc-color-apexguard-text-strong );
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 17px;
+}
+
+.address {
+	color: var( --tmc-color-apexguard-text-muted );
+	font-size: 12px;
+	line-height: 15px;
+}
+
+.connect {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 40px;
+	border-radius: 10px;
+	background: var( --tmc-color-bg-accent );
+	color: var( --tmc-color-text-on-color );
+	font-size: 15px;
+	font-weight: 500;
+}
+
+/* Column counts by the page width (see the page's container): a screen needs
+   about 300px, so the three go one under another below 980px. */
+@container ( max-width: 980px ) {
+	.grid {
+		grid-template-columns: minmax( 0, 1fr );
+		gap: 16px;
+	}
+}

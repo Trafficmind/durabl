@@ -1,0 +1,234 @@
+/* The setup banner (Settings design, Figma 11025:271812): a white card in an
+   accent border with the Trafficmind cloud, the call to action and the steps
+   as a stepper. Every rule is a module class, which outranks wp-admin's
+   element rules (`ol`, `li`, `button`) on the plain-mounted Settings page. */
+.banner {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 16px;
+	border: 1px solid var( --tmc-color-border-accent );
+	border-radius: 16px;
+	background: var( --tmc-color-bg-card );
+	box-shadow: var( --tmc-shadow-elevated );
+	font-family: 'Inter', sans-serif;
+	color: var( --tmc-color-text-primary );
+}
+
+.head {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.logo {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	border-radius: 8px;
+	background: var( --tmc-color-surface-accent-subdued-active );
+}
+
+.logo img {
+	display: block;
+	height: auto;
+}
+
+.text {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.title {
+	font-size: 20px;
+	font-weight: 600;
+	line-height: normal;
+}
+
+.description {
+	font-size: 16px;
+	line-height: 20px;
+}
+
+/* Steps 32px apart, a rule filling the room between one step and the next. */
+.steps {
+	display: flex;
+	align-items: center;
+	gap: 32px;
+	margin: 0;
+	padding: 0 0 0 4px;
+	list-style: none;
+}
+
+.step {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+}
+
+.step:not( :last-child ) {
+	flex: 1 1 auto;
+}
+
+.step:not( :last-child )::after {
+	content: '';
+	flex: 1;
+	min-width: 16px;
+	height: 1px;
+	margin-left: 20px;
+	background: var( --tmc-color-border-neutral-high );
+}
+
+.accentDoneRules .done:not( :last-child )::after {
+	background: var( --tmc-color-bg-accent );
+}
+
+.marker {
+	box-sizing: border-box;
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	border: 1px solid var( --tmc-color-border-neutral-high );
+	border-radius: 999px;
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 16px;
+	color: var( --tmc-color-text-disabled );
+}
+
+.current .marker {
+	border-color: var( --tmc-color-bg-accent );
+	background: var( --tmc-color-bg-accent );
+	color: var( --tmc-color-text-on-color );
+}
+
+.done .marker {
+	border-color: var( --tmc-color-surface-success );
+	background: var( --tmc-color-surface-success );
+	color: var( --tmc-color-text-on-color );
+}
+
+.marker svg {
+	display: block;
+}
+
+.stepLabel,
+.stepAction {
+	font-size: 16px;
+	line-height: 20px;
+	white-space: nowrap;
+}
+
+.stepLabel {
+	color: var( --tmc-color-text-primary );
+}
+
+.stepAction {
+	padding: 0;
+	border: 0;
+	background: none;
+	font-family: inherit;
+	color: var( --tmc-color-text-accent );
+	cursor: pointer;
+}
+
+.stepAction:hover,
+.stepAction:focus-visible {
+	color: var( --tmc-color-text-accent-hover );
+}
+
+/* The steps and an action. Step labels do not wrap, so the steps never
+   shrink below their labels and the action wraps under them, right-aligned,
+   once both no longer share a row, instead of covering the last step. The
+   row's 4px inset is the footer's here, so an action stretched under stacked
+   steps starts where they do. */
+.footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 16px 32px;
+	padding-left: 4px;
+}
+
+.footer > .steps {
+	flex: 1 1 auto;
+	padding: 0;
+}
+
+.footer > :not( .steps ) {
+	flex-shrink: 0;
+}
+
+/* `stackBy="viewport"`: stacked at wp-admin's mobile breakpoint, the cloud
+   level with the title's first line. */
+@media ( max-width: 782px ) {
+	.byViewport .head {
+		align-items: flex-start;
+	}
+
+	.byViewport .steps {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 12px;
+	}
+
+	.byViewport .step:not( :last-child )::after {
+		display: none;
+	}
+}
+
+/* `stackBy="card"`: sized by the card, not the viewport, since the admin menu
+   unfolds at 961px and narrows the card. The SSL/TLS steps' row needs about
+   680px in English; the threshold leaves room for longer translations. */
+.byCard {
+	container-type: inline-size;
+}
+
+@container ( max-width: 719.98px ) {
+	.byCard .footer {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 16px;
+	}
+
+	.byCard .steps {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 12px;
+	}
+
+	.byCard .step:not( :last-child )::after {
+		display: none;
+	}
+}
+
+/* `stackBy="wideCard"`: the card's rule for a row of four steps, which needs
+   about 1130px in English with a long account email; below that the steps
+   stack rather than run past the card. */
+.byWideCard {
+	container-type: inline-size;
+}
+
+@container ( max-width: 1139.98px ) {
+	.byWideCard .steps {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 12px;
+	}
+
+	.byWideCard .step:not( :last-child )::after {
+		display: none;
+	}
+}

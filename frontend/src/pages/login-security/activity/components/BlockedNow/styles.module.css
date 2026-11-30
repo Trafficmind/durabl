@@ -1,0 +1,18 @@
+/* The Unlock glyph in Text/Primary at rest as well (Figma 11560:328634), on the
+   glyph itself so `IconButton`'s own colour classes stay untouched. */
+.unlockIcon {
+	color: var( --tmc-color-icon-primary );
+}
+
+/* The columns after a gap the table does not have (`columnTracks.js`): the
+   padding is the column gaps missing before the column, so its content starts
+   where the column of Logged-in users does. */
+.afterOneGap {
+	box-sizing: border-box;
+	padding-inline-start: 12px;
+}
+
+.afterTwoGaps {
+	box-sizing: border-box;
+	padding-inline-start: 24px;
+}

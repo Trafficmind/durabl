@@ -1,0 +1,1 @@
+export { CoreWebVitals } from './CoreWebVitals';

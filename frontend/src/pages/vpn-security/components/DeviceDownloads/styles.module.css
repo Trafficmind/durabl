@@ -1,0 +1,93 @@
+.row {
+	display: grid;
+	grid-template-columns: repeat( 7, minmax( 0, 1fr ) );
+	gap: 16px;
+}
+
+.tile {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	min-width: 0;
+	height: 129px;
+	padding: 24px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: 16px;
+	text-decoration: none;
+	/* A tap's tint holds 0.2s, then fades. A pointer device drops the hold
+	   below. */
+	transition: background-color 0.3s ease-out 0.2s;
+}
+
+/* Figma 9089:103895: the hovered tile takes the low neutral surface under a
+   pointer cursor. Pointer devices only, so a tapped tile does not stay tinted
+   on a phone. The tint follows the pointer both ways with no hold: the tap's
+   hold, applied on leaving too, left a trail of tinted tiles behind a sweep
+   across the row. */
+@media ( hover: hover ) {
+	.tile {
+		transition: background-color 0.15s ease-out;
+	}
+
+	.tile:hover {
+		background: var( --tmc-color-bg-secondary );
+		cursor: pointer;
+	}
+}
+
+/* Pressed, on every device: a tap gets the same tint while the finger is
+   down, without the sticky hover. */
+.tile:active {
+	background: var( --tmc-color-bg-secondary );
+	transition: none;
+}
+
+/* The Android mark is short and wide; the mockup drops it so its label lines
+   up with the others. */
+.low {
+	padding-top: 42px;
+}
+
+.logo {
+	display: block;
+	flex-shrink: 0;
+}
+
+.name {
+	color: var( --tmc-color-text-primary );
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
+	white-space: nowrap;
+}
+
+/* A tile needs 121px for its longest label ("Windows"): seven fit from 977px
+   of page, four from 566px, three from 429px. */
+@container ( max-width: 976px ) {
+	.row {
+		grid-template-columns: repeat( 4, minmax( 0, 1fr ) );
+	}
+}
+
+@container ( max-width: 565px ) {
+	.row {
+		grid-template-columns: repeat( 3, minmax( 0, 1fr ) );
+		gap: 12px;
+	}
+}
+
+@container ( max-width: 428px ) {
+	.row {
+		grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	}
+}
+
+/* Phones: the cards sit 8px apart. */
+@media ( max-width: 782px ) {
+	.row {
+		gap: 8px;
+	}
+}

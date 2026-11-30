@@ -1,0 +1,241 @@
+/* Tools design, Tools-Settings board: the Live Traffic card. Two bordered
+   panels side by side — what is recorded, and the exclusion rules. */
+.content {
+	display: grid;
+	grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	align-items: stretch;
+	gap: 16px;
+}
+
+.panel {
+	composes: surface from '../../../../../assets/surfaces.module.css';
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	min-width: 0;
+	padding: 16px;
+}
+
+/* Logging mode and Log retention; the switches under them draw the rule. */
+.top {
+	display: grid;
+	grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	gap: 16px;
+}
+
+.group {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	min-width: 0;
+}
+
+.groupHead {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.groupTitle {
+	font-weight: 500;
+	color: var( --tmc-color-text-primary );
+}
+
+.groupSubtitle {
+	color: var( --tmc-color-text-secondary );
+}
+
+/* The two mode cards in equal rows that share the column's height, so they
+   reach as low as the retention box beside them when it is the taller one, and
+   stay as tall as the taller card's content otherwise. */
+.modes {
+	display: grid;
+	flex: 1 1 auto;
+	grid-auto-rows: 1fr;
+	gap: 12px;
+}
+
+/* The first card sits in its landing wrapper, which hands its row's height on. */
+.landingTarget {
+	composes: target from '../../../../../assets/landing.module.css';
+	display: flex;
+	flex-direction: column;
+	border-radius: var( --tmc-radius-card );
+}
+
+.landingTarget > * {
+	flex: 1 1 auto;
+}
+
+.landed {
+	composes: landed from '../../../../../assets/landing.module.css';
+}
+
+.retention {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 16px;
+	padding: 16px;
+	border-radius: var( --tmc-radius-card );
+	background: var( --tmc-color-bg-secondary );
+	container-type: inline-size;
+}
+
+.fields {
+	display: grid;
+	grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	gap: 12px;
+	padding-bottom: 16px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+/* Two classes: the Tools page is a plain mount, and wp-admin styles `label`. */
+.field .label {
+	font-size: 15px;
+	line-height: 16px;
+	color: var( --tmc-color-text-primary );
+}
+
+.usage {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+/* The count beside Clear log; where the box is too narrow for both (its column
+   beside the two others), Clear log goes under the count instead of the count
+   being cut to "110,992 of 2,…". */
+.usageRow {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 16px;
+	font-size: 15px;
+	line-height: 20px;
+}
+
+.usageText {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var( --tmc-color-text-primary );
+}
+
+.usageRow .clear {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	gap: 6px;
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	color: var( --tmc-color-text-critical );
+	cursor: pointer;
+	transition: color 0.3s ease;
+}
+
+.usageRow .clear:hover:not( :disabled ) {
+	color: var( --tmc-color-text-critical-hover );
+}
+
+.usageRow .clear:disabled {
+	cursor: default;
+	opacity: 0.6;
+}
+
+/* The static file notes, between the two static file switches and the rows
+   after them; the panel's own 16px gap spaces them from both. */
+.staticNotes {
+	display: flex;
+	flex-direction: column;
+	gap: var( --tmc-space-8 );
+}
+
+/* What Durabl checks. Tools is a plain mount, so wp-admin's `h3`, `p` and `ul`
+   rules reach these elements: each is styled through two classes. */
+.checks {
+	display: flex;
+	flex-direction: column;
+	gap: var( --tmc-space-24 );
+	font-size: var( --tmc-font-small );
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+.checkSection {
+	display: flex;
+	flex-direction: column;
+	gap: var( --tmc-space-8 );
+}
+
+.checks .checkTitle {
+	margin: 0;
+	font-size: var( --tmc-font-body );
+	font-weight: 500;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+.checks .checkText,
+.checks .checkNote {
+	margin: 0;
+	font-size: inherit;
+	line-height: inherit;
+}
+
+.checks .checkNote {
+	color: var( --tmc-color-text-secondary );
+}
+
+.checkDirectives {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var( --tmc-space-8 );
+}
+
+.checks .checkList {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 0;
+	padding-left: 20px;
+	list-style: disc;
+}
+
+.checks .checkList li {
+	margin: 0;
+}
+
+/* The 44px fields side by side need ~112px each: "Retention period" on one
+   line and "30 days" uncut in the large select. Narrower, they stack. */
+@container ( max-width: 239px ) {
+	.fields {
+		grid-template-columns: minmax( 0, 1fr );
+	}
+}
+
+@media ( max-width: 1200px ) {
+	.content {
+		grid-template-columns: minmax( 0, 1fr );
+	}
+}
+
+@media ( max-width: 600px ) {
+	.top,
+	.fields {
+		grid-template-columns: minmax( 0, 1fr );
+	}
+}

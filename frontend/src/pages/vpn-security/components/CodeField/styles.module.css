@@ -1,0 +1,118 @@
+/* Strokes are drawn inside the 44px box, as in the mockup, so a bordered
+   field takes one pixel off its side padding. */
+.field {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	height: 44px;
+	padding: 0 12px;
+	border-radius: 8px;
+	background: var( --tmc-color-bg-secondary );
+	color: var( --tmc-color-text-primary );
+	font-size: 16px;
+	font-weight: 400;
+	line-height: 20px;
+}
+
+.text {
+	flex: 1 1 0;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.glyph {
+	flex-shrink: 0;
+	color: var( --tmc-color-icon-primary );
+}
+
+.hidden,
+.note {
+	padding: 0 11px;
+	border: 1px dashed var( --tmc-color-border-neutral-low );
+}
+
+.code {
+	padding: 0 11px;
+	border: 1px dashed var( --tmc-color-border-neutral-low );
+}
+
+.note {
+	color: var( --tmc-color-text-disabled );
+}
+
+/* The copyable field is a button: reset what the user agent gives one. */
+.copyField {
+	margin: 0;
+	font-family: inherit;
+	text-align: left;
+	cursor: pointer;
+	/* A tap's tint holds 0.2s, then fades. A pointer device drops the hold
+	   below. */
+	transition: background-color 0.3s ease-out 0.2s;
+}
+
+.copyGlyph {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	color: var( --tmc-color-icon-primary );
+	/* Leaves with the field's tint: held 0.2s, then faded. */
+	transition: color 0.3s ease-out 0.2s;
+}
+
+/* Pointer devices only: on a touch screen a tap leaves :hover set until the
+   next tap elsewhere, which would keep the field highlighted after the check
+   reverts. The tint follows the pointer both ways with no hold: the tap's
+   hold, applied on leaving too, kept the field tinted after the pointer
+   left. */
+@media ( hover: hover ) {
+	.copyField {
+		transition: background-color 0.15s ease-out;
+	}
+
+	.copyGlyph {
+		transition: color 0.15s ease-out;
+	}
+
+	.copyField:hover {
+		background: var( --tmc-color-bg-card-secondary );
+	}
+
+	.copyField:hover .copyGlyph {
+		color: var( --tmc-color-icon-accent );
+	}
+}
+
+.copyField:active {
+	background: var( --tmc-color-bg-card-secondary );
+	transition: none;
+}
+
+.copied .copyGlyph,
+.copied:hover .copyGlyph {
+	color: var( --tmc-color-icon-on-color );
+}
+
+.check {
+	display: inline-flex;
+	padding: 3px;
+	border-radius: 999px;
+	background: var( --tmc-color-bg-accent );
+}
+
+/* The copy confirmation, for assistive technology only. */
+.srOnly {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset( 50% );
+	white-space: nowrap;
+}

@@ -1,0 +1,49 @@
+/* Tools design, Tools-Settings board: the exclusion rules panel. */
+.panel {
+	composes: surface from '../../../../../assets/surfaces.module.css';
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	min-width: 0;
+	padding: 16px;
+}
+
+.head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.headText {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.title {
+	font-weight: 500;
+	color: var( --tmc-color-text-primary );
+}
+
+.subtitle {
+	color: var( --tmc-color-text-secondary );
+}
+
+.control {
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.count {
+	font-size: 16px;
+	line-height: 20px;
+	white-space: nowrap;
+	color: var( --tmc-color-text-secondary );
+}
+

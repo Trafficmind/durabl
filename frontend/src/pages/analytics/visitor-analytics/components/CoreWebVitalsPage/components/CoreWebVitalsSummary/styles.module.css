@@ -1,0 +1,139 @@
+/* Empty state: use the shared no-data height so every empty card matches. */
+.cardEmpty {
+	height: 100%;
+	min-height: 220px;
+}
+
+/* Empty state fills the reserved height so "No data" centres in the card. */
+.empty {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 100%;
+}
+
+/* Stats sit straight on the card body — no inner box (Figma). */
+.stats {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.percentRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+/* Left-aligned, the figure indented under the label text (dot 8px + gap
+   8px); `space-between` on `.percentRow` pins Good to the left edge, Poor to
+   the right and Needs Improvement where the free space splits evenly — the
+   same blocks as Performance Breakdown (Figma). */
+.metric {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 4px;
+}
+
+.legend {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	flex-shrink: 0;
+}
+
+.legendLabel {
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 16px;
+	color: var( --tmc-color-text-primary );
+	white-space: nowrap;
+}
+
+.percent {
+	padding-left: 16px;
+	font-size: 24px;
+	font-weight: 600;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+}
+
+.barBlock {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	width: 100%;
+}
+
+.bar {
+	display: flex;
+	width: 100%;
+}
+
+/* Cursor-following count tooltip — fixed to the viewport at the pointer with
+   pointer-events off (same pattern as MapChart / the breakdown bars). */
+.tip {
+	position: fixed;
+	z-index: 1000;
+	pointer-events: none;
+}
+
+.segment {
+	height: 8px;
+	flex-basis: 0;
+	min-width: 1px;
+	border-right: 1px solid var( --tmc-color-bg-card );
+}
+
+.segment:last-child {
+	border-right: none;
+	border-radius: 0 8px 8px 0;
+}
+
+.segment:first-child {
+	border-radius: 8px 0 0 8px;
+}
+
+.axis {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+}
+
+/* 42px per tick (Figma 3337:15861), so the labels sit on even steps. */
+.tick {
+	width: 42px;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: normal;
+	color: var( --tmc-color-text-secondary );
+	white-space: nowrap;
+}
+
+/* The app's axis style: the scale of a bar that draws data (not one still
+   loading) takes the chart axis colour. */
+.axisData .tick {
+	color: var( --tmc-color-text-chart-axis );
+}
+
+/* Tones — shared by the legend dots and the bar segments. */
+.good {
+	background: var( --tmc-color-bg-success );
+}
+
+.needs {
+	background: var( --tmc-color-bg-caution );
+}
+
+.poor {
+	background: var( --tmc-color-bg-critical );
+}

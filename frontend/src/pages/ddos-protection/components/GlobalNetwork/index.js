@@ -1,0 +1,1 @@
+export { GlobalNetwork } from './GlobalNetwork';

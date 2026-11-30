@@ -1,0 +1,94 @@
+/* A copyable block of config / shell text in the Origin protection manual
+   (Figma 11292:96830): a tinted head with where it goes and the copy button,
+   then the numbered lines. */
+
+.snippet {
+	width: 100%;
+	min-width: 0;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: 16px;
+	background: var( --tmc-color-bg-card );
+	overflow: hidden;
+	cursor: pointer;
+}
+
+.copy {
+	transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.snippet:hover .copy {
+	background: var( --tmc-color-bg-hover );
+	color: var( --tmc-color-text-primary );
+}
+
+.head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 8px 12px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+	background: var( --tmc-color-bg-hover );
+}
+
+.label {
+	overflow: hidden;
+	color: var( --tmc-color-text-secondary );
+	font-size: 16px;
+	line-height: 20px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.copy {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	flex-shrink: 0;
+	padding: 4px;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	color: var( --tmc-color-icon-silver );
+	cursor: pointer;
+}
+
+.copy:hover {
+	background: var( --tmc-color-bg-hover );
+	color: var( --tmc-color-text-primary );
+}
+
+/* The numbers in their own column, as wide as the widest, 12px from the
+   lines. */
+.code {
+	display: grid;
+	grid-template-columns: auto minmax( 0, 1fr );
+	gap: 4px 12px;
+	padding: 16px;
+	overflow-x: auto;
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.line {
+	display: contents;
+}
+
+.number {
+	color: var( --tmc-color-text-disabled );
+	text-align: right;
+	user-select: none;
+}
+
+.text {
+	padding: 0;
+	background: none;
+	color: var( --tmc-color-text-primary );
+	font-family: inherit;
+	font-size: inherit;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}

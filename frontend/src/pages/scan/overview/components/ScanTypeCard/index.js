@@ -1,0 +1,1 @@
+export { ScanTypeCard } from './ScanTypeCard';

@@ -1,0 +1,1 @@
+export { ScanAreas } from './ScanAreas';

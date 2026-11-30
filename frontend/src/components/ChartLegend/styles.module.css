@@ -1,0 +1,215 @@
+/* The fallback literals on every var() below are now belt-and-braces: they were
+   load-bearing while only cdn/caching/tools imported a token sheet, which left
+   the --tmc-* properties undefined elsewhere and collapsed these gaps to 0.
+   `assets/tokens.css` is imported by every entry point now, so the fallbacks
+   should never be reached — they stay as a cheap guard, not as the real value.
+   Do not add new ones expecting a page to lack tokens. */
+.legend {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var( --tmc-space-8, 8px ) var( --tmc-space-card, 16px );
+}
+
+/* "Total: …" prefix — no dot, same row. */
+.total {
+	font-size: var( --tmc-font-small, 14px );
+	line-height: var( --tmc-legend-line );
+	color: var( --tmc-color-text-secondary );
+	white-space: nowrap;
+}
+
+.item {
+	display: inline-flex;
+	align-items: center;
+	gap: var( --tmc-space-8, 8px );
+	font-size: var( --tmc-font-small, 14px );
+	line-height: var( --tmc-legend-line );
+	/* Near-black labels (Figma: Traffic Activity legend). */
+	color: var( --tmc-color-text-primary );
+	white-space: nowrap;
+	min-width: 0;
+	max-width: 100%;
+}
+
+/* Structured entries: the name shrinks with an ellipsis… */
+.label {
+	flex: 0 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* …the value never does. */
+.value {
+	flex-shrink: 0;
+}
+
+/* Stacked variant: label over its figure, entries further apart than the
+   inline legend's since each one is now a two-line column, with a hairline
+   between them (Figma: 32px either side of the rule). */
+.stacked {
+	position: relative;
+	align-items: flex-start;
+	column-gap: 32px;
+}
+
+/* `hooks/useRowFit`'s copy of every entry: laid out at its natural width
+   but never seen. Clipped in a zero-size box, so it widens no scroll area, and
+   out of flow, so the `.stacked > .stackedItem` rules do not reach it. Each line keeps its own width (`flex-start`): a stretched one
+   would measure the entry, not its text. */
+.fitCopy {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 0;
+	height: 0;
+	overflow: hidden;
+	visibility: hidden;
+	pointer-events: none;
+}
+
+.fitRow {
+	display: flex;
+	width: max-content;
+}
+
+.fitEntry {
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 4px;
+}
+
+/* One row at every width: a long name (a referrer URL) truncates its own
+   entry with an ellipsis, and the entries a row has no room for go behind
+   "+N More" (`hooks/useRowFit`) — the legend never wraps onto more lines. Each
+   entry gets an equal share and stops at its own width, so short names keep
+   their full text and only the long ones are cut. */
+.stacked {
+	flex-wrap: nowrap;
+}
+
+.stacked > .stackedItem {
+	flex: 1 1 0;
+	max-width: max-content;
+}
+
+.stacked > .moreItem {
+	flex: 0 0 auto;
+}
+
+.stackedItem {
+	display: flex;
+	flex: 0 1 auto;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+/* "+N More" never gives up width. */
+.moreItem {
+	flex-shrink: 0;
+}
+
+.stackedItem + .stackedItem {
+	padding-left: 32px;
+	border-left: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+/* Indented by the dot (8px) + its gap (8px) so the figure lines up with the
+   label text, not the dot. */
+.stackedValue {
+	padding-left: calc( 8px + var( --tmc-space-8 ) );
+	font-size: var( --tmc-font-section );
+	font-weight: 600;
+	line-height: 22px;
+	color: var( --tmc-color-text-primary );
+	white-space: nowrap;
+}
+
+/* "+N More" has no dot, so its sum starts where its label does. */
+.moreSum {
+	padding-left: 0;
+}
+
+/* "+N More" (stacked, `maxItems`): an underlined muted label on the label
+   line, opening the rest of the items in a 280px list (Figma). */
+.more {
+	display: inline-flex;
+	align-items: center;
+}
+
+/* `LegendMore`'s trigger around that face. */
+.moreButton {
+	display: inline-flex;
+	padding: 0;
+	border: none;
+	background: none;
+	cursor: pointer;
+}
+
+.moreLabel {
+	font-size: var( --tmc-font-small );
+	line-height: var( --tmc-legend-line );
+	color: var( --tmc-color-text-disabled );
+	text-decoration: underline;
+	white-space: nowrap;
+	transition: color 0.3s ease;
+}
+
+.moreButton:hover .moreLabel {
+	color: var( --tmc-color-text-secondary );
+}
+
+.moreMenu {
+	width: 280px;
+}
+
+/* The list owns the 16px inset, and the menu is a 16px card on the dashboard
+   shadow (Figma) instead of the shared menu's look (two classes, so it holds in
+   either bundle order). */
+.moreMenu:global(.tm-dropdown-menu) {
+	padding: 0;
+	border-radius: 16px;
+	box-shadow: var( --tmc-shadow-dash );
+}
+
+.moreList {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding: 16px;
+	list-style: none;
+}
+
+/* Dot | name | count, 20px rows. */
+.moreRow {
+	display: flex;
+	align-items: center;
+	gap: var( --tmc-space-8 );
+	height: 20px;
+	margin: 0;
+	font-size: var( --tmc-font-small );
+	line-height: 17px;
+	color: var( --tmc-color-text-primary );
+}
+
+.moreName {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.moreValue {
+	flex-shrink: 0;
+	font-size: var( --tmc-font-body );
+	font-weight: 500;
+	line-height: 20px;
+	white-space: nowrap;
+}
+

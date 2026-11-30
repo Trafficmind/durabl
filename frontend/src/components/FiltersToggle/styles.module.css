@@ -1,0 +1,102 @@
+.wrap {
+	position: relative;
+	display: inline-flex;
+}
+
+.button {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	height: 36px;
+	padding: 7px 12px 8px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: 8px;
+	background: var( --tmc-color-bg-card );
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 1;
+	color: var( --tmc-color-text-primary );
+	cursor: pointer;
+	white-space: nowrap;
+	transition: background-color 0.15s ease, border-color 0.15s ease,
+		color 0.15s ease;
+}
+
+.label {
+	font-size: 15px;
+	font-weight: 400;
+}
+
+/* `size="lg"`: the page header's 44px control height, beside its period
+   select, with a 16px label (as Quick settings draws it). */
+.buttonLg {
+	height: 44px;
+	padding: 0 12px;
+}
+
+.buttonLg .label {
+	font-size: 16px;
+	line-height: 20px;
+}
+
+/* Hover — the one source of truth every Filters button now shares: a gray
+   background fill. Suppressed on the active (open) state and while disabled. */
+.button:hover:not( .buttonActive ):not( :disabled ) {
+	background: var( --tmc-color-bg-hover );
+}
+
+.button:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+.buttonActive {
+	background: var( --tmc-color-bg-accent-subdued );
+	border-color: var( --tmc-color-border-accent );
+	color: var( --tmc-color-text-accent );
+}
+
+/* Transparent click-outside backdrop below the panel. */
+.overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 9;
+}
+
+.panel {
+	composes: surface from '../../assets/surfaces.module.css';
+	position: absolute;
+	top: calc( 100% + 8px );
+	z-index: 10;
+	box-sizing: border-box;
+	box-shadow: var( --tmc-shadow-popover );
+}
+
+/* Moved sideways by the offset FiltersToggle measures (`panelShift()`), so a
+   toggle near one edge of the screen does not push the panel past the other:
+   a phone's left edge, or the right edge of a narrow desktop window that a
+   centred panel overhangs. Positive moves the panel right. */
+.panelRight {
+	right: calc( -1 * var( --panel-shift, 0px ) );
+}
+
+.panelLeft {
+	left: var( --panel-shift, 0px );
+}
+
+.panelCenter {
+	left: 50%;
+	transform: translateX( calc( -50% + var( --panel-shift, 0px ) ) );
+}
+
+/* Mobile only: cap the panel's height and let it scroll internally. Not
+   unconditional — every consumer's panel content includes a Select, and an
+   unconditional overflow here would clip its dropdown menu on desktop, where
+   the panel already fits the viewport with room to spare. */
+@media ( max-width: 782px ) {
+	.panel {
+		max-height: calc( 100vh - 48px );
+		overflow-y: auto;
+	}
+}

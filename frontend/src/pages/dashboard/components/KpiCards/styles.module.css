@@ -1,0 +1,17 @@
+/* Four cards in a row, two by two below 1200px, one column on a phone (where
+   PageContainer stacks the row). `!important` because PageContainer sets
+   `flex-wrap` inline. */
+@media (max-width: 1200px) {
+    .kpiCards {
+        flex-wrap: wrap !important;
+    }
+}
+
+.kpi.kpi {
+    padding-right: 12px;
+}
+
+.online.online {
+    padding-right: 0;
+    box-shadow: var( --tmc-shadow-elevated-accent );
+}

@@ -1,0 +1,21 @@
+/* Positioning context for the premium upsell modal overlay when the page is
+   locked (see Dns.jsx). */
+.gateWrap {
+	position: relative;
+}
+
+/* Locked-only: the modal is an absolute overlay, so on a short tab (e.g. an
+   empty Records table) it can spill past the content and over the footer.
+   Reserve enough height to hold the modal plus a 40px gap to the footer: 20px
+   overlay top padding + 503px modal (single-line subtitle, 5 features) + 20px
+   here; the Footer's own 20px margin-top makes up the remaining 20px. */
+.gateWrapGated {
+	min-height: 543px;
+}
+
+/* Both locked mockups (Figma 4329:19902, 4342:22164) start the modal 20px
+   below the content's top, where the shared overlay pads 56px. The overlay is
+   the wrapper's last child, after the gated content's fieldset. */
+.gateWrapGated > :last-child {
+	padding-top: 20px;
+}

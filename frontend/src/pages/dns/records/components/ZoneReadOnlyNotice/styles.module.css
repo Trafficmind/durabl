@@ -1,0 +1,49 @@
+/* Caution-toned standing notice — a state to act on, not a failure. */
+.notice {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	margin-bottom: 16px;
+	padding: 12px 16px;
+	border: 1px solid var( --tmc-color-border-caution );
+	border-radius: 8px;
+	background: var( --tmc-color-bg-caution-subdued );
+	color: var( --tmc-color-text-primary );
+}
+
+.icon {
+	flex-shrink: 0;
+	margin-top: 2px;
+	color: var( --tmc-color-text-caution );
+}
+
+.text {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.title {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.body {
+	margin: 0;
+	font-size: 15px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.action {
+	flex-shrink: 0;
+}
+
+@media ( max-width: 782px ) {
+
+	.notice {
+		flex-wrap: wrap;
+	}
+}

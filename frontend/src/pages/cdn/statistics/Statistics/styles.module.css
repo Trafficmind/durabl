@@ -1,0 +1,32 @@
+/* CDN Statistics tab (Figma "Durabl" 3303-23729): Overview KPI card and the
+   Activity / Bandwidth chart pair. All design values come from the shared
+   src/assets/tokens.css sheet (declared on :host). */
+
+.card.card {
+	gap: 16px;
+}
+
+.chartCard.chartCard {
+	border-radius: 16px;
+	--tmc-legend-line: 16px;
+	--card-divider-offset: 0;
+}
+
+.chartContent.chartContent {
+	margin-top: -1px;
+}
+
+.tiles {
+	display: grid;
+	grid-template-columns: repeat( 4, minmax( 0, 1fr ) );
+	gap: 16px;
+	width: 100%;
+}
+
+/* Structural responsive steps. */
+@media ( max-width: 1200px ) {
+	.tiles {
+		grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	}
+}
+

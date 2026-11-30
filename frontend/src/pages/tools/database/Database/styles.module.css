@@ -1,0 +1,6 @@
+/* Tools design, Database. */
+.cards {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}

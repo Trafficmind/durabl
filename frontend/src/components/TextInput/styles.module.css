@@ -1,0 +1,108 @@
+/* Design-system text input. Qualified with the input type because wp-admin's
+   forms.css styles `input[type='text']` and its siblings (padding, grey border,
+   2px radius, a 40px min-height, a focus ring) at a specificity a lone class
+   loses to — harmless inside a shadow root, decisive on the three plain-mounted
+   pages. Every type `TextInput` renders is listed in each rule. */
+input[type='text'].input,
+input[type='email'].input,
+input[type='url'].input,
+input[type='search'].input,
+input[type='password'].input {
+	box-sizing: border-box;
+	width: 100%;
+	height: 36px;
+	/* wp-admin sets 40px, which would outgrow the 36px `md` field. */
+	min-height: 0;
+	margin: 0;
+	padding: 7px 12px 8px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: var( --tmc-radius-control );
+	box-shadow: none;
+	background: var( --tmc-color-bg-card );
+	font-size: var( --tmc-font-small );
+	font-weight: 400;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+	transition: border-color 0.3s ease;
+}
+
+/* Safari draws `search` as a native search field, ignoring the box above. */
+input[type='search'].input {
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+/* Large: 40px tall, 16px text (Settings' Domain card, WAF's custom-rule
+   editor). */
+input[type='text'].lg,
+input[type='email'].lg,
+input[type='url'].lg,
+input[type='search'].lg,
+input[type='password'].lg {
+	height: 40px;
+	padding: 0 12px;
+	font-size: var( --tmc-font-body );
+}
+
+/* Extra large: 44px tall, 16px text, the height of a `size="lg"` Select
+   beside it (Caching → Rules' create/edit drawer). */
+input[type='text'].xl,
+input[type='email'].xl,
+input[type='url'].xl,
+input[type='search'].xl,
+input[type='password'].xl {
+	height: 44px;
+	padding: 0 12px;
+	font-size: var( --tmc-font-body );
+}
+
+/* Monospace text: keys, hashes, paths. The stack the Tools tabs use. */
+input[type='text'].mono,
+input[type='email'].mono,
+input[type='url'].mono,
+input[type='search'].mono,
+input[type='password'].mono {
+	font-family: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
+		monospace;
+}
+
+input[type='text'].input::placeholder,
+input[type='email'].input::placeholder,
+input[type='url'].input::placeholder,
+input[type='search'].input::placeholder,
+input[type='password'].input::placeholder {
+	color: var( --tmc-color-text-disabled );
+	opacity: 1;
+}
+
+input[type='text'].input:focus,
+input[type='email'].input:focus,
+input[type='url'].input:focus,
+input[type='search'].input:focus,
+input[type='password'].input:focus {
+	outline: none;
+	border-color: var( --tmc-color-border-accent );
+	box-shadow: none;
+}
+
+input[type='text'].invalid,
+input[type='text'].invalid:focus,
+input[type='email'].invalid,
+input[type='email'].invalid:focus,
+input[type='url'].invalid,
+input[type='url'].invalid:focus,
+input[type='search'].invalid,
+input[type='search'].invalid:focus,
+input[type='password'].invalid,
+input[type='password'].invalid:focus {
+	border-color: var( --tmc-color-border-critical );
+}
+
+input[type='text'].input:disabled,
+input[type='email'].input:disabled,
+input[type='url'].input:disabled,
+input[type='search'].input:disabled,
+input[type='password'].input:disabled {
+	cursor: not-allowed;
+	opacity: 0.5;
+}

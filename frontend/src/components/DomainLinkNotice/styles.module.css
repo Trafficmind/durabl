@@ -1,0 +1,5 @@
+.link {
+	color: var(--tmc-color-text-accent);
+	font-weight: 500;
+	text-decoration: underline;
+}

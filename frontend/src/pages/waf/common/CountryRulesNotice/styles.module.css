@@ -1,0 +1,6 @@
+/* The link inside the note, drawn like the WAF status line's own link. */
+.link {
+	color: var( --tmc-color-text-accent );
+	font-weight: 500;
+	text-decoration: underline;
+}

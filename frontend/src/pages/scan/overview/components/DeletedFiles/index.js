@@ -1,0 +1,1 @@
+export { DeletedFiles } from './DeletedFiles';

@@ -1,0 +1,60 @@
+/* A compact check list: a label with its detail, the result and a mark on the
+   right. Sizes are the shared tokens. */
+.list {
+	display: flex;
+	flex-direction: column;
+	gap: var( --tmc-space-8 );
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.item {
+	display: flex;
+	align-items: center;
+	gap: var( --tmc-space-8 );
+	margin: 0;
+	font-size: var( --tmc-font-small );
+	color: var( --tmc-color-text-primary );
+}
+
+.label {
+	display: flex;
+	flex: 1;
+	flex-wrap: wrap;
+	align-items: center;
+	column-gap: var( --tmc-space-8 );
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.detail {
+	color: var( --tmc-color-text-secondary );
+}
+
+.result {
+	flex: 0 1 auto;
+	min-width: 0;
+	overflow-wrap: anywhere;
+	text-align: right;
+	color: var( --tmc-color-text-secondary );
+}
+
+.mark {
+	flex-shrink: 0;
+	color: var( --tmc-color-icon-success );
+}
+
+/* Keeps a neutral item's result in line with the marked ones. */
+.noMark {
+	flex-shrink: 0;
+	width: 16px;
+}
+
+.result.failed {
+	color: var( --tmc-color-text-critical );
+}
+
+.mark.failed {
+	color: var( --tmc-color-icon-critical );
+}

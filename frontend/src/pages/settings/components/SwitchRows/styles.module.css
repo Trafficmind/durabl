@@ -1,0 +1,132 @@
+/* The first row sits on the card's own spacing: its padding under a header
+   rule, or the card's padding without one. */
+.rows {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	gap: 140px;
+	margin: 0 calc( -1 * var( --card-pad, 16px ) );
+	padding: 12px var( --card-pad, 16px );
+	border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+.interactive {
+	position: relative;
+	isolation: isolate;
+	cursor: pointer;
+}
+
+/* `isolation` makes every row its own layer, so a row's open menu (Email
+   notifications' Frequency) would sit under the next row: the row whose control
+   is open is lifted above its neighbours. */
+.interactive:has( [aria-expanded="true"] ) {
+	z-index: 1;
+}
+
+.interactive::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	transition: background-color 0.3s ease;
+}
+
+.interactive:hover::before {
+	background: var( --tmc-color-bg-hover );
+}
+
+.interactive:first-child::before {
+	top: -16px;
+}
+
+.rows:not( .ruledEnd ) .interactive:last-child::before {
+	bottom: -16px;
+}
+
+.edges .interactive:first-child::before {
+	border-top-left-radius: var( --tmc-radius-card );
+	border-top-right-radius: var( --tmc-radius-card );
+}
+
+.edges .interactive:last-child::before {
+	border-bottom-right-radius: var( --tmc-radius-card );
+	border-bottom-left-radius: var( --tmc-radius-card );
+}
+
+.row:first-child {
+	padding-top: 0;
+}
+
+.row:last-child {
+	padding-bottom: 0;
+	border-bottom: none;
+}
+
+.ruledEnd .row:last-child {
+	padding-bottom: 16px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+.item {
+	display: flex;
+	flex: 1 1 0;
+	align-items: flex-start;
+	gap: 16px;
+	min-width: 0;
+}
+
+/* The design's text column, so the lines break where the design's do however
+   wide the card grows. */
+.content {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	max-width: 888px;
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.titleRow {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.title {
+	font-weight: 500;
+	color: var( --tmc-color-text-primary );
+}
+
+.description {
+	color: var( --tmc-color-text-secondary );
+}
+
+@media ( max-width: 782px ) {
+	.row {
+		gap: 16px;
+	}
+}
+
+/* A row whose switch does not apply: its icon and text fade, the control keeps
+   its own disabled look. */
+.muted .item {
+	opacity: 0.5;
+}
+
+/* A control wider than a switch goes under the text on a narrow screen. */
+@media ( max-width: 782px ) {
+	.stack .row {
+		flex-direction: column;
+		align-items: stretch;
+	}
+}

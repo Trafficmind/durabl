@@ -1,0 +1,83 @@
+/* General's card ⋮ menus (Settings design: Subscription and Domain menus). */
+.trigger {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	color: var( --tmc-color-text-primary );
+	cursor: pointer;
+	transition: background-color 0.3s ease;
+}
+
+.trigger:hover:not( :disabled ),
+.open {
+	background: var( --tmc-color-bg-hover );
+}
+
+.trigger:disabled {
+	cursor: not-allowed;
+	opacity: 0.5;
+}
+
+/* Dropdown positions the menu under the trigger; this only shapes it. Doubled:
+   Dropdown's own global `.tm-dropdown-menu` rule has the same specificity. */
+.menu.menu {
+	box-sizing: border-box;
+	min-width: 210px;
+	margin-top: 8px;
+	padding: 4px;
+	border: 0;
+	border-radius: 12px;
+	background: var( --tmc-color-bg-card );
+	box-shadow: var( --tmc-shadow-menu );
+}
+
+.items {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	box-sizing: border-box;
+	width: 100%;
+	height: 36px;
+	padding: 7px 12px 8px;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	font-family: inherit;
+	font-size: 15px;
+	line-height: 16px;
+	text-align: left;
+	white-space: nowrap;
+	color: var( --tmc-color-text-primary );
+	cursor: pointer;
+}
+
+.item:hover {
+	background: var( --tmc-color-bg-hover );
+}
+
+/* The ring inside the item, so the menu's edge does not clip it. */
+.item:focus-visible {
+	outline-offset: var( --tmc-focus-inset );
+}
+
+.icon {
+	display: flex;
+	color: var( --tmc-color-text-primary );
+}
+
+.danger,
+.danger .icon {
+	color: var( --tmc-color-text-critical );
+}

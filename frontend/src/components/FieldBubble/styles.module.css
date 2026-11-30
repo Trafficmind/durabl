@@ -1,0 +1,163 @@
+/* The field error bubble (Figma 8684:75509, the Plans checkout's 12235:120259).
+   `drop-shadow()`, not `box-shadow`, so the arrow casts the shadow too. As wide
+   as its text on one line, unless a caller caps it (`--bubble-max-width`), when
+   the text wraps. */
+.bubble {
+	position: absolute;
+	top: var( --bubble-top, 50% );
+	left: var( --bubble-left, calc( 100% + 12px ) );
+	/* Part of its field's page, not a popup: over the page's positioned
+	   content and sticky bars (5 at most), under the VPN promo banner (31) —
+	   which covers the field too — and under every popup and open list (9
+	   and up; the select menus are 20), so a select above the field opens
+	   over the bubble rather than behind it. */
+	z-index: 7;
+	padding: 12px;
+	border-radius: 8px;
+	background: var( --tmc-color-bg-card );
+	filter: drop-shadow( var( --tmc-shadow-tooltip ) );
+	color: var( --tmc-color-text-primary );
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 16px;
+	width: max-content;
+	max-width: var( --bubble-max-width, none );
+	transform: translateY( -50% );
+	pointer-events: none;
+	animation: bubbleIn 0.15s ease-out;
+}
+
+/* Opening: the bubble fades in while it moves 4px away from its field — to
+   the right beside it, down under it (`--bubble-from`), as `Select`'s menu
+   drops into place. It unmounts with the error, so only the opening is drawn.
+   `translate`, not `transform`, so the centring transform is kept. */
+@keyframes bubbleIn {
+	from {
+		opacity: 0;
+		translate: var( --bubble-from, -4px 0 );
+	}
+}
+
+@media ( prefers-reduced-motion: reduce ) {
+	.bubble {
+		animation: none;
+	}
+}
+
+.bubble::before {
+	content: '';
+	position: absolute;
+	top: 50%;
+	right: 100%;
+	border-top: 8px solid transparent;
+	border-right: 8px solid var( --tmc-color-bg-card );
+	border-bottom: 8px solid transparent;
+	transform: translateY( -50% );
+}
+
+/* `scroll`: a long error stops at ten of its 16px lines and scrolls inside
+   the bubble (`--bubble-max-height` moves the stop). The bubble takes the
+   pointer then — every other bubble lets it through to what it floats over —
+   so the wheel and the scrollbar reach the scroller, and a scroll at its end
+   stays in it rather than moving the page. The scroller fills the bubble and
+   holds its 12px padding, so the scrollbar runs the bubble's full height at
+   its edge, inside its rounded corners, and the text sits where it did. */
+.scroll {
+	padding: 0;
+	pointer-events: auto;
+}
+
+.scroller {
+	display: block;
+	max-height: calc( var( --bubble-max-height, 160px ) + 24px );
+	padding: 12px;
+	border-radius: inherit;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+/* `stack`, at every width: floating under the field, its arrow pointing up,
+   over whatever follows it — nothing moves when it opens or closes. Every
+   field in a drawer or a modal takes it (a drawer clips its sides). The
+   field's wrapper is the containing block (`position: relative`), so the
+   bubble scrolls with the field. As wide as the field at most. */
+.stack {
+	--bubble-from: 0 -4px;
+	top: calc( 100% + 10px );
+	left: 0;
+	max-width: 100%;
+	white-space: normal;
+	transform: none;
+}
+
+.stack::before {
+	top: auto;
+	right: auto;
+	bottom: 100%;
+	left: 16px;
+	border-top: 0;
+	border-right: 8px solid transparent;
+	border-bottom: 8px solid var( --tmc-color-bg-card );
+	border-left: 8px solid transparent;
+	transform: none;
+}
+
+/* `above`, at every width: floating over the field, its arrow pointing down,
+   over whatever precedes it — where nothing under the field leaves room and
+   the box must keep its height (Tools' Whois Lookup panel, which scrolls and
+   would clip a bubble under its last field), or what is under it must stay in
+   sight (Import/Export's token field, its buttons right under it). It opens
+   moving up, away from the field. */
+.above {
+	--bubble-from: 0 4px;
+	top: auto;
+	bottom: calc( 100% + 10px );
+	left: 0;
+	max-width: 100%;
+	white-space: normal;
+	transform: none;
+}
+
+.above::before {
+	top: 100%;
+	right: auto;
+	left: 16px;
+	border-top: 8px solid var( --tmc-color-bg-card );
+	border-right: 8px solid transparent;
+	border-bottom: 0;
+	border-left: 8px solid transparent;
+	transform: none;
+}
+
+/* `stackNarrow`, under 1100px: in the flow under the field, its arrow pointing
+   up. */
+@media ( max-width: 1100px ) {
+	.stackNarrow {
+		position: relative;
+		top: auto;
+		left: auto;
+		display: block;
+		width: fit-content;
+		max-width: 100%;
+		margin: 10px 0 0;
+		white-space: normal;
+		transform: none;
+	}
+
+	/* Under the field, the opening drops into place. */
+	.stackNarrow {
+		--bubble-from: 0 -4px;
+	}
+
+	.stackNarrow::before {
+		top: auto;
+		right: auto;
+		bottom: 100%;
+		left: 16px;
+		border-top: 0;
+		border-right: 8px solid transparent;
+		border-bottom: 8px solid var( --tmc-color-bg-card );
+		border-left: 8px solid transparent;
+		transform: none;
+	}
+}

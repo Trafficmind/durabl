@@ -1,0 +1,1 @@
+export { ThreatIntelCard } from './ThreatIntelCard';

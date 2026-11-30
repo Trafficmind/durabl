@@ -1,0 +1,186 @@
+/* Modules card (Figma 9416:43851): the table sits in a bordered box of its
+   own, 16px under the heading. One grid for the whole table — the head and
+   each module row take its column tracks through `subgrid` — so the weight's
+   value and the configuration, sized to their content, are as wide on every
+   row; module, switch and slider share the rest equally. 32px between columns
+   is Figma's 16px padding on each side of a cell. On a narrower card the
+   module column keeps its content (`min-content`: the tile and the whole
+   name) and only the switch and slider columns give way. */
+.panel {
+	box-sizing: border-box;
+	width: 100%;
+}
+
+.body {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+}
+
+/* Below the table's floor width (a phone) it scrolls inside the card instead
+   of squeezing the switch and slider columns to nothing. */
+.tableScroll {
+	width: 100%;
+	overflow-x: auto;
+}
+
+/* 680px floor: enough for the module names, about 80px each for the switch
+   and the slider, the value and Configuration columns, the four 32px gutters
+   and the box's 16px sides. */
+.table {
+	box-sizing: border-box;
+	display: grid;
+	grid-template-columns:
+		minmax( min-content, 1fr ) repeat( 2, minmax( 0, 1fr ) )
+		max-content max-content;
+	column-gap: 32px;
+	width: 100%;
+	min-width: 680px;
+	padding: 0 16px;
+	border: 1px solid var( --tmc-color-border-neutral-low );
+	border-radius: var( --tmc-radius-card );
+}
+
+/* The empty state spans every column like a row does. */
+.table > * {
+	grid-column: 1 / -1;
+}
+
+/* Rows reach the box's sides, so the rule under the head runs to them, with
+   the box's 16px moved inside: a subgrid's own margin and padding cancel out
+   in the tracks, and its gap is the table's (a gap of its own would widen
+   each cell by half the difference). */
+.headRow,
+.row {
+	box-sizing: border-box;
+	display: grid;
+	grid-template-columns: subgrid;
+	column-gap: inherit;
+	align-items: center;
+	margin-inline: -16px;
+	padding-inline: 16px;
+}
+
+/* 16 + a 16px line + 16, and the rule: 49px (Figma). */
+.headRow {
+	padding-block: 16px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-low );
+}
+
+.headRow .cell {
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 16px;
+	color: var( --tmc-color-text-primary );
+}
+
+/* 12 + the 40px icon tile + 12: 64px, no rule between rows (Figma). */
+.row {
+	padding-block: 12px;
+}
+
+.row .cell {
+	font-size: 15px;
+	font-weight: 400;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+}
+
+.cell {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.colName {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+/* The switch is centred under its header (Figma). */
+.colEnabled {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+/* overflow: visible overrides the shared .cell (needed for text columns'
+   ellipsis) — this column holds the weight slider, whose focus ring reaches
+   past its box. */
+.colWeight {
+	display: flex;
+	align-items: center;
+	overflow: visible;
+}
+
+/* overflow: visible — holds an interactive toggle/link, not truncated text. */
+.colSettings {
+	display: flex;
+	align-items: center;
+	overflow: visible;
+}
+
+.name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* The weight in a 36×36 box, in a column of its own after the slider (Figma),
+   as on the threshold. */
+.weightValue {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	width: 36px;
+	height: 36px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: var( --tmc-radius-control );
+	background: var( --tmc-color-bg-hover );
+	font-size: 15px;
+	font-weight: 400;
+	color: var( --tmc-color-text-disabled );
+}
+
+.weightValueActive {
+	background: var( --tmc-color-bg-card );
+	color: var( --tmc-color-text-primary );
+}
+
+.rulesGroup {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+/* Inactive "Rules": plain text in the disabled text colour, so it
+   reads as not-yet-clickable — it only becomes a link (.categoriesLink) with
+   the module's "use custom rules" toggle on. */
+.rulesLabel {
+	font-size: 15px;
+	font-weight: 400;
+	color: var( --tmc-color-text-disabled );
+}
+
+.categoriesLink {
+	padding: 0;
+	border: none;
+	background: none;
+	font-size: 15px;
+	font-weight: 400;
+	color: var( --tmc-color-text-accent );
+	cursor: pointer;
+}
+
+.emptyDash {
+	font-size: 15px;
+	font-weight: 400;
+	color: var( --tmc-color-text-secondary );
+}
+
+.empty {
+	height: 320px;
+}

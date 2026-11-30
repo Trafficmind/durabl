@@ -1,0 +1,87 @@
+/* The rows, the chart's box and test mode's row, stacked as one list (Figma
+   11314:102937): the chart sits 12px under the last row's text and 12px above
+   test mode's rule. */
+.content {
+	display: flex;
+	flex-direction: column;
+}
+
+/* Save keys and the outcome of Google's check, side by side under the secret. */
+.keyActions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+}
+
+.link {
+	color: var( --tmc-color-text-accent );
+	text-decoration: underline;
+}
+
+.link:hover,
+.link:focus-visible {
+	color: var( --tmc-color-text-accent-hover );
+}
+
+/* The score chart (Figma 11314:103362): a bordered box rounded like the cards
+   around it. */
+.box {
+	margin: 12px 0;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: var( --tmc-radius-x4 );
+	background: var( --tmc-color-bg-card );
+}
+
+/* The title 16px from the box's top and side, the rule 16px under the
+   subtitle; the reset button level with the title's top (Figma 11418:310932). */
+.head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 16px;
+	border-bottom: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+/* Title over subtitle, 6px apart. */
+.heading {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.title {
+	margin: 0;
+	font-size: var( --tmc-font-section );
+	font-weight: 600;
+	line-height: 22px;
+	color: var( --tmc-color-text-primary );
+}
+
+.subtitle {
+	margin: 0;
+	font-size: 16px;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+/* A 276px plot inside 16px of padding. */
+.plot {
+	position: relative;
+	box-sizing: border-box;
+	height: 308px;
+	padding: 16px;
+}
+
+.plot *:focus:not( :focus-visible ) {
+	outline: none;
+}
+
+/* The last bar is centred 8px short of the grid's end, so half of it reaches
+   past the drawing area into the padding, as in Figma; unclipped, its top
+   corner stays round. */
+.plot :global( .recharts-surface ) {
+	overflow: visible;
+}

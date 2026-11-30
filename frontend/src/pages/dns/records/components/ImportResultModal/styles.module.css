@@ -1,0 +1,8 @@
+.summary {
+	display: flex;
+	gap: 16px;
+	margin: 0 0 8px;
+	font-size: 15px;
+	color: var( --tmc-color-text-primary );
+}
+

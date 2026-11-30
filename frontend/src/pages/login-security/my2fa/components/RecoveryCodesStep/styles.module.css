@@ -1,0 +1,116 @@
+/* Figma 11639:104709 / 11639:104635: the codes block 24px over the note, the
+   banner (a new set only) 16px over the codes. */
+.blocks {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+}
+
+.codes {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+/* "10 new codes created; existing codes disabled": B 16 in Text/Primary on the success
+   tint, 16px inside and 12px after a 20px Surface/Success/Main disc holding a
+   12px white tick. */
+.created {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	margin: 0;
+	padding: 16px;
+	border-radius: var( --tmc-radius-x4 );
+	background: var( --tmc-color-surface-success-subdued-active );
+	color: var( --tmc-color-text-primary );
+	font-size: var( --tmc-font-body );
+	line-height: 20px;
+}
+
+.createdIcon {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	background: var( --tmc-color-surface-success );
+	color: var( --tmc-color-icon-on-color );
+}
+
+.createdLead {
+	font-weight: 500;
+}
+
+/* The codes and their two buttons in one outlined box with 16px corners. */
+.box {
+	overflow: hidden;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: var( --tmc-radius-x4 );
+}
+
+/* The codes on Surface/Neutral/low: two equal columns, 16px inside, 12px between
+   the pills both ways. */
+.grid {
+	display: grid;
+	grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	gap: 12px;
+	margin: 0;
+	padding: 16px;
+	background: var( --tmc-color-bg-secondary ); /* Figma Surface/Neutral/low */
+	list-style: none;
+}
+
+/* Each code in a white pill with 12px corners: Roboto Mono 16/20 in Text/Primary,
+   1.92px apart, tabular figures, in Regular (Figma 11714:129091; assets/fonts.css).
+   12px above and below; a code too long for a phone's pill breaks at its dash. */
+.code {
+	margin: 0;
+	padding: 12px 8px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: var( --tmc-radius-x3 );
+	background: var( --tmc-color-bg-card );
+	color: var( --tmc-color-text-primary );
+	font-family: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: var( --tmc-font-body );
+	font-weight: 400;
+	letter-spacing: 0.12em;
+	line-height: 20px;
+	text-align: center;
+}
+
+/* Copy and Download under the codes, past a rule: two equal 44px buttons, 16px
+   inside the box and 16px apart; a pair too wide for a phone takes two rows. */
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+	padding: 16px;
+	border-top: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+.actions > * {
+	flex: 1 1 0;
+	min-width: fit-content;
+}
+
+/* The footer row: "I’ve saved my codes" at the left, Done at the right. */
+.footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+/* The tick 8px before its B 16/reg label in Text/Primary. */
+.saved {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: var( --tmc-color-text-primary );
+	font-size: var( --tmc-font-body );
+	line-height: 20px;
+	cursor: pointer;
+}

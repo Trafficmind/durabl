@@ -1,0 +1,22 @@
+.dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	flex-shrink: 0;
+}
+
+.dotGreen {
+	background: var( --tmc-color-bg-success );
+}
+
+.dotRed {
+	background: var( --tmc-color-bg-critical );
+}
+
+.dotYellow {
+	background: var( --tmc-color-bg-caution );
+}
+
+.pageHeader {
+	width: auto;
+}

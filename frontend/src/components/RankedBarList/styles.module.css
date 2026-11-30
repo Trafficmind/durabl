@@ -1,0 +1,100 @@
+.list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    height: 100%;
+}
+
+/* Stretch to the card body and spread rows evenly (browser-share cards). */
+.spread {
+    flex: 1 1 auto;
+    justify-content: space-between;
+}
+
+/* Fills the card body and centres the "No data" block for empty dimensions. */
+.empty {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+}
+
+.row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Fixed 22px (the icon height) so icon and icon-less rows are the same height —
+   otherwise icon-less rows are ~5px shorter and 5 of them leave a gap at the
+   bottom of the fixed-height card. */
+.rowTop {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 22px;
+}
+
+.labelWrap {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Sizes to its content — 22px for flag/browser icons, ~8px for a status dot —
+   so the single 8px labelWrap gap reads the same for every icon type. */
+.icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 22px;
+    flex-shrink: 0;
+    font-size: 18px;
+    line-height: 1;
+}
+
+.label {
+    flex: 1;
+    min-width: 0;
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 17px;
+    color: var( --tmc-color-text-primary );
+}
+
+.value {
+    flex-shrink: 0;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 17px;
+    color: var( --tmc-color-text-primary );
+}
+
+/* Muted companion value (e.g. request count beside the average load time). */
+.secondaryValue {
+    color: var( --tmc-color-text-secondary );
+}
+
+/* Mobile: compact spacing (16px → 10px), fonts −2px. */
+@media ( max-width: 782px ) {
+    .list {
+        gap: 10px;
+    }
+
+    .rowTop {
+        gap: 10px;
+    }
+
+    .label,
+    .value {
+        font-size: 12px;
+    }
+}

@@ -1,0 +1,274 @@
+.card {
+    min-width: 0;
+    /* NOT overflow:hidden — the sparkline's hover tooltip is an absolutely
+       positioned overlay anchored near the card's bottom edge and needs to
+       render past it, not get clipped. */
+    box-sizing: border-box;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 0;
+    min-height: 112px;
+}
+
+/* Interactive KPI cards (Real-time HTTP) select the active metric. The card is
+   a borderless PageCard, so its states are drawn as an outline rather than a
+   border colour: an outline paints above the content (the sparkline reaches
+   the card's right edge) and leaves PageCard's raised shadow alone. The
+   selectors are compound so they outrank PageCard's own class, which sits in
+   another module at the same specificity. The ring's colour rests
+   transparent: at rest it would compute to `currentColor`, and the hover ring,
+   whose style switches on at once, faded in from the text colour, so it
+   flashed dark before turning blue. */
+.clickable {
+    cursor: pointer;
+    outline-color: transparent;
+    transition: outline-color 0.15s ease;
+}
+
+/* The background sparkline shows the same pointer cursor as the rest of the
+   card (clicks already bubble up to the card's onClick without needing
+   pointer-events:none — which would also block the sparkline's own hover
+   tooltip). */
+.clickable .sparklineWrap,
+.clickable .sparklineWrap * {
+    cursor: pointer;
+}
+
+/* Hover previews the selection ring, faintly, on the cards not selected. */
+.card.clickable:not( .cardActive ):not( :focus-visible ):hover {
+    outline: 1px solid color-mix( in srgb, var( --tmc-color-border-accent ) 40%, transparent );
+    outline-offset: -1px;
+}
+
+/* Selected card: a 1px accent ring on the card's inner edge. */
+.card.cardActive {
+    outline: 1px solid var( --tmc-color-border-accent );
+    outline-offset: -1px;
+}
+
+/* Keyboard focus: a 2px accent outline outside the card, so it stays visible
+   on the selected card too. */
+.card.clickable:focus-visible {
+    outline: var( --tmc-focus-ring );
+    outline-offset: var( --tmc-focus-offset );
+}
+
+/* The active card is the current selection — clicking it does nothing, so drop
+   the pointer cursor (including over the sparkline). */
+.clickable.cardActive,
+.clickable.cardActive .sparklineWrap,
+.clickable.cardActive .sparklineWrap * {
+    cursor: default;
+}
+
+/* Accent tone — the Dashboard's "Online Now" card: the accent gradient with
+   white text and a white icon tile. */
+.card.toneAccent {
+    background: linear-gradient( 112.57deg, color-mix( in srgb, var( --tmc-color-bg-accent ) 70%, var( --tmc-color-bg-card ) ) 0%, var( --tmc-color-bg-accent ) 102.99% );
+    color: var( --tmc-color-text-on-color );
+}
+
+.toneAccent .iconBox {
+    background: var( --tmc-color-bg-card );
+    color: var( --tmc-color-text-accent );
+}
+
+.toneAccent .label,
+.toneAccent .value,
+.toneAccent .descriptor {
+    color: var( --tmc-color-text-on-color );
+}
+
+.toneAccent .value {
+    font-size: 36px;
+}
+
+.cardBody {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+}
+
+.cardLeft {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    /* At least the Figma block width (112px) so the longest label fits on one
+       line; grows to fit a wide value instead of wrapping it. */
+    min-width: 112px;
+    flex-shrink: 0;
+}
+
+.labelRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.iconBox {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px;
+    border-radius: 8px;
+    background: var( --tmc-color-bg-accent-subdued );
+    color: var( --tmc-color-icon-accent );
+}
+
+/* Critical (red) icon box — e.g. the Blocked KPI. */
+.iconBoxCritical {
+    background: var( --tmc-color-bg-critical-subdued );
+    color: var( --tmc-color-icon-critical );
+}
+
+/* Caution (amber) icon box — AI Bot Detection's Challenged KPI (Figma
+   10914:85008 binds the Surface collection's tint). */
+.iconBoxCaution {
+    background: var( --tmc-color-surface-caution-low );
+    color: var( --tmc-color-icon-caution );
+}
+
+/* Pink icon box — AI Bot Detection's Rate limited KPI (not in Figma; the
+   Surface collection's pink tint). */
+.iconBoxPink {
+    background: var( --tmc-color-surface-pink-low );
+    color: var( --tmc-color-icon-pink );
+}
+
+.label {
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 20px;
+    white-space: nowrap;
+    color: var( --tmc-color-text-primary );
+}
+
+.value {
+    font-size: 24px;
+    font-weight: 600;
+    line-height: normal;
+    color: var( --tmc-color-text-primary );
+    white-space: nowrap;
+}
+
+.sparklineWrap {
+    flex: 1;
+    min-width: 0;
+    height: 58px;
+}
+
+/* A caller's chart in place of the sparkline (`chart`): the rest of the row,
+   bottom-aligned with the card. */
+.chartSlot {
+    flex: 1;
+    min-width: 0;
+    align-self: flex-end;
+}
+
+/* Kill the recharts focus ring when the chart is clicked. */
+.chartSlot :focus:not( :focus-visible ) {
+    outline: none;
+}
+
+/* Kill the recharts focus ring when a sparkline is clicked. */
+.sparklineWrap :focus:not( :focus-visible ) {
+    outline: none;
+}
+
+.descriptor {
+    font-size: 15px;
+    line-height: 16px;
+    color: var( --tmc-color-text-secondary );
+}
+
+.descriptorPositive {
+    color: var( --tmc-color-text-success );
+}
+
+.descriptorNegative {
+    color: var( --tmc-color-text-critical );
+}
+
+/* The arrow before the change (Real-time HTTP's earlier side-layout design):
+   14/20 text. */
+.trend {
+    display: inline-flex;
+    align-items: center;
+    line-height: 20px;
+    /* An inline-flex box drops the space the markup leaves after the change. */
+    margin-inline-end: 4px;
+}
+
+/* Side layout (Real-time HTTP, Figma 2345:2078): the sparkline beside the
+   whole left column, inset by the card's padding on the right as well. */
+.layoutSide .cardBody {
+    align-items: stretch;
+}
+
+.layoutSide .value {
+    line-height: normal;
+}
+
+.layoutSide .sparklineWrap {
+    height: auto;
+    padding-right: var( --card-pad );
+}
+
+/* Stacked layout (Dashboard, Figma 10356:97251; DNS; the HTTP Traffic tabs,
+   Figma 2399:4840): the label row with the change at its end, the value, then
+   the sparkline across the card's width, inside the card's padding on all four
+   sides (`.card` drops the right one for the side layout's sparkline). */
+.card.layoutStacked {
+    padding-right: var( --card-pad );
+}
+
+.layoutStacked .cardBody {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.layoutStacked .cardLeft {
+    min-width: 0;
+    flex-shrink: 1;
+}
+
+.layoutStacked .label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.labelDelta {
+    display: flex;
+    flex-shrink: 0;
+}
+
+.layoutStacked .sparklineWrap {
+    flex: none;
+    height: 47px;
+}
+
+/* Print: pin the label column to a fixed width so every sparkline starts at
+   the same x and gets identical width across cards — otherwise a wide value
+   (e.g. "Unknown or other") grows the column and shrinks that card's sparkline,
+   making the graphics look mismatched in the PDF. Not in the stacked layout:
+   its body is a column, where the 220px basis would be the block's height,
+   and its sparkline runs the card's whole width anyway. */
+@media print {
+    .card:not( .layoutStacked ) .cardLeft {
+        flex: 0 0 220px !important;
+        min-width: 220px !important;
+    }
+}
+
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+@media (max-width: 768px) {
+    .card {
+        flex-basis: 100% !important;
+    }
+}

@@ -1,0 +1,173 @@
+/* Header, footer and nothing else — the card chrome (padding, radius, the 24px
+   column gap between these blocks and the caller's fields) comes from
+   components/Dialog. */
+
+.header {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+/* `closeButton`: the title block and its ✕ (ConfirmModal's default look). */
+.headRow {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 4px;
+}
+
+.headRow > .header {
+	flex: 1;
+	min-width: 0;
+}
+
+/* margin: 0 — the header's own 4px gap owns the spacing, so the browser's
+   default h2 margins can't leak in. */
+.title {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 600;
+	line-height: normal;
+	color: var( --tmc-color-text-primary );
+}
+
+.subtitle {
+	font-size: 16px;
+	font-weight: 400;
+	line-height: normal;
+	/* Figma: Text/Secondary under the title. */
+	color: var( --tmc-color-text-secondary );
+}
+
+/* `spaced` (Figma 11314:260212, Login Security's Add and Rename passkey):
+   ConfirmModal's default header with its own `spaced` — the title row, then
+   the subtitle 24px below it across the whole width, in the primary text
+   colour. */
+.headerSpaced {
+	gap: 24px;
+}
+
+/* The 18/500 title on its 20px line and the 28px ✕, centred on one row. */
+.titleRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.titleSpaced {
+	font-weight: 500;
+	line-height: 20px;
+}
+
+.subtitleSpaced {
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+/* `size="lg"` (the passkey modals' earlier design): 24px title (KPI style,
+   29px line), 16/20 subtitle 12px below it, and 16px between the header and
+   the fields — one block, so the dialog's 24px gap is left for the footer. */
+.bodyLg {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.headerLg {
+	gap: 12px;
+}
+
+.titleLg {
+	font-size: 24px;
+}
+
+.subtitleLg {
+	line-height: 20px;
+}
+
+/* `asForm`: the form element exists for submit semantics (Enter in a field)
+   only — `display: contents` drops its box so the fields and footer stay direct
+   flex items of the dialog and keep its column gap. */
+.form {
+	display: contents;
+}
+
+/* The row itself; `footerAlign` picks one of the modifiers below. Default is
+   `end` — a form's submit ends a top-to-bottom flow, unlike ConfirmModal's two
+   evenly-split answers. */
+.footer {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.footerEnd {
+	justify-content: flex-end;
+}
+
+.footerStart {
+	justify-content: flex-start;
+}
+
+.footerCenter {
+	justify-content: center;
+}
+
+.footerSpaceBetween {
+	justify-content: space-between;
+}
+
+/* `stretch`: the buttons take the whole row instead of hugging their labels, so
+   the pair stays balanced when one label is much longer than the other. */
+.footerStretch {
+	justify-content: stretch;
+}
+
+.actionGrow {
+	flex: 1;
+	/* An even split, whatever the labels: a flex item's automatic minimum is
+	   its content, so a longer label would otherwise keep its full width. */
+	min-width: 0;
+}
+
+/* `divided`: a rule across the whole dialog, over its padding (24px, 16px at
+   1200px and below), as ConfirmModal's default look draws it. */
+.divider {
+	flex-shrink: 0;
+	margin: 0 -24px;
+	border-top: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+@media ( max-width: 1200px ) {
+	.divider {
+		margin: 0 -16px;
+	}
+}
+
+@media ( max-width: 768px ) {
+	.title {
+		font-size: 16px;
+		line-height: normal;
+	}
+	
+	.subtitle {
+		font-size: 14px;
+		line-height: normal;
+	}
+
+	.titleLg {
+		font-size: 20px;
+	}
+
+	/* `spaced` keeps its 20px lines at the smaller sizes, as ConfirmModal's
+	   title does. */
+	.titleSpaced,
+	.subtitleSpaced {
+		line-height: 20px;
+	}
+
+	.footer {
+		gap: 8px;
+	}
+}

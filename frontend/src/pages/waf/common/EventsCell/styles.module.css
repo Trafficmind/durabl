@@ -1,0 +1,23 @@
+.cell {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+
+.total {
+	font-size: 15px;
+	font-weight: 400;
+	color: var( --tmc-color-text-primary );
+	white-space: nowrap;
+}
+
+/* `fill`: the sparkline takes the cell's width, the count after it. */
+.fill {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.fill > :first-child {
+	flex: 1 1 auto;
+	min-width: 0;
+}

@@ -1,0 +1,31 @@
+/* The tab's chart legends set their labels at 14/16 (Figma "B 14/reg 14/base")
+   rather than the shared 17px line. */
+.overview {
+	--tmc-legend-line: 16px;
+}
+
+/* Figma 10696:255681: Requests, Data transfer and Cache status as three equal
+   cards, 16px apart. The two KPI cards are one tab list, so it spans two
+   columns and splits them again (KeyMetrics). */
+.kpiRow {
+	display: grid;
+	grid-template-columns: repeat( 3, minmax( 0, 1fr ) );
+	gap: 16px;
+}
+
+.kpiTabs {
+	grid-column: span 2;
+}
+
+/* Too narrow for the donut and its legend beside the KPI cards: the donut
+   takes a row of its own under them (2 + 1). Above, down to here, Cache
+   status draws itself compact once it is narrower than the design's. */
+@media ( max-width: 1100px ) {
+	.kpiRow {
+		grid-template-columns: minmax( 0, 1fr );
+	}
+
+	.kpiTabs {
+		grid-column: auto;
+	}
+}

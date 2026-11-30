@@ -1,0 +1,125 @@
+/* Doubled to outrank PageCard's own padding and gap in either bundle order. */
+.card.card {
+	padding-top: 16px;
+	border-radius: 16px;
+}
+
+.head {
+	align-items: center;
+	padding: 0 16px;
+}
+
+.body {
+	display: flex;
+	flex-direction: column;
+	padding: 0 16px 16px;
+	line-height: 20px;
+}
+
+.count {
+	font-size: 15px;
+	line-height: 20px;
+	white-space: nowrap;
+	color: var( --tmc-color-text-primary );
+}
+
+.count strong {
+	font-weight: 500;
+}
+
+.group {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 16px 0;
+}
+
+.group:first-child {
+	padding-top: 0;
+}
+
+.group:last-child {
+	padding-bottom: 0;
+}
+
+.group + .group {
+	border-top: 1px solid var( --tmc-color-border-neutral-med );
+}
+
+.groupTitle {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+.list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.item {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	margin: 0;
+	font-size: 16px;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+.itemWithReason {
+	align-items: flex-start;
+	padding-bottom: 4px;
+}
+
+.label {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	font-size: 15px;
+}
+
+.reason {
+	max-width: 302px;
+	font-size: 15px;
+	line-height: 20px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.state {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+}
+
+.state svg {
+	display: block;
+}
+
+.pass {
+	color: var( --tmc-color-text-success-strong );
+}
+
+.fail {
+	color: var( --tmc-color-icon-critical );
+}
+
+.unknown {
+	width: 20px;
+	color: var( --tmc-color-text-disabled );
+}
+
+.inapplicable {
+	font-size: 15px;
+	font-weight: 400;
+	color: var( --tmc-color-text-disabled );
+}

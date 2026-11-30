@@ -1,0 +1,103 @@
+/* Card details (Figma 13251:128655): the label row 8px over the fields. */
+.card {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+/* "Card number" in the medium 15px, the card brands 8px apart at its right. */
+.head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.label {
+	color: var( --tmc-color-text-primary );
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 16px;
+}
+
+.brands {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.brands img {
+	display: block;
+}
+
+/* The number, the expiry and the security code 12px apart, the number on the
+   board's 320 of 578px. */
+.row {
+	display: grid;
+	grid-template-columns: minmax( 0, 320fr ) minmax( 0, 129fr ) minmax( 0, 129fr );
+	gap: 12px;
+}
+
+/* A field's frame, as the shared TextInput's `xl` one (44px, 12px in), with
+   Stripe's frame filling it; accent while focused, critical while refused. */
+.cell {
+	position: relative;
+	min-width: 0;
+}
+
+/* The field whose reason is shown: its bubble lies over the next field. */
+.told {
+	z-index: 1;
+}
+
+.box {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	box-sizing: border-box;
+	height: 44px;
+	padding: 0 12px;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: var( --tmc-radius-control );
+	background: var( --tmc-color-bg-card );
+	transition: border-color 0.3s ease;
+}
+
+.focused {
+	border-color: var( --tmc-color-border-accent );
+}
+
+.invalid {
+	border-color: var( --tmc-color-border-critical );
+}
+
+.glyph {
+	flex: none;
+	color: var( --tmc-color-icon-secondary );
+}
+
+.frame {
+	flex: 1;
+	min-width: 0;
+}
+
+/* Before Stripe loads: the placeholder in the field's own type. */
+.placeholder {
+	overflow: hidden;
+	color: var( --tmc-color-text-disabled );
+	font-size: 16px;
+	line-height: 20px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+/* A phone: the number on its own line, the expiry and the code under it. */
+@media ( max-width: 600px ) {
+	.row {
+		grid-template-columns: minmax( 0, 1fr ) minmax( 0, 1fr );
+	}
+
+	.number {
+		grid-column: 1 / -1;
+	}
+}

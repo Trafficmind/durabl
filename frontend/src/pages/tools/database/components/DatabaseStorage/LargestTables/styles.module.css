@@ -1,0 +1,21 @@
+/* Tools → Database's Largest tables (Figma 10462:80530). The table is the
+   shared DataTable's `framed` box, which pads every cell 16px and rules the
+   head and each row; what follows aligns the figures and draws the bar. */
+
+/* Rows, Data, Index and Total: right-aligned, on one line. */
+.end {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.shareCell {
+    display: flex;
+    align-items: center;
+}
+
+/* The share bar: 8px on the Neutral/med surface, as wide as the design draws
+   it. Doubled to outrank ProgressBar's own track class. */
+.track.track {
+    width: 260px;
+    background: var( --tmc-color-bg-card-secondary );
+}

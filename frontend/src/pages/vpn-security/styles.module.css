@@ -1,0 +1,6 @@
+/* The page is the query container its sections lay out against: what decides
+   a column count is the width the cards actually get, which the viewport does
+   not tell (the admin menu takes 160px, 36px folded, or none). */
+.page {
+	container-type: inline-size;
+}

@@ -1,0 +1,6 @@
+/* One muted line beside the period selector — context, not a control. */
+.note {
+    color: var( --tmc-color-text-secondary );
+    font-size: var( --tmc-font-small );
+    line-height: 1.3;
+}

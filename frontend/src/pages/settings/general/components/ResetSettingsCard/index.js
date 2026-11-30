@@ -1,0 +1,1 @@
+export { ResetSettingsCard } from './ResetSettingsCard';

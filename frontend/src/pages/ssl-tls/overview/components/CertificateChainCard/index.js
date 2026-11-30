@@ -1,0 +1,1 @@
+export { CertificateChainCard } from './CertificateChainCard';

@@ -1,0 +1,15 @@
+.stack {
+	display: flex;
+	flex-direction: column;
+	gap: var( --tmc-space-8 );
+}
+
+.text {
+	flex: 1 1 auto;
+}
+
+.link {
+	color: var( --tmc-color-text-accent );
+	font-weight: 500;
+	text-decoration: underline;
+}

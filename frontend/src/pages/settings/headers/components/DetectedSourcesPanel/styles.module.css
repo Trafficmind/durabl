@@ -1,0 +1,119 @@
+/* The Detected sources panel (Settings design, Detected sources): the drawer
+   holds a head, a body that scrolls and a footer pinned under it, so the
+   drawer itself neither pads nor scrolls. Two classes, to hold over the
+   drawer's own. */
+.drawer.drawer {
+	gap: 0;
+	padding: 0;
+	overflow: hidden;
+}
+
+.panel {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-height: 0;
+}
+
+.list {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-height: 0;
+}
+
+/* Its own head, with no rule under it. */
+.head {
+	display: flex;
+	flex-shrink: 0;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 24px 24px 0;
+}
+
+.headText {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+}
+
+.head .title {
+	margin: 0;
+	font-size: 28px;
+	font-weight: 600;
+	line-height: 34px;
+	color: var( --tmc-color-text-primary );
+}
+
+.head .since {
+	margin: 0;
+	font-size: 16px;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+}
+
+.body {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 16px;
+	min-height: 0;
+	padding: 16px 24px 24px;
+	overflow-y: auto;
+}
+
+/* Nothing in the scrolling body gives way to fit its height. */
+.body > * {
+	flex-shrink: 0;
+}
+
+.group {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.groupHead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+/* The heading takes the focus after an action only to keep it in the list.
+   It is not a control: a click draws no ring, keyboard focus the shared one. */
+.groupHead .groupTitle {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 400;
+	line-height: 22px;
+	color: var( --tmc-color-text-secondary );
+}
+
+.groupHead .groupTitle:focus:not( :focus-visible ) {
+	outline: none;
+}
+
+.groupDirective {
+	font-weight: 500;
+	color: var( --tmc-color-text-primary );
+}
+
+.sources {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	border-radius: 8px;
+	background: var( --tmc-color-surface-neutral-low );
+}
+
+.footer {
+	display: flex;
+	flex-shrink: 0;
+	justify-content: flex-end;
+	gap: 12px;
+	padding: 16px 24px;
+	border-top: 1px solid var( --tmc-color-border-neutral-med );
+}

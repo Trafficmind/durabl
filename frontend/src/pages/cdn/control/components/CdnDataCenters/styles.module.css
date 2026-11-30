@@ -1,0 +1,84 @@
+/* Figma "Durabl" CDN-Control data-center card (node 3303:23719): white card
+   with a row of equal-width data-center tiles — 22px round country flag,
+   16px medium location, status badge and the muted last-refresh time. */
+.card {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.subtitle {
+	line-height: 20px;
+}
+
+/* Four tiles a row at the mockup's width (336px each in 1392px). */
+.grid {
+	display: grid;
+	grid-template-columns: repeat( auto-fill, minmax( max( 240px, calc( ( 100% - 48px ) / 4 ) ), 1fr ) );
+	gap: 16px;
+	width: 100%;
+}
+
+.dcCard {
+	composes: surface from '../../../../../assets/surfaces.module.css';
+	box-sizing: border-box;
+	min-width: 0;
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 11px;
+}
+
+.flag {
+	flex: 0 0 auto;
+}
+
+.dcInfo {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 12px;
+	padding-top: 2px;
+	min-width: 0;
+}
+
+.dcName {
+	max-width: 100%;
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 20px;
+	color: var( --tmc-color-text-primary );
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.dcTime {
+	font-size: 15px;
+	font-weight: 400;
+	line-height: 17px;
+	color: var( --tmc-color-text-disabled );
+	white-space: nowrap;
+}
+
+@media ( max-width: 1200px ) {
+	.card {
+		gap: 8px;
+	}
+
+	.grid {
+		gap: 8px;
+	}
+}
+
+@media ( max-width: 768px ) {
+	.dcName {
+		font-size: 14px;
+	}
+
+	.dcInfo {
+		gap: 6px;
+	}
+
+}

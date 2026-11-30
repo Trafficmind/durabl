@@ -1,0 +1,205 @@
+/* Plans design, "Compare plans" (board Settings_Plans_Page_FileSecurity_Compare,
+   `.cmp`): the card's subtitle on 20px lines (the corners and the rule under
+   the header are PageCard's own `rounded` and divider). */
+.card {
+	--card-subtitle-line-height: 20px;
+}
+
+/* Not offered on a phone (see `.compareLink` in PlanCatalog): an open table
+   closes with the window narrowing past this width. */
+@media ( max-width: 600px ) {
+	.card {
+		display: none;
+	}
+}
+
+/* The design's `.tbl`: a 290px feature column, then one column per plan sold
+   (`--plan-columns`, set inline) sharing the rest. `minmax( 0, 1fr )` lets a
+   column narrower than its content wrap it, so the table always fits the card
+   and never scrolls. Framed and rounded inside the card. */
+.table {
+	display: grid;
+	grid-template-columns: 290px repeat(
+		var( --plan-columns, 4 ),
+		minmax( 0, 1fr )
+	);
+	overflow: hidden;
+	border: 1px solid var( --tmc-color-border-neutral-med );
+	border-radius: var( --tmc-radius-card );
+	color: var( --tmc-color-text-primary );
+}
+
+/* Below Checkout's breakpoint the 290px feature column would leave each plan
+   a few dozen pixels: it shrinks to a share of the table like the plans', and
+   the price steps down to stay within a narrow column. */
+@media ( max-width: 1100px ) {
+	.table {
+		grid-template-columns: minmax( 0, 1.5fr ) repeat(
+				var( --plan-columns, 4 ),
+				minmax( 0, 1fr )
+			);
+	}
+
+	.price b {
+		font-size: 18px;
+		line-height: 24px;
+	}
+}
+
+/* A row lends its cells to the table's columns. */
+.row {
+	display: contents;
+}
+
+/* `.tbl .c`: 44px at least, ruled above. */
+.cell {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 0;
+	min-height: 44px;
+	padding: 10px 12px;
+	box-sizing: border-box;
+	border-top: 1px solid var( --tmc-color-border-neutral-med );
+	font-size: 14px;
+	line-height: 20px;
+	text-align: center;
+}
+
+/* `.c.hd.first`: "Plan features" over the cost note, at the header's foot. */
+.corner {
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: flex-end;
+	gap: 4px;
+	padding: 18px 20px;
+	border-top: 0;
+	text-align: start;
+}
+
+.corner b {
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 20px;
+}
+
+.costNote {
+	color: var( --tmc-color-text-disabled );
+	font-size: 13px;
+	line-height: 18px;
+}
+
+/* `.c.hd`: a plan's name and headline, its price, then its button. */
+.head {
+	flex-direction: column;
+	align-items: stretch;
+	justify-content: flex-start;
+	gap: 12px;
+	padding: 18px 12px;
+	border-top: 0;
+	text-align: start;
+}
+
+.name {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-height: 58px;
+}
+
+.name b {
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 20px;
+}
+
+.name span {
+	color: var( --tmc-color-text-disabled );
+	font-size: 13px;
+	line-height: 18px;
+}
+
+.buy {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+/* `.hd .price`: the figure, the monthly price struck through, "/ month". */
+.price {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 6px;
+}
+
+.price b {
+	font-size: 22px;
+	font-weight: 600;
+	line-height: 28px;
+}
+
+.price span {
+	color: var( --tmc-color-text-disabled );
+	font-size: 13px;
+}
+
+.was {
+	color: var( --tmc-color-text-disabled );
+	font-size: 14px;
+	line-height: 20px;
+	text-decoration-thickness: 1px;
+}
+
+/* The shared Button keeps its label on one line at a fixed height; in a
+   column narrower than a long label ("Upgrade to Premium") it wraps instead
+   of being cut off, the button growing from its 36px. Scoped under `.buy` so
+   it outranks Button's own rules whatever order the sheets load in. */
+.buy .cta {
+	width: 100%;
+	height: auto;
+	min-height: 36px;
+	padding-block: 7px;
+	white-space: normal;
+	text-align: center;
+}
+
+/* `.c.sec`: a section's title, one cell across the table, tinted. */
+.section {
+	grid-column: 1 / -1;
+	justify-content: flex-start;
+	min-height: 36px;
+	padding-left: 20px;
+	background: var( --tmc-color-surface-neutral-low );
+	color: var( --tmc-color-text-disabled );
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+}
+
+/* `.c.lbl`: a feature's name, at the start of its row. */
+.label {
+	justify-content: flex-start;
+	padding-left: 20px;
+	text-align: start;
+}
+
+/* `.tbl .hl`: the featured plan's column, tinted from the header down. */
+.highlight {
+	background: var( --tmc-color-bg-accent-low );
+}
+
+.check {
+	flex: none;
+	color: var( --tmc-color-icon-accent );
+}
+
+/* `.dash`: a 12 x 2 bar for a feature the plan does not include. */
+.dash {
+	flex: none;
+	width: 12px;
+	height: 2px;
+	border-radius: 1px;
+	background: var( --tmc-color-border-neutral-high );
+}

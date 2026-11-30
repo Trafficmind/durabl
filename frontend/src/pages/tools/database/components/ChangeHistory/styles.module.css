@@ -1,0 +1,49 @@
+/* Tools → Database, Change history (Figma 10479:123740). The shell (card,
+   header, the head and rows in their `framed` box, the pager) is the shared
+   DataTable, which pads every cell 16px and rules the head and each row; what
+   follows sets the columns' alignment and the Change cell. */
+
+/* Subtitle: 16/400/20 (the card's own line height is `normal`). */
+.subtitle {
+    display: block;
+    line-height: 20px;
+}
+
+/* The board starts the Affected values 120px into their column. */
+.colAffected {
+    --cell-pad-start: 120px;
+}
+
+.colCenter {
+    display: flex;
+    justify-content: center;
+}
+
+.text {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.change {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.change .text {
+    min-width: 0;
+}
+
+.arrow {
+    flex-shrink: 0;
+    color: var( --tmc-color-icon-disabled );
+}
+
+@media ( max-width: 1280px ) {
+    .colAffected {
+        --cell-pad-start: 16px;
+    }
+}

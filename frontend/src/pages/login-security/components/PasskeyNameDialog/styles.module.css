@@ -1,0 +1,19 @@
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.notice {
+	margin: 4px 0 0;
+	font-size: 13px;
+	line-height: 18px;
+	color: var( --tmc-color-text-secondary );
+}
+
+/* The buttons 16px apart at every width, as ConfirmModal's are. Doubled to
+   outrank PageModal's own 12px (8px at 768px and below). */
+.footer.footer {
+	gap: 16px;
+}

@@ -1,0 +1,308 @@
+.button {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	height: 36px;
+	/* Figma's strokes sit inside the button, so every button carries a 1px
+	   border (transparent unless its style draws one) and the padding gives it
+	   back: 12px from the outer edge to the content, as the set's s draws it. */
+	padding: 0 11px;
+	border: 1px solid transparent;
+	border-radius: var( --tmc-radius-control );
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 16px;
+	/* Each style sets `--button-color` rather than `color`, so the anchor form
+	   below can re-apply it above wp-admin's own link colours. */
+	color: var( --button-color );
+	text-decoration: none;
+	cursor: pointer;
+	white-space: nowrap;
+	/* Hover and disabled change the ground, the outline stroke and the label. */
+	transition:
+		background-color 0.3s ease,
+		border-color 0.3s ease,
+		color 0.3s ease;
+}
+
+/* The anchor form (`href`). On the plain-mounted pages wp-admin's `a:hover`,
+   `a:active` and `a:focus` (0,1,1) outrank a variant class, recolouring the
+   label and drawing a box-shadow ring; this selector (0,2,1) puts the
+   variant's colour back. Keyboard focus is the app's ring, as on a
+   `<button>` (`assets/reset.css`). */
+a.button:is( :link, :visited, :hover, :active, :focus ) {
+	color: var( --button-color );
+	text-decoration: none;
+	box-shadow: none;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.icon svg {
+	width: 16px;
+	height: 16px;
+}
+
+/* The set pads the label 2px inside the 4px icon gap: a 6px icon-to-text
+   distance and 14px from the edge to the text. */
+.label {
+	display: inline-flex;
+	align-items: center;
+	padding: 0 2px;
+}
+
+/* Tones (Figma Type): the colours a style reads. `--b-main` and
+   `--b-main-hover` are the main style's ground, `--b-low` the minor style's,
+   `--b-med` the minor and outline styles' hover ground, `--b-border` the
+   outline stroke and `--b-text` the minor and outline label. */
+.accent {
+	--b-main: var( --tmc-color-bg-accent );
+	--b-main-hover: var( --tmc-color-surface-accent-hover );
+	--b-low: var( --tmc-color-surface-accent-subdued-active );
+	--b-med: var( --tmc-color-surface-accent-subdued-hover );
+	--b-border: var( --tmc-color-border-accent-high );
+	--b-text: var( --tmc-color-text-accent );
+}
+
+.neutral {
+	--b-main: var( --tmc-color-surface-neutral-main );
+	--b-main-hover: var( --tmc-color-surface-neutral-hover );
+	--b-low: var( --tmc-color-surface-neutral-low );
+	--b-med: var( --tmc-color-surface-neutral-med );
+	--b-border: var( --tmc-color-border-neutral-med );
+	--b-text: var( --tmc-color-text-primary );
+}
+
+.success {
+	--b-main: var( --tmc-color-surface-success );
+	--b-main-hover: var( --tmc-color-surface-success-strong );
+	--b-low: var( --tmc-color-surface-success-subdued-active );
+	--b-med: var( --tmc-color-surface-success-med );
+	--b-border: var( --tmc-color-border-success-med );
+	--b-text: var( --tmc-color-text-success-deep );
+}
+
+.critical {
+	--b-main: var( --tmc-color-surface-critical );
+	--b-main-hover: var( --tmc-color-surface-critical-strong );
+	--b-low: var( --tmc-color-surface-critical-low );
+	--b-med: var( --tmc-color-surface-critical-med );
+	--b-border: var( --tmc-color-border-critical-med );
+	--b-text: var( --tmc-color-text-critical );
+}
+
+.caution {
+	--b-main: var( --tmc-color-surface-caution );
+	--b-main-hover: var( --tmc-color-surface-caution-hover );
+	--b-low: var( --tmc-color-surface-caution-low );
+	--b-med: var( --tmc-color-surface-caution-med );
+	--b-border: var( --tmc-color-border-caution-med );
+	--b-text: var( --tmc-color-text-caution );
+}
+
+/* Sell: the set draws it in the main style only; its other styles fall back
+   to the accent's colours. */
+.sell {
+	--b-main: var( --tmc-color-surface-sell );
+	--b-main-hover: var( --tmc-color-surface-sell-hover );
+	--b-low: var( --tmc-color-surface-accent-subdued-active );
+	--b-med: var( --tmc-color-surface-accent-subdued-hover );
+	--b-border: var( --tmc-color-border-accent-high );
+	--b-text: var( --tmc-color-text-accent );
+}
+
+/* Styles (Figma Style). */
+.main {
+	background: var( --b-main );
+	--button-color: var( --tmc-color-text-on-color );
+}
+
+.main:hover:not( :disabled ) {
+	background: var( --b-main-hover );
+}
+
+/* Figma's "monir". */
+.minor {
+	background: var( --b-low );
+	--button-color: var( --b-text );
+}
+
+.minor:hover:not( :disabled ) {
+	background: var( --b-med );
+}
+
+.outline {
+	background: none;
+	border-color: var( --b-border );
+	--button-color: var( --b-text );
+}
+
+.outline:hover:not( :disabled ) {
+	border-color: transparent;
+	background: var( --b-med );
+}
+
+/* Figma Role=circle: fully rounded ends instead of the 8px squircle. */
+.round {
+	border-radius: 999px;
+}
+
+/* `sm` (not in the set) keeps its own metrics: a 14px label, an 18px icon
+   6px + 4px from it, 8px from the edges to the content on a filled button
+   and 9px inside an outline one's stroke, as before the set's grid. The 1px
+   border every button carries sits inside that padding. */
+.sm {
+	gap: 6px;
+	padding: 0 7px;
+	font-size: 15px;
+	line-height: 20px;
+}
+
+.sm.outline {
+	padding: 0 8px;
+}
+
+.sm .label {
+	padding: 0 4px;
+}
+
+.sm .icon svg {
+	width: 18px;
+	height: 18px;
+}
+
+/* The set's m: 44px, 16px from the outer edge to the content, a 20px icon
+   and a 16/20 label. */
+.lg {
+	height: 44px;
+	padding: 0 15px;
+	font-size: 16px;
+	line-height: 20px;
+}
+
+.lg .icon svg {
+	width: 20px;
+	height: 20px;
+}
+
+/* Text link ("Edit", "Check again", "View all ›" inside a card): no fill, no
+   padding box, accent text. Compound selectors so the size classes above
+   cannot give it a height or padding back; `lg` has no link form. */
+.link,
+.link.sm,
+.link.lg {
+	height: auto;
+	padding: 0;
+	gap: 4px;
+	border: none;
+	border-radius: 4px;
+	background: none;
+	--button-color: var( --tmc-color-text-accent );
+	font-size: 15px;
+	/* A text link stays regular; every other button is medium. */
+	font-weight: 400;
+	line-height: 18px;
+}
+
+.link.sm {
+	font-size: 15px;
+}
+
+.link .label {
+	padding: 0;
+}
+
+/* A text link keeps its 18px icon; the set's 16px is a filled button's. */
+.link .icon svg {
+	width: 18px;
+	height: 18px;
+}
+
+.link:hover:not( :disabled ) {
+	--button-color: var( --tmc-color-text-accent-hover );
+}
+
+.link.muted {
+	--button-color: var( --tmc-color-text-secondary );
+	line-height: 20px;
+}
+
+.link.muted:hover:not( :disabled ) {
+	--button-color: var( --tmc-color-text-primary );
+}
+
+.link.muted .icon svg {
+	width: 20px;
+	height: 20px;
+}
+
+/* `fullWidth`: across the container, label first, trailing icon at the far end. */
+.fullWidth {
+	display: flex;
+	justify-content: space-between;
+	width: 100%;
+}
+
+/* Disabled (Figma 8660:71130, the set's State=disabled): the label and icons
+   in Text/Disabled at full opacity on every style but the text links; a main
+   or minor button also turns Surface/Neutral/low with no stroke (the border
+   turns transparent and keeps its 1px, so the button keeps its size), an
+   outline one keeps only a Border/Neutral/med stroke on no ground. A loading
+   button keeps its look (below), and a text link, which the set does not
+   draw, fades. Four classes or more, so the styles cannot outrank them. A
+   disabled anchor has no `href` and carries `aria-disabled`; it also takes no
+   pointer events, so no hover colour applies to it. */
+.button:disabled,
+.button[aria-disabled="true"] {
+	cursor: not-allowed;
+}
+
+.button:not( .link ):not( .loading ):disabled,
+.button:not( .link ):not( .loading )[aria-disabled="true"] {
+	--button-color: var( --tmc-color-text-disabled );
+}
+
+.button:not( .link ):not( .loading ):not( .outline ):disabled,
+.button:not( .link ):not( .loading ):not( .outline )[aria-disabled="true"] {
+	border-color: transparent;
+	background: var( --tmc-color-surface-neutral-low );
+}
+
+.button.outline:not( .loading ):disabled,
+.button.outline:not( .loading )[aria-disabled="true"] {
+	border-color: var( --tmc-color-border-neutral-med );
+	background: none;
+}
+
+.link:disabled,
+.link[aria-disabled="true"] {
+	opacity: 0.5;
+}
+
+.button[aria-disabled="true"] {
+	pointer-events: none;
+}
+
+/* Loading: disabled behaviour (no click) but full-opacity — the spinner, not a
+   dimmed button, signals the busy state (Figma 165:10240). */
+.button.loading:disabled,
+.button.loading[aria-disabled="true"] {
+	opacity: 1;
+	cursor: default;
+}
+
+.spinner {
+	animation: tm-button-spin 1.5s linear infinite;
+}
+
+@keyframes tm-button-spin {
+	to {
+		transform: rotate( 360deg );
+	}
+}

@@ -1,0 +1,56 @@
+<style>
+.durabl-backup-failed-section {
+    margin: 0 0 24px 0;
+}
+
+.durabl-backup-failed-actions {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.durabl-backup-failed-action {
+    width: 269px;
+    padding: 0;
+    text-align: center;
+    direction: ltr;
+}
+
+.durabl-backup-failed-action-gap {
+    width: 12px;
+    font-size: 0;
+    line-height: 0;
+}
+
+.durabl-backup-failed-button,
+.durabl-backup-failed-button-secondary {
+    display: block;
+    padding: 11px 17px;
+    border-radius: 8px;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 500;
+    text-decoration: none;
+    text-align: center;
+}
+
+.durabl-backup-failed-button {
+    border: 1px solid #1B5FFF;
+    background-color: #1B5FFF;
+    color: #FFFFFF;
+}
+
+.durabl-backup-failed-button-secondary {
+    border: 1px solid #F0F0F0;
+    background-color: #FFFFFF;
+    color: #242528;
+}
+</style>
+<div class="durabl-backup-failed-section">
+    {{details:html}}
+</div>
+<table role="presentation" align="right" cellpadding="0" cellspacing="0" border="0" dir="rtl" class="durabl-backup-failed-actions durabl-email-actions">
+    <tr>
+        {{#if backup_url}}<td align="center" class="durabl-backup-failed-action durabl-email-action"><a href="{{backup_url:url}}" class="durabl-backup-failed-button">{{backup_label}}</a></td>{{/if}}{{#if settings_url}}<td class="durabl-backup-failed-action-gap durabl-email-action-gap">&nbsp;</td><td align="center" class="durabl-backup-failed-action durabl-email-action"><a href="{{settings_url:url}}" class="durabl-backup-failed-button-secondary">{{settings_label}}</a></td>{{/if}}
+    </tr>
+</table>

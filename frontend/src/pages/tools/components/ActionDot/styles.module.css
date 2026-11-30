@@ -1,0 +1,15 @@
+.dot {
+	composes: dot from '../../common.module.css';
+}
+
+.dotGreen {
+	composes: dotGreen from '../../common.module.css';
+}
+
+.dotRed {
+	composes: dotRed from '../../common.module.css';
+}
+
+.dotYellow {
+	composes: dotYellow from '../../common.module.css';
+}
