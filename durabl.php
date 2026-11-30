@@ -3,7 +3,7 @@
  * Plugin Name: Durabl
  * Plugin URI:  https://durabl.net/
  * Description: Security plugin that protects your site with firewall rules, malware scanning, login protection, and security monitoring.
- * Version:     1.0.0-rc.9
+ * Version:     1.0.0
  * Author:      Durabl
  * Author URI:  https://durabl.net/
  * License:     GPL-2.0-or-later
@@ -61,7 +61,7 @@ if ( version_compare( $wp_version, '4.7', '<' ) ) {
 	return;
 }
 
-define( 'DURABL_PLUGIN_VERSION', '1.0.0-rc.9' );
+define( 'DURABL_PLUGIN_VERSION', '1.0.0' );
 define( 'DURABL_PLUGIN_BUILD', '' );
 define( 'DURABL_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DURABL_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
