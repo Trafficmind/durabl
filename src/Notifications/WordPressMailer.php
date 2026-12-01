@@ -175,7 +175,7 @@ class WordPressMailer implements Mailer {
 	 * `wp_mail()` accepts attachments only as file paths and has no plain-text part.
 	 *
 	 * The images (attachments with a `cid`) are kept only for an HTML message with an
-	 * `inline_body` and only when every one of them is an image the plugin builds or ships
+	 * `inline_body` and only when every one of them is an image the plugin draws
 	 * ({@see self::is_image()}, S4); otherwise they are dropped and `left_out` says why. An
 	 * image is never attached as a file.
 	 *
@@ -230,7 +230,7 @@ class WordPressMailer implements Mailer {
 				'inline_body' => $inline_body,
 				'files'       => $files,
 				'images'      => $embed,
-				'image_count' => self::reported_count( $images ),
+				'image_count' => count( $images ),
 				'subject'     => null,
 				'recipients'  => null,
 				'ran'         => false,
@@ -243,31 +243,14 @@ class WordPressMailer implements Mailer {
 	}
 
 	/**
-	 * How many of the attachments a log of left-out parts counts: all but the static email
-	 * images ({@see self::log_missing_parts()}).
-	 *
-	 * @param array<int|string, mixed> $attachments
-	 */
-	private static function reported_count( array $attachments ): int {
-		$count = 0;
-		foreach ( $attachments as $attachment ) {
-			if ( ! is_array( $attachment ) || ! EmailAssets::is_attachment( $attachment ) ) {
-				++$count;
-			}
-		}
-
-		return $count;
-	}
-
-	/**
-	 * Whether an attachment with a `cid` is one of the two kinds of inline image: drawn from
-	 * data ({@see EmailGraphics::is_attachment()}) or a static email image shipped with the
-	 * plugin ({@see EmailAssets::is_attachment()}). Both are PNG.
+	 * Whether an attachment with a `cid` is an inline image drawn from data
+	 * ({@see EmailGraphics::is_attachment()}), the only kind an email embeds: the static email
+	 * images are links ({@see EmailAssets::url()}).
 	 *
 	 * @param array<string, mixed> $attachment
 	 */
 	private static function is_image( array $attachment ): bool {
-		return EmailGraphics::is_attachment( $attachment ) || EmailAssets::is_attachment( $attachment );
+		return EmailGraphics::is_attachment( $attachment );
 	}
 
 	/**
@@ -547,9 +530,8 @@ class WordPressMailer implements Mailer {
 	 * everything when `phpmailer_init` never ran (a mail plugin that replaces `wp_mail()`,
 	 * or a `pre_wp_mail` filter), everything when the body was changed and no file went
 	 * in, and the images alone otherwise. The message still reads whole: images carry alt
-	 * text and the figures are in tables. The static email images ({@see EmailAssets}) are
-	 * not counted: every email carries them, and a transport that cannot embed them leaves
-	 * them out by design, so a warning for them would come with every email of such a site.
+	 * text and the figures are in tables. The static email images are links, never
+	 * attachments ({@see EmailAssets}), so they are never left out.
 	 *
 	 * @param array<int|string, mixed>         $attachments
 	 * @param \ArrayObject<string, mixed>|null $parts
@@ -559,7 +541,7 @@ class WordPressMailer implements Mailer {
 			return;
 		}
 		if ( true !== $parts['ran'] ) {
-			$count = self::reported_count( $attachments );
+			$count = count( $attachments );
 			if ( 0 !== $count ) {
 				Logger::log_warning(
 					'An email was sent without its attachments: the mail transport did not run phpmailer_init.',
@@ -570,7 +552,7 @@ class WordPressMailer implements Mailer {
 		}
 
 		$reason = (string) $parts['left_out'];
-		$count  = self::LEFT_OUT_BODY_CHANGED === $reason && true !== $parts['added'] ? self::reported_count( $attachments ) : (int) $parts['image_count'];
+		$count  = self::LEFT_OUT_BODY_CHANGED === $reason && true !== $parts['added'] ? count( $attachments ) : (int) $parts['image_count'];
 		if ( '' === $reason || 0 === $count ) {
 			return;
 		}

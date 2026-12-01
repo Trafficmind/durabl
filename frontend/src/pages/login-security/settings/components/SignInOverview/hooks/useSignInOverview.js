@@ -1,7 +1,9 @@
+import { useScrollToHash } from 'hooks/useScrollToHash';
 import { useSettingsDraft } from '../../../SettingsDraft';
 import { useLoginSecuritySummaryQuery } from '../../../hooks/useLoginSecuritySettingsApi';
 import { methodRows } from '../../../forms/methodPolicyForm';
 import { enrolledShare } from '../../../forms/enrollmentView';
+import { SIGN_IN_OVERVIEW_ANCHOR } from '../anchor';
 
 const METHOD = { TWO_FACTOR: 'twoFactor', PASSKEYS: 'passkeys' };
 
@@ -16,6 +18,7 @@ export const useSignInOverview = () => {
 	const { ready, draft, sources, isSaving, setRolePolicy } =
 		useSettingsDraft();
 	const { data: summary } = useLoginSecuritySummaryQuery();
+	const landing = useScrollToHash( SIGN_IN_OVERVIEW_ANCHOR, ready );
 
 	const twoFactorRows = methodRows(
 		sources.twoFactor,
@@ -58,6 +61,8 @@ export const useSignInOverview = () => {
 		};
 
 	return {
+		landingRef: landing.ref,
+		landed: landing.landed,
 		isLoading: ! ready,
 		rows: roles.map( ( { role, title } ) => ( {
 			role,

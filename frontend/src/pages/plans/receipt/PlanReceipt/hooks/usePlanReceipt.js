@@ -94,8 +94,6 @@ export const usePlanReceipt = ( receipt ) => {
 			// A change of several seats names no single-seat price.
 			amount: null === line.amount ? '—' : money( line.amount ),
 		} ) ),
-		// A minus sign, not a hyphen, as the checkout's summary.
-		discount: quote.discount ? `−${ money( -quote.discount ) }` : null,
 		vatLabel: sprintf(
 			/* translators: %s: the VAT rate, e.g. "8.1%". */
 			__( 'VAT %s' ),

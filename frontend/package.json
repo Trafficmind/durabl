@@ -1,6 +1,7 @@
 {
     "name": "durabl-frontend",
     "version": "1.0.0",
+    "license": "GPL-2.0-or-later",
     "prettier": "@wordpress/prettier-config",
     "private": true,
     "scripts": {
@@ -30,7 +31,7 @@
         "prop-types": "^15.8.1",
         "qrcode.react": "^4.2.0",
         "react": "^18.3.1",
-        "react-datepicker": "^6.9.0",
+        "react-datepicker": "^8.10.0",
         "react-dom": "^18.3.1",
         "react-select": "^5.10.2",
         "react-simple-maps": "^3.0.0",

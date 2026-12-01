@@ -11,6 +11,7 @@ use Durabl\Plugin\Notifications\AccountMail;
 use Durabl\Plugin\Notifications\MessageQueue;
 use Durabl\Plugin\Notifications\QueuedMessage;
 use Durabl\Plugin\Notifications\Report\ReportFormat;
+use Durabl\Plugin\Notifications\Report\ReportLinks;
 use Durabl\Plugin\Service\LoginLockoutsService;
 use Durabl\Plugin\Tools\NamedLock;
 use Durabl\Plugin\Tools\OriginAuth;
@@ -591,6 +592,10 @@ class LockoutUnlock {
 			'locked_until'    => ReportFormat::datetime( $payload['until'] ),
 			'expires_minutes' => intdiv( self::LINK_TTL, MINUTE_IN_SECONDS ),
 			'unlock_url'      => $link,
+			// "Additional recovery options": the admin pages where every lockout is lifted and the
+			// protection is changed, each '' (its row left out) off a saved host.
+			'unlock_all_url'  => ReportLinks::page( ReportLinks::LOGIN_SECURITY, 'activity' ),
+			'pause_url'       => ReportLinks::page( ReportLinks::LOGIN_SECURITY, 'settings' ),
 		);
 	}
 

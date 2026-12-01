@@ -357,11 +357,6 @@ class RecaptchaEmailVerification {
 			'time'             => ReportFormat::datetime( time() ),
 			'ip'               => '' !== $ip ? $ip : __( 'unknown', 'durabl' ),
 			'confirmation_url' => $link,
-			'expires'          => sprintf(
-				/* translators: %d: minutes the link stays valid. */
-				__( 'The link expires in %d minutes and works only once.', 'durabl' ),
-				intdiv( self::EMAIL_LINK_TTL, MINUTE_IN_SECONDS )
-			),
 		);
 	}
 

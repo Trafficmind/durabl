@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 $durabl_rows = array();
 if ( '' !== (string) ( $data['requested_at'] ?? '' ) ) {
-	$durabl_rows[] = array( __( 'Scan ended at', 'durabl' ), (string) $data['requested_at'] );
+	$durabl_rows[] = array( __( 'Requested at', 'durabl' ), (string) $data['requested_at'] );
 }
 $durabl_rows[] = array(
 	__( 'Reason', 'durabl' ),
@@ -40,7 +40,7 @@ return array(
 	),
 	'data'          => array(
 		'settings_label' => __( 'Scan settings', 'durabl' ),
-		'scan_label'     => __( 'Run scan now', 'durabl' ),
+		'scan_label'     => __( 'Run security scan', 'durabl' ),
 		'settings_url'   => (string) ( $data['settings_url'] ?? '' ),
 		'scan_url'       => (string) ( $data['scan_url'] ?? '' ),
 		'manage_url'     => (string) ( $data['manage_url'] ?? '' ),

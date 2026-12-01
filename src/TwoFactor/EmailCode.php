@@ -247,59 +247,26 @@ class EmailCode {
 	}
 
 	/**
-	 * Data for the verification-code template. The action-specific introduction
-	 * stays here because it is part of the code's authorization semantics.
+	 * Data for the verification-code template, which words the heading, the intro and the
+	 * footer for `$purpose`, so the email says which action the code authorises.
 	 *
 	 * @return array<string,string>
 	 */
 	private function message( string $code, string $purpose ): array {
-		$site    = TwoFactorService::issuer();
+		// An unknown purpose would read as a sign-in code.
+		if ( self::PURPOSE_SIGN_IN !== $purpose && ! in_array( $purpose, self::REQUESTABLE_PURPOSES, true ) ) {
+			throw new \InvalidArgumentException( 'Unknown verification code purpose.' );
+		}
+
 		$request = Request::instance();
 
 		return array(
-			'site'         => $site,
+			'site'         => TwoFactorService::issuer(),
 			'purpose'      => $purpose,
-			'intro'        => sprintf( self::intro( $purpose ), $site ),
 			'code'         => $code,
 			'requested_at' => ReportFormat::datetime( time() ),
 			'ip'           => $request->is_ip_vouched() ? $request->get_ip() : '',
-			'expires'      => sprintf(
-				/* translators: %d: minutes the code stays valid. */
-				__( 'The code expires in %d minutes and works only once.', 'durabl' ),
-				intdiv( self::TTL, MINUTE_IN_SECONDS )
-			),
 		);
-	}
-
-	/**
-	 * What the code authorises, with `%s` for the site's name.
-	 */
-	private static function intro( string $purpose ): string {
-		switch ( $purpose ) {
-			case self::PURPOSE_SIGN_IN:
-				/* translators: %s: the site's name. */
-				return __( 'Use this code to finish signing in to %s:', 'durabl' );
-			case self::PURPOSE_SETUP:
-				/* translators: %s: the site's name. */
-				return __( 'Use this code to confirm this address for your verification codes on %s:', 'durabl' );
-			case self::PURPOSE_SWITCH:
-				/* translators: %s: the site's name. */
-				return __( 'Use this code to change how you verify your sign-ins on %s:', 'durabl' );
-			case self::PURPOSE_DISABLE:
-				/* translators: %s: the site's name. */
-				return __( 'Use this code to turn off two-factor authentication for your account on %s:', 'durabl' );
-			case self::PURPOSE_RECOVERY_CODES:
-				/* translators: %s: the site's name. */
-				return __( 'Use this code to replace your backup codes on %s:', 'durabl' );
-			case self::PURPOSE_ADDRESS:
-				/* translators: %s: the site's name. */
-				return __( 'Use this code to send your verification codes for %s to a new email address:', 'durabl' );
-			case self::PURPOSE_PASSKEY:
-				/* translators: %s: the site's name. */
-				return __( 'Use this code to add a passkey to your account on %s:', 'durabl' );
-			default:
-				throw new \InvalidArgumentException( 'Unknown verification code purpose.' );
-		}
 	}
 
 	/**

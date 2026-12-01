@@ -3,7 +3,7 @@
  * "Passkey added" email with the registration context of the new credential.
  *
  * Expects `$data` with `site`, `account`, `passkey_name`, `added`, `ip`,
- * `country_code`, `location`, `device` and `passkey_count`. Optional context with
+ * `country_code`, `location`, `device`, `passkey_count` and an optional `passkeys_url`. Optional context with
  * no reliable value is left out. An account email: no Manage notifications /
  * Unsubscribe line. `graphics` may carry the `map` image.
  */
@@ -44,14 +44,13 @@ return array(
 		$data['site_host']
 	),
 	'heading'       => __( 'A passkey was added to your account', 'durabl' ),
-	'intro'         => sprintf(
-		/* translators: %s: the site's host name. */
-		__( 'A new passkey can now be used to sign in to your account on %s. If you did not add it, remove it immediately, change your password and contact your site administrator', 'durabl' ),
-		$durabl_host
+	'intro'         => \Durabl\Plugin\Tools\Sentences::join(
+		__( 'A new passkey has been registered for your account', 'durabl' ),
+		__( 'If you did not authorize this change, remove the passkey and change your password immediately', 'durabl' )
 	),
 	'footer_reason' => sprintf(
 		/* translators: %s: the site's host name. */
-		__( 'a passkey was added to your account on %s', 'durabl' ),
+		__( 'You are receiving this email because your account security settings on %s have changed', 'durabl' ),
 		$durabl_host
 	),
 	'tables'        => array(
@@ -79,7 +78,9 @@ return array(
 				: __( 'Map of where the passkey was added', 'durabl' ),
 		),
 	),
-	'data'          => array(
-		'passkeys_label' => __( 'Review your passkeys', 'durabl' ),
+	'button'        => array(
+		'url'   => (string) ( $data['passkeys_url'] ?? '' ),
+		'label' => __( 'Manage passkeys', 'durabl' ),
+		'width' => 'full',
 	),
 );

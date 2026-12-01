@@ -2,7 +2,7 @@
 /**
  * The "Send test email" message for the notification recipients.
  *
- * Expects `$data` with `site`, `site_host`, `sent_at` (formatted), `footer_reason`
+ * Expects `$data` with `site_host`, `sent_at` (formatted), `footer_reason`
  * and `manage_url`.
  */
 
@@ -16,11 +16,10 @@ return array(
 		/* translators: subject marker of a delivery test. */
 		__( '[Test]', 'durabl' )
 	),
-	'heading'       => __( 'Email notifications are set up', 'durabl' ),
-	'intro'         => sprintf(
-		/* translators: %s: the site's host. */
-		__( 'This is a test email from Durabl for %s. If you can read it, Durabl can deliver its notifications to this address', 'durabl' ),
-		$data['site_host']
+	'heading'       => __( 'Test email from Durabl', 'durabl' ),
+	'intro'         => \Durabl\Plugin\Tools\Sentences::join(
+		__( 'Email notifications are configured correctly', 'durabl' ),
+		__( 'No action is required', 'durabl' )
 	),
 	'footer_reason' => (string) $data['footer_reason'],
 	'tables'        => array(
@@ -29,14 +28,14 @@ return array(
 			'columns' => array(
 				array(
 					'label' => '',
-					'width' => 124,
+					'width' => 120,
 					'tone'  => 'label',
 				),
 				array( 'label' => '' ),
 			),
 			'rows'    => array(
-				array( __( 'Site', 'durabl' ), (string) $data['site'] ),
-				array( __( 'Sent at', 'durabl' ), (string) $data['sent_at'] ),
+				array( __( 'Site', 'durabl' ), (string) $data['site_host'] ),
+				array( __( 'Sent', 'durabl' ), (string) $data['sent_at'] ),
 			),
 		),
 	),

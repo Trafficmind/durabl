@@ -24,6 +24,41 @@ final class ReportFormat {
 	}
 
 	/**
+	 * A count as prose writes it: a word from one to nine ("five"), digits above
+	 * ({@see self::number()}). At the start of a sentence the word is capitalised
+	 * ("Five"). The panel's `wpReportCountWord` writes the same words.
+	 */
+	public static function count_word( int $count, bool $sentence_start = false ): string {
+		if ( $sentence_start ) {
+			$words = array(
+				1 => _x( 'One', 'a count written as a word at the start of a sentence', 'durabl' ),
+				2 => _x( 'Two', 'a count written as a word at the start of a sentence', 'durabl' ),
+				3 => _x( 'Three', 'a count written as a word at the start of a sentence', 'durabl' ),
+				4 => _x( 'Four', 'a count written as a word at the start of a sentence', 'durabl' ),
+				5 => _x( 'Five', 'a count written as a word at the start of a sentence', 'durabl' ),
+				6 => _x( 'Six', 'a count written as a word at the start of a sentence', 'durabl' ),
+				7 => _x( 'Seven', 'a count written as a word at the start of a sentence', 'durabl' ),
+				8 => _x( 'Eight', 'a count written as a word at the start of a sentence', 'durabl' ),
+				9 => _x( 'Nine', 'a count written as a word at the start of a sentence', 'durabl' ),
+			);
+		} else {
+			$words = array(
+				1 => _x( 'one', 'a count written as a word in a sentence', 'durabl' ),
+				2 => _x( 'two', 'a count written as a word in a sentence', 'durabl' ),
+				3 => _x( 'three', 'a count written as a word in a sentence', 'durabl' ),
+				4 => _x( 'four', 'a count written as a word in a sentence', 'durabl' ),
+				5 => _x( 'five', 'a count written as a word in a sentence', 'durabl' ),
+				6 => _x( 'six', 'a count written as a word in a sentence', 'durabl' ),
+				7 => _x( 'seven', 'a count written as a word in a sentence', 'durabl' ),
+				8 => _x( 'eight', 'a count written as a word in a sentence', 'durabl' ),
+				9 => _x( 'nine', 'a count written as a word in a sentence', 'durabl' ),
+			);
+		}
+
+		return $words[ $count ] ?? self::number( $count );
+	}
+
+	/**
 	 * A name for a subject line (a login or a blocklist): at most 60 characters, a longer one
 	 * cut to 59 and ended with "…". The panel cuts its copy the same way.
 	 */
@@ -71,6 +106,14 @@ final class ReportFormat {
 	public static function date( int $timestamp ): string {
 		/* translators: date format of an email, see https://www.php.net/manual/datetime.format.php */
 		return self::utc( _x( 'M j, Y', 'email date format', 'durabl' ), $timestamp );
+	}
+
+	/**
+	 * A date without its year, for a sentence about the coming days: "Nov 18".
+	 */
+	public static function short_date( int $timestamp ): string {
+		/* translators: day format of a week's first day when the year is shown once, see https://www.php.net/manual/datetime.format.php */
+		return self::utc( _x( 'M j', 'email day format', 'durabl' ), $timestamp );
 	}
 
 	/**
@@ -183,13 +226,35 @@ final class ReportFormat {
 	}
 
 	/**
+	 * The short form of a country cell's text: the country's ISO 3166-1 alpha-2 code ("DE"), or '' when the
+	 * text is not that country's name — in English or the site's language — such as a city line, or is the
+	 * code already (no `intl`).
+	 */
+	public static function short_country( string $code, string $name ): string {
+		$code = strtoupper( trim( $code ) );
+		if ( 1 !== preg_match( '/^[A-Z]{2}$/D', $code ) || $code === $name ) {
+			return '';
+		}
+		$names = array( self::country( $code ) );
+		if ( function_exists( 'get_locale' ) ) {
+			$names[] = self::country( $code, (string) get_locale() );
+		}
+
+		return in_array( $name, $names, true ) ? $code : '';
+	}
+
+	/**
 	 * A country's name from its ISO code in `$locale` (English by default), the code
-	 * itself when the name is not known, and '' for no code.
+	 * itself when the name is not known, and '' for no code. Hong Kong reads as the
+	 * design names it ("Hong Kong", not intl's "Hong Kong SAR China"), translated.
 	 */
 	public static function country( string $code, string $locale = 'en' ): string {
 		$code = strtoupper( trim( $code ) );
 		if ( '' === $code ) {
 			return '';
+		}
+		if ( 'HK' === $code ) {
+			return __( 'Hong Kong', 'durabl' );
 		}
 		if ( class_exists( '\Locale' ) ) {
 			$name = \Locale::getDisplayRegion( 'und-' . $code, $locale );

@@ -1,12 +1,12 @@
 <?php
 /**
  * Site information report ready: the PDF the recipient asked for is attached
- * to this email. There is no button and no link: the report is never stored,
- * so nothing could be downloaded later.
+ * to this email. The email is the heading and the intro alone: no button, no
+ * link and no file card, since the report is never stored and the attachment
+ * names itself.
  *
- * Expects `$data` with `site`, `site_host`, `file_name` and `file_size`
- * (already formatted). A reply to the recipient's own request: no Manage
- * notifications / Unsubscribe line.
+ * Expects `$data` with `site` and `site_host`. A reply to the recipient's own
+ * request: no Manage notifications / Unsubscribe line.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -18,23 +18,13 @@ return array(
 		$data['site_host']
 	),
 	'heading'       => __( 'Your site information report is ready', 'durabl' ),
-	'intro'         => sprintf(
-		/* translators: %s: the site's host name. */
-		__( 'The site information report you requested for %s is attached to this email', 'durabl' ),
-		$data['site_host']
+	'intro'         => \Durabl\Plugin\Tools\Sentences::join(
+		__( 'The requested site information report is attached', 'durabl' ),
+		__( 'This report may contain sensitive configuration information. Share it only with trusted recipients', 'durabl' )
 	),
 	'footer_reason' => sprintf(
 		/* translators: %s: the site's host name. */
-		__( 'you requested a site information report for %s', 'durabl' ),
+		__( 'You are receiving this email because a site information report was requested for %s', 'durabl' ),
 		$data['site_host']
-	),
-	'data'          => array(
-		'note'       => __( 'The report describes how this server is configured. It masks recognized addresses, paths and credentials, but some secrets or other sensitive values may remain. Review it before sharing and share it only with people you trust, such as Durabl support', 'durabl' ),
-		'file_name'  => $data['file_name'],
-		'file_label' => sprintf(
-			/* translators: %s: the report file's size, e.g. "1.4 MB". */
-			__( 'PDF · %s', 'durabl' ),
-			$data['file_size']
-		),
 	),
 );

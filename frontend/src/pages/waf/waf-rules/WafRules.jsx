@@ -1,3 +1,4 @@
+import classNames from 'classnames';
 import { PageContainer } from 'components/PageContainer';
 import OWASPConfiguration from './components/OWASPConfiguration/OWASPConfiguration';
 import OWASPRuleGroups from './components/OWASPRuleGroups/OWASPRuleGroups';
@@ -9,6 +10,7 @@ import styles from './waf-rules.module.css';
 const WafRules = () => {
 	const {
 		rulesRef,
+		rulesLanded,
 		unavailable,
 		rules,
 		isLoading,
@@ -40,7 +42,10 @@ const WafRules = () => {
 			<div
 				ref={ rulesRef }
 				id={ OWASP_RULES_ANCHOR }
-				className={ styles.rulesSection }
+				className={ classNames(
+					styles.rulesSection,
+					rulesLanded && styles.rulesLanded
+				) }
 			>
 				<PageContainer wrap="wrap">
 					<div className={ styles.groupsCol }>

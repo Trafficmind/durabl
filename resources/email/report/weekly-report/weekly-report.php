@@ -7,11 +7,12 @@
  * `kpis` (`requests`, `visitors`, `bandwidth` in bytes, `cache_ratio` and
  * `response_time` in ms, `blocked_requests`, each `value`, `change` in percent,
  * `trend` `up`/`down`), `daily` (`day`, `requests`,
- * `visitors`), `hourly` (24 average request counts, 00:00 first), the row lists
- * `top_pages`, `top_countries`, `top_referrers`, `visitors_bots`, `responses`
- * and `slowest_pages`. The links `traffic_url`, `settings_url`, `top_pages_url`,
- * `top_referrers_url` and `slowest_pages_url` are optional: an empty one drops its
- * button or "View all" link.
+ * `visitors`, and for the monthly calendar `weekday`, 0 Monday … 6 Sunday, and `label`,
+ * "Oct 1"), `hourly` (24 average request counts, 00:00 first), the row lists
+ * `top_pages`, `top_countries`, `top_referrers` and `visitors_bots`. The links
+ * `traffic_url`, `settings_url`, `top_pages_url` and `top_referrers_url` are optional:
+ * an empty one drops its button or "View all" link. More than seven days (a monthly
+ * report) are a calendar of requests and visitors by day instead of the daily bars.
  * An empty list drops its section. `graphics` may carry the `map` image and the
  * `sparkline_requests`, `sparkline_visitors`, `sparkline_bytes`, `sparkline_cache`,
  * `sparkline_blocked` and `sparkline_page_load` images from
@@ -44,7 +45,7 @@ $durabl_ms = static function ( $value ) use ( $durabl_count ): string {
 	return sprintf( __( '%s ms', 'durabl' ), $durabl_count( $value ) );
 };
 
-$durabl_kpi = static function ( string $label, string $value, array $durabl_figure, string $sparkline, bool $lower_is_better = false ) use ( $durabl_count ): ?array {
+$durabl_kpi = static function ( string $durabl_label, string $value, array $durabl_figure, string $sparkline, bool $lower_is_better = false ) use ( $durabl_count ): ?array {
 	if ( ! isset( $durabl_figure['value'] ) ) {
 		return null;
 	}
@@ -57,7 +58,7 @@ $durabl_kpi = static function ( string $label, string $value, array $durabl_figu
 	}
 
 	return array(
-		'label'           => $label,
+		'label'           => $durabl_label,
 		'value'           => $value,
 		'change'          => $change,
 		'trend'           => (string) ( $durabl_figure['trend'] ?? '' ),
@@ -70,16 +71,10 @@ $durabl_rows = static function ( string $key, callable $row ) use ( $data ): arr
 	return array_map( $row, $data[ $key ] ?? array() );
 };
 
-// More than a week of days (a monthly report) fits the card only with narrow, unlabelled bars,
-// dated by six day-of-month marks under the groups they stand for.
+// More than a week of days (a monthly report) is a calendar, one grid of requests and one of
+// visitors, instead of the daily bars.
 $durabl_days        = $data['daily'] ?? array();
 $durabl_long_period = count( $durabl_days ) > 7;
-$durabl_day_axis    = array();
-if ( $durabl_long_period ) {
-	for ( $durabl_mark = 0; $durabl_mark < 6; $durabl_mark++ ) {
-		$durabl_day_axis[] = (string) ( $durabl_days[ (int) floor( $durabl_mark * count( $durabl_days ) / 6 ) ]['date'] ?? '' );
-	}
-}
 
 $durabl_figures = $data['kpis'] ?? array();
 $durabl_figure  = static function ( string $key ) use ( $durabl_figures ): array {
@@ -98,14 +93,58 @@ foreach ( array_values( $data['hourly'] ?? array() ) as $durabl_requests ) {
 	$durabl_hours[] = array( 'values' => array( array( 'value' => $durabl_requests ) ) );
 }
 
-$durabl_with_visitors = false;
-foreach ( $data['daily'] ?? array() as $durabl_day ) {
-	$durabl_with_visitors = $durabl_with_visitors || isset( $durabl_day['visitors'] );
+$durabl_with_visitors  = false;
+$durabl_every_visitors = array() !== $durabl_days;
+foreach ( $durabl_days as $durabl_day ) {
+	$durabl_with_visitors  = $durabl_with_visitors || isset( $durabl_day['visitors'] );
+	$durabl_every_visitors = $durabl_every_visitors && isset( $durabl_day['visitors'] );
 }
 
-$durabl_timed_pages = false;
-foreach ( $data['top_pages'] ?? array() as $durabl_top_page ) {
-	$durabl_timed_pages = $durabl_timed_pages || isset( $durabl_top_page['avg_ms'] );
+// The calendar's grids, its titles per day and the text part's line per day.
+$durabl_calendar = array();
+if ( $durabl_long_period ) {
+	$durabl_requests_text = static function ( array $durabl_day ) use ( $durabl_count ): string {
+		/* translators: %s: number of requests. */
+		return sprintf( _n( '%s request', '%s requests', (int) $durabl_day['requests'], 'durabl' ), $durabl_count( $durabl_day['requests'] ) );
+	};
+	$durabl_visitors_text = static function ( array $durabl_day ) use ( $durabl_count ): string {
+		/* translators: %s: number of visitors. */
+		return sprintf( _n( '%s visitor', '%s visitors', (int) $durabl_day['visitors'], 'durabl' ), $durabl_count( $durabl_day['visitors'] ) );
+	};
+	$durabl_grids         = array(
+		array(
+			'label'  => __( 'Requests', 'durabl' ),
+			'tone'   => 'accent',
+			'values' => array_map( 'intval', array_column( $durabl_days, 'requests' ) ),
+			'titles' => array(),
+		),
+	);
+	$durabl_lines         = array();
+	foreach ( $durabl_days as $durabl_day ) {
+		$durabl_label                = (string) ( $durabl_day['label'] ?? $durabl_day['date'] ?? '' );
+		$durabl_grids[0]['titles'][] = $durabl_label . ' · ' . $durabl_requests_text( $durabl_day );
+		$durabl_lines[]              = $durabl_label . ': ' . $durabl_requests_text( $durabl_day ) . ( $durabl_every_visitors ? ' · ' . $durabl_visitors_text( $durabl_day ) : '' );
+	}
+	if ( $durabl_every_visitors ) {
+		$durabl_grids[] = array(
+			'label'  => __( 'Visitors', 'durabl' ),
+			'tone'   => 'muted',
+			'values' => array_map( 'intval', array_column( $durabl_days, 'visitors' ) ),
+			'titles' => array_map(
+				static function ( array $durabl_day ) use ( $durabl_visitors_text ): string {
+					return (string) ( $durabl_day['label'] ?? $durabl_day['date'] ?? '' ) . ' · ' . $durabl_visitors_text( $durabl_day );
+				},
+				$durabl_days
+			),
+		);
+	}
+	$durabl_calendar = array(
+		'offset'   => (int) ( $durabl_days[0]['weekday'] ?? 0 ),
+		/* translators: one-letter weekday names of the calendar's columns, Monday to Sunday, separated by commas. */
+		'weekdays' => explode( ',', _x( 'M,T,W,T,F,S,S', 'weekday letters', 'durabl' ) ),
+		'grids'    => $durabl_grids,
+		'lines'    => $durabl_lines,
+	);
 }
 
 $durabl_page_columns = array(
@@ -116,12 +155,6 @@ $durabl_page_columns = array(
 		'muted' => true,
 	),
 );
-if ( $durabl_timed_pages ) {
-	$durabl_page_columns[] = array(
-		'label' => __( 'Avg. page load', 'durabl' ),
-		'align' => 'right',
-	);
-}
 
 $durabl_share_column = array(
 	'label' => __( 'Share', 'durabl' ),
@@ -141,14 +174,10 @@ return array(
 		__( 'Weekly report for %s', 'durabl' ),
 		$data['period']
 	) ),
-	'intro'         => (string) ( $data['intro'] ?? sprintf(
-		/* translators: %s: the site's host name. */
-		__( 'How %s was used last week, compared with the week before.', 'durabl' ),
-		$data['site_host']
-	) ),
+	'intro'         => (string) ( $data['intro'] ?? __( 'Overview of website traffic, performance and week-over-week trends', 'durabl' ) ),
 	'footer_reason' => (string) ( $data['footer_reason'] ?? sprintf(
 		/* translators: %s: the site's host name. */
-		__( 'you are an administrator of %s', 'durabl' ),
+		__( 'You are receiving this report because you are an administrator of %s', 'durabl' ),
 		$data['site_host']
 	) ),
 	'kpis'          => array_values(
@@ -167,30 +196,27 @@ return array(
 		'daily_chart'  => array(
 			'max_height' => 162,
 			'series'     => $durabl_with_visitors ? array( 'accent', 'muted' ) : array( 'accent' ),
-			'bar_width'  => $durabl_long_period ? 6 : 16,
-			'axis'       => $durabl_day_axis,
-			'groups'     => $durabl_rows(
-				'daily',
-				static function ( array $durabl_day ) use ( $durabl_compact, $durabl_with_visitors, $durabl_long_period ): array {
-					// A month's bars are too narrow for a figure and a weekday each: the axis dates them.
+			'groups'     => $durabl_long_period ? array() : array_map(
+				static function ( array $durabl_day ) use ( $durabl_compact, $durabl_with_visitors ): array {
 					$values = array(
 						array(
 							'value' => $durabl_day['requests'],
-							'label' => $durabl_long_period ? '' : $durabl_compact( $durabl_day['requests'] ),
+							'label' => $durabl_compact( $durabl_day['requests'] ),
 						),
 					);
 					if ( $durabl_with_visitors ) {
 						$values[] = array(
 							'value' => $durabl_day['visitors'] ?? 0,
-							'label' => $durabl_long_period || ! isset( $durabl_day['visitors'] ) ? '' : $durabl_compact( $durabl_day['visitors'] ),
+							'label' => isset( $durabl_day['visitors'] ) ? $durabl_compact( $durabl_day['visitors'] ) : '',
 						);
 					}
 
 					return array(
-						'label'  => $durabl_long_period ? '' : $durabl_day['day'],
+						'label'  => $durabl_day['day'],
 						'values' => $values,
 					);
-				}
+				},
+				$durabl_days
 			),
 		),
 		'hourly_chart' => array(
@@ -200,18 +226,16 @@ return array(
 			'axis'       => array( '00:00', '03:00', '06:00', '09:00', '12:00', '15:00', '18:00', '21:00' ),
 		),
 	),
+	'calendars'     => array(
+		'daily_calendar' => $durabl_calendar,
+	),
 	'tables'        => array(
 		'top_pages'     => array(
 			'columns' => $durabl_page_columns,
 			'rows'    => $durabl_rows(
 				'top_pages',
-				static function ( array $row ) use ( $durabl_count, $durabl_ms, $durabl_timed_pages ): array {
-					$result = array( $row['path'], $durabl_count( $row['requests'] ) );
-					if ( $durabl_timed_pages ) {
-						$result[] = isset( $row['avg_ms'] ) ? $durabl_ms( $row['avg_ms'] ) : '—';
-					}
-
-					return $result;
+				static function ( array $row ) use ( $durabl_count ): array {
+					return array( $row['path'], $durabl_count( $row['requests'] ) );
 				}
 			),
 		),
@@ -271,37 +295,6 @@ return array(
 				}
 			),
 		),
-		'responses'     => array(
-			'columns' => array(
-				array( 'label' => __( 'Status', 'durabl' ) ),
-				array(
-					'label' => __( 'Requests', 'durabl' ),
-					'align' => 'right',
-				),
-			),
-			'rows'    => $durabl_rows(
-				'responses',
-				static function ( array $row ) use ( $durabl_count ): array {
-					return array( $row['status'], $durabl_count( $row['requests'] ) );
-				}
-			),
-		),
-		'slowest_pages' => array(
-			'columns' => array(
-				array( 'label' => __( 'Page', 'durabl' ) ),
-				array(
-					'label' => __( 'Avg. page load', 'durabl' ),
-					'align' => 'right',
-					'muted' => true,
-				),
-			),
-			'rows'    => $durabl_rows(
-				'slowest_pages',
-				static function ( array $row ) use ( $durabl_ms ): array {
-					return array( $row['path'], $durabl_ms( $row['avg_ms'] ) );
-				}
-			),
-		),
 	),
 	'graphics'      => array(
 		'map' => array(
@@ -311,28 +304,27 @@ return array(
 	'data'          => array(
 		'top_pages_more_url'     => ! empty( $data['top_pages'] ) ? (string) ( $data['top_pages_url'] ?? '' ) : '',
 		'top_referrers_more_url' => ! empty( $data['top_referrers'] ) ? (string) ( $data['top_referrers_url'] ?? '' ) : '',
-		'slowest_pages_more_url' => ! empty( $data['slowest_pages'] ) ? (string) ( $data['slowest_pages_url'] ?? '' ) : '',
-		'daily_chart_title'      => __( 'Requests by day', 'durabl' ),
+		'daily_chart_title'      => __( 'Daily traffic', 'durabl' ),
+		'calendar_title'         => __( 'Daily traffic', 'durabl' ),
 		'legend_requests'        => sprintf(
 			/* translators: %s: number of requests in the week. */
 			__( 'Requests (%s)', 'durabl' ),
 			$durabl_count( $durabl_figure( 'requests' )['value'] )
 		),
-		'legend_visitors'        => $durabl_with_visitors ? sprintf(
+		// Only beside the daily bars: the legend's block opens with the daily chart's own.
+		'legend_visitors'        => $durabl_with_visitors && ! $durabl_long_period ? sprintf(
 			/* translators: %s: number of visitors in the week. */
 			__( 'Visitors (%s)', 'durabl' ),
 			$durabl_count( $durabl_figure( 'visitors' )['value'] ?? 0 )
 		) : '',
-		'hourly_chart_title'     => __( 'Requests by hour (UTC)', 'durabl' ),
-		'hourly_chart_subtitle'  => (string) ( $data['hourly_chart_subtitle'] ?? __( 'Average per day across the week, UTC', 'durabl' ) ),
+		'hourly_chart_title'     => __( 'Hourly traffic (UTC)', 'durabl' ),
+		'hourly_chart_subtitle'  => (string) ( $data['hourly_chart_subtitle'] ?? __( 'Average requests by hour.', 'durabl' ) ),
 		'top_pages_title'        => __( 'Top pages', 'durabl' ),
-		'top_countries_title'    => __( 'Top countries', 'durabl' ),
+		'top_countries_title'    => __( 'Top source countries', 'durabl' ),
 		'top_referrers_title'    => __( 'Top referrers', 'durabl' ),
-		'visitors_bots_title'    => __( 'Visitors and bots', 'durabl' ),
-		'responses_title'        => __( 'Responses', 'durabl' ),
-		'slowest_pages_title'    => __( 'Slowest pages', 'durabl' ),
+		'visitors_bots_title'    => __( 'Human and bot traffic', 'durabl' ),
 		'view_all'               => __( 'View all', 'durabl' ),
-		'settings_label'         => __( 'Change report frequency', 'durabl' ),
+		'settings_label'         => __( 'Report settings', 'durabl' ),
 		'traffic_label'          => __( 'Open HTTP Traffic', 'durabl' ),
 	),
 );

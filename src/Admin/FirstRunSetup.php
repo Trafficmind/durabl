@@ -121,7 +121,7 @@ class FirstRunSetup {
 			$asset['version'],
 			true
 		);
-		Admin::set_script_translations( self::PAGE_SLUG, 'setup' );
+		Admin::set_script_translations( self::PAGE_SLUG );
 		wp_localize_script(
 			self::PAGE_SLUG,
 			'durablSetup',

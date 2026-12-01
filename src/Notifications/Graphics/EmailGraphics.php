@@ -50,6 +50,9 @@ class EmailGraphics {
 	public const MAP_WIDTH  = 548;
 	public const MAP_HEIGHT = 299;
 
+	/** Corner radius of the map card, in pixels, from the design. */
+	public const MAP_RADIUS = 16;
+
 	/** Display size of a sparkline; the PNG is 304×74. */
 	public const SPARKLINE_WIDTH  = 151;
 	public const SPARKLINE_HEIGHT = 37;

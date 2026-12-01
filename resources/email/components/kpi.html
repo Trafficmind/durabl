@@ -1,6 +1,6 @@
 <td valign="top" style="padding:11px;border:1px solid #F0F0F0;border-radius:12px;background-color:#FFFFFF;vertical-align:top;overflow:hidden;">
     <p style="margin:0;font-family:Inter,Arial,Helvetica,sans-serif;font-size:16px;line-height:20px;font-weight:400;color:#242528;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{label}}</p>
     <p style="margin:2px 0 0 0;font-family:Inter,Arial,Helvetica,sans-serif;font-size:24px;line-height:29px;font-weight:600;color:#242528;">{{value}}</p>
-    <p style="margin:2px 0 0 0;font-family:Inter,Arial,Helvetica,sans-serif;font-size:15px;line-height:20px;height:20px;font-weight:400;color:{{trend_color}};white-space:nowrap;">{{#if trend_cid}}<img src="cid:{{trend_cid}}" width="20" height="20" alt="{{trend_alt}}" data-text="{{trend_alt}}" style="display:inline-block;width:20px;height:20px;vertical-align:top;border:0;">{{/if}}{{trend_sign}}{{change}}</p>
+    <p style="margin:2px 0 0 0;font-family:Inter,Arial,Helvetica,sans-serif;font-size:15px;line-height:20px;height:20px;font-weight:400;color:{{trend_color}};white-space:nowrap;">{{#if trend_url}}<img src="{{trend_url}}" width="20" height="20" alt="{{trend_alt}}" data-text="{{trend_alt}}" style="display:inline-block;width:20px;height:20px;vertical-align:top;border:0;">{{/if}}{{trend_sign}}{{change}}</p>
     {{#if sparkline_cid}}<img src="cid:{{sparkline_cid}}" width="151" height="37" alt="" style="display:block;width:100%;max-width:100%;height:auto;margin:8px 0 0 0;border:0;">{{/if}}
 </td>

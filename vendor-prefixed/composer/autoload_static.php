@@ -4,7 +4,7 @@
 
 namespace Durabl\Plugin\Vendor\Composer\Autoload;
 
-class ComposerStaticInit9fbd94c8a237897d227c0047fc44ddf8
+class ComposerStaticInit64cefdcf794d37a64596626a6849ede5
 {
     public static $files = array (
         'e9a448a15d5262b48309c45821c1736f' => __DIR__ . '/..' . '/paragonie/sodium_compat/autoload.php',
@@ -449,9 +449,9 @@ class ComposerStaticInit9fbd94c8a237897d227c0047fc44ddf8
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit9fbd94c8a237897d227c0047fc44ddf8::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit9fbd94c8a237897d227c0047fc44ddf8::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit9fbd94c8a237897d227c0047fc44ddf8::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit64cefdcf794d37a64596626a6849ede5::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit64cefdcf794d37a64596626a6849ede5::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit64cefdcf794d37a64596626a6849ede5::$classMap;
 
         }, null, ClassLoader::class);
     }

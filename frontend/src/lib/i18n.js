@@ -1,40 +1,12 @@
-import {
-	__ as wpI18n,
-	_n as wpN,
-	setLocaleData,
-	sprintf as wpSprintf,
-} from '@wordpress/i18n';
+/*
+ * Core's `wp.i18n`: the build reads @wordpress/i18n from the page (`wp-i18n`,
+ * frontend/webpack.config.js), and wp_set_script_translations() prints this
+ * page's catalogue into that same instance before the bundle runs — see
+ * Admin::set_script_translations().
+ */
+import { __ as wpI18n, _n as wpN, sprintf as wpSprintf } from '@wordpress/i18n';
 
 const DOMAIN = 'durabl';
-
-/*
- * Which @wordpress/i18n holds this page's catalogue: core's or the bundled one.
- *
- * The package is bundled (WordPress before 5.0 has no `wp-i18n` handle), but on 5.0+
- * the catalogue still goes where core puts it: wp_set_script_translations()
- * prints it into `wp.i18n` before the bundle runs, and adds `wp-i18n` to the
- * script's dependencies to make sure that global exists. Below 5.0 there is no
- * such function, so Admin::set_script_translations() reads the same JSON file and
- * queues its locale data on `window.durablL10n` instead — the queue is the
- * signal, because another plugin may well have put a `wp.i18n` on a pre-5.0 page that
- * knows nothing of ours. The queue is drained into the bundled instance on every
- * call (it is empty after the first), so a catalogue printed after this module
- * loaded is still picked up.
- *
- * @return {?Object} core's `wp.i18n`, or null for the bundled instance.
- */
-const coreI18n = () => {
-	const queued = window.durablL10n;
-
-	if ( Array.isArray( queued ) ) {
-		queued
-			.splice( 0 )
-			.forEach( ( localeData ) => setLocaleData( localeData, DOMAIN ) );
-		return null;
-	}
-
-	return window.wp?.i18n ?? null;
-};
 
 /*
  * Call sites pass the text alone — the domain is this module's job.
@@ -45,26 +17,9 @@ const coreI18n = () => {
  * the parameter is what keeps that argument in the minified output — Terser drops
  * an argument no parameter receives, which silently undid the whole thing.
  */
-export const __ = ( text, domain = DOMAIN ) => {
-	const core = coreI18n();
-
-	if ( core ) {
-		// eslint-disable-next-line @wordpress/i18n-text-domain -- forwards the caller's domain.
-		return core.__( text, domain );
-	}
-
-	return wpI18n( text, domain );
-};
-export const _n = ( single, plural, number, domain = DOMAIN ) => {
-	const core = coreI18n();
-
-	if ( core ) {
-		// eslint-disable-next-line @wordpress/i18n-text-domain -- forwards the caller's domain.
-		return core._n( single, plural, number, domain );
-	}
-
-	return wpN( single, plural, number, domain );
-};
+export const __ = ( text, domain = DOMAIN ) => wpI18n( text, domain );
+export const _n = ( single, plural, number, domain = DOMAIN ) =>
+	wpN( single, plural, number, domain );
 export const sprintf = wpSprintf;
 
 /**

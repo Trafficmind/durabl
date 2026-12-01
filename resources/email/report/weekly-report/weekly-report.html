@@ -16,6 +16,15 @@
     color: #242528;
 }
 
+.durabl-weekly-report-calendar-title {
+    margin: 0 0 12px 0;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    font-size: 18px;
+    line-height: 22px;
+    font-weight: 600;
+    color: #242528;
+}
+
 .durabl-weekly-report-legend {
     margin: 0 0 12px 0;
     font-family: Inter, Arial, Helvetica, sans-serif;
@@ -119,6 +128,19 @@
     background-color: #FFFFFF;
     color: #242528;
 }
+
+@media only screen and (max-width: 600px) {
+    .durabl-email-calendar-grid {
+        display: block !important;
+        width: auto !important;
+    }
+
+    .durabl-email-calendar-gap {
+        display: block !important;
+        width: auto !important;
+        height: 12px !important;
+    }
+}
 </style>
 {{kpis:html}}
 {{#if daily_chart}}
@@ -126,6 +148,12 @@
     <h2 class="durabl-weekly-report-card-title">{{daily_chart_title}}</h2>
     <p class="durabl-weekly-report-legend"><span class="durabl-weekly-report-dot durabl-weekly-report-dot-accent">&nbsp;</span>{{legend_requests}}{{/if}}{{#if legend_visitors}}<span class="durabl-weekly-report-legend-gap">&nbsp;</span><span class="durabl-weekly-report-dot durabl-weekly-report-dot-muted">&nbsp;</span>{{legend_visitors}}{{/if}}{{#if daily_chart}}</p>
     {{daily_chart:html}}
+</div>
+{{/if}}
+{{#if daily_calendar}}
+<div class="durabl-weekly-report-card">
+    <h2 class="durabl-weekly-report-calendar-title">{{calendar_title}}</h2>
+    {{daily_calendar:html}}
 </div>
 {{/if}}
 {{#if hourly_chart}}
@@ -168,23 +196,6 @@
 <div class="durabl-weekly-report-section">
     <h2 class="durabl-weekly-report-title">{{visitors_bots_title}}</h2>
     {{visitors_bots:html}}
-</div>
-{{/if}}
-{{#if responses}}
-<div class="durabl-weekly-report-section">
-    <h2 class="durabl-weekly-report-title">{{responses_title}}</h2>
-    {{responses:html}}
-</div>
-{{/if}}
-{{#if slowest_pages}}
-<div class="durabl-weekly-report-section">
-    <h2 class="durabl-weekly-report-title">{{slowest_pages_title}}</h2>
-    {{slowest_pages:html}}
-{{/if}}
-{{#if slowest_pages_more_url}}
-    <p class="durabl-weekly-report-more"><a href="{{slowest_pages_more_url:url}}" class="durabl-weekly-report-link">{{view_all}}</a></p>
-{{/if}}
-{{#if slowest_pages}}
 </div>
 {{/if}}
 <table role="presentation" align="right" cellpadding="0" cellspacing="0" border="0" dir="rtl" class="durabl-weekly-report-actions durabl-email-actions">

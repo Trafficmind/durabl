@@ -2,7 +2,9 @@ import { ScanStageList } from '../ScanStageList';
 import { ScanTypeHeader } from '../ScanTypeHeader';
 import { ScanStartAction } from '../ScanStartAction';
 import { useScanTypeCard } from './hooks/useScanTypeCard';
+import classNames from 'classnames';
 import { PageCard } from 'components/PageCard';
+import { SCAN_TYPE_ANCHOR } from './anchor';
 
 import styles from '../../../scan.module.css';
 
@@ -32,6 +34,7 @@ export const ScanTypeCard = ( {
 	basis,
 } ) => {
 	const {
+		landing,
 		percent,
 		percentRest,
 		preset,
@@ -52,7 +55,16 @@ export const ScanTypeCard = ( {
 	} );
 
 	return (
-		<PageCard basis={ basis } contentClassName={ styles.scanTypeCard }>
+		<PageCard
+			id={ SCAN_TYPE_ANCHOR }
+			ref={ landing.ref }
+			basis={ basis }
+			className={ classNames(
+				styles.scanTypeLanding,
+				landing.landed && styles.scanTypeLanded
+			) }
+			contentClassName={ styles.scanTypeCard }
+		>
 			<ScanTypeHeader
 				percent={ percent }
 				percentRest={ percentRest }

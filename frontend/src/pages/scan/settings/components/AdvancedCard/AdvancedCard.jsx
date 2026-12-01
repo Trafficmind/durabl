@@ -5,7 +5,7 @@ import {
 	SettingsCheckbox,
 	TextAreaField,
 } from '../SettingsControls';
-import { UPLOAD_CHECK_LABEL } from '../../uploadCheck';
+import { UPLOAD_CHECK_ANCHOR, UPLOAD_CHECK_LABEL } from '../../uploadCheck';
 
 import styles from '../../settings.module.css';
 
@@ -87,15 +87,23 @@ export const AdvancedCard = ( {
 					} )
 				}
 			/>
-			<SettingsCheckbox
-				id="tm-adv-upload-check"
-				label={ UPLOAD_CHECK_LABEL }
-				checked={ uploadCheck.checked }
-				unknown={ uploadCheck.unknown }
-				disabled={ uploadCheck.disabled }
-				warning={ uploadCheck.warning }
-				onChange={ uploadCheck.onChange }
-			/>
+			<div
+				id={ UPLOAD_CHECK_ANCHOR }
+				ref={ uploadCheck.landingRef }
+				className={ `${ styles.uploadCheckTarget } ${
+					uploadCheck.landed ? styles.uploadCheckLanded : ''
+				}` }
+			>
+				<SettingsCheckbox
+					id="tm-adv-upload-check"
+					label={ UPLOAD_CHECK_LABEL }
+					checked={ uploadCheck.checked }
+					unknown={ uploadCheck.unknown }
+					disabled={ uploadCheck.disabled }
+					warning={ uploadCheck.warning }
+					onChange={ uploadCheck.onChange }
+				/>
+			</div>
 		</div>
 
 		<div

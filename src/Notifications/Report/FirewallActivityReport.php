@@ -2,6 +2,7 @@
 
 namespace Durabl\Plugin\Notifications\Report;
 
+use Durabl\Plugin\Compat\Time;
 use Durabl\Plugin\Notifications\Events\Login\LoginEventFacts;
 use Durabl\Plugin\Repository\AccessRulesRepository;
 use Durabl\Plugin\Repository\LoginAttemptsRepository;
@@ -37,8 +38,8 @@ defined( 'ABSPATH' ) || exit;
  *    **Behind the edge** ({@see RemoteZoneService::reports_from_edge()}) the comparisons
  *    and blocked-request and blocked-IP series come from the panel's analytics over those same exact ranges.
  *  - **The tables of blocked requests** — locally the request log, which holds only as many
- *    rows as its size limit keeps, so a note says when it does not reach back over the whole
- *    period. At the edge the panel supplies the same exact current range. Both rule tables
+ *    rows as its size limit keeps; `log_starts_at` says when it does not reach back over the
+ *    whole period (the email shows no note for it: the design has none). At the edge the panel supplies the same exact current range. Both rule tables
  *    are counted from the latest sampled blocks.
  *  - **Failed sign-ins** — this network's sign-in history, bounded to 30 days and 100,000
  *    rows per network; always local, over the same exact current and previous calendar ranges,
@@ -515,11 +516,9 @@ class FirewallActivityReport {
 	public static function template( array $facts ): array {
 		$frequency = (string) ( $facts['frequency'] ?? '' );
 		$host      = ReportLinks::host();
-		$period    = ReportFormat::period(
-			$frequency,
-			ReportFacts::timestamp( $facts['period_start'] ?? null ),
-			ReportFacts::timestamp( $facts['period_end'] ?? null )
-		);
+		$start     = ReportFacts::timestamp( $facts['period_start'] ?? null );
+		$end       = ReportFacts::timestamp( $facts['period_end'] ?? null );
+		$period    = ReportFormat::period( $frequency, $start, $end );
 
 		$countries = ReportFacts::rows( $facts, 'top_countries' );
 		$with_ips  = array() !== array_filter( array_column( $countries, 'ips' ), 'is_int' );
@@ -545,23 +544,6 @@ class FirewallActivityReport {
 			);
 		}
 
-		$notes      = array();
-		$log_starts = ReportFacts::timestamp( $facts['log_starts_at'] ?? null );
-		if ( $log_starts > 0 ) {
-			$notes[] = sprintf(
-				/* translators: %s: date and time in UTC. */
-				__( 'The request log starts at %s, so Top firewall rules and Recently blocked requests cover only part of the period.', 'durabl' ),
-				ReportFormat::datetime( $log_starts )
-			);
-		}
-		if ( isset( $facts['rules_sample'] ) ) {
-			$notes[] = sprintf(
-				/* translators: %s: number of requests. */
-				__( 'The top firewall rules are counted from the latest %s blocked requests.', 'durabl' ),
-				ReportFormat::number( (int) $facts['rules_sample'] )
-			);
-		}
-
 		$kpis = array(
 			'blocked_requests' => ReportFacts::template_figure( $facts['blocked_requests'] ?? null ),
 			'failed_sign_ins'  => ReportFacts::template_figure( $facts['failed_sign_ins'] ?? null ),
@@ -573,9 +555,9 @@ class FirewallActivityReport {
 		return array(
 			'subject'             => sprintf( self::subject( $frequency ), $host, $period ),
 			/* translators: %s: the day, week or month the report covers. */
-			'heading'             => sprintf( __( 'Firewall activity for %s', 'durabl' ), $period ),
-			'intro'               => sprintf( self::summary_text( $frequency ), $host ),
-			'footer_reason'       => ReportLinks::footer(),
+			'heading'             => sprintf( __( 'Firewall activity for %s', 'durabl' ), self::heading_period( $frequency, $start, $end, $period ) ),
+			'intro'               => __( 'Overview of firewall and sign-in protection activity', 'durabl' ),
+			'footer_reason'       => ReportLinks::report_footer(),
 			'kpis'                => $kpis,
 			'top_ips'             => array_map(
 				static function ( array $row ): array {
@@ -625,7 +607,6 @@ class FirewallActivityReport {
 				},
 				ReportFacts::rows( $facts, 'recent_blocked' )
 			),
-			'notes'               => $notes,
 			'firewall_url'        => ReportLinks::page( ReportLinks::WAF ),
 			'settings_url'        => ReportLinks::notifications(),
 			'top_ips_url'         => ReportLinks::page( ReportLinks::WAF, 'events' ),
@@ -759,18 +740,23 @@ class FirewallActivityReport {
 		}
 	}
 
-	/** The intro sentence for the period the summary covers. */
-	private static function summary_text( string $frequency ): string {
-		switch ( $frequency ) {
-			case 'weekly':
-				/* translators: %s: the site's host. */
-				return __( 'A summary of what Durabl\'s firewall and sign-in protection blocked on %s last week (UTC), compared with the week before.', 'durabl' );
-			case 'monthly':
-				/* translators: %s: the site's host. */
-				return __( 'A summary of what Durabl\'s firewall and sign-in protection blocked on %s last month (UTC), compared with the month before.', 'durabl' );
-			default:
-				/* translators: %s: the site's host. */
-				return __( 'A summary of what Durabl\'s firewall and sign-in protection blocked on %s yesterday (UTC), compared with the day before.', 'durabl' );
+	/**
+	 * The period in the heading. A week within one month names the month once ("Nov 2 – 8, 2026"),
+	 * as the design does; every other period is the one of the subject ({@see ReportFormat::period()}).
+	 */
+	private static function heading_period( string $frequency, int $start, int $end, string $period ): string {
+		$last = max( $start, $end - DAY_IN_SECONDS );
+		if ( 'weekly' !== $frequency || gmdate( 'Y-m', $start ) !== gmdate( 'Y-m', $last ) || gmdate( 'Y-m-d', $start ) === gmdate( 'Y-m-d', $last ) ) {
+			return $period;
 		}
+		$utc = new \DateTimeZone( 'UTC' );
+		/* translators: day format of a week's first day when the year is shown once, see https://www.php.net/manual/datetime.format.php */
+		$first_format = _x( 'M j', 'email day format', 'durabl' );
+		/* translators: format of a week's last day when its month is named once, before it, see https://www.php.net/manual/datetime.format.php */
+		$final_format = _x( 'j, Y', 'email last day of a week format', 'durabl' );
+		$first        = Time::date( $first_format, $start, $utc );
+		$final        = Time::date( $final_format, $last, $utc );
+
+		return ( is_string( $first ) ? $first : gmdate( $first_format, $start ) ) . ' – ' . ( is_string( $final ) ? $final : gmdate( $final_format, $last ) );
 	}
 }

@@ -1,4 +1,5 @@
 import { useState } from '@wordpress/element';
+import { useScrollToHash } from 'hooks/useScrollToHash';
 import { __ } from 'lib/i18n';
 import { ErrorKind, errorKind, errorMessage } from 'lib/apiError';
 import {
@@ -15,6 +16,7 @@ import {
 	recoveryCodesFileName,
 	saveTextFile,
 } from '../../recoveryCodesFile';
+import { TWO_FACTOR_SETUP_ANCHOR } from '../../components/MethodCard/anchor';
 import {
 	EMAIL_CODE_PURPOSE,
 	METHOD,
@@ -131,6 +133,10 @@ export const useLoginSecurityMy2fa = () => {
 	const [ sentPurpose, setSentPurpose ] = useState( null );
 
 	const onManageSettings = useManageSettings();
+	const setupLanding = useScrollToHash(
+		TWO_FACTOR_SETUP_ANCHOR,
+		undefined !== status
+	);
 
 	const account = status?.user_login ?? '';
 	const site = status?.issuer ?? '';
@@ -279,6 +285,7 @@ export const useLoginSecurityMy2fa = () => {
 
 	return {
 		loaded: undefined !== status,
+		setupLanding,
 		dialog,
 		purpose,
 		backupLength: RECOVERY_CODE_LENGTH,

@@ -48,9 +48,6 @@ final class SignInLockoutReport {
 		$duration = (int) ( $facts['duration'] ?? 0 );
 		$details  = array( array( __( 'IP address', 'durabl' ), $ip ) );
 
-		if ( '' !== (string) ( $facts['username'] ?? '' ) ) {
-			$details[] = array( __( 'Username', 'durabl' ), (string) $facts['username'] );
-		}
 		if ( '' !== (string) ( $facts['network'] ?? '' ) ) {
 			$details[] = array( __( 'Network', 'durabl' ), (string) $facts['network'] );
 		}
@@ -104,13 +101,13 @@ final class SignInLockoutReport {
 	private static function intro( string $reason ): string {
 		switch ( $reason ) {
 			case LoginLimiter::REASON_RESETS:
-				return __( 'Durabl stopped sign-ins from this IP address because it reached the password reset request limit', 'durabl' );
+				return __( 'Durabl temporarily blocked sign-ins from this IP address after it reached the password reset request limit', 'durabl' );
 			case LoginLimiter::REASON_UNKNOWN_USERNAME:
-				return __( 'Durabl stopped sign-ins from this IP address because it tried to sign in with an unknown or blocked username', 'durabl' );
+				return __( 'Durabl temporarily blocked sign-ins from this IP address because it tried to sign in with an unknown or blocked username', 'durabl' );
 			case LoginLimiter::REASON_SHARED_BRUTEFORCE:
-				return __( 'Durabl stopped sign-ins from this IP address because other sites reported password attacks from it', 'durabl' );
+				return __( 'Durabl temporarily blocked sign-ins from this IP address because other sites reported password attacks from it', 'durabl' );
 			default:
-				return __( 'Durabl stopped sign-ins from this IP address because it reached the failed sign-in limit', 'durabl' );
+				return __( 'Sign-in attempts from this IP address have been temporarily blocked after exceeding the configured limit', 'durabl' );
 		}
 	}
 

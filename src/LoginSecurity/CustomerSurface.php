@@ -220,7 +220,7 @@ class CustomerSurface {
 		// The @font-face set has to be declared on the document to apply inside a shadow root.
 		wp_enqueue_style( 'durabl-fonts', DURABL_PLUGIN_URL . 'assets/fonts.css', array(), DURABL_PLUGIN_VERSION );
 		wp_enqueue_script( self::HANDLE, DURABL_PLUGIN_URL . 'frontend/build/' . self::BUILD . '.js', $dependencies, $asset['version'], true );
-		Admin::set_script_translations( self::HANDLE, self::BUILD );
+		Admin::set_script_translations( self::HANDLE );
 		wp_localize_script( self::HANDLE, 'durabl', self::bootstrap() );
 	}
 

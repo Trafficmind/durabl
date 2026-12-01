@@ -1,8 +1,10 @@
+import classNames from 'classnames';
 import { DataUnavailable } from 'components/DataUnavailable';
 import { PageCard } from 'components/PageCard';
 import { Toggle } from 'components/Toggle';
 import { SwitchRows } from '../../components/SwitchRows';
 import { useSettingsHardening } from './hooks/useSettingsHardening';
+import { SITE_HARDENING_SECTION_ID } from '../../sections';
 import styles from './styles.module.css';
 
 /**
@@ -12,10 +14,18 @@ import styles from './styles.module.css';
  * the card says "Data unavailable" above switches left neither on nor off.
  */
 export const SettingsHardening = () => {
-	const { switches, unavailable } = useSettingsHardening();
+	const { landingRef, landed, switches, unavailable } =
+		useSettingsHardening();
 
 	return (
-		<PageCard>
+		<PageCard
+			id={ SITE_HARDENING_SECTION_ID }
+			ref={ landingRef }
+			className={ classNames(
+				styles.landingTarget,
+				landed && styles.landed
+			) }
+		>
 			{ unavailable && (
 				<p className={ styles.status }>
 					<DataUnavailable />

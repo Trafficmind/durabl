@@ -36,7 +36,6 @@ return array(
 				array(
 					'label' => __( 'User exists', 'durabl' ),
 					'align' => 'right',
-					'muted' => true,
 				),
 				array(
 					'label' => __( 'Last attempt (UTC)', 'durabl' ),
@@ -49,9 +48,9 @@ return array(
 	),
 	'data'          => array(
 		'sign_ins_more_url' => ! empty( $data['sign_ins'] ) ? (string) ( $data['sign_ins_url'] ?? '' ) : '',
-		'sign_ins_title'    => __( 'Failed sign-ins from this IP in the last 24 hours', 'durabl' ),
+		'sign_ins_title'    => __( 'Recent failed sign-in attempts', 'durabl' ),
 		'view_all'          => __( 'View all', 'durabl' ),
-		'release_label'     => __( 'Release this lockout', 'durabl' ),
+		'release_label'     => __( 'Release lockout', 'durabl' ),
 		'lockouts_label'    => __( 'View lockouts', 'durabl' ),
 	),
 );

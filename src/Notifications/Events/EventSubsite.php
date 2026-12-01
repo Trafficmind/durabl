@@ -8,8 +8,9 @@ use Durabl\Plugin\Tools\OriginAuth;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Spec D14: on a network an alert about one subsite names it. The fields are the event's data
- * (`subsite_name`, `subsite_url`), so the panel's copy names it too (D2).
+ * Spec D14: on a network an alert about one subsite carries it in the event's data (`subsite_name`,
+ * `subsite_url`), on the wire too (D2). Neither copy shows a "Site:" line any more (D3); only the new
+ * administrator email reads `subsite_url`, to name the subsite in its intro.
  *
  * Read where the event is **raised**, before it is queued: the send runs later and on the main site
  * ({@see NotificationDispatcher}), and a role granted from Network Admin is raised inside a switch to its blog.

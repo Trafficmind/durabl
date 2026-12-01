@@ -57,12 +57,8 @@ final class PluginUpdatedReport {
 				__( 'Durabl was updated to %s', 'durabl' ),
 				$to
 			),
-			'intro'         => sprintf(
-				/* translators: %s: the site's host. */
-				__( 'Durabl on %s was updated', 'durabl' ),
-				$host
-			),
-			'footer_reason' => ReportLinks::footer(),
+			'intro'         => __( 'The update has been successfully installed', 'durabl' ),
+			'footer_reason' => ReportLinks::email_footer(),
 			'details'       => $details,
 			'changelog_url' => ReportLinks::admin( 'plugin-install.php?tab=plugin-information&plugin=durabl&section=changelog' ),
 			'manage_url'    => ReportLinks::notifications(),

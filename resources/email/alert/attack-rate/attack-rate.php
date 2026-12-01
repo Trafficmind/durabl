@@ -9,7 +9,7 @@
  * `source_ips`, `countries`, `top_type` (`name`, `requests`), and the row lists
  * `attack_types` (`type`, `requests`), `top_ips` (`ip`, `country_code`,
  * `country`, `requests`), `top_urls` (`url`, `requests`) and `recent_requests`
- * (`time`, `lines`: address and country, rule, path), and the real links. An empty list
+ * (`time`, UTC "H:i", and `lines`: address and country over rule and path), and the real links. An empty list
  * drops its section.
  */
 
@@ -28,28 +28,20 @@ $durabl_requests_column = array(
 	'align' => 'right',
 );
 
-// One translatable sentence; the blocked count is cut out of it afterwards to be set in bold.
-$durabl_intro = explode(
-	"\x01",
+$durabl_intro = sprintf(
+	/* translators: 1: threshold (e.g. "100 requests"), 2: threshold window (e.g. "10 minutes"). */
+	__( 'The number of blocked requests has exceeded the configured threshold of %1$s per %2$s', 'durabl' ),
 	sprintf(
-		/* translators: 1: number of blocked attacks (e.g. "4,812 attacks"), 2: window start (UTC), 3: window end (UTC), 4: attack threshold (e.g. "500 attacks"), 5: threshold window (e.g. "10 minutes"). */
-		__( 'The firewall blocked %1$s between %2$s and %3$s UTC, above your threshold of %4$s per %5$s. No action is required', 'durabl' ),
-		"\x01",
-		$data['window_start'],
-		$data['window_end'],
-		sprintf(
-			/* translators: %s: number of attacks. */
-			_n( '%s attack', '%s attacks', (int) $data['threshold'], 'durabl' ),
-			$durabl_count( $data['threshold'] )
-		),
-		sprintf(
-			/* translators: %s: number of minutes. */
-			_n( '%s minute', '%s minutes', (int) $data['window_minutes'], 'durabl' ),
-			$durabl_count( $data['window_minutes'] )
-		)
+		/* translators: %s: number of requests. */
+		_n( '%s request', '%s requests', (int) $data['threshold'], 'durabl' ),
+		$durabl_count( $data['threshold'] )
 	),
-	2
-) + array( '', '' );
+	sprintf(
+		/* translators: %s: number of minutes. */
+		_n( '%s minute', '%s minutes', (int) $data['window_minutes'], 'durabl' ),
+		$durabl_count( $data['window_minutes'] )
+	)
+);
 
 return array(
 	'subject'       => sprintf(
@@ -59,13 +51,7 @@ return array(
 		$durabl_count( $data['blocked'] )
 	),
 	'heading'       => __( 'Attack rate above threshold', 'durabl' ),
-	'intro'         => $durabl_intro[0],
-	'intro_strong'  => sprintf(
-		/* translators: %s: number of blocked attacks. */
-		_n( '%s attack', '%s attacks', (int) $data['blocked'], 'durabl' ),
-		$durabl_count( $data['blocked'] )
-	),
-	'intro_after'   => $durabl_intro[1],
+	'intro'         => $durabl_intro,
 	'footer_reason' => (string) $data['footer_reason'],
 	'kpis'          => array_values(
 		array_filter(
@@ -133,7 +119,7 @@ return array(
 					'label'    => __( 'URL', 'durabl' ),
 					'truncate' => true,
 				),
-				$durabl_requests_column,
+				array_merge( $durabl_requests_column, array( 'width' => 99 ) ),
 			),
 			'rows'    => $durabl_rows(
 				'top_urls',
@@ -172,11 +158,11 @@ return array(
 		'top_urls_more_url'        => ! empty( $data['top_urls'] ) ? (string) ( $data['top_urls_url'] ?? '' ) : '',
 		'recent_requests_more_url' => ! empty( $data['recent_requests'] ) ? (string) ( $data['recent_requests_url'] ?? '' ) : '',
 		'attack_types_title'       => __( 'Attack types', 'durabl' ),
-		'top_ips_title'            => __( 'Top source IPs', 'durabl' ),
-		'top_urls_title'           => __( 'Top targeted URLs', 'durabl' ),
-		'recent_requests_title'    => __( 'Recently blocked requests', 'durabl' ),
+		'top_ips_title'            => __( 'Top source IP addresses', 'durabl' ),
+		'top_urls_title'           => __( 'Most targeted URLs', 'durabl' ),
+		'recent_requests_title'    => __( 'Recent blocked requests', 'durabl' ),
 		'view_all'                 => __( 'View all', 'durabl' ),
 		'settings_label'           => __( 'Alert settings', 'durabl' ),
-		'events_label'             => __( 'View firewall events', 'durabl' ),
+		'events_label'             => __( 'View firewall activity', 'durabl' ),
 	),
 );

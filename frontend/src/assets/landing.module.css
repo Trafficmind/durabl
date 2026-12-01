@@ -2,6 +2,14 @@
  * `composes`. `.target` keeps the scrolled-to title clear of the fixed WP admin
  * bar; `.landed` shows it is the place the link meant — an accent ring with a
  * faint wash that eases in once the scroll has landed and fades out on its own.
+ * A target with no padding of its own sets `--landing-pad`: the wash then runs
+ * that far out past its edge and the ring sits beyond it, clear of the text.
+ * The gap is the wash over the ground it sits on (`--landing-gap`, the card's
+ * by default), opaque, so the line stays a line instead of showing through it.
+ * Such a target usually wants a thin line too: `--landing-ring` (2px by
+ * default) and `--landing-halo` (the 4px glow outside the line). One that is
+ * not a card sets `--landing-rest` to the background it keeps, and
+ * `--landing-gap` to the ground around it.
  */
 
 .target {
@@ -12,27 +20,69 @@
 	animation: tm-landed 2.4s ease-out 0.5s both;
 }
 
+/* A target with `--landing-pad`: the line appears `--landing-pad-from` (3px)
+   off the content, opens out to its place and then only fades there, rather
+   than closing back in over the content. The gap keeps its ground to the end,
+   so the fading line never shows through it. */
+.landedFade {
+	animation: tm-landed-fade 2.4s ease-out 0.5s backwards;
+}
+
 @keyframes tm-landed {
 	0% {
 		box-shadow: 0 0 0 0 transparent;
-		background-color: var(--tmc-color-bg-card);
+		background-color: var(--landing-rest, var(--tmc-color-bg-card));
 	}
 	15%,
 	60% {
 		box-shadow:
-			0 0 0 2px var(--tmc-color-border-accent),
-			0 0 0 6px var(--tmc-color-bg-accent-subdued);
+			0 0 0 var(--landing-pad, 0px) var(--tmc-color-bg-accent-subdued),
+			0 0 0 var(--landing-pad, 0px) var(--landing-gap, var(--tmc-color-bg-card)),
+			0 0 0 calc(var(--landing-pad, 0px) + var(--landing-ring, 2px)) var(--tmc-color-border-accent),
+			0 0 0 calc(var(--landing-pad, 0px) + var(--landing-ring, 2px) + var(--landing-halo, 4px)) var(--tmc-color-bg-accent-subdued);
 		background-color: var(--tmc-color-bg-accent-subdued);
 	}
 	100% {
 		box-shadow: 0 0 0 0 transparent;
-		background-color: var(--tmc-color-bg-card);
+		background-color: var(--landing-rest, var(--tmc-color-bg-card));
+	}
+}
+
+@keyframes tm-landed-fade {
+	0% {
+		box-shadow:
+			0 0 0 var(--landing-pad-from, 3px) transparent,
+			0 0 0 var(--landing-pad-from, 3px) var(--landing-gap, var(--tmc-color-bg-card)),
+			0 0 0 calc(var(--landing-pad-from, 3px) + var(--landing-ring, 2px)) transparent,
+			0 0 0 calc(var(--landing-pad-from, 3px) + var(--landing-ring, 2px) + var(--landing-halo, 4px)) transparent;
+		background-color: var(--landing-rest, var(--tmc-color-bg-card));
+	}
+	15%,
+	60% {
+		box-shadow:
+			0 0 0 var(--landing-pad, 0px) var(--tmc-color-bg-accent-subdued),
+			0 0 0 var(--landing-pad, 0px) var(--landing-gap, var(--tmc-color-bg-card)),
+			0 0 0 calc(var(--landing-pad, 0px) + var(--landing-ring, 2px)) var(--tmc-color-border-accent),
+			0 0 0 calc(var(--landing-pad, 0px) + var(--landing-ring, 2px) + var(--landing-halo, 4px)) var(--tmc-color-bg-accent-subdued);
+		background-color: var(--tmc-color-bg-accent-subdued);
+	}
+	100% {
+		box-shadow:
+			0 0 0 var(--landing-pad, 0px) transparent,
+			0 0 0 var(--landing-pad, 0px) var(--landing-gap, var(--tmc-color-bg-card)),
+			0 0 0 calc(var(--landing-pad, 0px) + var(--landing-ring, 2px)) transparent,
+			0 0 0 calc(var(--landing-pad, 0px) + var(--landing-ring, 2px) + var(--landing-halo, 4px)) transparent;
+		background-color: var(--landing-rest, var(--tmc-color-bg-card));
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
+	.landedFade,
 	.landed {
 		animation: none;
-		box-shadow: 0 0 0 2px var(--tmc-color-border-accent);
+		box-shadow:
+			0 0 0 var(--landing-pad, 0px) var(--tmc-color-bg-accent-subdued),
+			0 0 0 var(--landing-pad, 0px) var(--landing-gap, var(--tmc-color-bg-card)),
+			0 0 0 calc(var(--landing-pad, 0px) + var(--landing-ring, 2px)) var(--tmc-color-border-accent);
 	}
 }

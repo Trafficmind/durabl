@@ -11,10 +11,7 @@ $durabl_rows = array(
 if ( '' !== $data['country'] ) {
 	$durabl_rows[] = array(
 		__( 'Country', 'durabl' ),
-		array(
-			'text' => \Durabl\Plugin\Notifications\Report\ReportFormat::country( (string) $data['country'], get_locale() ),
-			'flag' => $data['country'],
-		),
+		\Durabl\Plugin\Notifications\Report\ReportFormat::country( (string) $data['country'], get_locale() ),
 	);
 }
 
@@ -29,14 +26,13 @@ return array(
 		$durabl_host
 	),
 	'heading'       => __( 'New sign-in to your administrator account', 'durabl' ),
-	'intro'         => sprintf(
-		/* translators: %s: the site's host name. */
-		__( 'Your administrator account on %s was signed in to from a device it has not been used on before.', 'durabl' ),
-		$durabl_host
-	) . ' ' . __( 'If this was you, no action is needed. If this was not you, change your password and sign out of all other sessions.', 'durabl' ),
+	'intro'         => \Durabl\Plugin\Tools\Sentences::join(
+		__( 'Your administrator account was accessed from a new device', 'durabl' ),
+		__( 'If you do not recognize this activity, change your password and terminate all other active sessions', 'durabl' )
+	),
 	'footer_reason' => sprintf(
 		/* translators: %s: the site's host name. */
-		__( 'your administrator account on %s signed in from a new device', 'durabl' ),
+		__( 'You are receiving this email because a new sign-in to your account on %s was detected', 'durabl' ),
 		$durabl_host
 	),
 	'tables'        => array(
@@ -53,7 +49,9 @@ return array(
 			'rows'    => $durabl_rows,
 		),
 	),
-	'data'          => array(
-		'action_label' => __( 'Review your profile', 'durabl' ),
+	'button'        => array(
+		'url'   => (string) ( $data['profile_url'] ?? '' ),
+		'label' => __( 'Open profile', 'durabl' ),
+		'width' => 'full',
 	),
 );

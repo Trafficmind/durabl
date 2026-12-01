@@ -49,7 +49,6 @@ final class NewAdministratorReport {
 			'address'     => (string) ( $data['masked_address'] ?? '' ),
 			'role'        => $super ? self::KIND_SUPER_ADMIN : self::KIND_ADMINISTRATOR,
 			'new_account' => ! empty( $data['new_account'] ),
-			'site'        => $super ? '' : self::site( (string) ( $data['subsite_url'] ?? '' ) ),
 			'at'          => ReportFacts::from_mysql( $data['occurred_at'] ?? '' ),
 			'actor'       => array(
 				'via'   => $via,
@@ -69,7 +68,6 @@ final class NewAdministratorReport {
 	public static function template( array $facts ): array {
 		$host    = ReportLinks::host();
 		$super   = self::KIND_SUPER_ADMIN === ( $facts['role'] ?? '' );
-		$site    = (string) ( $facts['site'] ?? '' );
 		$at      = ReportFacts::timestamp( $facts['at'] ?? null );
 		$ip      = (string) ( $facts['ip'] ?? '' );
 		$user_id = (int) ( $facts['user_id'] ?? 0 );
@@ -79,9 +77,6 @@ final class NewAdministratorReport {
 			$summary[] = array( __( 'Email', 'durabl' ), (string) $facts['address'] );
 		}
 		$summary[] = array( __( 'Role', 'durabl' ), $super ? __( 'Super Admin', 'durabl' ) : translate_user_role( 'Administrator' ) );
-		if ( '' !== $site ) {
-			$summary[] = array( __( 'Site', 'durabl' ), $site );
-		}
 		$summary[] = array(
 			! empty( $facts['new_account'] ) ? __( 'Created by', 'durabl' ) : __( 'Changed by', 'durabl' ),
 			self::actor( is_array( $facts['actor'] ?? null ) ? $facts['actor'] : array() ),
@@ -101,49 +96,30 @@ final class NewAdministratorReport {
 				ReportFormat::subject_name( (string) ( $facts['username'] ?? '' ) )
 			),
 			'heading'       => __( 'A new administrator account was created', 'durabl' ),
-			'intro'         => self::intro( $super, $site, $host ),
+			'intro'         => self::intro( $super, $host ),
 			'footer_reason' => ReportLinks::footer(),
 			'summary'       => $summary,
 			'user_url'      => ReportLinks::admin( $user_id > 0 ? 'user-edit.php?user_id=' . $user_id : 'users.php' ),
-			'audit_url'     => ReportLinks::page( ReportLinks::TOOLS, 'audit-log' ),
+			// TODO(backend): "Remove administrator privileges" needs an action that demotes the account (a signed, nonce-checked
+			// link or a screen of the plugin); until then it opens the user's edit screen, where the role can be changed by hand.
+			'remove_url'    => ReportLinks::admin( $user_id > 0 ? 'user-edit.php?user_id=' . $user_id : 'users.php' ),
 			'manage_url'    => ReportLinks::notifications(),
 		);
 	}
 
 	/**
-	 * The intro: a super admin of the network, an administrator of the network's site
-	 * the facts name, or an administrator of a single site.
+	 * The intro: a super admin of the network or an administrator account.
 	 */
-	private static function intro( bool $super, string $site, string $host ): string {
+	private static function intro( bool $super, string $host ): string {
 		if ( $super ) {
 			return sprintf(
 				/* translators: %s: the network's host. */
-				__( 'The account below is now a super admin of the %s network, with full control of every site, including installing plugins and changing other users', 'durabl' ),
+				__( 'The following account has super admin privileges on the %s network, including managing every site, plugins and user accounts', 'durabl' ),
 				$host
 			);
 		}
-		if ( '' !== $site ) {
-			return sprintf(
-				/* translators: %s: the site's address, such as example.com/shop. */
-				__( 'The account below is now an administrator of %s and can change its content, users and settings', 'durabl' ),
-				$site
-			);
-		}
 
-		return sprintf(
-			/* translators: %s: the site's host. */
-			__( 'The account below now has full control of %s, including installing plugins and changing other users', 'durabl' ),
-			$host
-		);
-	}
-
-	/** The subsite the role was given on, as `host/path`; '' when the event names none. */
-	private static function site( string $url ): string {
-		if ( '' === $url ) {
-			return '';
-		}
-
-		return untrailingslashit( (string) preg_replace( '#^[a-z][a-z0-9+.-]*://#i', '', $url ) );
+		return __( 'A new user account with administrator privileges has been created', 'durabl' );
 	}
 
 	/**

@@ -11,12 +11,17 @@ import { queryKeys } from 'lib/queryKeys';
 const MUTATION_KEY = [ 'settings', 'hardening', 'update' ];
 
 /**
- * The site hardening switches, `{ [key]: boolean }`, read by Site hardening.
+ * The site hardening switches, `{ [key]: boolean }`, read by Site hardening
+ * and the setup drawer.
+ *
+ * @param {Object}  [options]
+ * @param {boolean} [options.enabled=true] whether to read it
  */
-export const useHardeningQuery = () =>
+export const useHardeningQuery = ( { enabled = true } = {} ) =>
 	useQuery( {
 		queryKey: queryKeys.settingsHardening(),
 		queryFn: getHardening,
+		enabled,
 	} );
 
 /**

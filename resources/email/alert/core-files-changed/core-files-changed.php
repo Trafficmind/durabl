@@ -41,11 +41,14 @@ return array(
 			'rows'    => (array) ( $data['files'] ?? array() ),
 		),
 	),
+	'button'        => array(
+		'url'   => (string) ( $data['review_url'] ?? '' ),
+		'label' => __( 'Review changes', 'durabl' ),
+		'width' => 'full',
+	),
 	'data'          => array(
-		'files_title'  => __( 'Changed files', 'durabl' ),
-		'files_note'   => (string) ( $data['files_note'] ?? '' ),
-		'review_label' => __( 'Review changes', 'durabl' ),
-		'review_url'   => (string) ( $data['review_url'] ?? '' ),
-		'manage_url'   => (string) ( $data['manage_url'] ?? '' ),
+		'files_title' => __( 'Modified core files', 'durabl' ),
+		'files_note'  => (string) ( $data['files_note'] ?? '' ),
+		'manage_url'  => (string) ( $data['manage_url'] ?? '' ),
 	),
 );

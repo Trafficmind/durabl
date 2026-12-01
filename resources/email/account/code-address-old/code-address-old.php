@@ -1,4 +1,12 @@
 <?php
+/**
+ * "Verification codes are sent to a new address" email to the address that received the
+ * account's verification codes before ({@see \Durabl\Plugin\TwoFactor\EmailAddressNotices}).
+ *
+ * Expects `$data` with `site`, `site_host`, `new_address`, `warning` and an optional
+ * `profile_url`, the button's link. An account email: no Manage notifications /
+ * Unsubscribe line.
+ */
 
 defined( 'ABSPATH' ) || exit;
 
@@ -10,19 +18,20 @@ return array(
 		__( '[%s] Verification codes now go to a different address', 'durabl' ),
 		$data['site_host']
 	),
-	'heading'       => __( 'Your verification codes go to a new address', 'durabl' ),
+	'heading'       => __( 'Verification codes are sent to a new address', 'durabl' ),
 	'intro'         => sprintf(
-		/* translators: 1: the site's host name, 2: the new email address. */
-		__( 'Your two-factor verification codes for %1$s are now sent to %2$s instead of this address.', 'durabl' ),
-		$durabl_host,
+		/* translators: %s: the new email address. */
+		__( 'Verification codes for your account will now be sent to %s', 'durabl' ),
 		$data['new_address']
-	) . ' ' . $data['warning'],
+	),
+	'intro_more'    => (string) $data['warning'],
 	'footer_reason' => sprintf(
 		/* translators: %s: the site's host name. */
-		__( 'verification codes for your account on %s were moved to a new address', 'durabl' ),
+		__( 'You are receiving this email because your verification email address on %s has changed', 'durabl' ),
 		$durabl_host
 	),
-	'data'          => array(
-		'action_label' => __( 'Open your profile', 'durabl' ),
+	'button'        => array(
+		'url'   => (string) ( $data['profile_url'] ?? '' ),
+		'label' => __( 'Open profile', 'durabl' ),
 	),
 );

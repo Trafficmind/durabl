@@ -27,13 +27,13 @@ export const MOVED_TABS = {
 };
 
 // A `?subpage=` this page answers with another tab: IP Detection became the
-// Client IP detection card of Settings, whose Detected IP block keeps the
-// `#current-detection` anchor the links carry.
+// Client IP detection card of Settings, which keeps the `#current-detection`
+// anchor the links carry.
 export const TAB_ALIASES = {
 	[ TABS.IP_DETECTION ]: TABS.SETTINGS,
 };
 
-// Settings' Detected IP block: the anchor the Dashboard checklist, the PHP
+// Settings' Client IP detection card: the anchor the setup drawer, the PHP
 // notice and Site Information's "Client IP settings" land on.
 export const CURRENT_DETECTION_ID = 'current-detection';
 

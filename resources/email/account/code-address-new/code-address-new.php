@@ -11,14 +11,10 @@ return array(
 		$data['site_host']
 	),
 	'heading'       => __( 'Your verification codes go to a new address', 'durabl' ),
-	'intro'         => sprintf(
-		/* translators: %s: the site's host name. */
-		__( 'This address now receives your two-factor verification codes for %s.', 'durabl' ),
-		$durabl_host
-	),
+	'intro'         => __( 'This email address has been confirmed for receiving two-factor authentication codes for your account', 'durabl' ),
 	'footer_reason' => sprintf(
 		/* translators: %s: the site's host name. */
-		__( 'this address was confirmed for verification codes for your account on %s', 'durabl' ),
+		__( 'You are receiving this email because your verification email address on %s has been confirmed', 'durabl' ),
 		$durabl_host
 	),
 );

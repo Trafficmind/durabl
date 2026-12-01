@@ -27,9 +27,12 @@ return array(
 			'rows'    => (array) ( $data['details'] ?? array() ),
 		),
 	),
+	'button'        => array(
+		'url'   => (string) ( $data['changelog_url'] ?? '' ),
+		'label' => __( 'View changelog', 'durabl' ),
+		'width' => 'auto',
+	),
 	'data'          => array(
-		'changelog_label' => __( 'View changelog', 'durabl' ),
-		'changelog_url'   => (string) ( $data['changelog_url'] ?? '' ),
-		'manage_url'      => (string) ( $data['manage_url'] ?? '' ),
+		'manage_url' => (string) ( $data['manage_url'] ?? '' ),
 	),
 );

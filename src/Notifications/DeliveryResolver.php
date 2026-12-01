@@ -18,8 +18,9 @@ defined( 'ABSPATH' ) || exit;
  *   network) and fallback is on, the owner's copy alone goes through `wp_mail()`. With "Send
  *   through WordPress" on, the owner is simply one more `wp_mail()` address.
  * - **Every other address** gets the locally rendered email through `wp_mail()`
- *   ({@see WordPressMailer}). There is no reverse fallback: a `wp_mail()` failure never goes to
- *   the panel, which mails the owner only (it must not become a channel for arbitrary addresses).
+ *   ({@see WordPressMailer}), one message per address, so that recipients do not see each other. There is no
+ *   reverse fallback: a `wp_mail()` failure never goes to the panel, which mails the owner only (it
+ *   must not become a channel for arbitrary addresses).
  *
  * Connection is account-scoped ({@see AccessGate::connected()}, the stored token alone): Free is
  * enough, no zone needed. Each transport's failure, a throw included, is that channel's error;
@@ -126,18 +127,56 @@ class DeliveryResolver {
 	}
 
 	/**
-	 * Send the locally rendered email to `$recipients` through `wp_mail()`.
+	 * Send the locally rendered email through `wp_mail()`, one message to each address with the same
+	 * body: no address sees the others. The addresses make one channel outcome: sent when the email reached at least
+	 * one of them (so a producer does not repeat it to those it reached), the first error when it
+	 * reached none. A throw or a failure for one address never stops the others; the log counts the
+	 * addresses that failed, never names them. An empty address is skipped.
 	 *
 	 * @param string[] $recipients
 	 * @param Rendered $rendered
 	 */
 	private function send_wordpress( NotificationEvent $event, array $recipients, array $rendered ): MailerResult {
-		return $this->attempt(
-			NotificationSettingsService::METHOD_WORDPRESS,
-			function () use ( $event, $recipients, $rendered ): MailerResult {
-				return $this->wordpress->send( $event, $recipients, $rendered );
+		$sent    = 0;
+		$failed  = 0;
+		$first   = null;
+		$dropped = false;
+		foreach ( $recipients as $address ) {
+			if ( '' === trim( $address ) ) {
+				continue;
 			}
-		);
+			$result = $this->attempt(
+				NotificationSettingsService::METHOD_WORDPRESS,
+				function () use ( $event, $address, $rendered ): MailerResult {
+					return $this->wordpress->send( $event, array( $address ), $rendered );
+				}
+			);
+			if ( $result->is_sent() ) {
+				++$sent;
+				$dropped = $dropped || $result->attachments_dropped();
+				continue;
+			}
+			++$failed;
+			$first = $first ?? $result;
+		}
+
+		if ( 0 === $sent ) {
+			return $first ?? MailerResult::skipped( NotificationSettingsService::METHOD_WORDPRESS, __( 'Add at least one recipient for email reports', 'durabl' ) );
+		}
+		if ( $failed > 0 ) {
+			Logger::log_warning(
+				'[messages] A notification email could not be delivered to some recipients.',
+				array(
+					'transport' => NotificationSettingsService::METHOD_WORDPRESS,
+					'failed'    => $failed,
+					'count'     => $failed + $sent,
+				)
+			);
+		}
+
+		$result = MailerResult::sent( NotificationSettingsService::METHOD_WORDPRESS );
+
+		return $dropped ? $result->without_attachments() : $result;
 	}
 
 	/**

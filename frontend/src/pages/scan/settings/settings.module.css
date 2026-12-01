@@ -170,6 +170,18 @@
   border-bottom: 1px solid var( --tmc-color-border-neutral-low );
 }
 
+.uploadCheckTarget {
+  composes: target from '../../../assets/landing.module.css';
+  --landing-pad: 8px;
+  --landing-ring: 1px;
+  --landing-halo: 0px;
+  border-radius: var( --tmc-radius-control );
+}
+
+.uploadCheckLanded {
+  composes: landedFade from '../../../assets/landing.module.css';
+}
+
 .gaugeText {
   display: flex;
   flex-direction: column;

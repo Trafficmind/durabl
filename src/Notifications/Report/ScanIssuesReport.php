@@ -19,6 +19,9 @@ final class ScanIssuesReport {
 	/** The most issues one report lists. */
 	public const MAX_ROWS = 25;
 
+	/** The finding types of an installed component with a newer release: "<name> <version> · Outdated". */
+	private const UPDATE_TYPES = array( 'core_update', 'plugin_update', 'theme_update' );
+
 	/**
 	 * Reads the event's data into the report's facts.
 	 *
@@ -75,16 +78,6 @@ final class ScanIssuesReport {
 			$summary[] = array( __( 'Scan completed', 'durabl' ), ReportFormat::datetime( $finished ) );
 		}
 
-		$note = '';
-		if ( array() !== $issues && $total > count( $issues ) ) {
-			$note = sprintf(
-				/* translators: 1: number of issues listed, 2: number of new issues. */
-				__( 'Showing %1$s of %2$s new issues. The scan results list them all.', 'durabl' ),
-				ReportFormat::number( count( $issues ) ),
-				ReportFormat::number( $total )
-			);
-		}
-
 		$report_url = (string) ( $facts['report_url'] ?? '' );
 
 		return array(
@@ -99,7 +92,6 @@ final class ScanIssuesReport {
 			'footer_reason' => ReportLinks::footer(),
 			'summary'       => $summary,
 			'issues'        => $issues,
-			'issues_note'   => $note,
 			'settings_url'  => ReportLinks::page( ReportLinks::SCAN, 'settings' ),
 			'issues_url'    => '' !== $report_url ? $report_url : ReportLinks::page( ReportLinks::SCAN ),
 			'manage_url'    => ReportLinks::notifications(),
@@ -145,34 +137,44 @@ final class ScanIssuesReport {
 				);
 		}
 
-		return sprintf(
-			/* translators: %s: the site's host name. */
-			__( 'Durabl finished a scan of %s and found issues that weren’t there in the last scan', 'durabl' ),
-			$host
-		);
+		return __( 'A scheduled security scan identified new issues requiring your attention', 'durabl' );
 	}
 
 	/**
-	 * The table rows: a severity badge, and the finding's type with what it is about under it.
+	 * The table rows, the most severe first (the order of the Vulnerability Scanner page; a stable sort keeps
+	 * the event's order within a severity): a severity badge, then what the finding is about with its source
+	 * under it.
 	 *
 	 * @param array<int,array<string,mixed>> $issues
 	 * @return array<int,array<int,mixed>>
 	 */
 	private static function issue_rows( array $issues ): array {
-		$rows = array();
-		foreach ( array_slice( $issues, 0, self::MAX_ROWS ) as $issue ) {
-			$severity = (string) ( $issue['severity'] ?? '' );
-			if ( ! in_array( $severity, ScanIssue::SEVERITIES, true ) ) {
-				continue;
+		$ranked = array();
+		foreach ( $issues as $index => $issue ) {
+			$rank = array_search( (string) ( $issue['severity'] ?? '' ), ScanIssue::SEVERITIES, true );
+			if ( false !== $rank ) {
+				$ranked[] = array( (int) $rank, (int) $index, $issue );
 			}
-			$rows[] = array(
+		}
+		usort(
+			$ranked,
+			static function ( array $a, array $b ): int {
+				return array( $a[0], $a[1] ) <=> array( $b[0], $b[1] );
+			}
+		);
+
+		$rows = array();
+		foreach ( array_slice( $ranked, 0, self::MAX_ROWS ) as $entry ) {
+			$issue    = $entry[2];
+			$severity = (string) $issue['severity'];
+			$rows[]   = array(
 				array(
 					'text'  => self::severity_label( $severity ),
 					'badge' => $severity,
 				),
 				array(
-					'text'      => self::type_label( (string) ( $issue['type'] ?? '' ) ),
-					'secondary' => self::subject( $issue ),
+					'text'      => self::item( $issue ),
+					'secondary' => self::source( $issue ),
 				),
 			);
 		}
@@ -181,36 +183,100 @@ final class ScanIssuesReport {
 	}
 
 	/**
-	 * What the finding is about: the component and its version (with the number of known
-	 * vulnerabilities for a vulnerability), else the file path, else nothing.
+	 * The first line, what the finding is about: the file with the finding's type ("Publicly accessible file:
+	 * /.user.ini", a public file by its address on the site), else the component and its version (with the
+	 * number of known vulnerabilities for a vulnerability, "· Outdated" for an available update), else the
+	 * finding's type alone.
 	 *
 	 * @param array<string,mixed> $issue
 	 */
-	private static function subject( array $issue ): string {
-		$component = (string) ( $issue['component'] ?? '' );
-		$name      = (string) ( $issue['name'] ?? '' );
-		if ( 'core' === $component ) {
-			$name = 'WordPress';
-		} elseif ( 'php' === $component ) {
-			$name = 'PHP';
-		}
+	private static function item( array $issue ): string {
+		$type = (string) ( $issue['type'] ?? '' );
 		$path = (string) ( $issue['path'] ?? '' );
+		if ( '' !== $path ) {
+			if ( 'public_file' === $type ) {
+				// A publicly accessible file is named by its address on the site: "/.user.ini".
+				$path = '/' . ltrim( $path, '/' );
+			}
 
-		if ( '' === $name ) {
-			return $path;
+			/* translators: 1: the type of a scan finding, such as "Publicly accessible file", 2: the file's path. */
+			return sprintf( __( '%1$s: %2$s', 'durabl' ), self::type_label( $type ), $path );
 		}
 
-		$subject = trim( $name . ' ' . (string) ( $issue['version'] ?? '' ) );
-		if ( isset( $issue['count'] ) && 'vulnerability' === ( $issue['type'] ?? '' ) ) {
-			$count    = max( 0, (int) $issue['count'] );
-			$subject .= ' · ' . sprintf(
+		$name = self::component_name( $issue );
+		if ( '' === $name ) {
+			return self::type_label( $type );
+		}
+
+		$item = trim( $name . ' ' . (string) ( $issue['version'] ?? '' ) );
+		if ( isset( $issue['count'] ) && 'vulnerability' === $type ) {
+			$count = max( 0, (int) $issue['count'] );
+			$item .= ' · ' . sprintf(
 				/* translators: %s: number of known vulnerabilities. */
 				_n( '%s known vulnerability', '%s known vulnerabilities', $count, 'durabl' ),
 				ReportFormat::number( $count )
 			);
 		}
 
-		return $subject;
+		if ( in_array( $type, self::UPDATE_TYPES, true ) ) {
+			/* translators: %s: a component and its installed version, such as "WP Crontrol 1.21.0". */
+			$item = sprintf( __( '%s · Outdated', 'durabl' ), $item );
+		}
+
+		return $item;
+	}
+
+	/**
+	 * The second line, where the finding comes from: the component ("WordPress core", "PHP", the plugin's or
+	 * theme's name), with its version under a file, "· Update available" under an available update and the
+	 * finding's type under any other component without a vulnerability count; '' when the finding names no
+	 * component.
+	 *
+	 * @param array<string,mixed> $issue
+	 */
+	private static function source( array $issue ): string {
+		$component = (string) ( $issue['component'] ?? '' );
+		if ( 'core' === $component ) {
+			$source = __( 'WordPress core', 'durabl' );
+		} elseif ( 'php' === $component ) {
+			$source = 'PHP';
+		} else {
+			$source = self::component_name( $issue );
+		}
+		if ( '' === $source ) {
+			return '';
+		}
+
+		if ( '' !== (string) ( $issue['path'] ?? '' ) ) {
+			return trim( $source . ' ' . (string) ( $issue['version'] ?? '' ) );
+		}
+		if ( 'vulnerability' === ( $issue['type'] ?? '' ) ) {
+			return $source;
+		}
+
+		if ( in_array( $issue['type'] ?? '', self::UPDATE_TYPES, true ) ) {
+			/* translators: %s: the component an update is available for, such as "WordPress core" or a plugin's name. */
+			return sprintf( __( '%s · Update available', 'durabl' ), $source );
+		}
+
+		return $source . ' · ' . self::type_label( (string) ( $issue['type'] ?? '' ) );
+	}
+
+	/**
+	 * The component's name: WordPress for core, PHP, else the plugin's or theme's name from the finding.
+	 *
+	 * @param array<string,mixed> $issue
+	 */
+	private static function component_name( array $issue ): string {
+		$component = (string) ( $issue['component'] ?? '' );
+		if ( 'core' === $component ) {
+			return 'WordPress';
+		}
+		if ( 'php' === $component ) {
+			return 'PHP';
+		}
+
+		return (string) ( $issue['name'] ?? '' );
 	}
 
 	private static function severity_label( string $severity ): string {

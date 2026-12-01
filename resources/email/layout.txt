@@ -1,10 +1,8 @@
-{{#if test}}{{test_banner}}
+{{heading}}
 
-{{/if}}{{heading}}
+{{#if intro}}{{intro}}{{intro_strong}}{{intro_after}}
 
-{{#if subsite_text}}{{subsite_text}}
-
-{{/if}}{{#if intro}}{{intro}}{{intro_strong}}{{intro_after}}
+{{/if}}{{#if intro_more}}{{intro_more}}
 
 {{/if}}{{content:html}}
 

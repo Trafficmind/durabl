@@ -46,6 +46,6 @@ return array(
 	),
 	'data'          => array(
 		'settings_label' => __( 'Backup settings', 'durabl' ),
-		'backup_label'   => __( 'Back up now', 'durabl' ),
+		'backup_label'   => __( 'Run backup', 'durabl' ),
 	),
 );

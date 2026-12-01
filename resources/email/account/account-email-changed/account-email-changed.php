@@ -12,18 +12,18 @@ return array(
 	),
 	'heading'       => __( 'Your account email address was changed', 'durabl' ),
 	'intro'         => sprintf(
-		/* translators: 1: the site's host name, 2: the new email address. */
-		__( 'The email address of your account on %1$s was changed to %2$s. Your two-factor verification codes are still sent to this address.', 'durabl' ),
-		$durabl_host,
+		/* translators: %s: the new email address. */
+		__( 'The email address associated with your account has been changed to %s', 'durabl' ),
 		$data['new_address']
-	) . ( ! empty( $data['setup_text'] ) ? ' ' . $data['setup_text'] : '' ) . ' ' . $data['warning'],
+	),
+	'intro_more'    => (string) $data['warning'],
 	'footer_reason' => sprintf(
 		/* translators: %s: the site's host name. */
-		__( 'the email address of your account on %s was changed', 'durabl' ),
+		__( 'You are receiving this email because your account email address on %s has changed', 'durabl' ),
 		$durabl_host
 	),
 	'data'          => array(
 		'setup_action_label' => __( 'Manage verification codes', 'durabl' ),
-		'profile_label'      => __( 'Open your profile', 'durabl' ),
+		'profile_label'      => __( 'Open profile', 'durabl' ),
 	),
 );

@@ -124,10 +124,12 @@ changing a dependency; `php bin/credits.php --check` fails if it is stale.
 3. JavaScript packages compiled into frontend/build/
 ----------------------------------------------------
 
-  The production dependency closure of frontend/package-lock.json: 179 packages.
+  The production dependency closure of frontend/package-lock.json: 142 packages.
   Some are dropped from the bundles by tree-shaking in any given build; they
   are credited anyway, because which ones survive is a property of the current
   set of imports rather than of the dependency graph.
+  Not included: @wordpress/element, @wordpress/i18n, react, react-dom, which the admin pages load from WordPress
+  itself and the plugin does not ship.
 
   @babel/code-frame 7.29.7  [MIT]
     Copyright (c) 2014-present Sebastian McKenzie and other contributors
@@ -173,15 +175,15 @@ changing a dependency; `php bin/credits.php --check` fails if it is stale.
     Copyright (c) Emotion team and other contributors
   @emotion/weak-memoize 0.4.0  [MIT]
     Copyright (c) Emotion team and other contributors
-  @floating-ui/core 1.7.5  [MIT]
+  @floating-ui/core 1.8.0  [MIT]
     Copyright (c) 2021-present Floating UI contributors
-  @floating-ui/dom 1.7.6  [MIT]
+  @floating-ui/dom 1.8.0  [MIT]
     Copyright (c) 2021-present Floating UI contributors
-  @floating-ui/react-dom 2.1.8  [MIT]
+  @floating-ui/react-dom 2.1.9  [MIT]
     Copyright (c) 2021-present Floating UI contributors
-  @floating-ui/react 0.26.28  [MIT]
+  @floating-ui/react 0.27.20  [MIT]
     Copyright (c) 2021-present Floating UI contributors
-  @floating-ui/utils 0.2.11  [MIT]
+  @floating-ui/utils 0.2.12  [MIT]
     Copyright (c) 2021-present Floating UI contributors
   @jridgewell/gen-mapping 0.3.13  [MIT]
     Copyright 2024 Justin Ridgewell <justin@ridgewell.name>
@@ -197,11 +199,6 @@ changing a dependency; `php bin/credits.php --check` fails if it is stale.
     Copyright (c) 2024 Colin McDonnell
   @standard-schema/utils 0.3.0  [MIT]
     Copyright (c) 2024 Fabian Hiller
-  @tannin/compile 1.1.0  [MIT]
-  @tannin/evaluate 1.2.0  [MIT]
-  @tannin/plural-forms 1.1.0  [MIT]
-  @tannin/postfix 1.1.0  [MIT]
-  @tannin/sprintf 1.3.3  [MIT]
   @tanstack/query-core 5.101.0  [MIT]
     Copyright (c) 2021-present Tanner Linsley
   @tanstack/react-query 5.101.0  [MIT]
@@ -228,40 +225,22 @@ changing a dependency; `php bin/credits.php --check` fails if it is stale.
     Copyright (c) Microsoft Corporation
   @types/prop-types 15.7.15  [MIT]
     Copyright (c) Microsoft Corporation
-  @types/react-dom 18.3.7  [MIT]
-    Copyright (c) Microsoft Corporation
   @types/react-transition-group 4.4.12  [MIT]
     Copyright (c) Microsoft Corporation
   @types/react 18.3.28  [MIT]
     Copyright (c) Microsoft Corporation
   @types/use-sync-external-store 0.0.6  [MIT]
     Copyright (c) Microsoft Corporation
-  @wordpress/element 6.46.0  [GPL-2.0-or-later]
-    Copyright 2016-2026 by the contributors; Copyright 2003-2010 by the contributors
-  @wordpress/escape-html 3.56.0  [GPL-2.0-or-later]
-    Copyright 2016-2026 by the contributors; Copyright 2003-2010 by the contributors
-  @wordpress/hooks 4.56.0  [GPL-2.0-or-later]
-    Copyright 2016-2026 by the contributors; Copyright 2003-2010 by the contributors
-  @wordpress/i18n 6.29.0  [GPL-2.0-or-later]
-    Copyright 2016-2026 by the contributors; Copyright 2003-2010 by the contributors
   babel-plugin-macros 3.1.0  [MIT]
     Copyright (c) 2020 Kent C. Dodds
   callsites 3.1.0  [MIT]
     Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com)
-  camel-case 4.1.2  [MIT]
-    Copyright (c) 2014 Blake Embrey (hello@blakeembrey.com)
-  capital-case 1.0.4  [MIT]
-    Copyright (c) 2014 Blake Embrey (hello@blakeembrey.com)
-  change-case 4.1.2  [MIT]
-    Copyright (c) 2014 Blake Embrey (hello@blakeembrey.com)
   classnames 2.5.1  [MIT]
     Copyright (c) 2018 Jed Watson
   clsx 2.1.1  [MIT]
     Copyright (c) Luke Edwards <luke.edwards05@gmail.com> (lukeed.com)
   commander 2.20.3  [MIT]
     Copyright (c) 2011 TJ Holowaychuk <tj@vision-media.ca>
-  constant-case 3.0.4  [MIT]
-    Copyright (c) 2014 Blake Embrey (hello@blakeembrey.com)
   convert-source-map 1.9.0  [MIT]
     Copyright 2013 Thorsten Lorenz
   cosmiconfig 7.1.0  [MIT]
@@ -310,7 +289,7 @@ changing a dependency; `php bin/credits.php --check` fails if it is stale.
     Copyright (c) 2010-2015, Michael Bostock; Copyright 2001 Robert Penner
   d3-zoom 2.0.0  [BSD-3-Clause]
     Copyright 2010-2016 Mike Bostock
-  date-fns 3.6.0  [MIT]
+  date-fns 4.4.0  [MIT]
     Copyright (c) 2021 Sasha Koss and Lesha Koss https://kossnocorp.mit-license.org
   dayjs 1.11.10  [MIT]
     Copyright (c) 2018-present, iamkun
@@ -320,10 +299,6 @@ changing a dependency; `php bin/credits.php --check` fails if it is stale.
     Copyright (c) 2020 Michael Mclaughlin
   dom-helpers 5.2.1  [MIT]
     Copyright (c) 2015 Jason Quense
-  dot-case 3.0.4  [MIT]
-    Copyright (c) 2014 Blake Embrey (hello@blakeembrey.com)
-  encoding 0.1.13  [MIT]
-    Copyright (c) 2012-2014 Andris Reinman
   error-ex 1.3.4  [MIT]
     Copyright (c) 2015 JD Ballard
   es-errors 1.3.0  [MIT]
@@ -338,16 +313,10 @@ changing a dependency; `php bin/credits.php --check` fails if it is stale.
     Copyright © 2017 jsdnxx
   function-bind 1.1.2  [MIT]
     Copyright (c) 2013 Raynos
-  gettext-parser 1.4.0  [MIT]
-    Copyright (c) 2014-2015 Andris Reinman
   hasown 2.0.4  [MIT]
     Copyright (c) Jordan Harband and contributors
-  header-case 2.0.4  [MIT]
-    Copyright (c) 2014 Blake Embrey (hello@blakeembrey.com)
   hoist-non-react-statics 3.3.2  [BSD-3-Clause]
     Copyright (c) 2015, Yahoo! Inc. All rights reserved
-  iconv-lite 0.6.3  [MIT]
-    Copyright (c) 2011 Alexander Shtuchkin
   immer 10.2.0  [MIT]
     Copyright (c) 2017 Michel Weststrate
   immer 11.1.8  [MIT]
@@ -362,8 +331,6 @@ changing a dependency; `php bin/credits.php --check` fails if it is stale.
     Copyright (c) 2015 JD Ballard
   is-core-module 2.16.2  [MIT]
     Copyright (c) 2014 Dave Justice
-  is-plain-object 5.1.0  [MIT]
-    Copyright (c) 2014-2017, Jon Schlinkert
   js-tokens 4.0.0  [MIT]
     Copyright (c) 2014, 2015, 2016, 2017, 2018 Simon Lydell
   jsesc 3.1.0  [MIT]
@@ -378,26 +345,16 @@ changing a dependency; `php bin/credits.php --check` fails if it is stale.
     Copyright OpenJS Foundation and other contributors <https://openjsf.org/>
   loose-envify 1.4.0  [MIT]
     Copyright (c) 2015 Andres Suarez <zertosh@gmail.com>
-  lower-case 2.0.2  [MIT]
-    Copyright (c) 2014 Blake Embrey (hello@blakeembrey.com)
   memoize-one 6.0.0  [MIT]
     Copyright (c) 2019 Alexander Reardon
   ms 2.1.3  [MIT]
     Copyright (c) 2020 Vercel, Inc
-  no-case 3.0.4  [MIT]
-    Copyright (c) 2014 Blake Embrey (hello@blakeembrey.com)
   object-assign 4.1.1  [MIT]
     Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com)
-  param-case 3.0.4  [MIT]
-    Copyright (c) 2014 Blake Embrey (hello@blakeembrey.com)
   parent-module 1.0.1  [MIT]
     Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com)
   parse-json 5.2.0  [MIT]
     Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
-  pascal-case 3.1.2  [MIT]
-    Copyright (c) 2014 Blake Embrey (hello@blakeembrey.com)
-  path-case 3.0.4  [MIT]
-    Copyright (c) 2014 Blake Embrey (hello@blakeembrey.com)
   path-parse 1.0.7  [MIT]
     Copyright (c) 2015 Javier Blanco
   path-type 4.0.0  [MIT]
@@ -408,14 +365,10 @@ changing a dependency; `php bin/credits.php --check` fails if it is stale.
     Copyright (c) 2013-present, Facebook, Inc
   qrcode.react 4.2.0  [ISC]
     Copyright (c) 2015, Paul O’Shannessy
-  react-datepicker 6.9.0  [MIT]
-    Copyright (c) 2014-2024 HackerOne Inc and individual contributors
-  react-dom 18.3.1  [MIT]
-    Copyright (c) Facebook, Inc. and its affiliates
+  react-datepicker 8.10.0  [MIT]
+    Copyright (c) 2014-2025 HackerOne Inc and individual contributors
   react-is 16.13.1  [MIT]
     Copyright (c) Facebook, Inc. and its affiliates
-  react-onclickoutside 6.13.2  [MIT]
-    Copyright 2015-2022 Mike "Pomax" Kamermans
   react-redux 9.3.0  [MIT]
     Copyright (c) 2015-present Dan Abramov
   react-select 5.10.2  [MIT]
@@ -424,8 +377,6 @@ changing a dependency; `php bin/credits.php --check` fails if it is stale.
     Copyright (c) 2017 Richard Zimerman
   react-transition-group 4.4.5  [BSD-3-Clause]
     Copyright (c) 2018, React Community
-  react 18.3.1  [MIT]
-    Copyright (c) Facebook, Inc. and its affiliates
   recharts 3.7.0  [MIT]
     Copyright (c) 2015-present recharts
   redux-thunk 3.1.0  [MIT]
@@ -438,38 +389,22 @@ changing a dependency; `php bin/credits.php --check` fails if it is stale.
     Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com)
   resolve 1.22.12  [MIT]
     Copyright (c) 2012 James Halliday
-  safe-buffer 5.2.1  [MIT]
-    Copyright (c) Feross Aboukhadijeh
-  safer-buffer 2.1.2  [MIT]
-    Copyright (c) 2018 Nikita Skovoroda <chalkerx@gmail.com>
-  scheduler 0.23.2  [MIT]
-    Copyright (c) Facebook, Inc. and its affiliates
-  sentence-case 3.0.4  [MIT]
-    Copyright (c) 2014 Blake Embrey (hello@blakeembrey.com)
   simplebar-core 1.3.2  [MIT]
     Copyright (c) 2015 Jonathan Nicol
   simplebar-react 3.2.4  [MIT]
     Copyright (c) 2015 Jonathan Nicol
-  snake-case 3.0.4  [MIT]
-    Copyright (c) 2014 Blake Embrey (hello@blakeembrey.com)
   source-map 0.5.7  [BSD-3-Clause]
     Copyright (c) 2009-2011, Mozilla Foundation and contributors
   stylis 4.2.0  [MIT]
     Copyright (c) 2016-present Sultan Tarimo
   supports-preserve-symlinks-flag 1.0.0  [MIT]
     Copyright (c) 2022 Inspect JS
-  tabbable 6.4.0  [MIT]
+  tabbable 6.5.2  [MIT]
     Copyright (c) 2015 David Clark
-  tannin 1.2.0  [MIT]
   tiny-invariant 1.3.3  [MIT]
     Copyright (c) 2019 Alexander Reardon
   topojson-client 3.1.0  [ISC]
     Copyright 2012-2019 Michael Bostock
-  tslib 2.8.1  [0BSD]
-    Copyright (c) Microsoft Corporation
-  upper-case-first 2.0.2  [MIT]
-    Copyright (c) 2014 Blake Embrey (hello@blakeembrey.com)
-  upper-case 2.0.2  [MIT]
   use-isomorphic-layout-effect 1.2.1  [MIT]
     Copyright (c) Mateusz Burzyński
   use-sync-external-store 1.6.0  [MIT]
@@ -480,17 +415,10 @@ changing a dependency; `php bin/credits.php --check` fails if it is stale.
   yaml 1.10.3  [ISC]
     Copyright 2018 Eemeli Aro <eemeli@gmail.com>
 
-  These ship a licence file that carries no copyright line of its own — the
-  normal shape for Apache-2.0, whose notice lives in the source headers. The
-  licence identifier above is the one the package declares:
-
-    @tannin/compile@1.1.0, @tannin/evaluate@1.2.0, @tannin/plural-forms@1.1.0
-    @tannin/postfix@1.1.0, tannin@1.2.0
-
   These ship no licence file at all; the licence identifier above is the one
   they declare in package.json:
 
-    @tannin/sprintf@1.3.3, upper-case@2.0.2, victory-vendor@37.3.6
+    victory-vendor@37.3.6
 
 
 4. Data downloaded after installation

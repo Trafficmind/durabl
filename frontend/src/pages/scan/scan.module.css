@@ -36,6 +36,14 @@
   }
 }
 
+.scanTypeLanding {
+  composes: target from '../../assets/landing.module.css';
+}
+
+.scanTypeLanded {
+  composes: landed from '../../assets/landing.module.css';
+}
+
 .scanTypeCard {
   box-sizing: border-box;
   flex: 1 1 auto;

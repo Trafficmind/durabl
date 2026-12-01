@@ -3,25 +3,6 @@
     margin: 0 0 24px 0;
 }
 
-.durabl-unlock-access-primary {
-    margin: 0;
-}
-
-.durabl-unlock-access-button-block {
-    display: block;
-    padding: 11px 17px;
-    border: 1px solid #1B5FFF;
-    border-radius: 8px;
-    background-color: #1B5FFF;
-    font-family: Inter, Arial, Helvetica, sans-serif;
-    font-size: 16px;
-    line-height: 20px;
-    font-weight: 500;
-    color: #FFFFFF;
-    text-align: center;
-    text-decoration: none;
-}
-
 .durabl-unlock-access-note {
     margin: 16px 0 0 0;
     font-family: Inter, Arial, Helvetica, sans-serif;
@@ -30,11 +11,120 @@
     font-weight: 400;
     color: #3E3F42;
 }
+
+.durabl-unlock-access-title {
+    margin: 24px 0 24px 0;
+    padding: 24px 0 0 0;
+    border-top: 1px solid #F0F0F0;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    font-size: 18px;
+    line-height: 22px;
+    font-weight: 600;
+    color: #242528;
+}
+
+.durabl-unlock-access-options {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.durabl-unlock-access-option-text {
+    padding: 0;
+    vertical-align: middle;
+}
+
+.durabl-unlock-access-option-action {
+    padding: 0;
+    vertical-align: middle;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.durabl-unlock-access-option-title {
+    margin: 0;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 500;
+    color: #242528;
+}
+
+.durabl-unlock-access-option-description {
+    margin: 4px 0 0 0;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 400;
+    color: #3E3F42;
+}
+
+.durabl-unlock-access-button {
+    display: inline-block;
+    padding: 11px 17px;
+    border: 1px solid #F0F0F0;
+    border-radius: 8px;
+    background-color: #FFFFFF;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 500;
+    color: #242528;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.durabl-unlock-access-option-gap-above {
+    height: 16px;
+    padding: 0;
+    border-bottom: 1px solid #F8F8F9;
+    font-size: 0;
+    line-height: 0;
+}
+
+.durabl-unlock-access-option-gap-below {
+    height: 16px;
+    padding: 0;
+    font-size: 0;
+    line-height: 0;
+}
 </style>
 <div class="durabl-unlock-access-section">
     {{details:html}}
 </div>
-<div class="durabl-unlock-access-primary">
-    <a href="{{unlock_url:url}}" class="durabl-unlock-access-button-block">{{unlock_label}}</a>
-    <p class="durabl-unlock-access-note">{{note}}</p>
-</div>
+{{button:html}}
+<p class="durabl-unlock-access-note">{{note}}</p>
+{{#if still_locked_out}}
+<h2 class="durabl-unlock-access-title">{{still_locked_out_title}}</h2>
+{{/if}}
+{{#if unlock_all_url}}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="durabl-unlock-access-options">
+    <tr>
+        <td class="durabl-unlock-access-option-text">
+            <p class="durabl-unlock-access-option-title">{{unlock_all_title}}</p>
+            <p class="durabl-unlock-access-option-description">{{unlock_all_description}}</p>
+        </td>
+        <td align="right" class="durabl-unlock-access-option-action"><a href="{{unlock_all_url:url}}" class="durabl-unlock-access-button">{{unlock_all_label}}</a></td>
+    </tr>
+</table>
+{{/if}}
+{{#if options_divider}}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="durabl-unlock-access-options">
+    <tr>
+        <td class="durabl-unlock-access-option-gap-above" data-text="">&nbsp;</td>
+    </tr>
+    <tr>
+        <td class="durabl-unlock-access-option-gap-below" data-text="">&nbsp;</td>
+    </tr>
+</table>
+{{/if}}
+{{#if pause_url}}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="durabl-unlock-access-options">
+    <tr>
+        <td class="durabl-unlock-access-option-text">
+            <p class="durabl-unlock-access-option-title">{{pause_title}}</p>
+            <p class="durabl-unlock-access-option-description">{{pause_description}}</p>
+        </td>
+        <td align="right" class="durabl-unlock-access-option-action"><a href="{{pause_url:url}}" class="durabl-unlock-access-button">{{pause_label}}</a></td>
+    </tr>
+</table>
+{{/if}}

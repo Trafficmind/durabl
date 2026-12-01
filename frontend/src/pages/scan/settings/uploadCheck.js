@@ -57,3 +57,7 @@ export const uploadCheckWarning = ( enabled, status ) => {
 	}
 	return null;
 };
+
+// The anchor the setup drawer's "Block malware uploads" links to: this row, on
+// Vulnerability Scanner → Settings.
+export const UPLOAD_CHECK_ANCHOR = 'upload-check';

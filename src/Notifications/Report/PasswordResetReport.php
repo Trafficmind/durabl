@@ -42,8 +42,8 @@ final class PasswordResetReport {
 			'subject'       => sprintf( __( '[%1$s] Password reset requested for %2$s', 'durabl' ), ReportLinks::host(), ReportFormat::subject_name( $login ) ),
 			/* translators: %s: the account's username. */
 			'heading'       => sprintf( __( 'Password reset requested for %s', 'durabl' ), $login ),
-			/* translators: %s: the site's host name. */
-			'intro'         => sprintf( __( 'A password reset link was requested for this account on %s', 'durabl' ), ReportLinks::host() ),
+			/* translators: %s: the account's username. */
+			'intro'         => sprintf( __( 'A password reset request was submitted for the account %s', 'durabl' ), $login ),
 			'footer_reason' => ReportLinks::footer(),
 			'details'       => array(
 				array( __( 'Username', 'durabl' ), $login ),

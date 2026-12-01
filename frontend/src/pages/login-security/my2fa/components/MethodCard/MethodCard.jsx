@@ -1,9 +1,12 @@
+import classNames from 'classnames';
 import { __ } from 'lib/i18n';
 import { PageCard } from 'components/PageCard';
 import { Button } from 'components/Button';
 import { ArrowRightIcon } from 'assets/icons';
 import { MethodOptions } from '../MethodOptions';
 import head from '../../cardHead.module.css';
+import styles from './styles.module.css';
+import { TWO_FACTOR_SETUP_ANCHOR } from './anchor';
 
 /**
  * What the tab shows while 2FA is off (Figma 8750:79980): the method choice, its
@@ -16,6 +19,7 @@ import head from '../../cardHead.module.css';
  * @param {boolean}  [props.disabled] the installation offers no 2FA, so a setup
  *                                    would only be refused
  * @param {Function} props.onContinue
+ * @param {Object}   [props.landing]  `useScrollToHash`'s answer for the card
  */
 export const MethodCard = ( {
 	method,
@@ -23,8 +27,15 @@ export const MethodCard = ( {
 	busy,
 	disabled = false,
 	onContinue,
+	landing,
 } ) => (
 	<PageCard
+		id={ TWO_FACTOR_SETUP_ANCHOR }
+		ref={ landing?.ref }
+		className={ classNames(
+			styles.landingTarget,
+			landing?.landed && styles.landed
+		) }
 		basis="100%"
 		rounded
 		title={ __( 'Set up two-factor authentication' ) }

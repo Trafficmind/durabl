@@ -2,6 +2,8 @@
 
 namespace Durabl\Plugin\Notifications\Report;
 
+use Durabl\Plugin\Compat\Time;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -18,8 +20,11 @@ class WeeklyTrafficReport {
 	/** Rows of a ranked section; {@see ReportGraphics} fills the map from as many country rows. */
 	public const TOP = 5;
 
-	/** Named countries before the Other row. */
-	private const COUNTRIES = 4;
+	/**
+	 * Named countries before the Other row, in the summary and in the email's table (the design
+	 * draws four and Other); {@see ReportGraphics} fills the map from as many rows.
+	 */
+	public const COUNTRIES = 4;
 
 	/** The client types of {@see WeeklyTrafficData} as the facts name them. */
 	private const CLIENT_TYPES = array(
@@ -67,9 +72,10 @@ class WeeklyTrafficReport {
 	 */
 	public static function template( array $facts ): array {
 		$frequency = (string) ( $facts['frequency'] ?? 'weekly' );
+		$start     = ReportFacts::timestamp( $facts['period_start'] ?? null );
 		$period    = ReportFormat::period(
 			$frequency,
-			ReportFacts::timestamp( $facts['period_start'] ?? null ),
+			$start,
 			ReportFacts::timestamp( $facts['period_end'] ?? null )
 		);
 		$heading   = sprintf( self::frequency_title( $frequency ), $period );
@@ -102,9 +108,13 @@ class WeeklyTrafficReport {
 
 		$daily = array();
 		foreach ( ReportFacts::rows( $facts, 'days' ) as $day ) {
-			$row = array(
-				'day'      => ReportFormat::weekday( ReportFacts::timestamp( $day['date'] ?? null ) ),
-				'date'     => gmdate( 'j', ReportFacts::timestamp( $day['date'] ?? null ) ),
+			$date = ReportFacts::timestamp( $day['date'] ?? null );
+			$row  = array(
+				'day'      => ReportFormat::weekday( $date ),
+				'date'     => gmdate( 'j', $date ),
+				// Monday 0 … Sunday 6: the column of the day in the monthly calendar.
+				'weekday'  => (int) gmdate( 'N', $date ) - 1,
+				'label'    => self::utc_date( _x( 'M j', 'email day format', 'durabl' ), $date ),
 				'requests' => (int) ( $day['requests'] ?? 0 ),
 			);
 			if ( isset( $day['visitors'] ) ) {
@@ -113,21 +123,24 @@ class WeeklyTrafficReport {
 			$daily[] = $row;
 		}
 
+		// No page load column: the design's Top pages has none (`load_ms` stays in the data).
 		$pages = array();
 		foreach ( ReportFacts::rows( $facts, 'top_pages' ) as $page ) {
-			$row = array(
+			$pages[] = array(
 				'path'     => (string) ( $page['path'] ?? '' ),
 				'requests' => (int) ( $page['views'] ?? 0 ),
 			);
-			if ( isset( $page['load_ms'] ) ) {
-				$row['avg_ms'] = (int) $page['load_ms'];
-			}
-			$pages[] = $row;
 		}
 
+		// Four named countries and Other, as the design draws it: a row past the fourth is counted in Other.
 		$countries = array();
-		foreach ( ReportFacts::rows( $facts, 'countries' ) as $country ) {
-			$requests    = (int) ( $country['requests'] ?? 0 );
+		$other     = (int) ( $facts['other_requests'] ?? 0 );
+		foreach ( ReportFacts::rows( $facts, 'countries' ) as $index => $country ) {
+			$requests = (int) ( $country['requests'] ?? 0 );
+			if ( $index >= self::COUNTRIES ) {
+				$other += $requests;
+				continue;
+			}
 			$code        = strtoupper( (string) ( $country['country'] ?? '' ) );
 			$countries[] = array(
 				'country_code' => $code,
@@ -136,7 +149,6 @@ class WeeklyTrafficReport {
 				'share'        => $total > 0 ? (int) round( $requests * 100 / $total ) : 0,
 			);
 		}
-		$other = (int) ( $facts['other_requests'] ?? 0 );
 		if ( $other > 0 ) {
 			$countries[] = array(
 				'country_code' => '',
@@ -156,33 +168,15 @@ class WeeklyTrafficReport {
 			);
 		}
 
-		$responses = array();
-		foreach ( self::response_labels() as $class => $label ) {
-			if ( isset( $facts['responses'][ $class ] ) ) {
-				$responses[] = array(
-					'status'   => $label,
-					'requests' => (int) $facts['responses'][ $class ],
-				);
-			}
-		}
-
-		$slowest = array();
-		foreach ( ReportFacts::rows( $facts, 'slowest_pages' ) as $page ) {
-			$slowest[] = array(
-				'path'   => (string) ( $page['path'] ?? '' ),
-				'avg_ms' => (int) ( $page['load_ms'] ?? 0 ),
-			);
-		}
-
 		return array(
 			'site'                  => (string) ( $facts['site_name'] ?? ReportLinks::host() ),
 			'site_host'             => ReportLinks::host(),
 			'period'                => $period,
 			'subject'               => sprintf( self::subject( $frequency ), ReportLinks::host(), $period ),
 			'heading'               => $heading,
-			'intro'                 => sprintf( self::intro( $frequency ), ReportLinks::host() ),
-			'footer_reason'         => ReportLinks::footer(),
-			'hourly_chart_subtitle' => self::hourly_subtitle( $frequency ),
+			'intro'                 => self::intro( $frequency ),
+			'footer_reason'         => ReportLinks::report_footer(),
+			'hourly_chart_subtitle' => self::hourly_subtitle( $frequency, $start ),
 			'kpis'                  => $kpis,
 			'daily'                 => 'daily' === $frequency ? array() : $daily,
 			'hourly'                => array_map( 'intval', is_array( $facts['hourly'] ?? null ) ? $facts['hourly'] : array() ),
@@ -190,13 +184,10 @@ class WeeklyTrafficReport {
 			'top_countries'         => $countries,
 			'top_referrers'         => ReportFacts::rows( $facts, 'referrers' ),
 			'visitors_bots'         => $visitor_types,
-			'responses'             => $responses,
-			'slowest_pages'         => $slowest,
 			'traffic_url'           => ReportLinks::page( ReportLinks::ANALYTICS ),
 			'settings_url'          => ReportLinks::notifications(),
 			'top_pages_url'         => ReportLinks::page( ReportLinks::ANALYTICS, 'realtime' ),
 			'top_referrers_url'     => ReportLinks::page( ReportLinks::ANALYTICS, 'realtime' ),
-			'slowest_pages_url'     => ReportLinks::page( ReportLinks::ANALYTICS, 'visitors' ),
 			'manage_url'            => ReportLinks::notifications(),
 		);
 	}
@@ -215,29 +206,17 @@ class WeeklyTrafficReport {
 		}
 	}
 
-	private static function hourly_subtitle( string $frequency ): string {
+	private static function hourly_subtitle( string $frequency, int $start ): string {
 		switch ( $frequency ) {
 			case 'daily':
-				return __( 'Across the day, UTC', 'durabl' );
-			case 'monthly':
-				return __( 'Average per day across the month, UTC', 'durabl' );
+				return sprintf(
+					/* translators: %s: the reported day, e.g. "Nov 9". */
+					__( 'Requests per hour on %s, UTC', 'durabl' ),
+					self::utc_date( _x( 'M j', 'email day format', 'durabl' ), $start )
+				);
 			default:
-				return __( 'Average per day across the week, UTC', 'durabl' );
+				return __( 'Average requests by hour.', 'durabl' );
 		}
-	}
-
-	/**
-	 * The labels of the response status classes.
-	 *
-	 * @return array<string,string>
-	 */
-	private static function response_labels(): array {
-		return array(
-			'2xx' => __( '2xx Success', 'durabl' ),
-			'3xx' => __( '3xx Redirect', 'durabl' ),
-			'4xx' => __( '4xx Client error', 'durabl' ),
-			'5xx' => __( '5xx Server error', 'durabl' ),
-		);
 	}
 
 	/**
@@ -470,19 +449,23 @@ class WeeklyTrafficReport {
 		}
 	}
 
-	/** The intro sentence for the period the report covers. */
+	/** The intro sentence for the period the report covers, as the design words it. */
 	private static function intro( string $frequency ): string {
 		switch ( $frequency ) {
 			case 'daily':
-				/* translators: %s: the site's host. */
-				return __( 'How %s was used yesterday (UTC), compared with the day before.', 'durabl' );
+				return __( 'Overview of website traffic, performance and day-over-day trends', 'durabl' );
 			case 'monthly':
-				/* translators: %s: the site's host. */
-				return __( 'How %s was used last month (UTC), compared with the month before.', 'durabl' );
+				return __( 'Overview of website traffic, performance and month-over-month trends', 'durabl' );
 			default:
-				/* translators: %s: the site's host. */
-				return __( 'How %s was used last week (UTC), compared with the week before.', 'durabl' );
+				return __( 'Overview of website traffic, performance and week-over-week trends', 'durabl' );
 		}
+	}
+
+	/** A UTC timestamp in a date format, with month names in the email's locale. */
+	private static function utc_date( string $format, int $timestamp ): string {
+		$date = Time::date( $format, $timestamp, new \DateTimeZone( 'UTC' ) );
+
+		return is_string( $date ) ? $date : gmdate( $format, $timestamp );
 	}
 
 	private static function milliseconds( float $value ): string {

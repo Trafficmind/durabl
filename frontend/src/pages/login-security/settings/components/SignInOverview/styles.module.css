@@ -12,6 +12,14 @@
 	color: var( --tmc-color-text-primary );
 }
 
+.landingTarget {
+	composes: target from '../../../../../assets/landing.module.css';
+}
+
+.landed {
+	composes: landed from '../../../../../assets/landing.module.css';
+}
+
 .title {
 	margin: 0 0 16px;
 	font-size: 18px;

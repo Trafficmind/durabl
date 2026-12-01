@@ -85,8 +85,8 @@ class NotificationTestService {
 	}
 
 	/**
-	 * The `wp_mail()` copy: the `test-email` template with the test banner, rendered whole in
-	 * the installation's language.
+	 * The `wp_mail()` copy: the `test-email` template, rendered whole in the installation's
+	 * language. It carries no test banner: its own heading and intro say it is a test.
 	 *
 	 * @return array{subject:string,body:string,is_html:bool,text?:string}
 	 */
@@ -99,7 +99,7 @@ class NotificationTestService {
 						'site'          => $site,
 						'site_host'     => ReportLinks::host(),
 						'sent_at'       => ReportFormat::datetime( time() ),
-						'footer_reason' => ReportLinks::footer(),
+						'footer_reason' => ReportLinks::test_footer(),
 						'manage_url'    => ReportLinks::notifications(),
 						'test'          => true,
 					)

@@ -69,9 +69,11 @@ return array(
 		),
 	),
 	'data'          => array(
-		'checks_title'     => __( 'Reputation checks for this IP address', 'durabl' ),
-		'reputation_label' => __( 'View reputation', 'durabl' ),
+		'checks_title'     => __( 'IP address reputation', 'durabl' ),
 		'reputation_url'   => (string) ( $data['reputation_url'] ?? '' ),
+		'reputation_label' => __( 'View IP reputation', 'durabl' ),
+		'removal_url'      => (string) ( $data['removal_url'] ?? '' ),
+		'removal_label'    => __( 'Removal instructions', 'durabl' ),
 		'manage_url'       => (string) ( $data['manage_url'] ?? '' ),
 	),
 );

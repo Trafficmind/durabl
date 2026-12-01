@@ -19,6 +19,10 @@ export const SetupSteps = {
 	FIRST_SCAN: 'first_scan',
 	SCAN_REPORTS: 'scan_reports',
 	SECURITY_HEADERS: 'security_headers',
+	// `POST /settings/setup/{step}` actions of the setup drawer alone: Getting
+	// started lists neither.
+	ADMIN_TWO_FACTOR: 'admin_two_factor',
+	SITE_HARDENING: 'site_hardening',
 };
 
 // Each step in order, and where its done flag is read: an onboarding step key,

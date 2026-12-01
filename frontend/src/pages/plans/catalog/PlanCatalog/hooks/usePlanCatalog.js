@@ -1,11 +1,13 @@
 import { useState } from '@wordpress/element';
 import { __, sprintf } from 'lib/i18n';
 import { useLicenseQuery } from 'hooks/useLicense';
+import { useScrollToHash } from 'hooks/useScrollToHash';
 import { usePlanCatalogQuery } from '../../../hooks/usePlansApi';
 import {
 	Interval,
 	PLAN_COPY,
 	PLAN_ORDER,
+	Plan,
 	PlanAction,
 	catalogFrom,
 	downgradeFor,
@@ -16,6 +18,13 @@ import {
 	priceOf,
 	sells,
 } from '../../../lib/pricing';
+
+// The cards the setup drawer's Additional protection rows land on.
+export const PLAN_ANCHORS = {
+	[ Plan.EDGE ]: 'edge-protection',
+	[ Plan.CDN ]: 'cdn',
+	[ Plan.FILE_SECURITY ]: 'file-security',
+};
 
 // The button of a plan the site holds, or that its plan already covers (both
 // inert), and of Premium over a smaller plan.
@@ -104,6 +113,20 @@ export const usePlanCatalog = (
 	const [ comparing, setComparing ] = useState( true );
 	const currency = catalog?.currency;
 	const yearly = Interval.YEAR === interval;
+	// The cards are drawn whether the catalog answered or not (a dash for a
+	// price), so a landing waits only for the read to settle.
+	const landingReady = ! isLoading;
+	const landings = {
+		[ Plan.EDGE ]: useScrollToHash(
+			PLAN_ANCHORS[ Plan.EDGE ],
+			landingReady
+		),
+		[ Plan.CDN ]: useScrollToHash( PLAN_ANCHORS[ Plan.CDN ], landingReady ),
+		[ Plan.FILE_SECURITY ]: useScrollToHash(
+			PLAN_ANCHORS[ Plan.FILE_SECURITY ],
+			landingReady
+		),
+	};
 
 	// Every card while the catalog loads; then only the plans the panel sells
 	// on this interval.
@@ -132,6 +155,9 @@ export const usePlanCatalog = (
 		return {
 			key,
 			...PLAN_COPY[ key ],
+			anchor: PLAN_ANCHORS[ key ] ?? null,
+			landingRef: landings[ key ]?.ref,
+			landed: Boolean( landings[ key ]?.landed ),
 			cta: switchesInterval
 				? SWITCH_INTERVAL_LABEL[ interval ]
 				: ctaLabel( action, PLAN_COPY[ key ], switches ),

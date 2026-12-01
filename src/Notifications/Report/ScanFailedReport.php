@@ -39,11 +39,7 @@ final class ScanFailedReport {
 				ReportLinks::host()
 			),
 			'heading'       => __( 'Your scheduled scan didn’t finish', 'durabl' ),
-			'intro'         => sprintf(
-				/* translators: %s: the site's host name. */
-				__( 'The scheduled scan of %s stopped before it could check every file. Until a scan finishes, Durabl can’t report new vulnerabilities or file changes', 'durabl' ),
-				ReportLinks::host()
-			),
+			'intro'         => __( 'The scheduled security scan could not be completed. Run a new scan to obtain complete results', 'durabl' ),
 			'footer_reason' => ReportLinks::footer(),
 			'requested_at'  => $scanned_at > 0 ? ReportFormat::datetime( $scanned_at ) : '',
 			'reason'        => self::reason( (string) ( $facts['reason'] ?? '' ) ),
@@ -55,7 +51,7 @@ final class ScanFailedReport {
 
 	private static function reason( string $reason ): string {
 		return 'time_limit' === $reason
-			? __( 'The scan exceeded the configured time limit.', 'durabl' )
-			: __( 'The scan stopped because of an internal error.', 'durabl' );
+			? __( 'The scan exceeded the configured time limit', 'durabl' )
+			: __( 'The scan stopped because of an internal error', 'durabl' );
 	}
 }

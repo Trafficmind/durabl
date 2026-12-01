@@ -49,13 +49,20 @@
 	color: var( --tmc-color-text-secondary );
 }
 
+/* The whole card is what the setup drawer's IP detection step lands on
+   (`#current-detection`): a thin line a little off the card, on the page's
+   ground, that opens out and fades in place. */
 .landingTarget {
 	composes: target from '../../../../../assets/landing.module.css';
-	border-radius: var( --tmc-radius-card );
+	--landing-pad: 4px;
+	--landing-pad-from: 1px;
+	--landing-ring: 1px;
+	--landing-halo: 0px;
+	--landing-gap: var( --tmc-color-bg-page );
 }
 
 .landed {
-	composes: landed from '../../../../../assets/landing.module.css';
+	composes: landedFade from '../../../../../assets/landing.module.css';
 }
 
 .detectedBody {

@@ -44,7 +44,7 @@ class AccountMail {
 	 *
 	 * `$data['graphics']` may be the slot images from {@see Graphics\EmailGraphics}, or a
 	 * closure that returns them. A closure is run on its own: when it throws or returns
-	 * anything but an array, the email goes out without images (S2).
+	 * anything but an array, the email goes out without drawn images (S2).
 	 *
 	 * @param array<string,mixed>|callable():array<string,mixed> $data
 	 */
@@ -52,8 +52,8 @@ class AccountMail {
 		return null !== $this->deliver_result(
 			$user,
 			$address,
-			function () use ( $user, $address, $template, $data ): array {
-				return $this->render_template( $user, $address, $template, $data );
+			function () use ( $user, $template, $data ): array {
+				return $this->render_template( $user, $template, $data );
 			},
 			$kind
 		);
@@ -66,7 +66,7 @@ class AccountMail {
 	 * @param array<string,mixed>|callable():array<string,mixed> $data
 	 * @return Rendered
 	 */
-	private function render_template( \WP_User $user, string $address, string $template, $data ): array {
+	private function render_template( \WP_User $user, string $template, $data ): array {
 		$values = is_callable( $data ) ? $data() : $data;
 		if ( array_key_exists( 'graphics', $values ) ) {
 			$values['graphics'] = self::graphics( $values['graphics'] );
@@ -74,11 +74,10 @@ class AccountMail {
 		$site_url = function_exists( 'home_url' ) ? OriginAuth::saved_host_url( (string) home_url( '/' ) ) : '';
 		$host     = (string) wp_parse_url( $site_url, PHP_URL_HOST );
 		$defaults = array(
-			'greeting'          => self::greeting( $user ),
-			'recipient_address' => $address,
-			'site'              => wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES ),
-			'site_url'          => $site_url,
-			'site_host'         => '' !== $host ? $host : ReportLinks::host(),
+			'greeting'  => self::greeting( $user ),
+			'site'      => wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES ),
+			'site_url'  => $site_url,
+			'site_host' => '' !== $host ? $host : ReportLinks::host(),
 		);
 
 		return $this->templates->render( $template, array_merge( $defaults, $values ) );
@@ -98,8 +97,8 @@ class AccountMail {
 		$result = $this->deliver_result(
 			$user,
 			$address,
-			function () use ( $user, $address, $template, $data, $attachments ): array {
-				$message                = $this->render_template( $user, $address, $template, $data );
+			function () use ( $user, $template, $data, $attachments ): array {
+				$message                = $this->render_template( $user, $template, $data );
 				$message['attachments'] = array_merge( (array) ( $message['attachments'] ?? array() ), $attachments );
 
 				return $message;
@@ -171,7 +170,7 @@ class AccountMail {
 
 	/**
 	 * The slot images for the renderer, which checks each one again. A failing builder
-	 * leaves the email without images.
+	 * leaves the email without drawn images.
 	 *
 	 * Only a closure is run: a slot list is an array, and a string or an array that
 	 * happens to name a function is never called.

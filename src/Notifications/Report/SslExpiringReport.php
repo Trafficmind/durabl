@@ -2,6 +2,8 @@
 
 namespace Durabl\Plugin\Notifications\Report;
 
+use Durabl\Plugin\Tools\Sentences;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -18,10 +20,13 @@ final class SslExpiringReport {
 	 */
 	public static function facts( array $data ): array {
 		return array(
-			'domain'     => (string) ( $data['domain'] ?? '' ),
-			'issuer'     => (string) ( $data['issuer'] ?? '' ),
-			'expires_at' => ReportFacts::from_mysql( $data['expires_at'] ?? '' ),
-			'days_left'  => (int) ( $data['days_left'] ?? 0 ),
+			'domain'       => (string) ( $data['domain'] ?? '' ),
+			'issuer'       => (string) ( $data['issuer'] ?? '' ),
+			'expires_at'   => ReportFacts::from_mysql( $data['expires_at'] ?? '' ),
+			'days_left'    => (int) ( $data['days_left'] ?? 0 ),
+			// TODO(backend): the event must send `auto_renewal` (true when the certificate renews itself); until it does,
+			// the email says automatic renewal is disabled.
+			'auto_renewal' => true === ( $data['auto_renewal'] ?? null ),
 		);
 	}
 
@@ -45,14 +50,17 @@ final class SslExpiringReport {
 				_n( 'Your SSL certificate expires in %s day', 'Your SSL certificate expires in %s days', $days, 'durabl' ),
 				ReportFormat::number( $days )
 			);
-			$intro = $expires > 0
-				? sprintf(
-					/* translators: 1: the expiry date, 2: the site's host name. */
-					__( 'After %1$s, browsers will warn visitors that %2$s isn’t secure', 'durabl' ),
-					ReportFormat::date( $expires ),
-					$named
-				)
-				: '';
+			$intro = Sentences::join(
+				$expires > 0
+					? sprintf(
+						/* translators: %s: the expiry date, such as "Nov 18, 2026". */
+						__( 'Your SSL certificate expires on %s', 'durabl' ),
+						ReportFormat::date( $expires )
+					)
+					: __( 'Your SSL certificate expires soon', 'durabl' ),
+				empty( $facts['auto_renewal'] ) ? __( 'Automatic renewal is disabled', 'durabl' ) : '',
+				__( 'Renew your certificate before the expiration date to avoid service interruption', 'durabl' )
+			);
 			$left = sprintf(
 				/* translators: %s: number of days left until the certificate expires. */
 				_n( '%s day left', '%s days left', $days, 'durabl' ),
@@ -62,7 +70,7 @@ final class SslExpiringReport {
 			$heading = __( 'Your SSL certificate has expired', 'durabl' );
 			$intro   = sprintf(
 				/* translators: %s: the site's host name. */
-				__( 'Browsers now warn visitors that %s isn’t secure', 'durabl' ),
+				__( 'The SSL certificate for %s has expired. Visitors may see browser security warnings until the certificate is renewed', 'durabl' ),
 				$named
 			);
 			$left = __( 'expired', 'durabl' );
@@ -70,7 +78,7 @@ final class SslExpiringReport {
 
 		$details = array();
 		if ( '' !== $domain ) {
-			$details[] = array( __( 'Domain', 'durabl' ), $domain );
+			$details[] = array( __( 'Domains', 'durabl' ), $domain );
 		}
 		if ( '' !== $issuer ) {
 			$details[] = array( __( 'Issuer', 'durabl' ), $issuer );
@@ -79,8 +87,8 @@ final class SslExpiringReport {
 			$details[] = array(
 				__( 'Expires', 'durabl' ),
 				array(
-					/* translators: 1: the expiry date and time, 2: days left until it, such as "3 days left". */
-					'text' => sprintf( __( '%1$s · %2$s', 'durabl' ), ReportFormat::datetime( $expires ), $left ),
+					/* translators: 1: the expiry date, 2: days left until it, such as "3 days left". */
+					'text' => sprintf( __( '%1$s · %2$s', 'durabl' ), ReportFormat::date( $expires ), $left ),
 					'tone' => $days <= 3 ? 'critical' : '',
 				),
 			);

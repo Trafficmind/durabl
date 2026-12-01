@@ -70,7 +70,7 @@ final class LeakedPasswordSignInReport {
 			$details[] = array( __( 'Device', 'durabl' ), self::device( $facts ) );
 		}
 		if ( $changed > 0 ) {
-			$details[] = array( __( 'Last password change', 'durabl' ), ReportFormat::datetime( $changed ) );
+			$details[] = array( __( 'Last password change', 'durabl' ), ReportFormat::date( $changed ) );
 		}
 		if ( null !== ( $facts['failed_last_day'] ?? null ) ) {
 			$details[] = array(
@@ -96,7 +96,7 @@ final class LeakedPasswordSignInReport {
 				__( 'Sign-in blocked for %s', 'durabl' ),
 				$login
 			),
-			'intro'         => __( 'The password used for this account appears in a known data breach. Sign-ins are blocked until the password is reset', 'durabl' ),
+			'intro'         => __( 'The password associated with this account was found in a known data breach. Sign-in has been blocked until the password is reset', 'durabl' ),
 			'footer_reason' => ReportLinks::footer(),
 			'details'       => $details,
 			'policy_url'    => ReportLinks::page( ReportLinks::LOGIN_SECURITY, 'settings' ),

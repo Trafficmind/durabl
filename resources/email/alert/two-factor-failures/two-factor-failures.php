@@ -59,7 +59,6 @@ return array(
 				),
 				array(
 					'label'    => __( 'Location', 'durabl' ),
-					'muted'    => true,
 					'truncate' => true,
 				),
 			),
@@ -72,7 +71,9 @@ return array(
 		),
 	),
 	'data'          => array(
-		'attempts_title' => __( 'Failed verification attempts', 'durabl' ),
-		'review_label'   => __( 'Review account', 'durabl' ),
+		'attempts_title'  => __( 'Recent verification attempts', 'durabl' ),
+		'review_label'    => __( 'View account', 'durabl' ),
+		'terminate_label' => __( 'Terminate all sessions', 'durabl' ),
+		'terminate_url'   => (string) ( $data['terminate_url'] ?? '' ),
 	),
 );

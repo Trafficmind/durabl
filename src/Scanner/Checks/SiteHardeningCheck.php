@@ -19,7 +19,10 @@ defined( 'ABSPATH' ) || exit;
  *
  * The answer is the origin's. A proxy in front of it (the Trafficmind edge, another CDN)
  * may add or strip headers on the way to a visitor, which a request sent straight to the
- * web server cannot see — the findings say what this server sends.
+ * web server cannot see — the findings say what this server sends. One exception: when
+ * the web server answers the plain-HTTP loopback with a redirect to the https form of
+ * the same address, the home page is read once more at that public address, and the
+ * answer is then the visitor's, the proxy's included.
  *
  * Anchored to the network's URLs like {@see PublicConfigCheck}: one docroot serves every
  * blog, so per-blog probes would repeat identical requests.
@@ -193,9 +196,18 @@ class SiteHardeningCheck extends AbstractCheck {
 		// A redirect or an error page says nothing about the headers a page is served with,
 		// and the probe follows no redirect — so the page checks did not run, and that is
 		// reported on its own rather than as one failed request among the directory probes.
+		// The one redirect worth a second read is the plain-HTTP loopback being sent to the
+		// https form of the same address.
 		$code = (int) wp_remote_retrieve_response_code( $response );
+		$tls  = $this->served_over_tls( $url );
 		if ( $code < 200 || $code >= 300 ) {
-			return array( $this->page_not_checked( $url, $code, self::header_value( $response, 'location' ) ) );
+			$location = self::header_value( $response, 'location' );
+			$upgraded = $this->read_upgraded_page( $url, $code, $location, $tls );
+			if ( null === $upgraded ) {
+				return array( $this->page_not_checked( $url, $code, $location ) );
+			}
+			$response = $upgraded;
+			$tls      = true;
 		}
 
 		$findings = array();
@@ -203,7 +215,6 @@ class SiteHardeningCheck extends AbstractCheck {
 			$findings = array_merge( $findings, $this->version_findings( $response ) );
 		}
 		if ( $this->is_general_option_enabled( ScanGeneral::OPTION_SECURITY_HEADERS ) ) {
-			$tls      = $this->served_over_tls( $url );
 			$findings = array_merge( $findings, $this->header_findings( $response, $tls ) );
 			if ( $tls && null !== $this->status ) {
 				$this->status->mark_hsts_judged();
@@ -211,6 +222,57 @@ class SiteHardeningCheck extends AbstractCheck {
 		}
 
 		return $findings;
+	}
+
+	/**
+	 * The home page read once at the https address the web server redirected the plain-HTTP
+	 * loopback to: a request sent straight to the server cannot say it came in over TLS.
+	 * Only that redirect qualifies; a language redirect, another host or a "coming soon"
+	 * page leaves the page unchecked.
+	 *
+	 * @return array<string,mixed>|null The 2xx response, null when nothing usable was read.
+	 */
+	private function read_upgraded_page( string $url, int $code, string $location, bool $tls ): ?array {
+		if ( $tls || ! self::is_scheme_upgrade( $url, $code, $location ) ) {
+			return null;
+		}
+
+		$response = $this->fetch_public( $location, self::PAGE_CAP_BYTES );
+		if ( null === $response ) {
+			return null;
+		}
+
+		$status = (int) wp_remote_retrieve_response_code( $response );
+		return $status >= 200 && $status < 300 ? $response : null;
+	}
+
+	/**
+	 * Whether `$location` is the https form of `$url`: a redirect to the same host, path and
+	 * query, on the default https port, with nothing else changed.
+	 */
+	private static function is_scheme_upgrade( string $url, int $code, string $location ): bool {
+		if ( $code < 300 || $code >= 400 || '' === $location ) {
+			return false;
+		}
+
+		$from = wp_parse_url( $url );
+		$to   = wp_parse_url( $location );
+		if ( ! is_array( $from ) || ! is_array( $to ) || empty( $from['host'] ) || empty( $to['host'] ) ) {
+			return false;
+		}
+
+		// A site on a custom port is redirected to another port, not to the same address.
+		if ( isset( $from['port'] ) || isset( $to['user'] ) || isset( $to['pass'] ) ) {
+			return false;
+		}
+		if ( isset( $to['port'] ) && 443 !== (int) $to['port'] ) {
+			return false;
+		}
+
+		return 'https' === strtolower( (string) ( $to['scheme'] ?? '' ) )
+			&& strtolower( (string) $from['host'] ) === strtolower( (string) $to['host'] )
+			&& (string) ( $from['path'] ?? '/' ) === (string) ( $to['path'] ?? '/' )
+			&& (string) ( $from['query'] ?? '' ) === (string) ( $to['query'] ?? '' );
 	}
 
 	/**
@@ -448,18 +510,42 @@ class SiteHardeningCheck extends AbstractCheck {
 	 */
 	private function fetch( string $url, int $cap ): ?array {
 		$loopback = LoopbackDetector::for_url( $url, ScanAdvanced::force_ipv4_start() );
-		$response = wp_remote_get(
+		return $this->request(
+			$url,
 			$loopback['url'],
+			array_merge( $loopback['headers'], LoopbackDetector::loopback_header( $loopback['url'] ) ),
+			$cap
+		);
+	}
+
+	/**
+	 * One GET at the public address itself. It is sent unsigned: the scanner's token must not
+	 * leave the server, because this request goes over unverified TLS and through any proxy.
+	 *
+	 * @return array<string,mixed>|null The response, or null on a transport failure.
+	 */
+	private function fetch_public( string $url, int $cap ): ?array {
+		return $this->request( $url, $url, array(), $cap );
+	}
+
+	/**
+	 * The GET both transports share: no redirect followed, body capped to `$cap` bytes.
+	 *
+	 * @param string               $url     The address the check is about, for the log.
+	 * @param string               $target  The address actually requested.
+	 * @param array<string,string> $headers Request headers.
+	 * @return array<string,mixed>|null The response, or null on a transport failure.
+	 */
+	private function request( string $url, string $target, array $headers, int $cap ): ?array {
+		$response = wp_remote_get(
+			$target,
 			array(
 				'timeout'             => 2,
 				'redirection'         => 0,
 				'sslverify'           => false,
 				'limit_response_size' => $cap,
 				'user-agent'          => 'DurablScanner/1.0',
-				'headers'             => array_merge(
-					$loopback['headers'],
-					LoopbackDetector::loopback_header( $loopback['url'] )
-				),
+				'headers'             => $headers,
 			)
 		);
 

@@ -5,7 +5,7 @@ malware scanner and traffic analytics, connected to the Trafficmind platform.
 
 This repository publishes the source code of every released version of Durabl.
 Each version is one commit with the tag `v<version>`; this tree is version
-1.0.0.
+1.0.1.
 
 ## This repository is a mirror
 

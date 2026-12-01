@@ -62,14 +62,10 @@ final class PluginDeactivatedReport {
 		}
 
 		$intro = empty( $facts['network_wide'] )
-			? sprintf(
-				/* translators: %s: the site's host name. */
-				__( 'The Durabl plugin on %s was deactivated. The firewall, scans and sign-in protection are no longer running', 'durabl' ),
-				ReportLinks::host()
-			)
+			? __( 'Durabl has been deactivated. Web Firewall, security scans and sign-in protection are no longer active', 'durabl' )
 			: sprintf(
 				/* translators: %s: the network's host name. */
-				__( 'The Durabl plugin was deactivated for the whole network on %s. The firewall, scans and sign-in protection are no longer running on any of its sites', 'durabl' ),
+				__( 'Durabl has been deactivated for the whole network on %s. Web Firewall, security scans and sign-in protection are no longer active on any of its sites', 'durabl' ),
 				ReportLinks::host()
 			);
 

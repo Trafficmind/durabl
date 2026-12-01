@@ -6,7 +6,6 @@ import { __ } from 'lib/i18n';
 import { FEATURE_ICONS } from '../../../lib/featureIcons';
 import styles from './styles.module.css';
 
-const PREMIUM_BUNDLE = __( 'Premium bundle' );
 const SUBTOTAL = __( 'Subtotal' );
 const UNUSED_TIME = __( 'Unused time' );
 
@@ -18,41 +17,37 @@ const BUSY_LABEL = __( 'Processing…' );
  * Order summary (Plans design, Figma 13258:129102): the plan in a tinted box —
  * its name, its price and the interval — and its features; under a rule the
  * price rows, the total due today, "Complete purchase" and the renewal terms.
- * A single plan with no discount is one "Subtotal" row; an order of several
- * plans lists them, then the bundle discount in green. A refused purchase is
+ * A single plan is one "Subtotal" row; an order of several plans lists them.
+ * A refused purchase is
  * said over the payment form (`PaymentMethod`'s notice); what keeps the order
  * from being priced or bought, over the button.
  *
  * @param {Object}   props
- * @param {Object}   props.plan         `{ name, price, per }`: the box, price formatted
- * @param {Array}    props.features     `{ icon, text }[]`, `PLAN_COPY`'s
- * @param {Array}    props.lines        `{ key, name, amount }[]`, amounts formatted
- * @param {?string}  props.discount     the bundle discount, formatted, or null
- * @param {string}   props.discountName the discount's name in the panel
- * @param {string}   props.vatLabel     "VAT (Switzerland, 8.1%)"
- * @param {?string}  props.lineName     a change's name for its one plan row ("Premium · yearly"), or null for "Subtotal"
- * @param {?string}  props.unused       a change's credit for unused time, formatted, or null
- * @param {?string}  props.unusedLabel  that row's label ("Credit for unused CDN plan time"), or null
- * @param {?string}  props.vat          formatted; null leaves the row out
- * @param {?string}  props.credit       the account credit it takes, formatted, or null
- * @param {?string}  props.creditNote   what it leaves as account credit, or null
- * @param {string}   props.total        formatted
- * @param {?string}  props.note         a line under the total (a trial, the seats)
- * @param {string}   props.renewal      the renewal sentence
+ * @param {Object}   props.plan        `{ name, price, per }`: the box, price formatted
+ * @param {Array}    props.features    `{ icon, text }[]`, `PLAN_COPY`'s
+ * @param {Array}    props.lines       `{ key, name, amount }[]`, amounts formatted
+ * @param {string}   props.vatLabel    "VAT (Switzerland, 8.1%)"
+ * @param {?string}  props.lineName    a change's name for its one plan row ("Premium · yearly"), or null for "Subtotal"
+ * @param {?string}  props.unused      a change's credit for unused time, formatted, or null
+ * @param {?string}  props.unusedLabel that row's label ("Credit for unused CDN plan time"), or null
+ * @param {?string}  props.vat         formatted; null leaves the row out
+ * @param {?string}  props.credit      the account credit it takes, formatted, or null
+ * @param {?string}  props.creditNote  what it leaves as account credit, or null
+ * @param {string}   props.total       formatted
+ * @param {?string}  props.note        a line under the total (a trial, the seats)
+ * @param {string}   props.renewal     the renewal sentence
  * @param {?string}  props.termsUrl
  * @param {?string}  props.privacyUrl
- * @param {string}   props.action       the button's label: "Complete purchase", or "Change plan" for a change
+ * @param {string}   props.action      the button's label: "Complete purchase", or "Change plan" for a change
  * @param {boolean}  props.canPurchase
  * @param {boolean}  props.busy
- * @param {?string}  props.error        why the order cannot be priced or bought
+ * @param {?string}  props.error       why the order cannot be priced or bought
  * @param {Function} props.onPurchase
  */
 export const OrderSummary = ( {
 	plan,
 	features,
 	lines,
-	discount,
-	discountName,
 	vatLabel,
 	vat,
 	lineName,
@@ -71,7 +66,7 @@ export const OrderSummary = ( {
 	error,
 	onPurchase,
 } ) => {
-	const subtotalOnly = 1 === lines.length && ! discount;
+	const subtotalOnly = 1 === lines.length;
 
 	return (
 		<PageCard padding="none" rounded contentClassName={ styles.card }>
@@ -114,17 +109,6 @@ export const OrderSummary = ( {
 								<span>{ line.amount }</span>
 							</div>
 						) )
-					) }
-					{ discount && (
-						<div
-							className={ classNames(
-								styles.line,
-								styles.discount
-							) }
-						>
-							<span>{ discountName || PREMIUM_BUNDLE }</span>
-							<span>{ discount }</span>
-						</div>
 					) }
 					{ /* The credit for unused time: its amount alone in green
 					     (Figma 13306:128596). */ }

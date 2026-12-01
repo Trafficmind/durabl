@@ -1,4 +1,5 @@
 import { __ } from 'lib/i18n';
+import { useScrollToHash } from 'hooks/useScrollToHash';
 import {
 	DatabaseIcon,
 	FileSearchIcon,
@@ -12,6 +13,7 @@ import {
 	usePendingHardeningSwitches,
 	useUpdateHardeningMutation,
 } from '../../../hooks/useHardeningApi';
+import { SITE_HARDENING_SECTION_ID } from '../../../sections';
 
 // The design's six switches, in its order, with its icons (Figma 11057:273163).
 const SWITCHES = [
@@ -78,8 +80,14 @@ export const useSettingsHardening = () => {
 	const mutation = useUpdateHardeningMutation();
 	const saving = usePendingHardeningSwitches();
 	const unknown = query.isLoading || query.isError;
+	const landing = useScrollToHash(
+		SITE_HARDENING_SECTION_ID,
+		! query.isLoading
+	);
 
 	return {
+		landingRef: landing.ref,
+		landed: landing.landed,
 		unavailable: query.isError,
 		switches: SWITCHES.map( ( item ) => ( {
 			...item,

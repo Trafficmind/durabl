@@ -18,7 +18,8 @@ import {
 	useUploadValidationQuery,
 	useUpdateUploadValidationMutation,
 } from '../../hooks/useScanSettingsApi';
-import { uploadCheckWarning } from '../../uploadCheck';
+import { useScrollToHash } from 'hooks/useScrollToHash';
+import { UPLOAD_CHECK_ANCHOR, uploadCheckWarning } from '../../uploadCheck';
 
 // What a Save that wrote only the upload check reports. Looked up rather than
 // chosen by a ternary, which Terser folds into one `__()` the extractor drops.
@@ -113,6 +114,10 @@ export const useScanSettingsPage = () => {
 	const [ advancedRefusal, setAdvancedRefusal ] = useState( null );
 	const toast = useToast();
 	const uploadQuery = useUploadValidationQuery();
+	const uploadLanding = useScrollToHash(
+		UPLOAD_CHECK_ANCHOR,
+		undefined !== uploadQuery.data
+	);
 	const uploadMutation = useUpdateUploadValidationMutation();
 	// `null` until the switch has been read: a read that never landed must not
 	// render as a confirmed "off", nor be written back as one.
@@ -448,6 +453,8 @@ export const useScanSettingsPage = () => {
 			// write before it would be overwritten by the older answer.
 			disabled: saving,
 			onChange: handleUploadCheckChange,
+			landingRef: uploadLanding.ref,
+			landed: uploadLanding.landed,
 		},
 		handleSave,
 		handleDiscard,

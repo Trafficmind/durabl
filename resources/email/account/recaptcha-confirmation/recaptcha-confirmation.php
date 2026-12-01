@@ -1,4 +1,12 @@
 <?php
+/**
+ * "Confirm your sign-in" email: the one-time link that confirms a sign-in reCAPTCHA
+ * could not confirm ({@see \Durabl\Plugin\LoginSecurity\Recaptcha\RecaptchaEmailVerification}).
+ *
+ * Expects `$data` with `site`, `site_host`, `time`, `ip` and `confirmation_url`. The
+ * email is not sent without its link. An account email: no Manage notifications /
+ * Unsubscribe line.
+ */
 
 defined( 'ABSPATH' ) || exit;
 
@@ -11,14 +19,13 @@ return array(
 		$data['site_host']
 	),
 	'heading'       => __( 'Confirm your sign-in', 'durabl' ),
-	'intro'         => sprintf(
-		/* translators: %s: the site's host name. */
-		__( 'Someone entered the correct password for your account on %s, but the sign-in could not be confirmed automatically.', 'durabl' ),
-		$durabl_host
-	) . ' ' . __( 'If this was you, open this link and sign in again.', 'durabl' ) . ' ' . __( 'If you did not just sign in, someone else knows your password. Change it as soon as possible.', 'durabl' ),
+	'intro'         => \Durabl\Plugin\Tools\Sentences::join(
+		__( 'Additional verification is required to complete your sign-in', 'durabl' ),
+		__( 'If you did not initiate this request, change your password and terminate all other active sessions', 'durabl' )
+	),
 	'footer_reason' => sprintf(
 		/* translators: %s: the site's host name. */
-		__( 'a sign-in to your account on %s needs confirmation', 'durabl' ),
+		__( 'You are receiving this email because a sign-in to your account on %s requires confirmation', 'durabl' ),
 		$durabl_host
 	),
 	'tables'        => array(
@@ -27,7 +34,7 @@ return array(
 			'columns' => array(
 				array(
 					'label' => '',
-					'width' => 118,
+					'width' => 130,
 					'tone'  => 'label',
 				),
 				array( 'label' => '' ),
@@ -38,7 +45,9 @@ return array(
 			),
 		),
 	),
-	'data'          => array(
-		'action_label' => __( 'Confirm your sign-in', 'durabl' ),
+	'button'        => array(
+		'url'   => (string) ( $data['confirmation_url'] ?? '' ),
+		'label' => __( 'Confirm sign-in', 'durabl' ),
+		'width' => 'full',
 	),
 );

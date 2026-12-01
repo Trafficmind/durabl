@@ -25,6 +25,7 @@ import {
 	PLAN_COPY,
 	Plan,
 	addOnsFor,
+	asPremium,
 	catalogFrom,
 	changeQuoteFrom,
 	changedPlans,
@@ -146,21 +147,6 @@ const billingLine = ( country, vatId ) =>
 				vatId
 		  )
 		: country;
-
-// File security with Edge protection is Premium: the plan box names it so even
-// before the order is priced (a change's unpriced order lists the two).
-const asPremium = ( keys ) =>
-	keys.includes( Plan.EDGE ) && keys.includes( Plan.FILE_SECURITY )
-		? [
-				Plan.PREMIUM,
-				...keys.filter(
-					( key ) =>
-						! [ Plan.EDGE, Plan.FILE_SECURITY, Plan.CDN ].includes(
-							key
-						)
-				),
-		  ]
-		: keys;
 
 // The order's features in the summary: every plan's, each named once.
 const orderFeatures = ( keys ) => {
@@ -592,7 +578,7 @@ export const useCheckout = ( {
 	if ( ! connected ) {
 		quote = catalogQuoteFrom( catalog, plans, interval );
 	} else if ( priceable ) {
-		quote = quoteFrom( preview.data, catalog, cart, interval );
+		quote = quoteFrom( preview.data, catalog, interval );
 	} else if ( changePriceable ) {
 		quote = changeQuoteFrom(
 			changePreview.data,
@@ -613,7 +599,7 @@ export const useCheckout = ( {
 		( changing || settled );
 	const priceOrDash = ( cents ) =>
 		quote && null !== cents && undefined !== cents ? money( cents ) : '—';
-	// A minus sign, not a hyphen, as the discount.
+	// A minus sign, not a hyphen, as the credit for unused time.
 	const signed = ( cents ) =>
 		0 > cents ? `−${ money( -cents ) }` : money( cents );
 	// The order's plans in the summary's order: the box names them all.
@@ -1314,9 +1300,6 @@ export const useCheckout = ( {
 			// A change names its plan on its one row (Figma 13306:127745), not
 			// "Subtotal".
 			lineName: review?.lineName ?? null,
-			// The design's "−€5.30": a minus sign, not a hyphen.
-			discount: quote?.discount ? `−${ money( -quote.discount ) }` : null,
-			discountName: quote?.discountName ?? '',
 			// No rate before the order is priced: "VAT 0%" would promise none.
 			// The design names the country with the rate; a change names the
 			// one the account is taxed in.

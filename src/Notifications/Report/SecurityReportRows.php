@@ -42,15 +42,57 @@ final class SecurityReportRows {
 	}
 
 	/**
-	 * A rule as a report shows it: "Custom rule: Block bad bots", "IP address rule".
+	 * A rule as a report shows it: "OWASP · SQL injection", "Rate limiting · Crawler 404s",
+	 * "IP blocklist" ({@see self::rule_text()}).
 	 *
 	 * @param array<string,mixed> $rule As {@see self::rule()} answers it.
 	 */
 	public static function rule_label( array $rule ): string {
-		$reason = ReportFormat::block_reason( (string) ( $rule['reason'] ?? '' ) );
-		$detail = (string) ( $rule['detail'] ?? '' );
+		return self::rule_text( (string) ( $rule['reason'] ?? '' ), (string) ( $rule['detail'] ?? '' ) );
+	}
 
-		return '' === $detail ? $reason : $reason . ': ' . $detail;
+	/**
+	 * A block reason and its detail as the security reports name them, the two joined by " · ".
+	 * Two layers have the reports' own short name ("OWASP", "IP blocklist"); every other layer
+	 * keeps {@see ReportFormat::block_reason()}. An OWASP detail is a CRS description
+	 * ("SQL Injection Attack"), so it loses a closing "Attack" and is set in sentence case
+	 * ("SQL injection"); a custom-rule or rate-limit name is the administrator's own and stays
+	 * as it is. The panel's copy names a rule the same way (`wpReportRuleText`).
+	 */
+	public static function rule_text( string $reason, string $detail ): string {
+		switch ( $reason ) {
+			case RequestLogType::SYSTEM_TYPE_CORAZA_WAF:
+				$label  = __( 'OWASP', 'durabl' );
+				$detail = self::owasp_detail( $detail );
+				break;
+			case RequestLogType::SYSTEM_TYPE_BLOCK_BY_IP:
+				$label = __( 'IP blocklist', 'durabl' );
+				break;
+			default:
+				$label = ReportFormat::block_reason( $reason );
+		}
+		if ( '' === $detail ) {
+			return $label;
+		}
+
+		return '' === $label ? $detail : $label . self::SEPARATOR . $detail;
+	}
+
+	/**
+	 * A CRS description as the reports show it: without a closing "Attack", in sentence case.
+	 * Only a word in title case ("Injection") is lowered; an acronym ("SQL", "XSS") or any
+	 * other spelling ("libinjection") stays as it is.
+	 */
+	private static function owasp_detail( string $detail ): string {
+		$detail = trim( (string) preg_replace( '/\s+Attack$/', '', trim( $detail ) ) );
+		$words  = explode( ' ', $detail );
+		foreach ( $words as $index => $word ) {
+			if ( $index > 0 && 1 === preg_match( '/^[A-Z][a-z]+$/', $word ) ) {
+				$words[ $index ] = strtolower( $word );
+			}
+		}
+
+		return implode( ' ', $words );
 	}
 
 	/**
@@ -82,21 +124,20 @@ final class SecurityReportRows {
 	}
 
 	/**
-	 * The request cell of a blocked request: "203.0.113.7 · Germany" over
-	 * "OWASP rules · SQL Injection Attack" over the path.
+	 * The two-line request cell of a blocked request, as the design draws it: "203.0.113.7 · Germany"
+	 * over the rule and the path ("OWASP · SQL injection: /checkout/", {@see self::rule_text()}); the
+	 * rule alone without a path. The panel's firewall and attack-rate templates word it the same way.
 	 *
 	 * @param array<string,mixed> $request As {@see self::blocked_request()} answers it.
 	 */
 	public static function request_cell( array $request ): string {
 		$ip      = (string) ( $request['ip'] ?? '' );
 		$country = ReportFormat::country( (string) ( $request['country'] ?? '' ) );
-		$detail  = (string) ( $request['detail'] ?? '' );
-		$reason  = ReportFormat::block_reason( (string) ( $request['reason'] ?? '' ) );
 		$path    = (string) ( $request['path'] ?? '' );
 
 		return ( '' === $country ? $ip : $ip . self::SEPARATOR . $country )
-			. "\n" . ( '' === $detail ? $reason : $reason . self::SEPARATOR . $detail )
-			. ( '' === $path ? '' : "\n" . $path );
+			. "\n" . self::rule_text( (string) ( $request['reason'] ?? '' ), (string) ( $request['detail'] ?? '' ) )
+			. ( '' === $path ? '' : ': ' . $path );
 	}
 
 	/**

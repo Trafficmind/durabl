@@ -2,7 +2,6 @@
 
 namespace Durabl\Plugin\Notifications\Report;
 
-use Durabl\Plugin\Service\OWASPSettingsService;
 use Durabl\Plugin\Waf\FirewallOverride;
 
 defined( 'ABSPATH' ) || exit;
@@ -49,15 +48,14 @@ final class FirewallTurnedOffReport {
 		}
 
 		return array(
-			'cause'         => $cli ? self::CAUSE_CLI : self::CAUSE_MODE,
-			'previous_mode' => $cli ? '' : self::previous_mode( (string) ( $data['previous_mode'] ?? '' ) ),
-			'changed_at'    => ReportFacts::from_mysql( $data['occurred_at'] ?? '' ),
-			'actor'         => array(
+			'cause'      => $cli ? self::CAUSE_CLI : self::CAUSE_MODE,
+			'changed_at' => ReportFacts::from_mysql( $data['occurred_at'] ?? '' ),
+			'actor'      => array(
 				'via'   => $via,
 				'login' => $login,
 				'name'  => $name !== $login ? $name : '',
 			),
-			'ip'            => (string) ( $data['ip'] ?? '' ),
+			'ip'         => (string) ( $data['ip'] ?? '' ),
 		);
 	}
 
@@ -68,32 +66,10 @@ final class FirewallTurnedOffReport {
 	 * @return array<string,mixed>
 	 */
 	public static function template( array $facts ): array {
-		$host     = ReportLinks::host();
-		$cli      = self::CAUSE_CLI === ( $facts['cause'] ?? '' );
-		$previous = (string) ( $facts['previous_mode'] ?? '' );
-		$at       = ReportFacts::timestamp( $facts['changed_at'] ?? null );
-		$ip       = (string) ( $facts['ip'] ?? '' );
-
-		if ( $cli ) {
-			$intro = sprintf(
-				/* translators: %s: the site's host. */
-				__( 'The firewall on %s was switched off with WP-CLI. Every firewall layer is off, and incoming requests are no longer inspected or blocked', 'durabl' ),
-				$host
-			);
-		} elseif ( '' !== $previous ) {
-			$intro = sprintf(
-				/* translators: 1: the site's host, 2: the previous firewall mode, such as Blocking. */
-				__( 'The Web Firewall mode on %1$s was changed from %2$s to Off. Incoming requests are no longer inspected or blocked', 'durabl' ),
-				$host,
-				self::mode_label( $previous )
-			);
-		} else {
-			$intro = sprintf(
-				/* translators: %s: the site's host. */
-				__( 'The Web Firewall mode on %s was changed to Off. Incoming requests are no longer inspected or blocked', 'durabl' ),
-				$host
-			);
-		}
+		$host = ReportLinks::host();
+		$cli  = self::CAUSE_CLI === ( $facts['cause'] ?? '' );
+		$at   = ReportFacts::timestamp( $facts['changed_at'] ?? null );
+		$ip   = (string) ( $facts['ip'] ?? '' );
 
 		$summary = array( array( __( 'Changed by', 'durabl' ), self::actor( is_array( $facts['actor'] ?? null ) ? $facts['actor'] : array() ) ) );
 		if ( $at > 0 ) {
@@ -106,11 +82,11 @@ final class FirewallTurnedOffReport {
 		return array(
 			'subject'        => self::subject( $host, (string) ( $facts['actor']['login'] ?? '' ), $cli ),
 			'heading'        => __( 'The firewall was turned off', 'durabl' ),
-			'intro'          => $intro,
+			'intro'          => __( 'Web Firewall protection has been disabled. Firewall inspection and blocking rules are no longer enforced', 'durabl' ),
 			'footer_reason'  => ReportLinks::footer(),
 			'summary'        => $summary,
 			'note'           => $cli ? FirewallOverride::explanation( FirewallOverride::SOURCE_CLI ) : '',
-			'firewall_label' => $cli ? __( 'Open the Web Firewall', 'durabl' ) : __( 'Turn the firewall back on', 'durabl' ),
+			'firewall_label' => $cli ? __( 'Open the Web Firewall', 'durabl' ) : __( 'Enable Web Firewall', 'durabl' ),
 			'firewall_url'   => ReportLinks::page( ReportLinks::WAF, 'waf-rules' ),
 			'audit_url'      => ReportLinks::page( ReportLinks::TOOLS, 'audit-log' ),
 			'manage_url'     => ReportLinks::notifications(),
@@ -150,14 +126,5 @@ final class FirewallTurnedOffReport {
 
 		/* translators: %s: the site's host. */
 		return sprintf( __( '[%s] Firewall disabled', 'durabl' ), $host );
-	}
-
-	/** The mode the firewall was in before Off: Blocking, Log only, or '' when the event could not read it. */
-	private static function previous_mode( string $mode ): string {
-		return in_array( $mode, array( OWASPSettingsService::OWASP_MODE_BLOCK, OWASPSettingsService::OWASP_MODE_LOG ), true ) ? $mode : '';
-	}
-
-	private static function mode_label( string $mode ): string {
-		return OWASPSettingsService::OWASP_MODE_BLOCK === $mode ? __( 'Blocking', 'durabl' ) : __( 'Log only', 'durabl' );
 	}
 }

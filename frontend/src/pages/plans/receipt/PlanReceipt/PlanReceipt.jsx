@@ -52,14 +52,6 @@ export const PlanReceipt = ( { receipt } ) => {
 							<dd>{ line.amount }</dd>
 						</div>
 					) ) }
-					{ view.discount && (
-						<div
-							className={ `${ styles.row } ${ styles.discount }` }
-						>
-							<dt>{ __( 'Premium bundle' ) }</dt>
-							<dd>{ view.discount }</dd>
-						</div>
-					) }
 					{ /* The credit for unused time: its amount alone in green, as
 					     the checkout's summary (Figma 13306:128596). */ }
 					{ view.unused && (

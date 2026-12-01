@@ -1,10 +1,10 @@
 === Durabl ===
 Contributors: durabl
 Tags: security, firewall, waf, rate limiting, access control
-Requires at least: 4.7
+Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.1
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,15 +20,9 @@ Durabl adds a web application firewall to WordPress. It can inspect incoming req
 
 In addition to WordPress' own minimums, Durabl requires **MySQL 5.7+ or MariaDB 10.3+**. Applying real-time entitlement/DNS-sync updates pushed from the Trafficmind platform can hold several named advisory locks (`GET_LOCK()`) on the same database connection at once. A MySQL server older than 5.7 only supports one such lock per connection and silently releases the previous one when a second is acquired, which would defeat that serialization. This floor is intentionally above WordPress core's own official minimum (MySQL 5.5.5) for this reason.
 
-= Older WordPress releases =
+= WordPress requirements =
 
-Durabl runs on WordPress 4.7 and later. Its admin screens use the React that WordPress itself provides from 6.2 and load a copy shipped with the plugin on older releases, so they need nothing from the block editor, and their translations load on any release. A few features depend on what the installed WordPress provides:
-
-* The Site Health tests appear from WordPress 5.2, and the application password protections apply from 5.6, the releases that introduced those features.
-* The privacy policy text and the personal data export and erasure need WordPress 4.9.6 or later.
-* "Check passwords on update" covers password resets, profile saves and REST updates on every release. Below WordPress 6.2 it does not see other direct password changes made by code, and below 5.8 new accounts are checked by the scheduled scan rather than when they are created.
-* Tools → Database measures Files on disk again a few minutes after a plugin or theme is installed, updated or deleted. Below WordPress 5.8 a deleted theme is measured by the daily recalculation instead.
-* The WooCommerce integration works with WooCommerce 3.6.7 and later. That is the last WooCommerce release that installs on WordPress 4.7 and 4.8; on 4.9 it is 3.8.3. Before WooCommerce 3.7, a store account whose generated username would be "admin" is refused rather than given another username while that username is reserved.
+Durabl runs on WordPress 6.2 and later. Its admin screens use the React that WordPress itself provides and ship no copy of their own, so they need nothing from the block editor, and their translations load on any supported release. The WooCommerce integration works with WooCommerce 3.6.7 and later.
 
 = GeoIP databases: DB-IP attribution and licensing =
 
@@ -51,7 +45,7 @@ The world map in the email reports and alerts is drawn from [world-atlas](https:
 
 == External services ==
 
-This section summarises the eight services Durabl contacts: who operates each, when it is contacted, what is sent, and its terms and privacy policy. **Every request, with its endpoint, conditions and fields, is described in full in the external-services.txt file in the plugin's folder** (also in each version's source code at https://github.com/Trafficmind/durabl), under the same numbers and letters. Your public pages load nothing from a third party unless an administrator turns on reCAPTCHA (item 3) or a delivery feature in item 1 (i).
+This section summarises the nine services Durabl contacts: who operates each, when it is contacted, what is sent, and its terms and privacy policy. **Every request, with its endpoint, conditions and fields, is described in full in the external-services.txt file in the plugin's folder** (also in each version's source code at https://github.com/Trafficmind/durabl), under the same numbers and letters. Your public pages load nothing from a third party unless an administrator turns on reCAPTCHA (item 3) or a delivery feature in item 1 (i).
 
 = 1. The Trafficmind platform =
 
@@ -61,7 +55,7 @@ The hosted security service (SaaS) behind the plugin, operated by TMN SA (Lausan
 * Terms of use: [https://durabl.net/terms-of-service/](https://durabl.net/terms-of-service/)
 * Privacy policy: [https://durabl.net/privacy-policy/](https://durabl.net/privacy-policy/)
 
-Your server sends HTTPS requests to `https://api.trafficmind.com` (paths under `/plugin/v1`; the `DURABL_TM_API_BASE_URL` constant can change it) with its IP address and the user agent `Durabl/<version> (WordPress)`, and uploads CDN files over SFTP to the storage host issued to your installation. The opt-in agreements are off by default, under Settings → Privacy and data.
+Your server sends HTTPS requests to `https://api.trafficmind.com` (paths under `/plugin/v1`; the `DURABL_TM_API_BASE_URL` constant can change it) with its IP address and the user agent `Durabl/<version> (WordPress)`, and uploads CDN files over SFTP to the storage host issued to your installation. Most requests below are gated by the eight agreements under Settings → Privacy and data. A new installation opens a setup screen that asks an administrator to accept the Terms of Service and Privacy Policy; its button, “Agree & Install Durabl”, turns on all eight at once, and each can be turned off there later.
 
 **a) Activation.** Activation schedules one **unauthenticated** background `GET /plugin/v1/trusted-proxy-presets`, repeated daily. It sends no site data and returns the proxy and CDN IP ranges the firewall needs. Activation also schedules the crawler IP ranges download described in (p). Installing without activating makes no request.
 
@@ -166,21 +160,30 @@ The payment processor Trafficmind charges plans through. Only on the payment ste
 * Terms of service: [https://stripe.com/legal/ssa](https://stripe.com/legal/ssa)
 * Privacy policy: [https://stripe.com/privacy](https://stripe.com/privacy)
 
+= 9. Durabl's email image host =
+
+`https://cdn.durabl.net/email/`, run by TMN SA for the static images of Durabl's emails: the header, the country flags, and the arrows and icons of the figures. Your server never contacts it. A recipient's mail program, or its image proxy, loads those images from it when the recipient opens an email the plugin sends through WordPress, with its IP address, its user agent and the image's file name (a flag's file name names its country, for example `flag-de.png`); the addresses are the same for every site. One status icon still loads from your own site until it is uploaded there.
+
+* Service: [https://durabl.net/](https://durabl.net/)
+* Terms of service: [https://durabl.net/terms-of-service/](https://durabl.net/terms-of-service/)
+* Privacy policy: [https://durabl.net/privacy-policy/](https://durabl.net/privacy-policy/)
+
 == Installation ==
 
 1. Upload the plugin files to the `/wp-content/plugins/durabl` directory, or install the plugin through the WordPress plugins screen.
 2. Activate the plugin through the Plugins screen in WordPress. Activation contacts the Trafficmind platform once, in the background, to download the reverse-proxy and CDN IP ranges the firewall needs to identify real visitor IPs — see **External services**, item (a).
-3. Configure the firewall rules from the Durabl admin menu.
+3. Open any Durabl page and accept the Terms of Service and Privacy Policy on the setup screen. “Agree & Install Durabl” turns on every agreement the FAQ “What can I turn off?” lists, under Settings → Privacy and data, and “Cancel installation” deactivates the plugin.
+4. Configure the firewall rules from the Durabl admin menu.
 
 == Frequently Asked Questions ==
 
 = Does Durabl contact a remote server when I activate it? =
 
-Yes, background downloads and a check of your own site. Activating the plugin schedules an immediate request to `https://api.trafficmind.com/plugin/v1/trusted-proxy-presets`, which returns the IP ranges of known reverse proxies and CDNs. The firewall needs them to tell a real visitor IP from a proxy's address, so the list has to be present before the first request is filtered. The call is unauthenticated, requires no Trafficmind account, sends no data about your site, and repeats once a day. It is described in full under **External services**, item (a). Activation also downloads the Public Suffix List from `https://publicsuffix.org/list/public_suffix_list.dat` once, if no copy has been downloaded yet; it is used to choose the domain passkeys are registered to and sends no data about your site (**External services**, section 4). It also schedules a download of the IP ranges search engines and AI crawlers publish for their bots, from `https://api.trafficmind.com/plugin/v1/crawler-ips/database` and `/crawler-ips/codes`, so Crawl Control can tell a real crawler from one that only borrows its name; it is unauthenticated, sends no data about your site, and is checked once a day (**External services**, item (p)). The local Crawl Control job also checks your own public robots.txt while local collection is enabled and the hostname is not proxied (**External services**, section 6). Installing the plugin without activating it makes no request at all.
+Yes, background downloads and a check of your own site. Activating the plugin schedules an immediate request to `https://api.trafficmind.com/plugin/v1/trusted-proxy-presets`, which returns the IP ranges of known reverse proxies and CDNs. The firewall needs them to tell a real visitor IP from a proxy's address, so the list has to be present before the first request is filtered. The call is unauthenticated, requires no Trafficmind account, sends no data about your site, and repeats once a day. It is described in full under **External services**, item (a). Activation also downloads the Public Suffix List from `https://publicsuffix.org/list/public_suffix_list.dat` once, if no copy has been downloaded yet; it is used to choose the domain passkeys are registered to and sends no data about your site (**External services**, section 4). It also schedules a download of the IP ranges search engines and AI crawlers publish for their bots, from `https://api.trafficmind.com/plugin/v1/crawler-ips/database` and `/crawler-ips/codes`, so Crawl Control can tell a real crawler from one that only borrows its name; it is unauthenticated, sends no data about your site, and is checked once a day (**External services**, item (p)). The local Crawl Control job also checks your own public robots.txt while local collection is enabled and the hostname is not proxied (**External services**, section 6). Installing the plugin without activating it makes no request at all. Accepting the setup screen afterwards turns on the agreements under Settings → Privacy and data, which start the downloads and checks they gate (**External services**, section 1).
 
 = Do I have to connect a Trafficmind account to use the plugin? =
 
-No. The local firewall layers other than the IP blacklist, the proxy detection you start under Tools → IP Detection, the malware signatures and the trusted-proxy ranges all work on an unconnected site. Two more work there once you opt in under Settings → General → Privacy and data, since they send your site's address to the service: “Automatic proxy detection” lets scans and the firewall run the proxy detection on their own, and “Site reputation checks” runs the scanner's domain and server IP reputation checks (with a lower hourly and daily limit than a connected site). Both are off by default, on a connected site too (**External services**, items (b) and (h)). The IP-blacklist layer needs only its own opt-in: turn on “IP reputation protection” (off by default) under Settings → General → Privacy and data, and the site registers its own key with the service (**External services**, item (r)); its list is downloaded in the background and refreshed once every 30 days (daily when the subscription includes daily threat intelligence), and a visitor IP that matches it is confirmed with the service before it is blocked (**External services**, items (e) and (g)). Beyond that, connecting adds the subscription features and the platform edge (DNS, CDN, SSL, caching and the traffic reports).
+No. The local firewall layers other than the IP blacklist, the proxy detection you start under Tools → IP Detection, the malware signatures and the trusted-proxy ranges all work on an unconnected site. Two more work there while their agreements under Settings → General → Privacy and data are on, since they send your site's address to the service: “Automatic proxy detection” lets scans and the firewall run the proxy detection on their own, and “Site reputation checks” runs the scanner's domain and server IP reputation checks (with a lower hourly and daily limit than a connected site). The setup screen turns both on (**External services**, items (b) and (h)). The IP-blacklist layer needs only its own agreement: with “IP reputation protection” on under Settings → General → Privacy and data, the site registers its own key with the service (**External services**, item (r)); its list is downloaded in the background and refreshed once every 30 days (daily when the subscription includes daily threat intelligence), and a visitor IP that matches it is confirmed with the service before it is blocked (**External services**, items (e) and (g)). Beyond that, connecting adds the subscription features and the platform edge (DNS, CDN, SSL, caching and the traffic reports).
 
 = What happens when I delete the plugin? =
 
@@ -200,7 +203,7 @@ On a multisite network the plugin is activated network-wide, so deleting it does
 
 = What can I turn off? =
 
-The agreements under Settings → Privacy and data — “Country detection”, “Remote malware analysis”, “Diagnostic logs”, “Vulnerability database lookup”, “Site reputation checks”, “Automatic proxy detection”, “IP reputation protection” and “Data collection” — are **off by default**. All but “Data collection” gate their own network traffic. “Data collection” gates the page-performance measurement — page-load timing and Core Web Vitals measured by the visitor's browser, which no browser reports until it is turned on. With it on, the browser reports those measurements to the site's own REST API, not to Trafficmind; only a site whose hostname is served at the Trafficmind edge is measured there instead, and once the site is bound to a Trafficmind zone the setting itself is stored by Trafficmind. The summarised visit counts behind the visitor-statistics reports (visits and page views, broken down by browser, operating system and device) are built from the requests the site itself receives and are kept either way. The breakdown by country is not: without “Country detection” no visitor country is resolved, so the local country reports stay empty and the local firewall's country rules — country access rules, country conditions in custom rules and country filters in rate limits — never match. Without the Deep File Inspection add-on “Remote malware analysis” runs as a weekly preview during a full scan, as described in (h). reCAPTCHA (Login Security → Settings) is off by default too, and with it off no browser contacts Google. The daily scan can be set to manual on Vulnerability Scanner → Schedule, and report emails can be routed through `wp_mail()` instead of the platform on the notifications screen. Background file monitoring and its separate background remote-analysis opt-in are both on Vulnerability Scanner → Settings → Advanced: monitoring is on for a new installation and works locally, the remote opt-in is off by default and sends nothing unless “Remote malware analysis” is also granted.
+The agreements under Settings → Privacy and data — “Country detection”, “Remote malware analysis”, “Diagnostic logs”, “Vulnerability database lookup”, “Site reputation checks”, “Automatic proxy detection”, “IP reputation protection” and “Data collection” — are all turned on when an administrator accepts the setup screen a new installation opens with, and each can be turned off there at any time. All but “Data collection” gate their own network traffic. “Data collection” gates the page-performance measurement — page-load timing and Core Web Vitals measured by the visitor's browser, which no browser reports until it is turned on. With it on, the browser reports those measurements to the site's own REST API, not to Trafficmind; only a site whose hostname is served at the Trafficmind edge is measured there instead, and once the site is bound to a Trafficmind zone the setting itself is stored by Trafficmind. The summarised visit counts behind the visitor-statistics reports (visits and page views, broken down by browser, operating system and device) are built from the requests the site itself receives and are kept either way. The breakdown by country is not: without “Country detection” no visitor country is resolved, so the local country reports stay empty and the local firewall's country rules — country access rules, country conditions in custom rules and country filters in rate limits — never match. Without the Deep File Inspection add-on “Remote malware analysis” runs as a weekly preview during a full scan, as described in (h). reCAPTCHA (Login Security → Settings) is off by default, and with it off no browser contacts Google. The daily scan can be set to manual on Vulnerability Scanner → Schedule, and report emails can be routed through `wp_mail()` instead of the platform on the notifications screen. Background file monitoring and its separate background remote-analysis opt-in are both on Vulnerability Scanner → Settings → Advanced: monitoring is on for a new installation and works locally, the remote opt-in is off by default and sends nothing unless “Remote malware analysis” is also granted.
 
 Brute force protection (Login Security → Settings → Brute Force Protection) has a master switch; turning it off stops counting failed sign-ins and password reset requests. To let one locked-out client in again without turning the protection off, open Login Security → Activity → Blocked users and choose Unlock next to its IP address. A locked-out administrator can also unlock their own address: the sign-in error links to a form that emails the account a one-time link, valid for 30 minutes and only from the address that asked for it. Unlocking every address or pausing the protection is only possible in the admin screens. If the site is behind a CDN or reverse proxy, declare it under Tools → IP Detection: otherwise every visitor shares the proxy's address, and a lockout there applies to the username that was tried rather than to the address.
 
@@ -276,14 +279,9 @@ No. The Inter font used by the admin UI and the firewall error pages, and the Ro
 
 = Where is the source code of the admin interface? =
 
-The admin interface is a React application, shipped compiled and minified in `frontend/build`. Its human-readable source code, together with the build configuration, is published for every version at https://github.com/Trafficmind/durabl, in the `frontend` directory of the version's tag (`vX.Y.Z`, for example `v1.0.0`). To rebuild it, run `npm ci` and `npm run build` in that directory.
+The admin interface is a React application, shipped compiled and minified in `frontend/build`. Its human-readable source code, together with the build configuration, is published for every version at https://github.com/Trafficmind/durabl, in the `frontend` directory of the version's tag (`vX.Y.Z`, for example `v1.0.1`). To rebuild it, run `npm ci` and `npm run build` in that directory.
 
 == Changelog ==
 
-= 1.0.0 =
-Initial release.
-
-* When Trafficmind rejects the site's connection, paid features stop until a request is accepted again or the site is reconnected. The stored plan is kept, so access returns as soon as Trafficmind accepts the connection.
-* Removing the plugin from a copy of the site, such as a staging site cloned from the same database, leaves the Trafficmind connection, the seat and the CDN storage of the original site in place.
-* A failed database update is reported in an admin notice and in Site Health instead of being retried silently.
-* Sites connected with a build earlier than 1.0.0 have no address on record, so a copy of the site cannot be told apart from the original. Until an administrator confirms the address in Durabl → Settings, the actions that would disconnect the account, unlink the domain or change the subscription are unavailable; confirming makes no change to the Trafficmind account.
+= 1.0.1 =
+* Initial release.

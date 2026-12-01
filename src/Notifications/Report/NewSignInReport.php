@@ -50,23 +50,23 @@ final class NewSignInReport {
 	 */
 	public static function template( array $facts ): array {
 		$login   = (string) ( $facts['username'] ?? '' );
-		$role    = (string) ( $facts['role'] ?? '' );
+		$role    = self::subject_role( (string) ( $facts['role_slug'] ?? '' ) );
 		$at      = ReportFacts::timestamp( $facts['at'] ?? null );
 		$user_id = (int) ( $facts['user_id'] ?? 0 );
-		$intro   = self::intro( $facts );
 		$prior   = self::previous_sign_in( $facts );
 
 		return array(
 			/* translators: 1: the site's host, 2: the account's role in lower case, such as "editor", 3: the account's username. */
-			'subject'       => sprintf( __( '[%1$s] New %2$s sign-in: %3$s', 'durabl' ), ReportLinks::host(), self::subject_role( (string) ( $facts['role_slug'] ?? '' ) ), ReportFormat::subject_name( $login ) ),
-			/* translators: 1: the account's role, 2: the account's username. */
+			'subject'       => sprintf( __( '[%1$s] New %2$s sign-in: %3$s', 'durabl' ), ReportLinks::host(), $role, ReportFormat::subject_name( $login ) ),
+			/* translators: 1: the account's role in lower case, such as "administrator", 2: the account's username. */
 			'heading'       => sprintf( __( 'New sign-in for %1$s %2$s', 'durabl' ), $role, $login ),
-			'intro'         => Sentences::join( $intro, $prior ),
+			// The text before the bold date and place ends a sentence of its own; "\x01" keeps its closing space.
+			'intro'         => '' !== $prior[1] ? str_replace( "\x01", '', Sentences::join( self::intro( $facts, $role, $login ), $prior[0] . "\x01" ) ) : self::intro( $facts, $role, $login ),
+			'intro_strong'  => $prior[1],
+			'intro_after'   => $prior[2],
 			'footer_reason' => ReportLinks::footer(),
 			'details'       => array(
-				array( __( 'Username', 'durabl' ), $login ),
 				array( __( 'Name', 'durabl' ), (string) ( $facts['name'] ?? '' ) ),
-				array( __( 'Role', 'durabl' ), $role ),
 				array( __( 'Time', 'durabl' ), $at > 0 ? ReportFormat::datetime( $at ) : '' ),
 				array( __( 'IP address', 'durabl' ), (string) ( $facts['ip'] ?? '' ) ),
 				array( __( 'Network', 'durabl' ), (string) ( $facts['network'] ?? '' ) ),
@@ -113,20 +113,27 @@ final class NewSignInReport {
 	 * The first line: what made the sign-in worth an email.
 	 *
 	 * @param array<string,mixed> $facts
+	 * @param string              $role  The account's role in lower case, such as "administrator".
+	 * @param string              $login The account's username.
 	 */
-	private static function intro( array $facts ): string {
+	private static function intro( array $facts, string $role, string $login ): string {
 		return ! empty( $facts['new_device'] )
-			? __( 'This is the first time the account has signed in from this browser', 'durabl' )
+			/* translators: 1: the account's role in lower case, such as "administrator", 2: the account's username. */
+			? sprintf( __( 'A new sign-in to the %1$s account %2$s was detected from an unfamiliar browser and location', 'durabl' ), $role, $login )
 			: __( 'An account with a monitored role signed in to the site', 'durabl' );
 	}
 
 	/**
-	 * "Its previous sign-in was on … from …": the newest successful attempt before this sign-in among
-	 * the recent attempts, or '' when they hold none.
+	 * "The previous recorded sign-in was on Nov 7, 2026, from United States", cut around its date and
+	 * place so the layout sets them at weight 500: the text before them, the date and place, and the
+	 * text after them, all from one translated sentence. It names the newest successful attempt
+	 * before this sign-in among the recent attempts; three empty strings when they hold none.
 	 *
 	 * @param array<string,mixed> $facts
+	 * @return array{0:string,1:string,2:string}
 	 */
-	private static function previous_sign_in( array $facts ): string {
+	private static function previous_sign_in( array $facts ): array {
+		$none    = array( '', '', '' );
 		$current = ReportFacts::timestamp( $facts['at'] ?? null );
 		$seen    = false;
 		foreach ( is_array( $facts['attempts'] ?? null ) ? $facts['attempts'] : array() as $row ) {
@@ -140,18 +147,24 @@ final class NewSignInReport {
 				continue;
 			}
 			if ( $time <= 0 ) {
-				return '';
+				return $none;
 			}
 			$location = ReportFormat::country( (string) ( $row['country'] ?? '' ) );
+			$strong   = '' !== $location
+				/* translators: 1: a date, such as "Nov 7, 2026", 2: country. */
+				? sprintf( __( '%1$s, from %2$s', 'durabl' ), ReportFormat::date( $time ), $location )
+				: ReportFormat::date( $time );
+			$parts = explode(
+				"\x01",
+				/* translators: %s: the date and place of the previous sign-in, such as "Nov 7, 2026, from United States". */
+				sprintf( __( 'The previous recorded sign-in was on %s', 'durabl' ), "\x01" ),
+				2
+			) + array( '', '' );
 
-			return '' !== $location
-				/* translators: 1: date and time, 2: country. */
-				? sprintf( __( 'Its previous sign-in was on %1$s from %2$s', 'durabl' ), ReportFormat::datetime( $time ), $location )
-				/* translators: %s: date and time. */
-				: sprintf( __( 'Its previous sign-in was on %s', 'durabl' ), ReportFormat::datetime( $time ) );
+			return array( $parts[0], $strong, $parts[1] );
 		}
 
-		return '';
+		return $none;
 	}
 
 	/**
@@ -180,7 +193,7 @@ final class NewSignInReport {
 	}
 
 	/**
-	 * The role as the subject names it: a core role as a lower-case word, another role by the
+	 * The role as the subject and the heading name it: a core role as a lower-case word, another role by the
 	 * site's name for it, a role the site does not define by its slug in words, and a role with
 	 * no word at all as "user".
 	 */

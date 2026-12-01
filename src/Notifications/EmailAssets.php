@@ -2,45 +2,37 @@
 
 namespace Durabl\Plugin\Notifications;
 
+use Durabl\Plugin\Tools\OriginAuth;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
  * The static images of the plugin's emails: the header, the country flags, the KPI trend arrows and the
- * status icons, the PNG files of `assets/email/`, which ship with the plugin.
+ * status icons, the PNG files of `assets/email/`.
  *
  * The supported model:
- * - An email `wp_mail()` sends carries each image it shows inside the message, as an inline attachment
- *   its HTML names by `cid:` ({@see self::image()}), like the maps and sparklines (`Graphics/CLAUDE.md`).
- *   The recipient's mail program never fetches an image from a host, the image host included; an email
- *   that cannot carry them is sent without them, its images' alt texts in their place.
+ * - An email links each static image it shows from Durabl's image host, {@see self::BASE_URL}
+ *   ({@see self::url()}), as the emails of the Trafficmind platform do. The recipient's mail program
+ *   fetches the image when the email is opened (the readme's `== External services ==`). An image is
+ *   not embedded: Gmail lists an embedded image as an attachment. Only the images drawn from an
+ *   email's data (maps, sparklines) travel inside the message (`Graphics/CLAUDE.md`).
  * - An image is one file name of {@see self::FILES} or `flag-<code>.png` for a code of {@see self::FLAGS};
  *   any other name has no image, so an unknown flag shows no flag. `EmailAssetsTest` holds the two lists
- *   equal to the PNG files of the directory.
- * - The content id is `<name without .png>.<8 hex digits>@durabl.net`, at most {@see self::MAX_CID_LENGTH}
- *   characters (`EmailAssetsTest` holds every image to it), random per render, so neither it
- *   nor the file name says anything the email's text does not. A string from an email's data never
- *   reaches a file name, a path or a content id: only a listed name is read.
- * - The emails the Trafficmind platform renders and sends load the same images from Durabl's image host,
- *   `https://cdn.durabl.net/email/`, which is uploaded from this directory; that is the platform's
- *   concern, not the plugin's.
+ *   equal to the PNG files of the directory. A string from an email's data never reaches a URL: only a
+ *   listed name is linked.
+ * - The image host serves the files of this directory under the same names: a new or changed image is
+ *   uploaded there before a release that shows it. The plugin links only {@see self::local_files()} from
+ *   itself ({@see self::local_url()}): the `document` page's header, which a browser shows, and the images
+ *   of {@see self::NOT_ON_HOST}. The release ZIP keeps only those files of the directory (`release.sh`), so
+ *   no other name has a local URL.
  */
 final class EmailAssets {
 
 	/** The images' directory, relative to the plugin's root. */
 	private const DIRECTORY = 'assets/email/';
 
-	/** A content id of an email image: its name, a random suffix and the brand's domain. */
-	public const CID_PATTERN = '/^[a-z0-9-]+\.[0-9a-f]{8}@durabl\.net$/D';
-
-	/**
-	 * The longest content id an email may carry: PHPMailer's `mail` transport RFC 2047-encodes a longer
-	 * `Content-ID`, which then no longer matches the `cid:` in the HTML (`Graphics/CLAUDE.md`). It holds
-	 * an image name of up to 27 characters without `.png`.
-	 */
-	public const MAX_CID_LENGTH = 47;
-
-	/** The type of every email image. */
-	public const TYPE = 'image/png';
+	/** Durabl's image host, which serves the files of {@see self::DIRECTORY} under the same names. */
+	public const BASE_URL = 'https://cdn.durabl.net/email/';
 
 	/** The images other than the flags. */
 	public const FILES = array(
@@ -51,6 +43,17 @@ final class EmailAssets {
 		'arrow-up-right.png',
 		'header-wide.png',
 		'header.png',
+		'status-check.png',
+	);
+
+	/** The header of the `document` page, which a browser shows: linked from the plugin ({@see self::local_url()}). */
+	public const DOCUMENT_HEADER = 'header-wide.png';
+
+	/**
+	 * The images the image host does not serve yet, or serves in an old version: an email links them from
+	 * the plugin ({@see self::url()}). Remove an entry once the file is uploaded to the image host.
+	 */
+	public const NOT_ON_HOST = array(
 		'status-check.png',
 	);
 
@@ -316,73 +319,49 @@ final class EmailAssets {
 	);
 
 	/**
-	 * One email image as an inline attachment, `{cid, content, filename, type}`, with a fresh content id; null
-	 * for a name that is not one of the images, or a file that cannot be read.
+	 * The URL an email links an image by: the image host's ({@see self::BASE_URL}), or the plugin's own for
+	 * an image of {@see self::NOT_ON_HOST}, kept only on a saved host ({@see OriginAuth::saved_host_url()});
+	 * the image host's when that URL cannot be built. '' for a name that is not one of the images.
 	 *
 	 * @param string $file A file name such as `header.png` or `flag-de.png`.
-	 * @return array{cid: string, content: string, filename: string, type: string}|null
 	 */
-	public static function image( string $file ): ?array {
+	public static function url( string $file ): string {
 		if ( ! in_array( $file, self::names(), true ) ) {
-			return null;
+			return '';
 		}
 
-		$path = self::path( $file );
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local plugin resource, not a remote URL.
-		$content = is_readable( $path ) ? file_get_contents( $path ) : false;
-		if ( ! is_string( $content ) || '' === $content ) {
-			return null;
+		if ( in_array( $file, self::NOT_ON_HOST, true ) ) {
+			$local = self::local_url( $file );
+			if ( '' !== $local && '' !== OriginAuth::saved_host_url( $local ) ) {
+				return $local;
+			}
 		}
 
-		try {
-			$suffix = bin2hex( random_bytes( 4 ) );
-		} catch ( \Throwable $throwable ) {
-			return null;
-		}
-
-		return array(
-			'cid'      => substr( $file, 0, -4 ) . '.' . $suffix . '@durabl.net',
-			'content'  => $content,
-			'filename' => $file,
-			'type'     => self::TYPE,
-		);
+		return self::BASE_URL . $file;
 	}
 
 	/**
-	 * Whether an attachment is one email image as {@see self::image()} builds it: a content id that passes
-	 * {@see self::CID_PATTERN} and names one of the images, that image's file name, the PNG type and some
-	 * content. The transport checks it again before it embeds the image.
-	 *
-	 * @param array<string, mixed> $attachment
-	 */
-	public static function is_attachment( array $attachment ): bool {
-		$cid      = $attachment['cid'] ?? null;
-		$filename = $attachment['filename'] ?? null;
-		$content  = $attachment['content'] ?? null;
-		if ( ! is_string( $cid ) || ! is_string( $filename ) || ! is_string( $content ) || '' === $content ) {
-			return false;
-		}
-		if ( strlen( $cid ) > self::MAX_CID_LENGTH || 1 !== preg_match( self::CID_PATTERN, $cid ) || self::TYPE !== ( $attachment['type'] ?? null ) ) {
-			return false;
-		}
-
-		$name = substr( $cid, 0, (int) strpos( $cid, '.' ) ) . '.png';
-
-		return $name === $filename && in_array( $name, self::names(), true );
-	}
-
-	/**
-	 * The plugin's own URL of an email image, for a page a browser shows (the `document` template), or ''
-	 * for a name that is not one of the images. An email never links an image: it carries it.
+	 * The plugin's own URL of an image of {@see self::local_files()}, or '' for any other name: the release
+	 * ZIP ships no other file of the directory. An email links the image host's copy instead ({@see self::url()}).
 	 *
 	 * @param string $file A file name such as `header-wide.png`.
 	 */
 	public static function local_url( string $file ): string {
-		if ( ! in_array( $file, self::names(), true ) || ! defined( 'DURABL_PLUGIN_URL' ) ) {
+		if ( ! in_array( $file, self::local_files(), true ) || ! defined( 'DURABL_PLUGIN_URL' ) ) {
 			return '';
 		}
 
 		return DURABL_PLUGIN_URL . self::DIRECTORY . $file;
+	}
+
+	/**
+	 * The images the plugin links from itself, and so the only files of the directory the release ZIP keeps
+	 * (`release.sh`): the `document` page's header and the images the image host does not serve yet.
+	 *
+	 * @return string[]
+	 */
+	public static function local_files(): array {
+		return array_values( array_unique( array_merge( array( self::DOCUMENT_HEADER ), self::NOT_ON_HOST ) ) );
 	}
 
 	/**
@@ -397,12 +376,5 @@ final class EmailAssets {
 		}
 
 		return $names;
-	}
-
-	/**
-	 * The path of an image file in the plugin.
-	 */
-	private static function path( string $file ): string {
-		return dirname( __DIR__, 2 ) . '/' . self::DIRECTORY . $file;
 	}
 }

@@ -7,6 +7,7 @@ use Durabl\Plugin\LoginSecurity\CustomerSurface;
 use Durabl\Plugin\LoginSecurity\IntegrationPolicy;
 use Durabl\Plugin\Notifications\AccountMail;
 use Durabl\Plugin\Tools\OriginAuth;
+use Durabl\Plugin\Tools\Sentences;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -74,7 +75,7 @@ class EmailAddressNotices {
 			array_filter(
 				array(
 					__( 'Your two-factor verification codes are still sent to this address.', 'durabl' ),
-					self::not_you(),
+					Sentences::close( self::not_you() ),
 					OriginAuth::saved_host_url( $account instanceof \WP_User ? CustomerSurface::manage_url( $account, CustomerSurface::SECTION_PROFILE ) : admin_url( 'profile.php' ) ),
 				),
 				static function ( string $line ): bool {
@@ -138,9 +139,6 @@ class EmailAddressNotices {
 				return array(
 					'site'        => TwoFactorService::issuer(),
 					'new_address' => $after,
-					'setup_text'  => $uses_account_page
-						? __( 'If you made this change, you can send your codes to the new address from Durabl 2FA in My Account.', 'durabl' )
-						: __( 'If you made this change, you can send your codes to the new address from Login Security → My 2FA.', 'durabl' ),
 					'setup_url'   => $uses_account_page ? OriginAuth::saved_host_url( CustomerSurface::manage_url( $user, CustomerSurface::SECTION_TWO_FACTOR ) ) : '',
 					'warning'     => self::not_you(),
 					'profile_url' => OriginAuth::saved_host_url( CustomerSurface::manage_url( $user, CustomerSurface::SECTION_PROFILE ) ),
@@ -187,6 +185,6 @@ class EmailAddressNotices {
 	}
 
 	private static function not_you(): string {
-		return __( 'If this was not you, someone may be signed in to your account. Change your password and log out of all other sessions on your profile:', 'durabl' );
+		return __( 'If you did not authorize this change, change your password and terminate all other active sessions', 'durabl' );
 	}
 }

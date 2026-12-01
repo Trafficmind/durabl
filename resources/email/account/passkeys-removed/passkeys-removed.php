@@ -1,4 +1,10 @@
 <?php
+/**
+ * "Your passkeys were removed" email to the account an administrator removed the passkeys of.
+ *
+ * Expects `$data` with `site`, `site_host` and an optional `login_url`, the button's link.
+ * An account email: no Manage notifications / Unsubscribe line.
+ */
 
 defined( 'ABSPATH' ) || exit;
 
@@ -11,17 +17,21 @@ return array(
 		$data['site_host']
 	),
 	'heading'       => __( 'Your passkeys were removed', 'durabl' ),
-	'intro'         => sprintf(
-		/* translators: %s: the site's host name. */
-		__( 'An administrator of %s has removed the passkeys registered for your account. They no longer sign you in to this site, even if your devices still offer them, and you have been signed out everywhere.', 'durabl' ),
-		$durabl_host
-	) . ' ' . __( 'Sign in with your password. You can add a passkey again from Login Security → Passkeys.', 'durabl' ) . ' ' . __( 'If you did not ask for this, contact the site administrator and change your password.', 'durabl' ),
+	'intro'         => \Durabl\Plugin\Tools\Sentences::join(
+		__( 'An administrator has removed all registered passkeys from your account', 'durabl' ),
+		__( 'All active sessions have been terminated', 'durabl' )
+	),
+	'intro_more'    => \Durabl\Plugin\Tools\Sentences::join(
+		__( 'Sign in using your password to register a new passkey', 'durabl' ),
+		__( 'If you did not expect this change, contact your site administrator', 'durabl' )
+	),
 	'footer_reason' => sprintf(
 		/* translators: %s: the site's host name. */
-		__( 'the passkeys for your account on %s were removed', 'durabl' ),
+		__( 'You are receiving this email because your account security settings on %s have changed', 'durabl' ),
 		$durabl_host
 	),
-	'data'          => array(
-		'action_label' => __( 'Open your profile', 'durabl' ),
+	'button'        => array(
+		'url'   => (string) ( $data['login_url'] ?? '' ),
+		'label' => __( 'Open profile', 'durabl' ),
 	),
 );

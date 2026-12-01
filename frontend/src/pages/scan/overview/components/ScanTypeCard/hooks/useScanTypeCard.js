@@ -7,6 +7,8 @@ import {
 	SCAN_STATUS,
 	SEVERITY_META,
 } from '../../../../constants';
+import { useScrollToHash } from 'hooks/useScrollToHash';
+import { SCAN_TYPE_ANCHOR } from '../anchor';
 import { useScanActions } from './useScanActions';
 
 const STAGE_BY_ID = new Map(
@@ -83,6 +85,10 @@ export const useScanTypeCard = ( {
 		onScanStarted,
 		onScanSettled,
 	} );
+	const landing = useScrollToHash(
+		SCAN_TYPE_ANCHOR,
+		undefined !== scanStatus
+	);
 
 	const scanRunning = scanStatus?.status === SCAN_STATUS.RUNNING;
 	const currentCheckId = scanStatus?.current_check_id ?? null;
@@ -158,6 +164,7 @@ export const useScanTypeCard = ( {
 		: null;
 
 	return {
+		landing,
 		percent,
 		percentRest,
 		preset,

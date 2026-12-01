@@ -1,6 +1,7 @@
 import classNames from 'classnames';
 
 import { UpgradePremiumButton } from 'components/UpgradePremiumButton';
+import { inert } from 'lib/inert';
 
 import styles from './styles.module.css';
 
@@ -50,9 +51,8 @@ export const PremiumLockSection = ( {
 			className
 		) }
 	>
-		{ /* React 18 has no boolean `inert`; an empty string sets the attribute
-		     and `undefined` leaves it off. */ }
-		<div className={ styles.content } inert={ locked ? '' : undefined }>
+		{ /* `inert` takes a string on React 18 and a boolean on 19 (lib/inert). */ }
+		<div className={ styles.content } inert={ inert( locked ) }>
 			{ children }
 		</div>
 		{ locked && (

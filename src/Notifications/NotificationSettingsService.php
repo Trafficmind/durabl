@@ -151,6 +151,11 @@ class NotificationSettingsService {
 	}
 
 	public function alert_limit_per_hour(): int {
+		return self::current_alert_limit_per_hour();
+	}
+
+	/** The stored hourly alert limit, for code that has no service instance (a static report renderer). */
+	public static function current_alert_limit_per_hour(): int {
 		return self::normalize_per_hour( get_option( self::OPTION_ALERT_LIMIT_PER_HOUR, self::DEFAULT_ALERT_LIMIT_PER_HOUR ) );
 	}
 

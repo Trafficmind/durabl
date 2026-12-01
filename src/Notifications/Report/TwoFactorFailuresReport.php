@@ -63,7 +63,7 @@ final class TwoFactorFailuresReport {
 			'subject'       => sprintf( __( '[%1$s] Multiple invalid verification codes entered for %2$s', 'durabl' ), ReportLinks::host(), ReportFormat::subject_name( $login ) ),
 			/* translators: %s: the account's username. */
 			'heading'       => sprintf( __( 'Repeated wrong verification codes for %s', 'durabl' ), $login ),
-			'intro'         => self::intro( count( $attempts ), $minutes ),
+			'intro'         => self::intro( $login, $minutes ),
 			'footer_reason' => ReportLinks::footer(),
 			'details'       => array(
 				array( __( 'Username', 'durabl' ), $login ),
@@ -73,34 +73,29 @@ final class TwoFactorFailuresReport {
 			),
 			'attempts'      => $attempts,
 			'review_url'    => $user_id > 0 ? ReportLinks::admin( 'user-edit.php?user_id=' . $user_id ) : '',
+			// TODO(backend): "Terminate all sessions" needs an action that destroys the account's sessions (a signed, nonce-checked
+			// link or a screen of the plugin); until then it opens the user's edit screen, where the sessions can be ended by hand.
+			'terminate_url' => $user_id > 0 ? ReportLinks::admin( 'user-edit.php?user_id=' . $user_id ) : '',
 			'manage_url'    => ReportLinks::notifications(),
 		);
 	}
 
-	private static function intro( int $count, int $minutes ): string {
+	private static function intro( string $login, int $minutes ): string {
 		if ( $minutes > 0 ) {
 			return sprintf(
-				/* translators: 1: number of wrong codes, 2: minutes sign-ins are paused for. */
+				/* translators: 1: the account's username, 2: minutes sign-in is paused for. */
 				_n(
-					'Someone entered the correct password for this account but then entered a wrong verification code %1$s time. Sign-ins for the account are paused for %2$s minutes. If these attempts were not made by the account owner, change the password and review the account activity',
-					'Someone entered the correct password for this account but then entered a wrong verification code %1$s times. Sign-ins for the account are paused for %2$s minutes. If these attempts were not made by the account owner, change the password and review the account activity',
-					$count,
+					'Multiple invalid verification codes were entered for %1$s. Sign-in has been temporarily suspended for %2$s minute',
+					'Multiple invalid verification codes were entered for %1$s. Sign-in has been temporarily suspended for %2$s minutes',
+					$minutes,
 					'durabl'
 				),
-				number_format_i18n( $count ),
+				$login,
 				number_format_i18n( $minutes )
 			);
 		}
 
-		return sprintf(
-			/* translators: %s: number of wrong codes. */
-			_n(
-				'Someone entered the correct password for this account but then entered a wrong verification code %s time. If these attempts were not made by the account owner, change the password and review the account activity',
-				'Someone entered the correct password for this account but then entered a wrong verification code %s times. If these attempts were not made by the account owner, change the password and review the account activity',
-				$count,
-				'durabl'
-			),
-			number_format_i18n( $count )
-		);
+		/* translators: %s: the account's username. */
+		return sprintf( __( 'Multiple invalid verification codes were entered for %s', 'durabl' ), $login );
 	}
 }

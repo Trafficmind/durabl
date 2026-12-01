@@ -18,6 +18,7 @@ use Durabl\Plugin\Notifications\Report\NewSignInReport;
 use Durabl\Plugin\Notifications\Report\PasswordResetReport;
 use Durabl\Plugin\Notifications\Report\PluginDeactivatedReport;
 use Durabl\Plugin\Notifications\Report\PluginUpdatedReport;
+use Durabl\Plugin\Notifications\Report\ReportFormat;
 use Durabl\Plugin\Notifications\Report\ReportLinks;
 use Durabl\Plugin\Notifications\Report\ScanFailedReport;
 use Durabl\Plugin\Notifications\Report\ScanIssuesReport;
@@ -25,6 +26,7 @@ use Durabl\Plugin\Notifications\Report\SignInLockoutReport;
 use Durabl\Plugin\Notifications\Report\SslExpiringReport;
 use Durabl\Plugin\Notifications\Report\TwoFactorFailuresReport;
 use Durabl\Plugin\Notifications\Report\WeeklyTrafficReport;
+use Durabl\Plugin\Tools\Sentences;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -44,6 +46,7 @@ class EmailTemplateRenderer {
 		'passkey-added'            => 'account/passkey-added/passkey-added',
 		'passkeys-removed'         => 'account/passkeys-removed/passkeys-removed',
 		'password-auth-enabled'    => 'account/password-auth-enabled/password-auth-enabled',
+		'sign-in-settings-updated' => 'account/sign-in-settings-updated/sign-in-settings-updated',
 		'new-device'               => 'account/new-device/new-device',
 		'two-factor-locked'        => 'account/two-factor-locked/two-factor-locked',
 		'recaptcha-confirmation'   => 'account/recaptcha-confirmation/recaptcha-confirmation',
@@ -85,6 +88,15 @@ class EmailTemplateRenderer {
 
 	/** KPI cards per row; `components/kpi-row-gap.html` spans their 2N-1 cells. */
 	private const KPIS_PER_ROW = 3;
+
+	/**
+	 * The five shades of a calendar grid, lightest first: the design's Requests blues, and its
+	 * Visitors greys (#242528 at 10, 22, 38, 56 and 76% on white, as solid hex for Outlook).
+	 */
+	private const CALENDAR_SHADES = array(
+		'accent' => array( '#E4ECFF', '#BFD1FF', '#8FAEFF', '#5585FF', '#1B5FFF' ),
+		'muted'  => array( '#E9E9EA', '#CFCFD0', '#ACACAD', '#848587', '#59595C' ),
+	);
 
 	/** Bar colour per chart series. */
 	private const SERIES = array(
@@ -131,14 +143,6 @@ class EmailTemplateRenderer {
 
 	/** What joins the separate facts of one table cell on its row's line in the text part. */
 	private const TEXT_SEPARATOR = ' · ';
-
-	/**
-	 * The static images of the render in progress, by file name ({@see EmailAssets::image()}), or null in a
-	 * render without images: then every static image is left out, as every map and sparkline is.
-	 *
-	 * @var array<string, array{cid: string, content: string, filename: string, type: string}>|null
-	 */
-	private $assets = null;
 
 	/** Brand link in every footer. */
 	private const BRAND_URL = 'https://durabl.net/';
@@ -217,11 +221,11 @@ class EmailTemplateRenderer {
 	 * Render a named template: an account email, an alert, a report email or a
 	 * `document` page.
 	 *
-	 * An email is rendered twice: `body` and `text` without any image and without a `cid:`
-	 * reference (S5), and `inline_body` with its images, each image it references once in
-	 * `attachments`. The images are its static ones ({@see EmailAssets}) and, when
-	 * `$data['graphics']` maps a slot the template declares to a valid image from
-	 * {@see EmailGraphics}, that image. A graphics error leaves the email without images (S2).
+	 * An email links its static images from the image host ({@see EmailAssets::url()}) in every
+	 * render. When `$data['graphics']` maps a slot the template declares to a valid image from
+	 * {@see EmailGraphics}, it is rendered twice: `body` and `text` without the drawn images and
+	 * without a `cid:` reference (S5), and `inline_body` with them, each image it references once
+	 * in `attachments`. A graphics error leaves the email without drawn images (S2).
 	 * A `document` page is rendered once and links its header from the plugin.
 	 *
 	 * @param array<string,mixed> $data
@@ -250,32 +254,30 @@ class EmailTemplateRenderer {
 	}
 
 	/**
-	 * The email rendered by `$build`, with its images when there are any (S5): `body` and
-	 * `text` from a render without images, so neither holds a `src="cid:` reference; and,
-	 * from a second render with them, `inline_body` with each image it references once in
-	 * `attachments`: the static images it showed ({@see self::asset()}) and the given ones.
-	 * A failing second render leaves the email without images (S2).
+	 * The email rendered by `$build`, with its drawn images when there are any (S5): `body` and
+	 * `text` from a render without them, so neither holds a `src="cid:` reference; and, from a
+	 * second render with them, `inline_body` with each image it references once in
+	 * `attachments`. The static images are links in both renders ({@see self::asset()}), never
+	 * attachments. A failing second render leaves the email without drawn images (S2).
 	 *
 	 * @param callable(array<string, Image>): Rendered $build  Renders the email with the images given.
 	 * @param array<string, Image>                     $images Valid images by declared slot.
 	 * @return Rendered
 	 */
 	private function with_images( callable $build, array $images ): array {
-		$this->assets = null;
-		$rendered     = $build( array() );
+		$rendered = $build( array() );
+		if ( array() === $images ) {
+			return $rendered;
+		}
 
-		$this->assets = array();
 		try {
 			$inline_body = $build( $images )['body'];
-			$assets      = $this->rendered_assets();
 		} catch ( \Throwable $throwable ) {
 			return $rendered;
-		} finally {
-			$this->assets = null;
 		}
 
 		$attachments = array();
-		foreach ( array_merge( array_values( $assets ), array_values( $images ) ) as $image ) {
+		foreach ( $images as $image ) {
 			if ( false !== strpos( $inline_body, self::CID_REFERENCE . $image['cid'] . '"' ) ) {
 				$attachments[] = array(
 					'content'  => $image['content'],
@@ -293,15 +295,6 @@ class EmailTemplateRenderer {
 		$rendered['attachments'] = $attachments;
 
 		return $rendered;
-	}
-
-	/**
-	 * The static images the render with images collected through {@see self::asset()}.
-	 *
-	 * @return array<string, array{cid: string, content: string, filename: string, type: string}>
-	 */
-	private function rendered_assets(): array {
-		return $this->assets ?? array();
 	}
 
 	/**
@@ -350,6 +343,8 @@ class EmailTemplateRenderer {
 	 * slot. An event template takes only images it declares, each checked with
 	 * {@see EmailGraphics::is_image()}.
 	 *
+	 * `$test` marks a test send; it changes nothing in the email, which carries no test banner.
+	 *
 	 * @param array<string,mixed> $data     The event's data ({@see EventCatalogue::data_contract()}).
 	 * @param array<mixed>        $graphics Images by slot from {@see EmailGraphics}, never from the event's data.
 	 * @return Rendered
@@ -366,8 +361,6 @@ class EmailTemplateRenderer {
 		if ( isset( self::EVENT_TEMPLATES[ $event_id ] ) ) {
 			list( $key, $adapter ) = self::EVENT_TEMPLATES[ $event_id ];
 			$template              = $adapter::template( $adapter::facts( $data ) );
-			$template['subsite']   = $this->subsite( $data );
-			$template['test']      = $test;
 			$template['graphics']  = $graphics;
 
 			return $this->render( $key, $template );
@@ -405,7 +398,7 @@ class EmailTemplateRenderer {
 
 	/**
 	 * Turn a template definition and its `.html` body into the finished email: with `$images`
-	 * empty and outside a render with images ({@see self::$assets}), the email without any image.
+	 * empty, the email without the images drawn from data; its static images are links either way.
 	 *
 	 * @param string               $path       The template's path without extension.
 	 * @param array<string,mixed>  $definition What the template's `.php` returned.
@@ -429,6 +422,7 @@ class EmailTemplateRenderer {
 						'cid'    => $images[ $slot ]['cid'],
 						'width'  => $images[ $slot ]['width'],
 						'height' => $images[ $slot ]['height'],
+						'radius' => EmailGraphics::MAP_RADIUS,
 						'alt'    => (string) ( $graphic['alt'] ?? '' ),
 					)
 				);
@@ -447,26 +441,31 @@ class EmailTemplateRenderer {
 		foreach ( $definition['charts'] ?? array() as $key => $chart ) {
 			$values[ $key ] = $this->bar_chart( $chart );
 		}
+		foreach ( $definition['calendars'] ?? array() as $key => $calendar ) {
+			$values[ $key ] = $this->calendar( $calendar );
+		}
+		if ( isset( $definition['button'] ) ) {
+			$values['button'] = $this->button( (array) $definition['button'] );
+		}
 
 		$subject     = (string) $definition['subject'];
 		$heading     = (string) $definition['heading'];
 		$content     = $this->render_file( $path . '.html', $values );
-		$footer_text = $this->footer_text( (string) ( $definition['footer_reason'] ?? '' ), (string) ( $data['recipient_address'] ?? '' ) );
+		$footer_text = $this->footer_text( (string) ( $definition['footer_reason'] ?? '' ) );
 		$parts       = array(
 			'intro'           => (string) ( $definition['intro'] ?? '' ),
 			'intro_strong'    => (string) ( $definition['intro_strong'] ?? '' ),
 			'intro_after'     => (string) ( $definition['intro_after'] ?? '' ),
-			'subsite'         => (string) ( $values['subsite'] ?? '' ),
+			'intro_more'      => (string) ( $definition['intro_more'] ?? '' ),
 			'manage_url'      => (string) ( $values['manage_url'] ?? '' ),
 			'unsubscribe_url' => (string) ( $values['unsubscribe_url'] ?? '' ),
-			'test'            => ! empty( $data['test'] ),
 		);
 
 		if ( ! empty( $definition['document'] ) ) {
 			// A document to download, not an email: its own wide page, no email footer.
 			// A browser shows it, so its styles stay in the head.
 			$template_css = $this->extract_styles( $content );
-			$header_image = EmailAssets::local_url( 'header-wide.png' );
+			$header_image = EmailAssets::local_url( EmailAssets::DOCUMENT_HEADER );
 
 			return array(
 				'subject' => $subject,
@@ -500,95 +499,78 @@ class EmailTemplateRenderer {
 	}
 
 	/**
-	 * The line under the heading naming the subsite an alert happened on (spec D14), or '' without one.
-	 *
-	 * @param array<string,mixed> $data
+	 * The footer's sentence, closed with a period: the template's whole "You are receiving this … because …" sentence.
+	 * It names no recipient address, so one rendering serves every recipient.
 	 */
-	private function subsite( array $data ): string {
-		$name = (string) ( $data['subsite_name'] ?? '' );
-		if ( '' === $name ) {
-			return '';
-		}
-
-		return $this->render_file(
-			$this->directory() . '/components/subsite.html',
-			array(
-				'label' => __( 'Site:', 'durabl' ),
-				'name'  => $name,
-				'url'   => (string) ( $data['subsite_url'] ?? '' ),
-			)
-		);
+	private function footer_text( string $footer_reason ): string {
+		return Sentences::close( $footer_reason );
 	}
 
 	/**
-	 * The plain-text line marking a test send, as the layouts show it.
-	 */
-	public static function test_banner_text(): string {
-		return '*** ' . __( 'Test email', 'durabl' ) . ' — ' . self::test_notice() . ' ***';
-	}
-
-	private static function test_notice(): string {
-		return __( 'This email was sent to check that email delivery works. No action is needed.', 'durabl' );
-	}
-
-	private function footer_text( string $footer_reason, string $recipient_address ): string {
-		if ( '' === $footer_reason || '' === $recipient_address ) {
-			return $footer_reason;
-		}
-
-		return sprintf(
-			/* translators: 1: recipient email address, 2: reason for the email. */
-			__( 'This email was sent to you at %1$s because %2$s.', 'durabl' ),
-			$recipient_address,
-			$footer_reason
-		);
-	}
-
-	/**
-	 * The values both layouts show around the message itself: the test banner, the
-	 * optional intro line and the footer — the reason line, "Manage notifications ·
-	 * Unsubscribe" when both links are set (a report sent to the installation's
-	 * recipients, carries the Manage link alone) and
-	 * the brand line.
+	 * The values both layouts show around the message itself: the optional intro
+	 * line and the footer — the reason line, "Manage notifications · Unsubscribe from
+	 * all emails" when both links are set (a report sent to the installation's recipients,
+	 * carries the Manage link alone) and the brand line. A test send carries no
+	 * banner: the test email's own text says it is a test.
 	 *
-	 * @param array{intro?:string,intro_strong?:string,intro_after?:string,subsite?:string,manage_url?:string,unsubscribe_url?:string,test?:bool} $parts Optional layout parts.
+	 * @param array{intro?:string,intro_strong?:string,intro_after?:string,intro_more?:string,manage_url?:string,unsubscribe_url?:string} $parts Optional layout parts.
 	 * @return array<string,string|bool>
 	 */
 	private function chrome( string $footer_text, array $parts ): array {
 		$manage_url      = (string) ( $parts['manage_url'] ?? '' );
 		$unsubscribe_url = '' !== $manage_url ? (string) ( $parts['unsubscribe_url'] ?? '' ) : '';
 
+		// The intro is one sentence cut around its bold part, and ends with a period as the email texts write it.
+		$intro        = (string) ( $parts['intro'] ?? '' );
+		$intro_strong = (string) ( $parts['intro_strong'] ?? '' );
+		$intro_after  = (string) ( $parts['intro_after'] ?? '' );
+		if ( '' !== trim( $intro_after ) ) {
+			$intro_after = self::close_end( $intro_after );
+		} elseif ( '' !== trim( $intro_strong ) ) {
+			$intro_after = self::close_end( $intro_strong ) === rtrim( $intro_strong ) ? '' : '.';
+		} else {
+			$intro = self::close_end( $intro );
+		}
+
 		return array(
-			'intro'             => (string) ( $parts['intro'] ?? '' ),
-			'intro_strong'      => (string) ( $parts['intro_strong'] ?? '' ),
-			'intro_after'       => (string) ( $parts['intro_after'] ?? '' ),
-			'subsite'           => (string) ( $parts['subsite'] ?? '' ),
-			'subsite_text'      => self::html_to_text( (string) ( $parts['subsite'] ?? '' ) ),
+			'intro'             => $intro,
+			'intro_strong'      => $intro_strong,
+			'intro_after'       => $intro_after,
+			'intro_more'        => self::close_end( (string) ( $parts['intro_more'] ?? '' ) ),
 			'footer_text'       => $footer_text,
 			'manage_both'       => '' !== $manage_url && '' !== $unsubscribe_url,
 			'manage_only'       => '' !== $manage_url && '' === $unsubscribe_url,
 			'manage_url'        => $manage_url,
 			'manage_label'      => __( 'Manage notifications', 'durabl' ),
 			'unsubscribe_url'   => $unsubscribe_url,
-			'unsubscribe_label' => __( 'Unsubscribe', 'durabl' ),
+			'unsubscribe_label' => __( 'Unsubscribe from all emails', 'durabl' ),
 			'year'              => gmdate( 'Y' ),
 			'brand_url'         => self::BRAND_URL,
 			'brand_host'        => 'durabl.net',
-			'test'              => ! empty( $parts['test'] ),
-			'test_label'        => __( 'Test email', 'durabl' ),
-			'test_notice'       => self::test_notice(),
-			'test_banner'       => self::test_banner_text(),
 		);
 	}
 
 	/**
-	 * Wrap rendered content in the shared layout: header image, test banner,
-	 * heading, optional intro line, and the footer.
+	 * `$text` closed with a period ({@see Sentences::close()}), keeping its leading space: the end of an intro may
+	 * be the part after its bold words.
+	 */
+	private static function close_end( string $text ): string {
+		$end = rtrim( $text );
+		if ( '' === trim( $end ) ) {
+			return $end;
+		}
+
+		return substr( $end, 0, strlen( $end ) - strlen( ltrim( $end ) ) ) . Sentences::close( $end );
+	}
+
+	/**
+	 * Wrap rendered content in the shared layout: header image, heading, optional
+	 * intro line, and the footer.
 	 *
-	 * @param array{intro?:string,intro_strong?:string,intro_after?:string,subsite?:string,manage_url?:string,unsubscribe_url?:string,test?:bool} $parts Optional layout parts.
+	 * @param array{intro?:string,intro_strong?:string,intro_after?:string,intro_more?:string,manage_url?:string,unsubscribe_url?:string} $parts Optional layout parts.
 	 */
 	private function layout( string $subject, string $heading, string $content, string $footer_text = '', string $template_css = '', array $parts = array() ): string {
-		$header_cid = $this->asset( 'header.png' );
+		$header_url = $this->asset( 'header.png' );
 
 		return $this->render_file(
 			$this->directory() . '/layout.html',
@@ -597,9 +579,10 @@ class EmailTemplateRenderer {
 				'subject'         => $subject,
 				'heading'         => $heading,
 				'content'         => $content,
+				'has_content'     => '' !== trim( $content ),
 				'template_css'    => $template_css,
-				'header_cid'      => $header_cid,
-				'no_header_image' => '' === $header_cid,
+				'header_url'      => $header_url,
+				'no_header_image' => '' === $header_url,
 			) + $this->chrome( $footer_text, $parts )
 		);
 	}
@@ -607,7 +590,7 @@ class EmailTemplateRenderer {
 	/**
 	 * The plain-text counterpart of {@see self::layout()}.
 	 *
-	 * @param array{intro?:string,intro_strong?:string,intro_after?:string,subsite?:string,manage_url?:string,unsubscribe_url?:string,test?:bool} $parts Optional layout parts.
+	 * @param array{intro?:string,intro_strong?:string,intro_after?:string,intro_more?:string,manage_url?:string,unsubscribe_url?:string} $parts Optional layout parts.
 	 */
 	private function layout_text( string $heading, string $content, string $footer_text = '', array $parts = array() ): string {
 		$text = $this->render_file(
@@ -770,6 +753,23 @@ class EmailTemplateRenderer {
 	}
 
 	/**
+	 * Escaped text with every email address in it broken for auto-linkers: Gmail and other
+	 * mail programs turn `name@example.com` into a blue `mailto:` link. A zero-width
+	 * non-joiner after the `@` and before each dot of the domain keeps the address as it
+	 * reads, but no longer one the mail program recognizes. A masked address
+	 * (`j***@e***.com`) is broken the same way.
+	 */
+	private static function no_autolink( string $escaped ): string {
+		return (string) preg_replace_callback(
+			'/(?<=[^\s@;])@([^\s@<&]+\.[^\s@<&]*[^\s@<&.,;:!?)])/u',
+			static function ( array $matches ): string {
+				return '@&zwnj;' . str_replace( '.', '&zwnj;.', $matches[1] );
+			},
+			$escaped
+		);
+	}
+
+	/**
 	 * Render plain-text paragraphs with safe clickable links. A paragraph is one line of text
 	 * ({@see self::plain_text()}).
 	 *
@@ -826,18 +826,18 @@ class EmailTemplateRenderer {
 			$trend         = $trends[ $kpi['trend'] ?? '' ] ?? null;
 			$slot          = (string) ( $kpi['sparkline'] ?? '' );
 			$sparkline_cid = EmailGraphics::is_sparkline_slot( $slot ) && isset( $images[ $slot ] ) ? $images[ $slot ]['cid'] : '';
-			$trend_cid     = null !== $trend ? $this->asset( $trend['icon'] ) : '';
+			$trend_url     = null !== $trend ? $this->asset( $trend['icon'] ) : '';
 			$cells[]       = $this->render_file(
 				$this->directory() . '/components/kpi.html',
 				array(
 					'label'         => $kpi['label'],
 					'value'         => $kpi['value'],
 					'change'        => $kpi['change'] ?? '',
-					'trend_cid'     => $trend_cid,
+					'trend_url'     => $trend_url,
 					'trend_color'   => null !== $trend ? $trend['color'] : '#242528',
 					'trend_alt'     => null !== $trend ? $trend['alt'] : '',
 					// Without the arrow its sign is the text: the change itself is shown without one.
-					'trend_sign'    => null !== $trend && '' === $trend_cid ? $trend['alt'] : '',
+					'trend_sign'    => null !== $trend && '' === $trend_url ? $trend['alt'] : '',
 					'sparkline_cid' => $sparkline_cid,
 				)
 			);
@@ -866,7 +866,7 @@ class EmailTemplateRenderer {
 	 * Render a bar chart as HTML tables, so it is drawn from the data and needs
 	 * no image. Groups are spread edge to edge (spacer cells share the free
 	 * width); each bar's height is its value against the chart's largest value,
-	 * scaled to `max_height` px; `axis` labels go under the bars they mark. Bars are
+	 * scaled to `max_height` px; `axis` labels run edge to edge under the bars. Bars are
 	 * `bar_width` px wide (default 16): a long period narrows them to stay in the card. An
 	 * empty string when there are no groups.
 	 *
@@ -910,23 +910,30 @@ class EmailTemplateRenderer {
 			);
 		}
 
-		// Axis labels sit in a second row under the bars of their own groups: with fewer
-		// labels than groups, label j marks group j * groups / labels (00:00, 03:00, … under 24 hours).
+		// Axis labels run edge to edge in a second row, as the design draws them: the first starts
+		// at the first bar's left edge, the last ends at the last bar's right edge, and equal gaps
+		// share the width between them (00:00, 03:00, … 21:00 under 24 hours).
 		$axis = '';
 		if ( ! empty( $chart['axis'] ) ) {
-			$labels = array_fill( 0, count( $groups ), '' );
-			$count  = count( $chart['axis'] );
-			foreach ( array_values( $chart['axis'] ) as $index => $label ) {
-				$labels[ (int) floor( $index * count( $groups ) / $count ) ] = (string) $label;
-			}
-			$cells = array();
-			foreach ( $labels as $label ) {
+			$labels = array_values( $chart['axis'] );
+			$last   = count( $labels ) - 1;
+			$cells  = array();
+			foreach ( $labels as $index => $label ) {
 				$cells[] = $this->render_file(
 					$this->directory() . '/components/chart-axis-label.html',
-					array( 'label' => $label )
+					array(
+						'label' => (string) $label,
+						'align' => 0 === $index && $last > 0 ? 'left' : ( $last === $index && $last > 0 ? 'right' : 'center' ),
+					)
 				);
 			}
-			$axis = implode( $spacer, $cells );
+			$axis = $this->render_file(
+				$this->directory() . '/components/chart-axis.html',
+				array(
+					'columns' => (string) ( 2 * count( $groups ) - 1 ),
+					'labels'  => implode( $spacer, $cells ),
+				)
+			);
 		}
 
 		return $this->render_file(
@@ -936,6 +943,104 @@ class EmailTemplateRenderer {
 				'axis'   => $axis,
 			)
 		);
+	}
+
+	/**
+	 * Render a calendar of days: one grid per series, side by side, a column per weekday (Monday
+	 * first) and a row per week, each day a 24px square shaded by its value; an empty string when
+	 * there are no days. `offset` is the weekday of the first day (0 Monday … 6 Sunday), so blank
+	 * squares come before it. A grid's five shades rank its days: the lowest fifth gets the
+	 * lightest, the highest fifth the darkest, and equal values the same shade. The grids are
+	 * left out of the text part, which reads `lines` instead, one per day.
+	 *
+	 * @param array{offset?:int,weekdays:array<int,string>,lines?:array<int,string>,grids:array<int,array{label:string,tone?:string,values:array<int,int>,titles?:array<int,string>}>} $calendar
+	 */
+	private function calendar( array $calendar ): string {
+		$days = 0;
+		foreach ( $calendar['grids'] ?? array() as $grid ) {
+			$days = max( $days, count( $grid['values'] ) );
+		}
+		if ( 0 === $days ) {
+			return '';
+		}
+
+		$offset = max( 0, min( 6, (int) ( $calendar['offset'] ?? 0 ) ) );
+		$weeks  = (int) ceil( ( $offset + $days ) / 7 );
+		$spacer = $this->read( $this->directory() . '/components/chart-spacer.html' );
+		$gap    = $this->read( $this->directory() . '/components/calendar-row-gap.html' );
+
+		$letters = array();
+		foreach ( array_slice( array_values( $calendar['weekdays'] ), 0, 7 ) as $letter ) {
+			$letters[] = $this->render_file( $this->directory() . '/components/calendar-weekday.html', array( 'letter' => (string) $letter ) );
+		}
+
+		$grids = array();
+		foreach ( $calendar['grids'] as $grid ) {
+			$shades = self::CALENDAR_SHADES[ $grid['tone'] ?? 'accent' ] ?? self::CALENDAR_SHADES['accent'];
+			$levels = self::calendar_levels( array_values( $grid['values'] ), count( $shades ) );
+			$titles = array_values( $grid['titles'] ?? array() );
+			$rows   = array( $this->render_file( $this->directory() . '/components/calendar-row.html', array( 'cells' => implode( $spacer, $letters ) ) ) );
+			for ( $week = 0; $week < $weeks; $week++ ) {
+				$cells = array();
+				for ( $column = 0; $column < 7; $column++ ) {
+					$day     = $week * 7 + $column - $offset;
+					$known   = $day >= 0 && isset( $levels[ $day ] );
+					$cells[] = $this->render_file(
+						$this->directory() . '/components/calendar-day.html',
+						array(
+							'color' => $known ? ( $shades[ $levels[ $day ] ] ?? '' ) : '',
+							'title' => $known ? (string) ( $titles[ $day ] ?? '' ) : '',
+						)
+					);
+				}
+				$rows[] = $gap . $this->render_file( $this->directory() . '/components/calendar-row.html', array( 'cells' => implode( $spacer, $cells ) ) );
+			}
+			$grids[] = $this->render_file(
+				$this->directory() . '/components/calendar-grid.html',
+				array(
+					'label' => (string) $grid['label'],
+					'rows'  => implode( '', $rows ),
+				)
+			);
+		}
+
+		$lines = '';
+		foreach ( $calendar['lines'] ?? array() as $line ) {
+			$lines .= $this->render_file( $this->directory() . '/components/calendar-line.html', array( 'line' => (string) $line ) );
+		}
+
+		return $this->render_file(
+			$this->directory() . '/components/calendar.html',
+			array(
+				'grids' => implode( $this->read( $this->directory() . '/components/calendar-gap.html' ), $grids ),
+				'lines' => $lines,
+			)
+		);
+	}
+
+	/**
+	 * The shade of each value, 0 … `$shades - 1`, by its rank: `floor( rank * shades / count )`,
+	 * the rank of a value being the place of the first equal one in ascending order.
+	 *
+	 * @param array<int,int> $values
+	 * @return array<int,int>
+	 */
+	private static function calendar_levels( array $values, int $shades ): array {
+		$sorted = $values;
+		sort( $sorted );
+		$rank = array();
+		foreach ( $sorted as $index => $value ) {
+			if ( ! isset( $rank[ $value ] ) ) {
+				$rank[ $value ] = $index;
+			}
+		}
+		$count  = count( $values );
+		$levels = array();
+		foreach ( $values as $day => $value ) {
+			$levels[ $day ] = min( $shades - 1, (int) floor( $rank[ $value ] * $shades / $count ) );
+		}
+
+		return $levels;
 	}
 
 	/**
@@ -1189,8 +1294,8 @@ class EmailTemplateRenderer {
 			);
 		}
 
-		// An ISO country code, or `other` for the globe icon of a remainder row. A code with a flag
-		// keeps the flag's layout in a render without images, so both renders read the same.
+		// An ISO country code, or `other` for the globe icon of a remainder row. Only a code with a
+		// flag PNG gets the flag's layout; any other code is plain text.
 		$flag = isset( $cell['flag'] ) && is_string( $cell['flag'] ) && 1 === preg_match( '/^(?:[a-z]{2}|other)$/D', strtolower( $cell['flag'] ) )
 			? 'flag-' . strtolower( $cell['flag'] ) . '.png'
 			: '';
@@ -1201,12 +1306,24 @@ class EmailTemplateRenderer {
 				$style .= 'max-width:' . max( 0, $content_width - 34 ) . 'px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
 			}
 
+			// A country never ends in an ellipsis: where the column would cut its name (an
+			// estimate at 0.6em a byte) its ISO code is shown everywhere, elsewhere on a phone only
+			// (`components/cell-flag.html`).
+			$short = ReportFormat::short_country( (string) ( $cell['flag'] ?? '' ), $text );
+			$em    = ! empty( $column['small'] ) ? 15 : 16;
+			if ( $truncate && '' !== $short && strlen( $text ) * $em * 0.6 > $content_width - 34 ) {
+				$text  = $short;
+				$short = '';
+			}
+
 			return $this->render_file(
 				$this->directory() . '/components/cell-flag.html',
 				array(
 					'text'       => $text,
 					'flag'       => $this->asset( $flag ),
 					'text_style' => $style,
+					'short'      => $short,
+					'full_class' => '' !== $short ? ' durabl-email-country-full' : '',
 				)
 			);
 		}
@@ -1221,6 +1338,32 @@ class EmailTemplateRenderer {
 		}
 
 		return trim( $this->render_file( $this->directory() . '/components/cell-text.html', array( 'text' => $text ) ) );
+	}
+
+	/**
+	 * A single primary button, from a definition's `button`: `url` (from `$data`; an empty one
+	 * renders nothing, so no email carries an empty link), `label`, and `width` — `full`, the
+	 * button filling the card's 550px content width (`components/button-full.html`), or `auto`
+	 * (the default), as wide as its label plus 20px on each side and aligned right
+	 * (`components/button-right.html`). Both are 44px high.
+	 *
+	 * @param array{url?:string,label?:string,width?:string} $button
+	 */
+	private function button( array $button ): string {
+		$url = (string) ( $button['url'] ?? '' );
+		if ( '' === $url ) {
+			return '';
+		}
+
+		return trim(
+			$this->render_file(
+				$this->directory() . '/components/' . ( 'full' === ( $button['width'] ?? '' ) ? 'button-full.html' : 'button-right.html' ),
+				array(
+					'url'   => $url,
+					'label' => (string) ( $button['label'] ?? '' ),
+				)
+			)
+		);
 	}
 
 	/**
@@ -1257,24 +1400,12 @@ class EmailTemplateRenderer {
 	}
 
 	/**
-	 * The content id a template's `src="cid:…"` names one static email image by ({@see EmailAssets}):
-	 * in a render with images, the image's own, the same for every use in the email; otherwise, and
-	 * for a name that is not one of the images (a flag without a PNG), an empty string, so the
-	 * template leaves the image out.
+	 * The image host's URL a template's `src` links one static email image by ({@see EmailAssets::url()}),
+	 * the same in every render; an empty string for a name that is not one of the images (a flag without
+	 * a PNG), so the template leaves the image out.
 	 */
 	private function asset( string $file ): string {
-		if ( null === $this->assets ) {
-			return '';
-		}
-		if ( ! isset( $this->assets[ $file ] ) ) {
-			$image = EmailAssets::image( $file );
-			if ( null === $image ) {
-				return '';
-			}
-			$this->assets[ $file ] = $image;
-		}
-
-		return $this->assets[ $file ]['cid'];
+		return EmailAssets::url( $file );
 	}
 
 	/**
@@ -1379,7 +1510,9 @@ class EmailTemplateRenderer {
 
 	/**
 	 * Render one template file with substitutions and optional blocks: escaped
-	 * for HTML, or verbatim for a plain-text file.
+	 * for HTML, or verbatim for a plain-text file. `{{key:nolink}}` is escaped text
+	 * in which no email address is turned into a link by the mail program
+	 * ({@see self::no_autolink()}); in a plain-text file it is the plain value.
 	 *
 	 * @param array<string,mixed> $data
 	 */
@@ -1394,7 +1527,7 @@ class EmailTemplateRenderer {
 		);
 
 		return (string) preg_replace_callback(
-			'/\{\{\s*([a-z0-9_]+)(?::(html|url))?\s*\}\}/i',
+			'/\{\{\s*([a-z0-9_]+)(?::(html|url|nolink))?\s*\}\}/i',
 			static function ( array $matches ) use ( $data, $html ): string {
 				$key = $matches[1];
 				if ( ! isset( $data[ $key ] ) || ! is_scalar( $data[ $key ] ) ) {
@@ -1408,6 +1541,9 @@ class EmailTemplateRenderer {
 				}
 				if ( 'html' === $mode ) {
 					return $value;
+				}
+				if ( 'nolink' === $mode && $html ) {
+					return self::no_autolink( self::escape_text( $value ) );
 				}
 
 				return $html ? self::escape_text( $value ) : self::plain_text( $value );

@@ -11,7 +11,6 @@ use Durabl\Plugin\Ajax\AjaxDispatcher;
 use Durabl\Plugin\Api\InstallationStatusController;
 use Durabl\Plugin\Client\PanelScope;
 use Durabl\Plugin\Client\SiteTimeZone;
-use Durabl\Plugin\Compat\WpVersion;
 use Durabl\Plugin\Cron\EdgeCoverageBackfill;
 use Durabl\Plugin\LoginSecurity\LoginSecurityMenu;
 use Durabl\Plugin\Service\LicenseService;
@@ -960,12 +959,9 @@ class Admin {
 	 *
 	 * A chunk in {@see self::TRANSLATED_SHARED_CHUNKS} (`common`, the plugin's own
 	 * shared code) gets its translations like an entry: the catalogue is keyed to
-	 * the chunk's own path, frontend/build/<chunk>.js. On WordPress 5.0+ core prints
-	 * it into `wp.i18n` before the chunk, and `setLocaleData()` merges it with the
-	 * entry's catalogue for the same domain. Below 5.0 it is queued on
-	 * `window.durablL10n` before the chunk, and lib/i18n.js drains that queue on
-	 * every call. The first call comes after both catalogues are queued: the entry,
-	 * whose inline script queues the second, starts only once all its chunks have loaded.
+	 * the chunk's own path, frontend/build/<chunk>.js. Core prints it into `wp.i18n`
+	 * before the chunk, and `setLocaleData()` merges it with the entry's catalogue
+	 * for the same domain.
 	 *
 	 * The other chunks get none. `vendor` is node_modules, which the i18n babel
 	 * transform never touches, `shared-styles` is stylesheet text and `geo` is map
@@ -1007,7 +1003,7 @@ class Admin {
 			);
 
 			if ( in_array( $chunk, self::TRANSLATED_SHARED_CHUNKS, true ) ) {
-				self::set_script_translations( $handle, $chunk );
+				self::set_script_translations( $handle );
 			}
 
 			$handles[] = $handle;
@@ -1017,48 +1013,13 @@ class Admin {
 	}
 
 	/**
-	 * The first WordPress whose own React the page builds run on: 6.2 registers
-	 * React 18 under `react`/`react-dom`. Before it core has none (below 5.0) or
-	 * React 16/17, which has no `createRoot`.
-	 */
-	private const CORE_REACT_SINCE = '6.2';
-
-	/**
-	 * The React major the bundles are built against (frontend/package.json). Their
-	 * bundled `react/jsx-runtime` reads that major's internals the moment it loads,
-	 * so core's React is used only while core registers this major — a later one,
-	 * from core or from a plugin re-registering `react`, gets the fallback.
-	 */
-	private const REACT_MAJOR = '18';
-
-	/**
-	 * Core's React handle → the fallback registered in its place wherever core's
-	 * React does not fit ({@see self::core_react_fits()}): React's own browser build, copied into
-	 * frontend/build/react/ by frontend/webpack.config.js, and its dependencies.
-	 * Own handles rather than core's names, which 5.0–6.1 already register for
-	 * their older React.
-	 */
-	private const REACT_FALLBACKS = array(
-		'react'     => array(
-			'handle' => self::SLUG_PREFIX . 'react',
-			'file'   => 'frontend/build/react/react.production.min.js',
-			'deps'   => array(),
-		),
-		'react-dom' => array(
-			'handle' => self::SLUG_PREFIX . 'react-dom',
-			'file'   => 'frontend/build/react/react-dom.production.min.js',
-			'deps'   => array( self::SLUG_PREFIX . 'react' ),
-		),
-	);
-
-	/**
 	 * A build's `.asset.php` — the script dependencies and the content-hash version
 	 * webpack wrote for it — or the defaults an older build directory falls back to.
 	 *
 	 * The bundles read React and ReactDOM from the page (frontend/webpack.config.js)
-	 * and name core's `react`/`react-dom` handles; where core's React does not fit
-	 * (below WordPress 6.2, or another major) those are swapped for the bundled
-	 * fallback ({@see self::react_dependencies()}).
+	 * and name core's `react`/`react-dom` handles, registered from WordPress 6.2,
+	 * the plugin's `Requires at least`. No React of our own ships: Plugin Check
+	 * fails a plugin carrying a copy.
 	 *
 	 * @param string $build Entry name (frontend/build/<build>.js).
 	 * @return array{dependencies: non-empty-string[], version: string}
@@ -1070,66 +1031,9 @@ class Admin {
 			: null;
 
 		return array(
-			'dependencies' => self::react_dependencies(
-				is_array( $asset ) && isset( $asset['dependencies'] ) ? (array) $asset['dependencies'] : array()
-			),
+			'dependencies' => is_array( $asset ) && isset( $asset['dependencies'] ) ? (array) $asset['dependencies'] : array(),
 			'version'      => is_array( $asset ) && isset( $asset['version'] ) ? (string) $asset['version'] : DURABL_PLUGIN_VERSION,
 		);
-	}
-
-	/**
-	 * Core's React handles as they are while core's React fits
-	 * ({@see self::core_react_fits()}), and otherwise the fallback copies in their
-	 * place, registered on first use.
-	 *
-	 * @param non-empty-string[] $dependencies A build's script dependencies.
-	 * @return non-empty-string[]
-	 */
-	private static function react_dependencies( array $dependencies ): array {
-		if ( self::core_react_fits() ) {
-			return $dependencies;
-		}
-
-		return array_map(
-			/**
-			 * The dependency, or the fallback handle registered in its place.
-			 *
-			 * @param non-empty-string $dependency
-			 * @return non-empty-string
-			 */
-			static function ( string $dependency ): string {
-				if ( ! isset( self::REACT_FALLBACKS[ $dependency ] ) ) {
-					return $dependency;
-				}
-
-				$fallback = self::REACT_FALLBACKS[ $dependency ];
-				wp_register_script(
-					$fallback['handle'],
-					DURABL_PLUGIN_URL . $fallback['file'],
-					$fallback['deps'],
-					self::asset_version( $fallback['file'] ),
-					true
-				);
-
-				return $fallback['handle'];
-			},
-			$dependencies
-		);
-	}
-
-	/**
-	 * Whether core's `react` is the React the bundles run on: WordPress 6.2 or later
-	 * (asked first, so an older release never reaches the registry), with `react`
-	 * registered at {@see self::REACT_MAJOR}.
-	 */
-	private static function core_react_fits(): bool {
-		if ( ! WpVersion::at_least( self::CORE_REACT_SINCE ) ) {
-			return false;
-		}
-
-		$react = wp_scripts()->query( 'react', 'registered' );
-
-		return is_object( $react ) && 0 === strpos( (string) $react->ver, self::REACT_MAJOR . '.' );
 	}
 
 	/**
@@ -1228,7 +1132,7 @@ class Admin {
 				$asset_file['version'],
 				true
 			);
-			self::set_script_translations( $slug, $build );
+			self::set_script_translations( $slug );
 		}
 
 		wp_localize_script( $slug, 'durabl', $shared_data );
@@ -1242,75 +1146,16 @@ class Admin {
 	 * That is core's naming, not ours, and it is why the catalogue is extracted from
 	 * the built bundles rather than from frontend/src — see bin/i18n.sh.
 	 *
-	 * On 5.0+ core does it: wp_set_script_translations() prints the catalogue into
-	 * `wp.i18n` and makes the script depend on `wp-i18n`, and lib/i18n.js reads it
-	 * there. WordPress before 5.0 has neither the function nor the handle, so the
-	 * same file is read here and its locale data queued on `window.durablL10n`
-	 * ahead of the script, where lib/i18n.js loads it into the bundled copy of
-	 * `@wordpress/i18n`. Public for the one build enqueued outside wp-admin
+	 * wp_set_script_translations() prints the catalogue into `wp.i18n` and makes the
+	 * script depend on `wp-i18n`; the bundles read @wordpress/i18n from that same
+	 * global (frontend/webpack.config.js), and lib/i18n.js reads the strings there.
+	 * Public for the one build enqueued outside wp-admin
 	 * ({@see \Durabl\Plugin\LoginSecurity\CustomerSurface}).
 	 *
 	 * @param string $handle Script handle of the entry or the shared chunk.
-	 * @param string $build  Entry or chunk name (frontend/build/<build>.js).
 	 */
-	public static function set_script_translations( string $handle, string $build ): void {
-		if ( WpVersion::at_least( '5.0' ) && function_exists( 'wp_set_script_translations' ) ) {
-			wp_set_script_translations( $handle, 'durabl', DURABL_PLUGIN_DIR . 'languages' );
-			return;
-		}
-
-		$locale_data = self::script_locale_data( $build );
-
-		if ( null === $locale_data ) {
-			return;
-		}
-
-		// Re-encoded rather than inlined as read: wp_json_encode() escapes `/`, so a
-		// translation containing `</script>` cannot close the tag it is printed in.
-		wp_add_inline_script(
-			$handle,
-			'( window.durablL10n = window.durablL10n || [] ).push( ' . wp_json_encode( $locale_data ) . ' );',
-			'before'
-		);
-	}
-
-	/**
-	 * The Jed locale data of a build's JSON catalogue, as core's
-	 * load_script_textdomain() would find it below WordPress 5.0, or null when
-	 * there is none.
-	 *
-	 * Same file, same order as core: the plugin's own `languages/` first, then a
-	 * language pack in `WP_LANG_DIR/plugins/`. The locale is determine_locale()'s
-	 * answer below 5.0 (which lacks that function): the account's own in the admin, the
-	 * site's on the front end.
-	 *
-	 * @param string $build Entry name (frontend/build/<build>.js).
-	 * @return array<string, mixed>|null
-	 */
-	private static function script_locale_data( string $build ): ?array {
-		$locale = is_admin() ? get_user_locale() : get_locale();
-		$file   = 'durabl-' . $locale . '-' . md5( 'frontend/build/' . $build . '.js' ) . '.json';
-
-		foreach ( array( DURABL_PLUGIN_DIR . 'languages/', WP_LANG_DIR . '/plugins/' ) as $dir ) {
-			if ( ! is_readable( $dir . $file ) ) {
-				continue;
-			}
-
-			$json = json_decode( (string) file_get_contents( $dir . $file ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local file in the plugin or language directory.
-
-			$locale_data = $json['locale_data']['durabl'] ?? $json['locale_data']['messages'] ?? null;
-
-			if ( ! is_array( $locale_data ) ) {
-				return null;
-			}
-
-			$locale_data['']           = (array) ( $locale_data[''] ?? array() );
-			$locale_data['']['domain'] = 'durabl';
-
-			return $locale_data;
-		}
-
-		return null;
+	public static function set_script_translations( string $handle ): void {
+		wp_set_script_translations( $handle, 'durabl', DURABL_PLUGIN_DIR . 'languages' );
 	}
 
 	private function render_page( string $slug ): void {

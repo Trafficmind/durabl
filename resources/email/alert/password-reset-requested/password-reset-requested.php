@@ -41,7 +41,9 @@ return array(
 			'rows'    => $durabl_details,
 		),
 	),
-	'data'          => array(
-		'audit_label' => __( 'View audit log', 'durabl' ),
+	'button'        => array(
+		'url'   => (string) ( $data['audit_url'] ?? '' ),
+		'label' => __( 'View audit log', 'durabl' ),
+		'width' => 'auto',
 	),
 );

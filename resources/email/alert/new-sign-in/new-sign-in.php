@@ -4,11 +4,12 @@
  * role signed in.
  *
  * Expects `$data` from {@see \Durabl\Plugin\Notifications\Report\NewSignInReport::template()}:
- * `subject`, `heading`, `intro`, `footer_reason`, `details` (label, value and, for the location,
+ * `subject`, `heading`, `intro`, `intro_strong` (the previous sign-in's date and place, set at weight 500)
+ * and `intro_after`, cut from one sentence, `footer_reason`, `details` (label, value and, for the location,
  * its ISO country code; a row without a value is left out), the row lists `sessions`
  * (`signed_in`, `country_code`, `location`, `device`) and `attempts` (`time`, `ip`,
- * `country_code`, `location`, `success`), `sign_out_url` ('' without one), `review_url`,
- * `manage_url` and `subsite` (the subsite line, HTML). An empty list drops its section.
+ * `country_code`, `location`, `success`), `sign_out_url` ('' without one), `review_url` and
+ * `manage_url`. An empty list drops its section.
  * `graphics` may carry the `map` image from `Notifications\Graphics\EmailGraphics`; without it
  * the email has no map.
  */
@@ -44,6 +45,8 @@ return array(
 	'subject'       => (string) $data['subject'],
 	'heading'       => (string) $data['heading'],
 	'intro'         => (string) $data['intro'],
+	'intro_strong'  => (string) ( $data['intro_strong'] ?? '' ),
+	'intro_after'   => (string) ( $data['intro_after'] ?? '' ),
 	'footer_reason' => (string) $data['footer_reason'],
 	'tables'        => array(
 		'details'  => array(
@@ -62,7 +65,6 @@ return array(
 			'columns' => array(
 				array(
 					'label' => __( 'Signed in (UTC)', 'durabl' ),
-					'muted' => true,
 					'width' => 147,
 				),
 				array(
@@ -87,7 +89,6 @@ return array(
 			'columns' => array(
 				array(
 					'label' => __( 'Time (UTC)', 'durabl' ),
-					'muted' => true,
 					'width' => 143,
 				),
 				array(
@@ -126,8 +127,8 @@ return array(
 	),
 	'data'          => array(
 		'sessions_title' => __( 'Active sessions', 'durabl' ),
-		'attempts_title' => __( 'Recent sign-in attempts for this account', 'durabl' ),
-		'sign_out_label' => __( 'Sign out this user', 'durabl' ),
-		'review_label'   => __( 'Review sign-in activity', 'durabl' ),
+		'attempts_title' => __( 'Recent sign-in attempts', 'durabl' ),
+		'sign_out_label' => __( 'Sign out user', 'durabl' ),
+		'review_label'   => __( 'View sign-in activity', 'durabl' ),
 	),
 );

@@ -1,9 +1,11 @@
+import classNames from 'classnames';
 import { __ } from 'lib/i18n';
 import { Note } from 'components/Note';
 import { Select } from 'components/Select';
 import { TruncatedLabel } from 'components/TruncatedLabel';
 
 import { useSignInOverview } from './hooks/useSignInOverview';
+import { SIGN_IN_OVERVIEW_ANCHOR } from './anchor';
 import styles from './styles.module.css';
 
 // Looked up, never chosen by a ternary between two `__()` (frontend CLAUDE.md).
@@ -54,10 +56,19 @@ const Count = ( { label, start = false, children } ) => (
  * per-method policy tables.
  */
 export const SignInOverview = () => {
-	const { isLoading, rows, hasRequiredPasskeyRole } = useSignInOverview();
+	const { landingRef, landed, isLoading, rows, hasRequiredPasskeyRole } =
+		useSignInOverview();
 
 	return (
-		<section className={ styles.card }>
+		<section
+			id={ SIGN_IN_OVERVIEW_ANCHOR }
+			ref={ landingRef }
+			className={ classNames(
+				styles.card,
+				styles.landingTarget,
+				landed && styles.landed
+			) }
+		>
 			<h2 className={ styles.title }>{ __( 'Sign-in overview' ) }</h2>
 			<div
 				className={ styles.table }

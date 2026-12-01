@@ -2,41 +2,9 @@
 .durabl-passkey-added-section {
     margin: 0 0 24px 0;
 }
-
-.durabl-passkey-added-actions {
-    border-collapse: separate;
-    border-spacing: 0;
-}
-
-.durabl-passkey-added-actions-cell {
-    text-align: center;
-}
-
-.durabl-passkey-added-button {
-    display: block;
-    padding: 11px 17px;
-    border: 1px solid #1B5FFF;
-    border-radius: 8px;
-    background-color: #1B5FFF;
-    font-family: Inter, Arial, Helvetica, sans-serif;
-    font-size: 16px;
-    line-height: 20px;
-    font-weight: 500;
-    color: #FFFFFF;
-    text-align: center;
-    text-decoration: none;
-}
 </style>
 <div class="durabl-passkey-added-section">
     {{map:html}}
     {{details:html}}
 </div>
-{{#if passkeys_url}}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="durabl-passkey-added-actions">
-    <tr>
-        <td align="center" class="durabl-passkey-added-actions-cell">
-            <a href="{{passkeys_url:url}}" class="durabl-passkey-added-button">{{passkeys_label}}</a>
-        </td>
-    </tr>
-</table>
-{{/if}}
+{{button:html}}

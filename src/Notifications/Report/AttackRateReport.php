@@ -99,7 +99,8 @@ final class AttackRateReport {
 			'recent_requests'     => array_map(
 				static function ( array $row ): array {
 					return array(
-						'time'  => ReportFormat::short_datetime( ReportFacts::timestamp( $row['at'] ?? null ) ),
+						// The window is minutes long: the time alone, as the design draws it.
+						'time'  => ReportFormat::time( ReportFacts::timestamp( $row['at'] ?? null ) ),
 						'lines' => explode( "\n", SecurityReportRows::request_cell( $row ) ),
 					);
 				},

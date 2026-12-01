@@ -1,7 +1,17 @@
 .rulesSection {
+	--landing-pad: 8px;
+	--landing-ring: 1px;
+	--landing-halo: 0px;
+	--landing-rest: transparent;
+	--landing-gap: var( --tmc-color-bg-page );
 	display: flex;
 	flex-direction: column;
+	border-radius: var( --tmc-radius-card );
 	scroll-margin-top: 48px;
+}
+
+.rulesLanded {
+	composes: landedFade from '../../../assets/landing.module.css';
 }
 
 /* Opts out of the row's default stretch — this column always keeps its own

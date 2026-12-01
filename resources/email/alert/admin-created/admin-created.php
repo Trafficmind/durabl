@@ -27,10 +27,10 @@ return array(
 		),
 	),
 	'data'          => array(
-		'audit_label' => __( 'View audit log', 'durabl' ),
-		'audit_url'   => (string) ( $data['audit_url'] ?? '' ),
-		'user_label'  => __( 'Review user', 'durabl' ),
-		'user_url'    => (string) ( $data['user_url'] ?? '' ),
-		'manage_url'  => (string) ( $data['manage_url'] ?? '' ),
+		'remove_label' => __( 'Remove administrator privileges', 'durabl' ),
+		'remove_url'   => (string) ( $data['remove_url'] ?? '' ),
+		'user_label'   => __( 'View user', 'durabl' ),
+		'user_url'     => (string) ( $data['user_url'] ?? '' ),
+		'manage_url'   => (string) ( $data['manage_url'] ?? '' ),
 	),
 );

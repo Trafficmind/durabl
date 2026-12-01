@@ -32,6 +32,17 @@ final class HardeningSettings {
 	);
 
 	/**
+	 * The switches the setup checklist turns on. XML-RPC and feeds are left to the
+	 * operator: connected apps and feed readers depend on them.
+	 */
+	public const RECOMMENDED = array(
+		self::HIDE_WP_VERSION,
+		self::DISABLE_FILE_EDITOR,
+		self::PROTECT_SYSTEM_FOLDERS,
+		self::REMOVE_README,
+	);
+
+	/**
 	 * Read on every request by {@see SiteHardening::register_hooks()}: autoloaded on
 	 * single-site, primed on multisite.
 	 */
@@ -61,6 +72,23 @@ final class HardeningSettings {
 	 */
 	public static function supported( string $name ): bool {
 		return self::PROTECT_SYSTEM_FOLDERS !== $name || FolderProtection::supported();
+	}
+
+	/**
+	 * The recommended switches still off that this server can turn on.
+	 *
+	 * @return string[]
+	 */
+	public static function recommended_off(): array {
+		$settings = self::all();
+		$off      = array();
+		foreach ( self::RECOMMENDED as $name ) {
+			if ( ! $settings[ $name ] && self::supported( $name ) ) {
+				$off[] = $name;
+			}
+		}
+
+		return $off;
 	}
 
 	public static function enabled( string $name ): bool {

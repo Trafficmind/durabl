@@ -16,8 +16,8 @@ const CONNECT = '/durabl/connect';
 
 /**
  * What the checkout sells on each interval, as the panel sends it: the add-ons
- * with their prices in the buyer's currency, the bundle discounts, the trial,
- * the Stripe publishable key and where the buyer was last taxed. A site with
+ * with their prices in the buyer's currency, the trial, the Stripe
+ * publishable key and where the buyer was last taxed. A site with
  * no account gets the public catalog, in the currency of `country`.
  *
  * @param {string} [country] The buyer's country (ISO code) on a site with no account.
@@ -33,7 +33,7 @@ export const getPlanCatalog = async ( country ) => {
 
 /**
  * The order summary of a purchase, as Stripe will bill it: a line per add-on,
- * the discount, the tax, the renewal and what is due today (major units).
+ * the tax, the renewal and what is due today (major units).
  *
  * @param {Object}   args                  Arguments.
  * @param {number[]} args.feature_ids      Add-ons to buy.

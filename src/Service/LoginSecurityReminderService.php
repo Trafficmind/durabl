@@ -6,6 +6,7 @@ use Durabl\Plugin\Access\NetworkOptions;
 use Durabl\Plugin\Access\Scope;
 use Durabl\Plugin\Access\SubsiteAccessPolicy;
 use Durabl\Plugin\Api\ApiError;
+use Durabl\Plugin\Compat\Time;
 use Durabl\Plugin\Lifecycle\NetworkSites;
 use Durabl\Plugin\Logging\Logger;
 use Durabl\Plugin\LoginSecurity\EnrollmentStatsProvider;
@@ -15,11 +16,13 @@ use Durabl\Plugin\LoginSecurity\PasskeyPolicy;
 use Durabl\Plugin\LoginSecurity\RoleReach;
 use Durabl\Plugin\Notifications\AccountMail;
 use Durabl\Plugin\Notifications\Report\ReportFormat;
+use Durabl\Plugin\Notifications\Report\ReportLinks;
 use Durabl\Plugin\Repository\PasskeyRepository;
 use Durabl\Plugin\Repository\TwoFactorEnrollmentRepository;
 use Durabl\Plugin\TwoFactor\TwoFactorPolicy;
 use Durabl\Plugin\TwoFactor\TwoFactorService;
 use Durabl\Plugin\Tools\OriginAuth;
+use Durabl\Plugin\Tools\Sentences;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -723,22 +726,24 @@ class LoginSecurityReminderService {
 		}
 
 		$site = wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES );
+		$host = self::site_host();
 
 		return $this->mail->send_template(
 			$user,
 			$address,
 			'login-security-reminder',
-			static function () use ( $user, $site, $methods, $url ): array {
+			static function () use ( $user, $site, $host, $methods, $url ): array {
 				$deadline = MethodRequirement::for_user( $user, false, false )->announced_deadline();
-				$date     = null === $deadline ? '' : ReportFormat::datetime( $deadline );
+				$date     = null === $deadline ? '' : self::deadline_date( $deadline );
 
 				return array(
-					'site'        => $site,
-					'heading'     => self::heading_line( $methods, $date ),
-					'intro'       => self::requirement_line( $methods, $site ),
-					'setup_label' => self::setup_label( $methods ),
-					'setup_url'   => $url,
-					'deadline'    => $date,
+					'site'          => $site,
+					'heading'       => self::heading_line( $methods, $date ),
+					'intro'         => self::requirement_line( $methods, $deadline ),
+					'footer_reason' => self::footer_reason( $host ),
+					'setup_label'   => self::setup_label( $methods ),
+					'setup_url'     => $url,
+					'deadline'      => $date,
 				);
 			},
 			'login_security_reminder'
@@ -794,31 +799,60 @@ class LoginSecurityReminderService {
 
 	/**
 	 * What the email says is missing — named, because "set up the required method" tells
-	 * the reader nothing about which screen to open.
+	 * the reader nothing about which screen to open. The second sentence gives the exact
+	 * deadline (UTC day and time) only when the heading names one.
 	 *
 	 * @param string[] $methods
 	 */
-	private static function requirement_line( array $methods, string $site ): string {
+	private static function requirement_line( array $methods, ?int $deadline ): string {
 		if ( array( EnrollmentStatsProvider::PASSKEYS ) === $methods ) {
-			return sprintf(
-				/* translators: %s: the site's name. */
-				__( 'Your role on %s requires a passkey to sign in. Your account does not have one yet.', 'durabl' ),
-				$site
-			);
+			$required = __( 'A passkey is now required for your account', 'durabl' );
+		} elseif ( array( EnrollmentStatsProvider::TWO_FACTOR ) === $methods ) {
+			$required = __( 'Two-factor authentication is now required for your account', 'durabl' );
+		} else {
+			$required = __( 'Two-factor authentication, or a passkey with password sign-in turned off, is now required for your account', 'durabl' );
 		}
 
-		if ( array( EnrollmentStatsProvider::TWO_FACTOR ) === $methods ) {
-			return sprintf(
-				/* translators: %s: the site's name. */
-				__( 'Your role on %s requires two-factor authentication. Your account does not have it set up yet.', 'durabl' ),
-				$site
-			);
-		}
+		return Sentences::join( $required, null === $deadline ? '' : self::deadline_line( $deadline ) );
+	}
 
+	/**
+	 * The sentence that gives the exact deadline, in UTC.
+	 */
+	private static function deadline_line( int $timestamp ): string {
 		return sprintf(
-			/* translators: %s: the site's name. */
-			__( 'Your role on %s requires two-factor authentication, or a passkey with password sign-in turned off. Your account has neither yet.', 'durabl' ),
-			$site
+			/* translators: 1: the deadline day ("Nov 17, 2026"), 2: the deadline time of day ("00:00"). The time is in UTC. */
+			__( 'Complete the setup by %1$s, at %2$s UTC to maintain account access', 'durabl' ),
+			ReportFormat::date( $timestamp ),
+			ReportFormat::time( $timestamp )
 		);
+	}
+
+	/**
+	 * The footer: the whole sentence, naming the site by its host.
+	 */
+	private static function footer_reason( string $host ): string {
+		/* translators: %s: the site's host name. */
+		return sprintf( __( 'You are receiving this email because the authentication requirements for your account on %s have changed', 'durabl' ), $host );
+	}
+
+	/**
+	 * The deadline as the heading names it: the UTC day, without year or time ("Nov 17").
+	 */
+	private static function deadline_date( int $timestamp ): string {
+		/* translators: day format of a week's first day when the year is shown once, see https://www.php.net/manual/datetime.format.php */
+		$format = _x( 'M j', 'email day format', 'durabl' );
+		$date   = Time::date( $format, $timestamp, new \DateTimeZone( 'UTC' ) );
+
+		return is_string( $date ) ? $date : gmdate( $format, $timestamp );
+	}
+
+	/**
+	 * The host the email names the site by, as `AccountMail` names it in the subject.
+	 */
+	private static function site_host(): string {
+		$host = (string) wp_parse_url( OriginAuth::saved_host_url( (string) home_url( '/' ) ), PHP_URL_HOST );
+
+		return '' !== $host ? $host : ReportLinks::host();
 	}
 }

@@ -8,17 +8,17 @@ use Durabl\Plugin\Notifications\Graphics\EmailGraphics;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * The images of the scheduled reports and the sign-in and IP address blocked alerts, built beside
- * the event and never put in its `data`: the reports' country maps and stat-card sparklines, and
- * the highlighted country of a sign-in or a blocked IP address.
+ * The images of the scheduled reports and the sign-in alert, built beside the event and never put
+ * in its `data`: the reports' country maps and stat-card sparklines, and the world map with the
+ * country of a sign-in highlighted.
  *
  * Only the slots the report declares through its `graphics()` method are drawn: a card that
  * is not in the email gets no line, and a country table that is not in the email gets no map.
  * The map fills only the countries the email's table shows: of the rows the table shows, those
  * whose code is a valid ISO 3166-1 alpha-2 code, in the order of the data. That is the panel's
  * rule, so both copies of a report show the same map whenever their tables show the same rows;
- * the traffic table here stops at {@see WeeklyTrafficReport::TOP} rows, the panel's shows them
- * all. A sparkline is drawn only for a card with a measured series.
+ * both traffic tables stop at {@see WeeklyTrafficReport::COUNTRIES} named rows and Other.
+ * A sparkline is drawn only for a card with a measured series.
  *
  * Sparklines are drawn only here, and only for the two report events, which the hourly cron
  * sends. Nothing is thrown: a failure means no image.
@@ -34,7 +34,7 @@ class ReportGraphics {
 	 */
 	private const MAP_ROWS = array(
 		EventCatalogue::REPORT_FIREWALL => array( 'top_countries', 'blocks', null ),
-		EventCatalogue::REPORT_TRAFFIC  => array( 'countries', 'requests', WeeklyTrafficReport::TOP ),
+		EventCatalogue::REPORT_TRAFFIC  => array( 'countries', 'requests', WeeklyTrafficReport::COUNTRIES ),
 	);
 
 	private const ADAPTERS = array(
@@ -59,7 +59,7 @@ class ReportGraphics {
 	 * @return array<string, Image>
 	 */
 	public function for_event( string $event_id, array $data ): array {
-		if ( EventCatalogue::LOGIN_SIGN_IN === $event_id || EventCatalogue::FIREWALL_IP_BLOCKED === $event_id ) {
+		if ( EventCatalogue::LOGIN_SIGN_IN === $event_id ) {
 			$country = $data['country'] ?? null;
 			if ( ! is_string( $country ) || 1 !== preg_match( self::COUNTRY_PATTERN, $country ) ) {
 				return array();

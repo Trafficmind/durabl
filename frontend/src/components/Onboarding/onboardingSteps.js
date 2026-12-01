@@ -1,162 +1,353 @@
-import { __ } from 'lib/i18n';
-
 /**
- * Step keys — mirror `OnboardingService::STEP_*`. The backend decides `done`
- * from each step's own signal; this module only names and links them.
+ * The setup drawer's checklist (design "Set up Durabl", TM-3472): nine steps in
+ * four groups, each done from the signal its own control writes, plus the
+ * additional protection offered beside them. Pure, so it is tested without a
+ * render; every text is the drawer's (`drawerCopy.js`).
+ *
+ * Three steps are the onboarding status's (`GET /onboarding`), five the setup
+ * flags' (`GET /settings/setup`: own 2FA, administrators' 2FA, brute force,
+ * hardening, headers), and the upload check reads its own screen
+ * (`GET /scanner/upload-validation`). A source that has not answered, or whose
+ * read failed, leaves its step unknown: counted as not done, offering only its
+ * link.
  */
+
+// `OnboardingService::STEP_*`, the steps read off `GET /onboarding`.
 export const OnboardingStepKeys = {
 	OWASP: 'owasp_block',
 	IP_DETECTION: 'ip_detection',
 	FIRST_SCAN: 'first_scan',
-	PRIVACY: 'privacy',
-	FIREWALL: 'configure_firewall',
-	SCANNER: 'scanner_schedule',
-	LIVE_TRAFFIC: 'live_traffic',
 	CONNECT: 'connect',
 };
 
-// Every string translated up front and chosen by key — a ternary between two
-// `__()` calls folds into one call with a non-literal argument in the minified
-// bundle, and both strings drop out of the catalogue.
-const STEP_COPY = {
-	[ OnboardingStepKeys.OWASP ]: {
-		title: __( 'Switch the OWASP firewall to Blocking' ),
-		description: __(
-			'The firewall is installed and inspecting requests, but it only blocks attacks once WAF mode is set to Blocking.'
-		),
-		action: __( 'Open OWASP settings' ),
-		urlKey: 'waf',
-		// The WAF Rules tab's "WAF mode" card scrolls itself into view.
-		hash: 'owasp-mode',
-	},
-	[ OnboardingStepKeys.IP_DETECTION ]: {
-		title: __( 'Check that visitor IPs are detected correctly' ),
-		description: __(
-			'Behind a proxy or load balancer every visitor can look like one address. Confirm the detected IP matches your own.'
-		),
-		action: __( 'Open IP Detection' ),
-		urlKey: 'ipDetection',
-		// The tab's "Current detection" card scrolls itself into view.
-		hash: 'current-detection',
-	},
-	[ OnboardingStepKeys.FIRST_SCAN ]: {
-		title: __( 'Run a security scan' ),
-		description: __(
-			'No scan has run yet. Run one now to see malware, vulnerability and configuration findings.'
-		),
-		action: __( 'Open Vulnerability Scanner' ),
-		urlKey: 'scan',
-	},
-	[ OnboardingStepKeys.PRIVACY ]: {
-		title: __( 'Review the privacy switches' ),
-		description: __(
-			'Choose which optional data lookups and sharing the plugin may use. Everything is off until you turn it on.'
-		),
-		action: __( 'Open Privacy and data' ),
-		urlKey: 'settings',
-		// Settings' Privacy and data card scrolls itself into view and highlights
-		// itself (`hooks/useScrollToHash`).
-		hash: 'privacy',
-	},
-	[ OnboardingStepKeys.FIREWALL ]: {
-		title: __( 'Configure Web Firewall' ),
-		description: __( 'Review and configure your firewall rules' ),
-		action: __( 'Open Web Firewall' ),
-		urlKey: 'waf',
-		// Done while the OWASP mode is not Off; switching OWASP to Blocking finishes it.
-	},
-	[ OnboardingStepKeys.SCANNER ]: {
-		title: __( 'Configure Malware Scanning' ),
-		description: __( 'Choose scan options and a schedule' ),
-		action: __( 'Open Vulnerability Scanner settings' ),
-		// Scan → Settings, where the schedule switch is.
-		urlKey: 'scanSettings',
-	},
-	[ OnboardingStepKeys.LIVE_TRAFFIC ]: {
-		title: __( 'Enable live traffic monitoring' ),
-		description: __( 'Record and review incoming requests' ),
-		action: __( 'Open Live Traffic' ),
-		urlKey: 'liveTraffic',
-		// The All traffic tile of the Logging mode card — the choice that
-		// completes the step (`ALL_TRAFFIC_ANCHOR`).
-		hash: 'all-traffic',
-	},
-	[ OnboardingStepKeys.CONNECT ]: {
-		title: __( 'Connect a free account' ),
-		// Only what a free connection adds. The IP blacklist runs without an
-		// account once its consent is granted (`IpBlacklistFirewall::is_enabled()`),
-		// and the trusted-proxy ranges are fetched without one too, so neither
-		// belongs here.
-		description: __(
-			'Sends scan reports through the Trafficmind email service and lets you add a subscription and the Trafficmind edge. Everything above works without it.'
-		),
-		action: __( 'Connect in Settings' ),
-		urlKey: 'settings',
-		// Settings' activation banner, whose first step is connecting, scrolls
-		// itself into view.
-		hash: 'connection',
-		// Once connected the row stays, green, and says what it now adds.
-		done: {
-			title: __( 'Account connected' ),
-			description: __(
-				'Scan reports are sent through the Trafficmind email service.'
+export const SetupDrawerSteps = {
+	IP_DETECTION: 'ip_detection',
+	FIREWALL: 'firewall',
+	TWO_FACTOR: 'two_factor',
+	ADMIN_TWO_FACTOR: 'admin_two_factor',
+	BRUTE_FORCE: 'brute_force',
+	HARDENING: 'site_hardening',
+	SECURITY_HEADERS: 'security_headers',
+	FIRST_SCAN: 'first_scan',
+	UPLOAD_CHECK: 'upload_check',
+};
+
+export const SetupDrawerGroups = {
+	FIREWALL: 'firewall',
+	SIGN_IN: 'sign_in',
+	HARDENING: 'hardening',
+	MONITORING: 'monitoring',
+};
+
+// What a pending step's button does: a one-click write, or a scan.
+export const StepActions = {
+	APPLY: 'apply',
+	SCAN: 'scan',
+};
+
+// The additional protection rows, in the design's order.
+export const AdditionalKeys = {
+	CONNECT: 'connect',
+	EDGE: 'edge',
+	CDN: 'cdn',
+	FILE_SECURITY: 'file_security',
+};
+
+// The anchors each step lands on, owned by the page that draws them.
+const ANCHORS = {
+	[ SetupDrawerSteps.IP_DETECTION ]: 'current-detection',
+	[ SetupDrawerSteps.FIREWALL ]: 'owasp-mode',
+	[ SetupDrawerSteps.ADMIN_TWO_FACTOR ]: 'sign-in-overview',
+	[ SetupDrawerSteps.BRUTE_FORCE ]: 'brute-force',
+	[ SetupDrawerSteps.HARDENING ]: 'site-hardening',
+	[ SetupDrawerSteps.SECURITY_HEADERS ]: 'essential-headers',
+	[ SetupDrawerSteps.FIRST_SCAN ]: 'scan-type',
+	[ SetupDrawerSteps.UPLOAD_CHECK ]: 'upload-check',
+	twoFactorSettings: 'two-factor',
+	twoFactorSetup: 'two-factor-setup',
+	[ AdditionalKeys.CONNECT ]: 'connection',
+	[ AdditionalKeys.EDGE ]: 'edge-protection',
+	[ AdditionalKeys.CDN ]: 'cdn',
+	[ AdditionalKeys.FILE_SECURITY ]: 'file-security',
+};
+
+const withHash = ( url, hash ) => ( url && hash ? `${ url }#${ hash }` : url );
+
+const onboardingStep = ( steps, key ) =>
+	Array.isArray( steps )
+		? steps.find( ( step ) => step?.key === key )
+		: undefined;
+
+/**
+ * Administrators without an active second factor, as `GET /settings/setup`
+ * counts them (the network's on a network): `null` while it read no count (a
+ * large installation) or there is no administrator.
+ *
+ * @param {?{missing: number, total: number}} [count] `admins_without_two_factor`
+ * @return {?{without: number, total: number}} the count
+ */
+export const adminsWithoutTwoFactor = ( count ) => {
+	const total = Number( count?.total );
+	if ( ! Number.isFinite( total ) || total < 1 ) {
+		return null;
+	}
+	return {
+		without: Math.max( 0, Number( count.missing ) || 0 ),
+		total,
+	};
+};
+
+/**
+ * The nine steps, in the design's order, each with its group, whether its
+ * source answered, whether it is done, the button a pending one offers and the
+ * place its title and chevron open.
+ *
+ * @param {Object}  sources
+ * @param {Array}   [sources.onboarding]  `GET /onboarding`'s `steps`
+ * @param {Object}  [sources.extras]      `GET /settings/setup`
+ * @param {Object}  [sources.upload]      `GET /scanner/upload-validation`
+ * @param {string}  [sources.owaspMode]   the OWASP mode the local firewall runs
+ *                                        (`GET /onboarding`'s `running`)
+ * @param {boolean} [sources.scanRunning] a scan runs now
+ * @param {Object}  urls                  server-built page URLs: `ipDetection`,
+ *                                        `waf`, `myTwoFactor`, `loginSettings`,
+ *                                        `hardening`, `headers`, `scan`,
+ *                                        `scanSettings`
+ * @return {Array<Object>} the steps
+ */
+export const buildSetupSteps = ( sources, urls ) => {
+	const {
+		onboarding,
+		extras,
+		upload,
+		owaspMode,
+		scanRunning = false,
+	} = sources;
+	const fromOnboarding = Array.isArray( onboarding );
+	const fromExtras = Boolean( extras );
+	const toEnable = Array.isArray( extras?.hardening_to_enable )
+		? extras.hardening_to_enable
+		: [];
+	const twoFactorOpen = Boolean( extras?.two_factor_available );
+	const twoFactorOn = Boolean( extras?.two_factor_enabled );
+
+	const steps = [
+		{
+			key: SetupDrawerSteps.IP_DETECTION,
+			group: SetupDrawerGroups.FIREWALL,
+			known: fromOnboarding,
+			done: Boolean(
+				onboardingStep( onboarding, OnboardingStepKeys.IP_DETECTION )
+					?.done
 			),
-			action: __( 'Open Settings' ),
+			action: null,
+			href: withHash( urls.ipDetection, ANCHORS.ip_detection ),
 		},
-	},
-};
-
-const FALLBACK_URLS = {
-	waf: 'admin.php?page=durabl-waf',
-	ipDetection: 'admin.php?page=durabl-tools&subpage=ip-detection',
-	scan: 'admin.php?page=durabl-scan',
-	scanSettings: 'admin.php?page=durabl-scan&subpage=settings',
-	settings: 'admin.php?page=durabl-settings',
-	liveTraffic: 'admin.php?page=durabl-tools',
-};
-
-const withHash = ( url, hash ) => ( hash ? `${ url }#${ hash }` : url );
-
-// The backend's list in its order (required steps, then the optional one),
-// minus keys this build has no copy for.
-const knownSteps = ( steps ) =>
-	steps.filter( ( step ) => STEP_COPY[ step?.key ] );
-
-/**
- * Join the backend's step list with its copy and link. Unknown keys (a newer
- * backend) are dropped rather than rendered without text.
- *
- * @param {Array}  steps     `status.steps` from `GET /onboarding`.
- * @param {Object} adminUrls `window.durabl.adminUrls`.
- * @return {Array} Step view models, in the backend's order.
- */
-export const buildOnboardingSteps = ( steps, adminUrls = {} ) =>
-	knownSteps( Array.isArray( steps ) ? steps : [] ).map( ( step ) => {
-		const base = STEP_COPY[ step.key ];
-		const copy = step.done && base.done ? { ...base, ...base.done } : base;
-		return {
-			key: step.key,
-			title: copy.title,
-			description: copy.description,
-			actionLabel: copy.action,
-			href: withHash(
-				adminUrls[ copy.urlKey ] ?? FALLBACK_URLS[ copy.urlKey ],
-				copy.hash
+		{
+			key: SetupDrawerSteps.FIREWALL,
+			group: SetupDrawerGroups.FIREWALL,
+			known: fromOnboarding,
+			done: Boolean(
+				onboardingStep( onboarding, OnboardingStepKeys.OWASP )?.done
 			),
-			done: !! step.done,
-			optional: !! step.optional,
-			applicable: !! step.applicable,
-		};
-	} );
+			action: StepActions.APPLY,
+			href: withHash( urls.waf, ANCHORS.firewall ),
+			// Off, not Detection only: the pending line says which.
+			off: 'off' === owaspMode,
+		},
+		{
+			key: SetupDrawerSteps.TWO_FACTOR,
+			group: SetupDrawerGroups.SIGN_IN,
+			known: fromExtras,
+			done: Boolean( extras?.two_factor ),
+			action: null,
+			// Setup is closed to this account (2FA off, or a role policy): the
+			// 2FA card on Login Security → Settings says why.
+			href: twoFactorOpen
+				? withHash( urls.myTwoFactor, ANCHORS.twoFactorSetup )
+				: withHash( urls.loginSettings, ANCHORS.twoFactorSettings ),
+		},
+		{
+			key: SetupDrawerSteps.ADMIN_TWO_FACTOR,
+			group: SetupDrawerGroups.SIGN_IN,
+			known: fromExtras,
+			done: Boolean( extras?.admin_two_factor ),
+			// With 2FA off installation-wide requiring it finishes nothing: the
+			// 2FA card on Login Security → Settings is where it is turned on.
+			action: twoFactorOn ? StepActions.APPLY : null,
+			href: withHash(
+				urls.loginSettings,
+				twoFactorOn
+					? ANCHORS.admin_two_factor
+					: ANCHORS.twoFactorSettings
+			),
+			count: adminsWithoutTwoFactor( extras?.admins_without_two_factor ),
+		},
+		{
+			key: SetupDrawerSteps.BRUTE_FORCE,
+			group: SetupDrawerGroups.SIGN_IN,
+			known: fromExtras,
+			done: Boolean( extras?.brute_force ),
+			action: StepActions.APPLY,
+			href: withHash( urls.loginSettings, ANCHORS.brute_force ),
+		},
+		{
+			key: SetupDrawerSteps.HARDENING,
+			group: SetupDrawerGroups.HARDENING,
+			known: fromExtras,
+			done: Boolean( extras?.site_hardening ),
+			action: StepActions.APPLY,
+			href: withHash( urls.hardening, ANCHORS.site_hardening ),
+			count: toEnable.length,
+		},
+		{
+			key: SetupDrawerSteps.SECURITY_HEADERS,
+			group: SetupDrawerGroups.HARDENING,
+			known: fromExtras,
+			done: Boolean( extras?.security_headers ),
+			action: StepActions.APPLY,
+			href: withHash( urls.headers, ANCHORS.security_headers ),
+		},
+		{
+			key: SetupDrawerSteps.FIRST_SCAN,
+			group: SetupDrawerGroups.MONITORING,
+			known: fromOnboarding,
+			done: Boolean(
+				onboardingStep( onboarding, OnboardingStepKeys.FIRST_SCAN )
+					?.done
+			),
+			action: StepActions.SCAN,
+			busy: scanRunning,
+			href: withHash( urls.scan, ANCHORS.first_scan ),
+		},
+		{
+			key: SetupDrawerSteps.UPLOAD_CHECK,
+			group: SetupDrawerGroups.MONITORING,
+			known: Boolean( upload ),
+			done: true === upload?.enabled,
+			action: StepActions.APPLY,
+			href: withHash( urls.scanSettings, ANCHORS.upload_check ),
+		},
+	];
+
+	// A step offers its button only while it is known and still to do.
+	return steps.map( ( step ) => ( {
+		...step,
+		action: step.known && ! step.done ? step.action : null,
+	} ) );
+};
 
 /**
- * Progress over every step, the optional connect step included — the design's
- * "N of 8". The backend's `complete` still counts the required steps alone.
+ * Steps done out of every step — the "N of 9" the banner, the drawer and the
+ * Dashboard's button show. `known` is whether every source has answered, so
+ * nothing claims a count the reads may still change.
  *
- * @param {Array} steps View models from {@see buildOnboardingSteps}.
- * @return {{done: number, total: number}} Steps done / total.
+ * @param {Array} steps {@see buildSetupSteps}
+ * @return {{done: number, total: number, known: boolean}} the progress
  */
-export const onboardingProgress = ( steps ) => ( {
+export const setupProgress = ( steps ) => ( {
 	done: steps.filter( ( step ) => step.done ).length,
 	total: steps.length,
+	known: steps.every( ( step ) => step.known ),
 } );
+
+/**
+ * The steps grouped as the drawer lists them.
+ *
+ * @param {Array} steps {@see buildSetupSteps}
+ * @return {Array<{key: string, steps: Array}>} the groups, in order
+ */
+export const groupSteps = ( steps ) =>
+	Object.values( SetupDrawerGroups ).map( ( key ) => ( {
+		key,
+		steps: steps.filter( ( step ) => step.group === key ),
+	} ) );
+
+/**
+ * The steps "Apply all" writes: every pending one-click step. The scan is left
+ * out: it runs for minutes and has its own button.
+ *
+ * @param {Array} steps {@see buildSetupSteps}
+ * @return {Array} the steps
+ */
+export const applicableSteps = ( steps ) =>
+	steps.filter( ( step ) => StepActions.APPLY === step.action );
+
+/**
+ * The additional protection rows: connecting the account until it is
+ * connected, then each plan the licence does not grant yet, linking to its card
+ * on the Plans page. None while the licence is unread.
+ *
+ * @param {Object} sources
+ * @param {Array}  [sources.onboarding] `GET /onboarding`'s `steps`
+ * @param {?Array} [sources.features]   the licence's capabilities, `null` unread
+ * @param {Object} urls                 `settings` and `plans`
+ * @return {Array<{key: string, href: string}>} the rows
+ */
+export const buildAdditional = ( { onboarding, features }, urls ) => {
+	const rows = [];
+	const connect = onboardingStep( onboarding, OnboardingStepKeys.CONNECT );
+	if ( connect && ! connect.done ) {
+		rows.push( {
+			key: AdditionalKeys.CONNECT,
+			href: withHash( urls.settings, ANCHORS.connect ),
+		} );
+	}
+	if ( ! Array.isArray( features ) ) {
+		return rows;
+	}
+	// The capability each plan grants (`FeatureKeys`); Edge protection
+	// includes the CDN.
+	const plans = [
+		[ AdditionalKeys.EDGE, [ 'edge' ] ],
+		[ AdditionalKeys.CDN, [ 'cdn', 'edge' ] ],
+		[ AdditionalKeys.FILE_SECURITY, [ 'file_inspection' ] ],
+	];
+	plans.forEach( ( [ key, grantedBy ] ) => {
+		if ( ! grantedBy.some( ( feature ) => features.includes( feature ) ) ) {
+			rows.push( { key, href: withHash( urls.plans, ANCHORS[ key ] ) } );
+		}
+	} );
+	return rows;
+};
+
+/**
+ * Whether a click on a row's link opens it in this tab: a plain primary click.
+ * Ctrl, Cmd, Shift or Alt, or another button, opens it elsewhere, and the
+ * drawer then stays open.
+ *
+ * @param {MouseEvent} event The link's click.
+ * @return {boolean} Whether the page itself navigates.
+ */
+export const followsInPlace = ( event ) =>
+	! event.defaultPrevented &&
+	0 === event.button &&
+	! event.metaKey &&
+	! event.ctrlKey &&
+	! event.shiftKey &&
+	! event.altKey;
+
+/**
+ * The section a row's link names on the page already open: its hash when the
+ * link differs from this page only by the hash, `null` when following it loads
+ * another page (which lands on the section itself).
+ *
+ * @param {string} href    the link's URL
+ * @param {string} current this page's URL
+ * @return {?string} the hash, `#` included, or `null`
+ */
+export const hashOnThisPage = ( href, current ) => {
+	let target;
+	let here;
+	try {
+		target = new URL( href, current );
+		here = new URL( current );
+	} catch {
+		return null;
+	}
+	const samePage =
+		target.origin === here.origin &&
+		target.pathname === here.pathname &&
+		target.search === here.search;
+	return samePage && target.hash.length > 1 ? target.hash : null;
+};

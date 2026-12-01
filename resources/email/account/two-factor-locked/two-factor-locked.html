@@ -2,39 +2,8 @@
 .durabl-two-factor-locked-section {
     margin: 0 0 24px 0;
 }
-
-
-.durabl-two-factor-locked-actions {
-    border-collapse: separate;
-    border-spacing: 0;
-}
-
-.durabl-two-factor-locked-actions-cell {
-    text-align: right;
-}
-
-.durabl-two-factor-locked-button {
-    display: inline-block;
-    padding: 11px 17px;
-    border: 1px solid #1B5FFF;
-    border-radius: 8px;
-    background-color: #1B5FFF;
-    font-family: Inter, Arial, Helvetica, sans-serif;
-    font-size: 16px;
-    line-height: 20px;
-    font-weight: 500;
-    color: #FFFFFF;
-    text-decoration: none;
-    white-space: nowrap;
-}
 </style>
 <div class="durabl-two-factor-locked-section">
     {{details:html}}
 </div>
-{{#if profile_url}}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="durabl-two-factor-locked-actions">
-    <tr>
-        <td align="right" class="durabl-two-factor-locked-actions-cell"><a href="{{profile_url:url}}" class="durabl-two-factor-locked-button">{{action_label}}</a></td>
-    </tr>
-</table>
-{{/if}}
+{{button:html}}

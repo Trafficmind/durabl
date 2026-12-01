@@ -150,6 +150,7 @@ export const useWafRules = () => {
 
 	return {
 		rulesRef: landing.ref,
+		rulesLanded: landing.landed,
 		unavailable: isRulesError,
 		rules,
 		isLoading,

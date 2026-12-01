@@ -3,14 +3,18 @@
 namespace Durabl\Plugin\Notifications\Report;
 
 use Durabl\Plugin\Notifications\Events\EventCatalogue;
+use Durabl\Plugin\Notifications\NotificationSettingsService;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * "Alerts over the hourly limit": the `digest.batched` summary's data for the
+ * "Hourly alert limit reached": the `digest.batched` summary's data for the
  * `digest-batched` email template.
  */
 final class DigestReport {
+
+	/** The alerts the table lists, newest first. */
+	private const ALERTS = 10;
 
 	/**
 	 * Reads the summary's data into its facts.
@@ -46,6 +50,10 @@ final class DigestReport {
 			'start'  => ReportFacts::from_mysql( $data['period_start'] ?? '' ),
 			'end'    => ReportFacts::from_mysql( $data['period_end'] ?? '' ),
 			'total'  => max( 0, (int) ( $data['total'] ?? 0 ) ),
+			// The limit that held the alerts back, when the event carries it; 0 when it does not. TODO(backend): the
+			// `digest.batched` contract (shared with the panel, closed schema) has no such field yet. Add `alert_limit`
+			// there and to `AlertDigest::data()` together, so a limit changed within the hour does not change the sentence.
+			'limit'  => max( 0, (int) ( $data['alert_limit'] ?? 0 ) ),
 			'counts' => $counts,
 			'items'  => $items,
 		);
@@ -58,27 +66,41 @@ final class DigestReport {
 	 * @return array<string,mixed>
 	 */
 	public static function template( array $facts ): array {
-		$host   = ReportLinks::host();
+		$host  = ReportLinks::host();
+		$limit = (int) ( $facts['limit'] ?? 0 );
+		if ( $limit < 1 ) {
+			$limit = NotificationSettingsService::current_alert_limit_per_hour();
+		}
 		$total  = (int) ( $facts['total'] ?? 0 );
 		$start  = ReportFacts::timestamp( $facts['start'] ?? null );
 		$end    = ReportFacts::timestamp( $facts['end'] ?? null );
 		$counts = ReportFacts::rows( $facts, 'counts' );
 		$items  = ReportFacts::rows( $facts, 'items' );
-		$events = array_column( $counts, 'event' );
 
-		$summary = array_map(
-			static function ( array $row ): array {
-				return array( self::title( (string) $row['event'] ), ReportFormat::number( (int) $row['count'] ) );
-			},
-			$counts
+		// Newest first, as the design lists them; the summary's counts give the rest.
+		usort(
+			$items,
+			static function ( array $a, array $b ): int {
+				return ReportFacts::timestamp( $b['at'] ?? null ) <=> ReportFacts::timestamp( $a['at'] ?? null );
+			}
 		);
-		$alerts  = array_map(
+		$items = array_slice( $items, 0, self::ALERTS );
+
+		$summary = array();
+		$period  = self::period( $start, $end );
+		if ( '' !== $period ) {
+			$summary[] = array( __( 'Period', 'durabl' ), $period );
+		}
+		foreach ( $counts as $row ) {
+			$summary[] = array( self::count_label( (string) $row['event'] ), ReportFormat::number( (int) $row['count'] ) );
+		}
+		$alerts = array_map(
 			static function ( array $row ): array {
 				$at = ReportFacts::timestamp( $row['at'] ?? null );
 
 				return array(
 					$at > 0 ? ReportFormat::short_datetime( $at ) : '',
-					self::title( (string) $row['event'] ),
+					self::event_label( (string) $row['event'] ),
 					(string) $row['ip'],
 				);
 			},
@@ -95,15 +117,6 @@ final class DigestReport {
 			);
 		}
 
-		$intro = $start > 0 && $end > 0
-			? sprintf(
-				/* translators: 1: the first alert's time, 2: the time the summary was sent. */
-				__( 'These alerts went over the hourly limit for their type between %1$s and %2$s, so Durabl sent them together', 'durabl' ),
-				ReportFormat::datetime( $start ),
-				ReportFormat::datetime( $end )
-			)
-			: __( 'These alerts went over the hourly limit for their type, so Durabl sent them together', 'durabl' );
-
 		return array(
 			'subject'       => sprintf(
 				/* translators: 1: the site's host, 2: number of alerts. */
@@ -111,15 +124,50 @@ final class DigestReport {
 				$host,
 				ReportFormat::number( $total )
 			),
-			'heading'       => __( 'Alerts over the hourly limit', 'durabl' ),
-			'intro'         => $intro,
-			'footer_reason' => ReportLinks::footer(),
+			'heading'       => __( 'Hourly alert limit reached', 'durabl' ),
+			'intro'         => sprintf(
+				/* translators: %s: the configured number of security alerts per hour. */
+				_n(
+					'The configured limit of %s security alert per hour has been reached. A summary of additional security events is provided below',
+					'The configured limit of %s security alerts per hour has been reached. A summary of additional security events is provided below',
+					$limit,
+					'durabl'
+				),
+				ReportFormat::number( $limit )
+			),
+			'footer_reason' => ReportLinks::report_footer(),
 			'summary'       => $summary,
 			'alerts'        => $alerts,
 			'note'          => $note,
-			'blocked_url'   => in_array( EventCatalogue::FIREWALL_IP_BLOCKED, $events, true ) ? ReportLinks::page( ReportLinks::WAF, 'advanced' ) : '',
-			'lockouts_url'  => in_array( EventCatalogue::LOGIN_IP_LOCKED_OUT, $events, true ) ? ReportLinks::page( ReportLinks::LOGIN_SECURITY, 'activity' ) : '',
 			'manage_url'    => ReportLinks::notifications(),
+		);
+	}
+
+	/**
+	 * The hour the summary covers: "Nov 10, 2026, 05:12–06:12 UTC", both dates when it spans midnight,
+	 * '' without a valid period.
+	 */
+	private static function period( int $start, int $end ): string {
+		if ( $start <= 0 || $end <= 0 ) {
+			return '';
+		}
+		if ( gmdate( 'Y-m-d', $start ) === gmdate( 'Y-m-d', $end ) ) {
+			return sprintf(
+				/* translators: 1: date, 2: start time, 3: end time (UTC). */
+				__( '%1$s, %2$s–%3$s UTC', 'durabl' ),
+				ReportFormat::date( $start ),
+				ReportFormat::time( $start ),
+				ReportFormat::time( $end )
+			);
+		}
+
+		return sprintf(
+			/* translators: 1: start date, 2: start time, 3: end date, 4: end time (UTC). */
+			__( '%1$s, %2$s – %3$s, %4$s UTC', 'durabl' ),
+			ReportFormat::date( $start ),
+			ReportFormat::time( $start ),
+			ReportFormat::date( $end ),
+			ReportFormat::time( $end )
 		);
 	}
 
@@ -127,8 +175,13 @@ final class DigestReport {
 		return EventCatalogue::FIREWALL_IP_BLOCKED === $event || EventCatalogue::LOGIN_IP_LOCKED_OUT === $event;
 	}
 
-	/** The alert's name as the settings page shows it. */
-	private static function title( string $event ): string {
-		return EventCatalogue::texts( $event )[0];
+	/** A summary row's label: what the alerts of the event counted. */
+	private static function count_label( string $event ): string {
+		return EventCatalogue::LOGIN_IP_LOCKED_OUT === $event ? __( 'IP addresses locked out', 'durabl' ) : __( 'IP addresses blocked', 'durabl' );
+	}
+
+	/** An alert's event in the table. */
+	private static function event_label( string $event ): string {
+		return EventCatalogue::LOGIN_IP_LOCKED_OUT === $event ? __( 'Locked out', 'durabl' ) : __( 'Blocked', 'durabl' );
 	}
 }

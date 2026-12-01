@@ -77,7 +77,7 @@ final class IpAddressBlockedReport {
 				$ip
 			),
 			'heading'         => __( 'IP address blocked', 'durabl' ),
-			'intro'           => __( 'Durabl blocked all requests from this IP address after it matched one of your rules', 'durabl' ),
+			'intro'           => __( 'Requests from this IP address have been blocked in accordance with your firewall rules', 'durabl' ),
 			'footer_reason'   => ReportLinks::footer(),
 			'summary'         => $summary,
 			'requests'        => array_map(
@@ -88,6 +88,9 @@ final class IpAddressBlockedReport {
 			),
 			'requests_url'    => ReportLinks::page( ReportLinks::TOOLS, 'live-traffic' ),
 			'blocked_ips_url' => ReportLinks::page( ReportLinks::WAF, 'advanced' ),
+			// TODO(backend): "Unblock IP address" needs an action that removes this address's block (a signed, nonce-checked
+			// link or a deep link to the rule); until then it opens the same screen, where the block is removed by hand.
+			'unblock_url'     => ReportLinks::page( ReportLinks::WAF, 'advanced' ),
 			'manage_url'      => ReportLinks::notifications(),
 		);
 	}

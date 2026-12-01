@@ -117,14 +117,14 @@ export const resolveSubscriptionRow = (
 export const joinPlanLabel = ( names ) =>
 	( Array.isArray( names ) ? names : [] ).filter( Boolean ).join( ' + ' );
 
-// The panel's add-ons that make Durabl Premium together (the Plans page's rule,
-// `pages/plans/lib/pricing.js`): the panel sells add-ons, not Premium.
+// The panel's Premium add-on, and the two add-ons Premium holds.
+const PREMIUM_ADDON_KEY = 'premium';
 const PREMIUM_ADDON_KEYS = [ 'edge_protection', 'deep_file_inspection' ];
 
 /**
- * A subscription's name from its add-ons: Edge protection with File security is
- * "Durabl Premium", followed by any other add-on; otherwise the add-ons' names
- * joined ("CDN", "File security + CDN").
+ * A subscription's name from its add-ons: the Premium add-on, or Edge protection
+ * with File security, is "Durabl Premium", followed by any other add-on;
+ * otherwise the add-ons' names joined ("CDN", "File security + CDN").
  *
  * @param {Array|undefined} addons The panel's `addons`, `{ key, name }[]`.
  * @return {string} The name, or '' when there are none.
@@ -132,13 +132,20 @@ const PREMIUM_ADDON_KEYS = [ 'edge_protection', 'deep_file_inspection' ];
 export const planLabelFromAddons = ( addons ) => {
 	const list = Array.isArray( addons ) ? addons.filter( Boolean ) : [];
 	const keys = list.map( ( addon ) => addon.key );
-	if ( ! PREMIUM_ADDON_KEYS.every( ( key ) => keys.includes( key ) ) ) {
+	const premium =
+		keys.includes( PREMIUM_ADDON_KEY ) ||
+		PREMIUM_ADDON_KEYS.every( ( key ) => keys.includes( key ) );
+	if ( ! premium ) {
 		return joinPlanLabel( list.map( ( addon ) => addon.name ) );
 	}
 	return joinPlanLabel( [
 		__( 'Durabl Premium' ),
 		...list
-			.filter( ( addon ) => ! PREMIUM_ADDON_KEYS.includes( addon.key ) )
+			.filter(
+				( addon ) =>
+					PREMIUM_ADDON_KEY !== addon.key &&
+					! PREMIUM_ADDON_KEYS.includes( addon.key )
+			)
 			.map( ( addon ) => addon.name ),
 	] );
 };

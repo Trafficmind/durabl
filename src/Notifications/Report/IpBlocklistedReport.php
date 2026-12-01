@@ -17,7 +17,23 @@ final class IpBlocklistedReport {
 	private const STATUSES = array( 'listed', 'clean', 'unchecked' );
 
 	/**
-	 * Swatch background and text colour of a provider, picked by `crc32( name ) & 7`.
+	 * Swatch background and text colour of the providers the design draws, by lower-case name.
+	 * The panel's `wpBlocklistProviderSwatches` is the same list.
+	 */
+	private const PROVIDER_SWATCHES = array(
+		'sorbs'        => array( '#E02C2B', '#FFFFFF' ),
+		'mailspike'    => array( '#FF4B00', '#FFFFFF' ),
+		'dronebl'      => array( '#242528', '#FFFFFF' ),
+		'abuseipdb'    => array( '#0061FF', '#FFFFFF' ),
+		'bitwire'      => array( '#0094B5', '#FFFFFF' ),
+		'blocklist'    => array( '#FF9B00', '#242528' ),
+		'dshield'      => array( '#8292A6', '#FFFFFF' ),
+		'firehol'      => array( '#673AB7', '#FFFFFF' ),
+		'spamhaus zen' => array( '#FFC700', '#242528' ),
+	);
+
+	/**
+	 * Swatch background and text colour of any other provider, picked by `crc32( name ) & 7`.
 	 * The panel's `wpBlocklistSwatches` is the same list in the same order.
 	 */
 	private const SWATCHES = array(
@@ -29,6 +45,14 @@ final class IpBlocklistedReport {
 		array( '#FF9B00', '#242528' ),
 		array( '#8292A6', '#FFFFFF' ),
 		array( '#673AB7', '#FFFFFF' ),
+	);
+
+	/**
+	 * Swatch letters of a provider whose name does not show its two parts by letter case.
+	 * The panel's `wpBlocklistInitialsByName` is the same list.
+	 */
+	private const INITIALS = array(
+		'Mailspike' => 'MS',
 	);
 
 	/**
@@ -77,16 +101,12 @@ final class IpBlocklistedReport {
 		$lists     = array_values( array_map( 'strval', (array) ( $facts['blocklists'] ?? array() ) ) );
 		$listed_on = implode( ', ', $lists );
 		$ip        = (string) ( $facts['ip'] ?? '' );
-		$finished  = ReportFacts::timestamp( $facts['completed_at'] ?? null );
 
 		$summary = array();
 		if ( '' !== $ip ) {
 			$summary[] = array( __( 'IP address', 'durabl' ), $ip );
 		}
-		$summary[] = array( __( 'Listed on', 'durabl' ), $listed_on );
-		if ( $finished > 0 ) {
-			$summary[] = array( __( 'Scan completed', 'durabl' ), ReportFormat::datetime( $finished ) );
-		}
+		$summary[] = array( _n( 'Blocklist', 'Blocklists', max( 1, count( $lists ) ), 'durabl' ), $listed_on );
 
 		$checks = array();
 		foreach ( array_slice( ReportFacts::rows( $facts, 'checks' ), 0, self::MAX_ROWS ) as $check ) {
@@ -104,21 +124,14 @@ final class IpBlocklistedReport {
 		return array(
 			'subject'        => self::subject( $lists ),
 			'heading'        => __( 'Your server’s IP address was added to a blocklist', 'durabl' ),
-			'intro'          => sprintf(
-				/* translators: 1: the blocklists' names, comma-separated, 2: the site's host name. */
-				_n(
-					'%1$s now lists the IP address %2$s is hosted on. If your site’s emails are sent from this server, mail providers that use this list may reject them or mark them as spam',
-					'%1$s now list the IP address %2$s is hosted on. If your site’s emails are sent from this server, mail providers that use these lists may reject them or mark them as spam',
-					max( 1, count( $lists ) ),
-					'durabl'
-				),
-				$listed_on,
-				ReportLinks::host()
-			),
+			'intro'          => __( 'Your server IP address has been added to a blocklist. Outgoing emails may be rejected or classified as spam', 'durabl' ),
 			'footer_reason'  => ReportLinks::footer(),
 			'summary'        => $summary,
 			'checks'         => $checks,
 			'reputation_url' => ReportLinks::page( ReportLinks::SCAN ),
+			// TODO(backend): "Removal instructions" needs the URL of the removal guide for the listed blocklist (or a help
+			// article of Durabl); until then it opens the scan screen, as "View IP reputation" does.
+			'removal_url'    => ReportLinks::page( ReportLinks::SCAN ),
 			'manage_url'     => ReportLinks::notifications(),
 		);
 	}
@@ -141,27 +154,39 @@ final class IpBlocklistedReport {
 	}
 
 	/**
-	 * The provider's swatch letters: the first letters of its first two words, or the first two letters of a
-	 * one-word name.
+	 * The provider's swatch letters, from its first word: the first letter and the next capital letter
+	 * ("DroneBL" is DB), else the first two letters ("Spamhaus ZEN" is SP). A name whose two parts the
+	 * letter case does not show is listed in {@see self::INITIALS}.
 	 */
 	private static function initials( string $name ): string {
+		if ( isset( self::INITIALS[ $name ] ) ) {
+			return self::INITIALS[ $name ];
+		}
 		$words = preg_split( '/[^\p{L}\p{N}]+/u', $name, -1, PREG_SPLIT_NO_EMPTY );
 		if ( ! is_array( $words ) || array() === $words ) {
 			return '';
 		}
-		$initials = count( $words ) > 1
-			? mb_substr( $words[0], 0, 1 ) . mb_substr( $words[1], 0, 1 )
-			: mb_substr( $words[0], 0, 2 );
+		$word     = $words[0];
+		$rest     = mb_substr( $word, 1 );
+		$initials = 1 === preg_match( '/\p{Lu}/u', $rest, $capital )
+			? mb_substr( $word, 0, 1 ) . $capital[0]
+			: mb_substr( $word, 0, 2 );
 
 		return mb_strtoupper( $initials );
 	}
 
 	/**
-	 * The provider's swatch colours, the same for a name on every email.
+	 * The provider's swatch colours, the same for a name on every email: the design's colour for a known
+	 * provider, else one picked from the name.
 	 *
 	 * @return array{0:string,1:string} Background and text colour.
 	 */
 	private static function swatch( string $name ): array {
+		$key = strtolower( trim( $name ) );
+		if ( isset( self::PROVIDER_SWATCHES[ $key ] ) ) {
+			return self::PROVIDER_SWATCHES[ $key ];
+		}
+
 		return self::SWATCHES[ crc32( $name ) & 7 ];
 	}
 }

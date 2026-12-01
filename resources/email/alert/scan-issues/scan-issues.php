@@ -42,11 +42,10 @@ return array(
 		),
 	),
 	'data'          => array(
-		'issues_title'   => __( 'New issues', 'durabl' ),
-		'issues_note'    => (string) ( $data['issues_note'] ?? '' ),
+		'issues_title'   => __( 'Newly detected security issues', 'durabl' ),
 		'settings_label' => __( 'Scan settings', 'durabl' ),
 		'settings_url'   => (string) ( $data['settings_url'] ?? '' ),
-		'issues_label'   => __( 'Review issues', 'durabl' ),
+		'issues_label'   => __( 'View security issues', 'durabl' ),
 		'issues_url'     => (string) ( $data['issues_url'] ?? '' ),
 		'manage_url'     => (string) ( $data['manage_url'] ?? '' ),
 	),

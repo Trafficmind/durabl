@@ -1,14 +1,13 @@
 <?php
 /**
  * Plugin Name: Durabl
- * Plugin URI:  https://durabl.net/
  * Description: Security plugin that protects your site with firewall rules, malware scanning, login protection, and security monitoring.
- * Version:     1.0.0
+ * Version:     1.0.1
  * Author:      Durabl
  * Author URI:  https://durabl.net/
  * License:     GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Requires at least: 4.7
+ * Requires at least: 6.2
  * Requires PHP: 7.1
  * Network: true
  * Text Domain: durabl
@@ -49,19 +48,19 @@ if ( version_compare( PHP_VERSION, '7.1', '<' ) ) {
 }
 
 global $wp_version;
-if ( version_compare( $wp_version, '4.7', '<' ) ) {
+if ( version_compare( $wp_version, '6.2', '<' ) ) {
 	add_action(
 		'admin_notices',
 		function () {
 			echo '<div class="notice notice-error"><p>'
-				. esc_html__( 'Durabl requires WordPress 4.7 or later. Upgrade WordPress to continue.', 'durabl' )
+				. esc_html__( 'Durabl requires WordPress 6.2 or later. Upgrade WordPress to continue.', 'durabl' )
 				. '</p></div>';
 		}
 	);
 	return;
 }
 
-define( 'DURABL_PLUGIN_VERSION', '1.0.0' );
+define( 'DURABL_PLUGIN_VERSION', '1.0.1' );
 define( 'DURABL_PLUGIN_BUILD', '' );
 define( 'DURABL_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DURABL_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

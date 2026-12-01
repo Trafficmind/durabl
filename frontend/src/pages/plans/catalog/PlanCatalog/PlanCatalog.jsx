@@ -93,9 +93,13 @@ export const PlanCatalog = ( { interval, onSelect } ) => {
 				{ plans.map( ( plan ) => (
 					<section
 						key={ plan.key }
+						id={ plan.anchor ?? undefined }
+						ref={ plan.landingRef }
 						className={ classNames(
 							styles.plan,
-							plan.featured && styles.featured
+							styles.planTarget,
+							plan.featured && styles.featured,
+							plan.landed && styles.planLanded
 						) }
 						aria-label={ plan.name }
 					>

@@ -1,6 +1,5 @@
 const defaultConfig = require( '@wordpress/scripts/config/webpack.config' );
 const DependencyExtractionWebpackPlugin = require( '@wordpress/dependency-extraction-webpack-plugin' );
-const CopyWebpackPlugin = require( 'copy-webpack-plugin' );
 const RtlCssPlugin = require( '@wordpress/scripts/plugins/rtlcss-webpack-plugin' );
 const crypto = require( 'crypto' );
 const fs = require( 'fs' );
@@ -125,11 +124,11 @@ const isOwnCode = ( module ) =>
 const UNSHARED_ENTRIES = [ 'account-security', 'setup' ];
 
 // Automatic JSX transform: our own sources import react/jsx-runtime like the
-// compiled packages in node_modules do. It stays bundled (core registers it only
-// from 6.6) and reads React itself from `window.React`, like the rest (see the
-// dependency-extraction note below). The classic transform compiled JSX to a bare
-// `React.createElement` global, which only resolved while some script had put
-// React on `window`; the automatic one never depends on that global name.
+// compiled packages in node_modules do. That import resolves to
+// src/lib/jsxRuntime.js (REACT_JSX_RUNTIME below), never to React's own runtime.
+// The classic transform compiled JSX to a bare `React.createElement` global,
+// which only resolved while some script had put React on `window`; the automatic
+// one never depends on that global name.
 // The i18n-domain plugin runs beside it: it re-inserts the text domain that
 // lib/i18n.js hides, without which no string extractor — ours or
 // translate.wordpress.org's — can see a single frontend string. See the header
@@ -211,33 +210,53 @@ const moduleRules = [
 			: rule
 	),
 	{ test: REPUTATION_LOGO, type: 'asset/inline' },
+	// recharts' `react-is` import → RECHARTS_REACT_IS (below); a rule-level
+	// resolve, so every other importer keeps the real package.
+	{
+		test: /[\\/]node_modules[\\/]recharts[\\/]/,
+		resolve: {
+			alias: {
+				'react-is$': path.resolve(
+					__dirname,
+					'src/lib/rechartsReactIs.js'
+				),
+			},
+		},
+	},
 ];
 
 /*
- * React and ReactDOM are read from the page, not bundled: the global each
- * request resolves to and the script handle that provides it. `react-dom/client`
- * is the same ReactDOM — the browser build carries `createRoot` on it.
- * `react/jsx-runtime` stays bundled (core registers it only from 6.6) and
- * resolves its own `react` import here like any other module.
+ * The packages read from the page, not bundled: the global each request
+ * resolves to and the script handle that provides it. `react-dom/client` is the
+ * same ReactDOM — the browser build carries `createRoot` on it. Core registers
+ * every handle here on WordPress 6.2, the plugin's `Requires at least`.
  */
-const REACT_EXTERNALS = {
+const CORE_EXTERNALS = {
+	'@wordpress/element': { global: [ 'wp', 'element' ], handle: 'wp-element' },
+	'@wordpress/i18n': { global: [ 'wp', 'i18n' ], handle: 'wp-i18n' },
 	react: { global: 'React', handle: 'react' },
 	'react-dom': { global: 'ReactDOM', handle: 'react-dom' },
 	'react-dom/client': { global: 'ReactDOM', handle: 'react-dom' },
 };
 
-// The fallback copies Admin registers below WordPress 6.2: React's own browser
-// builds, copied as published (they set `window.React`/`window.ReactDOM`). Found
-// through each package's folder: neither exports its `umd/` files by name.
-const REACT_FALLBACK_FILES = [
-	[ 'react', 'umd/react.production.min.js' ],
-	[ 'react-dom', 'umd/react-dom.production.min.js' ],
-].map( ( [ pkg, file ] ) =>
-	path.join(
-		path.dirname( require.resolve( `${ pkg }/package.json` ) ),
-		file
-	)
-);
+/*
+ * `react/jsx-runtime` (and the dev runtime's name) → our own runtime over core's
+ * `React.createElement`. Core registers `react-jsx-runtime` only from WordPress
+ * 6.6, and the plugin supports 6.2, whose core has React 18 but no runtime. React's
+ * own runtime may not be bundled either: Plugin Check's React_Usage_Check fails
+ * a file carrying a copy (`inlined_react_jsx_runtime`), and a copy built for one
+ * React major reads that major's internals, so it would throw the day core moves
+ * on. Matched exactly (`$`), so nothing else under `react/` is caught.
+ */
+const REACT_JSX_RUNTIME = path.resolve( __dirname, 'src/lib/jsxRuntime.js' );
+
+/*
+ * recharts flattens a `<Fragment>` among a chart's children with `react-is`'s
+ * `isFragment()`, and each `react-is` release recognises only its own React
+ * major's element symbol. The pages run on whichever React core registers (18
+ * from 6.2, 19 once core moves on), so recharts reads src/lib/rechartsReactIs.js,
+ * which knows both (the rule in `moduleRules` above).
+ */
 
 module.exports = {
 	...defaultConfig,
@@ -299,26 +318,24 @@ module.exports = {
 		rules: moduleRules,
 	},
 	/*
-	 * React and ReactDOM are external, everything else is bundled.
+	 * React, ReactDOM, @wordpress/element and @wordpress/i18n are external,
+	 * everything else is bundled.
 	 *
-	 * WordPress registers React 18 under `react`/`react-dom` from 6.2, and a
+	 * WordPress registers React 18 under `react`/`react-dom` and the two packages
+	 * under `wp-element`/`wp-i18n` on 6.2, the plugin's `Requires at least`, and a
 	 * plugin may not ship its own copy of a library core provides, so the bundles
-	 * read `window.React`/`window.ReactDOM` and each `.asset.php` names the two
-	 * handles (REACT_EXTERNALS above). Below 6.2 core has no React (before 5.0)
-	 * or one too old for `createRoot` (16/17), so Admin::build_asset() swaps the
-	 * two handles for the fallback copies in build/react/ (REACT_FALLBACK_FILES),
-	 * registered under `durabl-react`/`durabl-react-dom`.
+	 * read `window.React`, `window.ReactDOM`, `wp.element` and `wp.i18n`, and each
+	 * `.asset.php` names those handles (CORE_EXTERNALS above). No React of our own
+	 * is built or shipped: Plugin Check's React_Usage_Check fails a file carrying
+	 * one (`inlined_react`, `inlined_react_dom`). `wp.i18n` is also where
+	 * wp_set_script_translations() puts the catalogue, so lib/i18n.js reads it
+	 * there — see Admin::set_script_translations().
 	 *
-	 * Every other package stays bundled — `react/jsx-runtime` and every
-	 * @wordpress/* one — because WordPress 4.7 registers none of their handles
-	 * (`react-jsx-runtime`, `wp-element`, `wp-i18n`, …) and a missing dependency
-	 * makes WordPress skip the page script without a word. `useDefaults: false`
-	 * keeps the default @wordpress/* mapping off; release.sh checks the handles
-	 * the `.asset.php` files name.
-	 *
-	 * Translations are the one place core's copy is still used: on 5.0+
-	 * wp_set_script_translations() feeds `wp.i18n`, and lib/i18n.js reads through
-	 * it — see Admin::set_script_translations().
+	 * Every other package stays bundled, `react/jsx-runtime` through our own
+	 * runtime (REACT_JSX_RUNTIME): core registers `react-jsx-runtime` only from
+	 * 6.6, and a missing dependency makes WordPress skip the page script without a
+	 * word. `useDefaults: false` keeps the default @wordpress/* mapping off;
+	 * release.sh checks the handles the `.asset.php` files name.
 	 *
 	 * RtlCssPlugin is dropped: it wrote an `<entry>-rtl.css` beside every
 	 * stylesheet, half of the CSS in the ZIP, and nothing loads one — the shadow
@@ -334,14 +351,8 @@ module.exports = {
 		new DependencyExtractionWebpackPlugin( {
 			useDefaults: false,
 			requestToExternal: ( request ) =>
-				REACT_EXTERNALS[ request ]?.global,
-			requestToHandle: ( request ) => REACT_EXTERNALS[ request ]?.handle,
-		} ),
-		new CopyWebpackPlugin( {
-			patterns: REACT_FALLBACK_FILES.map( ( file ) => ( {
-				from: file,
-				to: 'react/[name][ext]',
-			} ) ),
+				CORE_EXTERNALS[ request ]?.global,
+			requestToHandle: ( request ) => CORE_EXTERNALS[ request ]?.handle,
 		} ),
 		new SharedChunkManifestPlugin(),
 	],
@@ -472,6 +483,8 @@ module.exports = {
 		...defaultConfig.resolve,
 		alias: {
 			...( defaultConfig.resolve?.alias ?? {} ),
+			'react/jsx-runtime$': REACT_JSX_RUNTIME,
+			'react/jsx-dev-runtime$': REACT_JSX_RUNTIME,
 			'@api': path.resolve( __dirname, 'src/api' ),
 			lib: path.resolve( __dirname, 'src/lib' ),
 			providers: path.resolve( __dirname, 'src/providers' ),

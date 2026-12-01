@@ -139,10 +139,56 @@ final class ReportLinks {
 	}
 
 	/**
-	 * The footer sentence of every site email: who can stop them. The recipients are a list, not accounts, so no
-	 * text says they are administrators or subscribers; "Manage notifications" is the link beside it.
+	 * The footer of every alert: "You are receiving this alert because you are an administrator of {host}". The
+	 * renderer adds the closing period ({@see EmailTemplateRenderer::footer_text()}).
 	 */
 	public static function footer(): string {
-		return __( 'To stop these emails, contact the site administrator.', 'durabl' );
+		return sprintf(
+			/* translators: %s: the site's host. */
+			__( 'You are receiving this alert because you are an administrator of %s', 'durabl' ),
+			self::host_or_site()
+		);
+	}
+
+	/**
+	 * The footer of a scheduled report and of the hourly alert limit email.
+	 */
+	public static function report_footer(): string {
+		return sprintf(
+			/* translators: %s: the site's host. */
+			__( 'You are receiving this report because you are an administrator of %s', 'durabl' ),
+			self::host_or_site()
+		);
+	}
+
+	/**
+	 * The footer of an administrator email that is not an alert (Durabl was updated).
+	 */
+	public static function email_footer(): string {
+		return sprintf(
+			/* translators: %s: the site's host. */
+			__( 'You are receiving this email because you are an administrator of %s', 'durabl' ),
+			self::host_or_site()
+		);
+	}
+
+	/**
+	 * The footer of the test email.
+	 */
+	public static function test_footer(): string {
+		return sprintf(
+			/* translators: %s: the site's host. */
+			__( 'You are receiving this email because a test notification was requested for %s', 'durabl' ),
+			self::host_or_site()
+		);
+	}
+
+	/**
+	 * The network's host, or "this site" when none is saved, so a footer never reads "of .".
+	 */
+	private static function host_or_site(): string {
+		$host = self::host();
+
+		return '' !== $host ? $host : __( 'this site', 'durabl' );
 	}
 }

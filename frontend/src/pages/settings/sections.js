@@ -17,3 +17,6 @@ export const SCAN_REPORTS_SECTION_ID = 'scan-reports';
 
 // The essential security headers card, on Security headers.
 export const ESSENTIAL_HEADERS_SECTION_ID = 'essential-headers';
+
+// The setup drawer's "Apply site hardening": the Site hardening card.
+export const SITE_HARDENING_SECTION_ID = 'site-hardening';

@@ -20,6 +20,19 @@ final class Sentences {
 	private const ENDS_SENTENCE = '/(?:[.!?:]|…)(?:[)\]"\']|”|’)*\z/';
 
 	/**
+	 * The text as a closed sentence: a closing period added unless it already ends
+	 * a sentence. An empty text stays empty.
+	 */
+	public static function close( string $text ): string {
+		$text = trim( $text );
+		if ( '' === $text || 1 === preg_match( self::ENDS_SENTENCE, $text ) ) {
+			return $text;
+		}
+
+		return $text . '.';
+	}
+
+	/**
 	 * The parts as one text, separated by a space. Every part but the last gets a
 	 * closing period unless it already ends a sentence; the last part is left as it
 	 * ends. Empty parts are skipped.

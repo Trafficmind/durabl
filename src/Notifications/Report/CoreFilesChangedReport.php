@@ -24,7 +24,6 @@ final class CoreFilesChangedReport {
 	public static function facts( array $data ): array {
 		return array(
 			'completed_at' => ReportFacts::from_mysql( $data['scanned_at'] ?? '' ),
-			'version'      => (string) ( $data['version'] ?? '' ),
 			'total'        => max( 0, (int) ( $data['files_count'] ?? 0 ) ),
 			'files'        => ReportFacts::rows( $data, 'files' ),
 		);
@@ -38,7 +37,6 @@ final class CoreFilesChangedReport {
 	 */
 	public static function template( array $facts ): array {
 		$count    = max( 0, (int) ( $facts['total'] ?? 0 ) );
-		$version  = (string) ( $facts['version'] ?? '' );
 		$finished = ReportFacts::timestamp( $facts['completed_at'] ?? null );
 		$files    = self::file_rows( $facts );
 		$summary  = array( array( __( 'Changed files', 'durabl' ), ReportFormat::number( $count ) ) );
@@ -64,7 +62,7 @@ final class CoreFilesChangedReport {
 				ReportFormat::number( $count )
 			),
 			'heading'       => __( 'Changes found in WordPress core files', 'durabl' ),
-			'intro'         => self::intro( $count, $version ),
+			'intro'         => self::intro( $count ),
 			'footer_reason' => ReportLinks::footer(),
 			'summary'       => $summary,
 			'files'         => $files,
@@ -74,33 +72,10 @@ final class CoreFilesChangedReport {
 		);
 	}
 
-	private static function intro( int $count, string $version ): string {
-		if ( '' !== $version ) {
-			return sprintf(
-				/* translators: 1: number of files, 2: the site's host, 3: WordPress version. */
-				_n(
-					'%1$s file in the WordPress installation on %2$s doesn’t match the official copy of WordPress %3$s. Unexpected changes to core files are a common sign of a compromised site',
-					'%1$s files in the WordPress installation on %2$s don’t match the official copies of WordPress %3$s. Unexpected changes to core files are a common sign of a compromised site',
-					$count,
-					'durabl'
-				),
-				ReportFormat::number( $count ),
-				ReportLinks::host(),
-				$version
-			);
-		}
-
-		return sprintf(
-			/* translators: 1: number of files, 2: the site's host. */
-			_n(
-				'%1$s file in the WordPress installation on %2$s doesn’t match the official WordPress release. Unexpected changes to core files are a common sign of a compromised site',
-				'%1$s files in the WordPress installation on %2$s don’t match the official WordPress release. Unexpected changes to core files are a common sign of a compromised site',
-				$count,
-				'durabl'
-			),
-			ReportFormat::number( $count ),
-			ReportLinks::host()
-		);
+	private static function intro( int $count ): string {
+		return 1 === $count
+			? __( 'A modified WordPress core file has been detected. Review the change to determine whether it was authorized', 'durabl' )
+			: __( 'Modified WordPress core files have been detected. Review the changes to determine whether they were authorized', 'durabl' );
 	}
 
 	/**
@@ -122,7 +97,7 @@ final class CoreFilesChangedReport {
 			$detail = array();
 			if ( 'missing' !== $kind ) {
 				if ( isset( $file['size'] ) ) {
-					$detail[] = ReportFormat::bytes( max( 0, (int) $file['size'] ) );
+					$detail[] = self::size( max( 0, (int) $file['size'] ) );
 				}
 				$modified = ReportFacts::timestamp( $file['modified'] ?? null );
 				if ( $modified > 0 ) {
@@ -149,6 +124,21 @@ final class CoreFilesChangedReport {
 		return $rows;
 	}
 
+	/**
+	 * A file's size as the design writes it: "236 bytes" below one kilobyte, "288 KB" from there.
+	 */
+	private static function size( int $bytes ): string {
+		if ( $bytes < 1024 ) {
+			return sprintf(
+				/* translators: %s: a file size in bytes. */
+				_n( '%s byte', '%s bytes', $bytes, 'durabl' ),
+				ReportFormat::number( $bytes )
+			);
+		}
+
+		return ReportFormat::bytes( $bytes );
+	}
+
 	private static function severity_label( string $severity ): string {
 		$labels = array(
 			ScanIssue::SEVERITY_CRITICAL => __( 'Critical', 'durabl' ),
@@ -165,7 +155,7 @@ final class CoreFilesChangedReport {
 			'modified'   => __( 'Unexpected change', 'durabl' ),
 			'missing'    => __( 'Missing file', 'durabl' ),
 			'unverified' => __( 'Not verified, too large', 'durabl' ),
-			'unknown'    => __( 'Unrecognized file', 'durabl' ),
+			'unknown'    => __( 'Unexpected file', 'durabl' ),
 		);
 
 		return $labels[ $kind ] ?? $labels['modified'];

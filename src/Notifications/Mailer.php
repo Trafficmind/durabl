@@ -23,10 +23,11 @@ defined( 'ABSPATH' ) || exit;
  * `$rendered` is what a renderer returns: `body` is HTML when `is_html` is true and
  * plain text otherwise, `text` is the plain-text alternative of an HTML body, and
  * `attachments` are files held in memory. An attachment with a `cid` is an inline
- * image that only `inline_body` references as `cid:<cid>`: `body` never carries an
- * image or a `cid:` reference, and `inline_body` is the same HTML with the images,
- * which a transport sends only when it can embed every one of them. The others are
- * attached files. `test` marks a test send, which the shared layout shows with a banner.
+ * image drawn from data that only `inline_body` references as `cid:<cid>`: `body`
+ * never carries a `cid:` reference, and `inline_body` is the same HTML with the drawn
+ * images, which a transport sends only when it can embed every one of them. The static
+ * images (header, flags, arrows, icons) are links to the image host in both. The others are
+ * attached files. `test` marks a test send; the email looks the same as any other.
  * {@see ConnectedMailer} ignores `$rendered`, and with it `inline_body` and the images.
  *
  * @phpstan-type Attachment array{content: string, filename: string, type: string, cid?: string}

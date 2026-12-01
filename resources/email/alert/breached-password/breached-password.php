@@ -29,7 +29,7 @@ return array(
 		),
 	),
 	'data'          => array(
-		'note'         => __( 'Attackers try leaked passwords on many sites, so check the account for changes you don’t recognize', 'durabl' ),
+		'note'         => __( 'Review the account for unauthorized activity.', 'durabl' ),
 		'policy_label' => __( 'Password policy settings', 'durabl' ),
 		'user_label'   => __( 'View user', 'durabl' ),
 	),

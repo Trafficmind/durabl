@@ -43,11 +43,7 @@ final class DatabaseBackupFailedReport {
 				$host
 			),
 			'heading'       => __( 'Your database backup failed', 'durabl' ),
-			'intro'         => sprintf(
-				/* translators: %s: the site's host. */
-				__( 'The scheduled backup of %s didn’t finish', 'durabl' ),
-				$host
-			),
+			'intro'         => __( 'The scheduled database backup could not be completed. Review the reported issue and run a new backup', 'durabl' ),
 			'footer_reason' => ReportLinks::footer(),
 			'failed_at'     => $at > 0 ? ReportFormat::datetime( $at ) : '',
 			'reason'        => self::reason( (string) ( $facts['reason'] ?? '' ) ),
@@ -66,15 +62,15 @@ final class DatabaseBackupFailedReport {
 	private static function reason( string $code ): string {
 		switch ( $code ) {
 			case 'disk_full':
-				return __( 'The backup file could not be written. The disk may be full.', 'durabl' );
+				return __( 'The backup file could not be written. The disk may be full', 'durabl' );
 			case 'write_failed':
-				return __( 'The backup file could not be written or saved.', 'durabl' );
+				return __( 'The backup file could not be written or saved', 'durabl' );
 			case 'stalled':
-				return __( 'The backup stopped making progress. The server may be ending each step before it finishes.', 'durabl' );
+				return __( 'The backup stopped making progress. The server may be ending each step before it finishes', 'durabl' );
 			case 'cron_not_running':
-				return __( 'The backup made no progress for hours and was stopped. Check that WP-Cron runs on this site.', 'durabl' );
+				return __( 'The backup made no progress for hours and was stopped. Check that WP-Cron runs on this site', 'durabl' );
 			default:
-				return __( 'The backup stopped unexpectedly.', 'durabl' );
+				return __( 'The backup stopped unexpectedly', 'durabl' );
 		}
 	}
 }

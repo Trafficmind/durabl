@@ -173,9 +173,9 @@ export const COMPARE_SECTIONS = [
 	},
 ];
 
-// The panel's add-on behind each plan. Premium is File security and Edge
-// protection bought together, priced with the panel's discount for the two.
+// The panel's add-on behind each plan.
 const ADDON_KEY = {
+	[ Plan.PREMIUM ]: 'premium',
 	[ Plan.FILE_SECURITY ]: 'deep_file_inspection',
 	[ Plan.EDGE ]: 'edge_protection',
 	[ Plan.CDN ]: 'trafficmind_cdn',
@@ -200,24 +200,6 @@ const plansOn = ( checkout ) => {
 			};
 		}
 	} );
-	const files = plans[ Plan.FILE_SECURITY ];
-	const edge = plans[ Plan.EDGE ];
-	const ids = files && edge ? [ ...files.ids, ...edge.ids ] : [];
-	const bundles = ( checkout?.bundles ?? [] ).filter( ( b ) =>
-		sameIds( b.feature_ids ?? [], ids )
-	);
-	// Premium is the two at the bundle's discount: without a bundle of the two in
-	// this currency, it is not sold.
-	if ( bundles.length ) {
-		// The panel bills the largest discount for the two, so the card shows it.
-		const discount = Math.max(
-			...bundles.map( ( b ) => toCents( b.amount ) )
-		);
-		plans[ Plan.PREMIUM ] = {
-			ids,
-			price: files.price + edge.price - discount,
-		};
-	}
 	return plans;
 };
 
@@ -303,6 +285,31 @@ export const priceOf = ( catalog, key, interval ) =>
 	catalog?.products?.find( ( p ) => p.key === key )?.price?.[ interval ] ?? 0;
 
 /**
+ * An order with File security and Edge protection as Premium, which holds both
+ * and the CDN.
+ *
+ * @param {string[]} keys `Plan`s
+ * @return {string[]} the same, Premium first in place of the two
+ */
+export const asPremium = ( keys ) =>
+	keys.includes( Plan.EDGE ) && keys.includes( Plan.FILE_SECURITY )
+		? [
+				Plan.PREMIUM,
+				...keys.filter(
+					( key ) =>
+						! [ Plan.EDGE, Plan.FILE_SECURITY, Plan.CDN ].includes(
+							key
+						)
+				),
+		  ]
+		: keys;
+
+// What an order is billed as: File security and Edge protection put together
+// are bought as Premium where the interval sells it.
+const billedPlans = ( catalog, cart, interval ) =>
+	sells( catalog, Plan.PREMIUM, interval ) ? asPremium( cart ) : cart;
+
+/**
  * The panel's add-on ids an order buys on an interval.
  *
  * @param {?Object}  catalog  `catalogFrom()`'s answer.
@@ -312,7 +319,7 @@ export const priceOf = ( catalog, key, interval ) =>
  */
 export const featureIdsFor = ( catalog, cart, interval ) => [
 	...new Set(
-		cart.flatMap(
+		billedPlans( catalog, cart, interval ).flatMap(
 			( key ) =>
 				catalog?.products?.find( ( p ) => p.key === key )?.ids?.[
 					interval
@@ -472,49 +479,28 @@ export const addOnsFor = ( cart, held = [] ) =>
 		  );
 
 /**
- * The order summary from the panel's preview: a line per plan, the bundle
- * discount, the tax, what renews and what is due today. Premium is one line at
- * its price; the discount is shown only for add-ons put together by hand.
+ * The order summary from the panel's preview: a line per plan, the tax, what
+ * renews and what is due today.
  *
- * @param {?Object}  preview  the panel's checkout preview.
- * @param {?Object}  catalog  `catalogFrom()`'s answer.
- * @param {string[]} cart     a normalized order.
- * @param {string}   interval an `Interval`.
- * @return {?{ lines: Array<{ key: string, amount: number }>, discount: number, discountName: string, net: number, rate: number, vat: number, total: number, trialDays: number }} cents; `discount` is negative or 0; null without a preview
+ * @param {?Object} preview  the panel's checkout preview.
+ * @param {?Object} catalog  `catalogFrom()`'s answer.
+ * @param {string}  interval an `Interval`.
+ * @return {?{ lines: Array<{ key: string, amount: number }>, net: number, rate: number, vat: number, total: number, trialDays: number }} cents; null without a preview
  */
-export const quoteFrom = ( preview, catalog, cart, interval ) => {
+export const quoteFrom = ( preview, catalog, interval ) => {
 	if ( ! preview ) {
 		return null;
 	}
-	const discount = toCents( preview.discount?.amount );
 	const vat = toCents( preview.tax?.amount );
-	const amounts = ( preview.lines ?? [] ).map( ( line ) => ( {
-		id: line.feature_id,
-		amount: toCents( line.amount ),
-	} ) );
-	const premium = cart.includes( Plan.PREMIUM );
 	const planOf = ( id ) =>
-		catalog?.products?.find(
-			( p ) =>
-				Plan.PREMIUM !== p.key && sameIds( p.ids[ interval ], [ id ] )
-		)?.key ?? '';
+		catalog?.products?.find( ( p ) => sameIds( p.ids[ interval ], [ id ] ) )
+			?.key ?? '';
 
 	return {
-		lines: premium
-			? [
-					{
-						key: Plan.PREMIUM,
-						amount:
-							amounts.reduce( ( sum, l ) => sum + l.amount, 0 ) -
-							discount,
-					},
-			  ]
-			: amounts.map( ( l ) => ( {
-					key: planOf( l.id ),
-					amount: l.amount,
-			  } ) ),
-		discount: premium ? 0 : -discount,
-		discountName: premium ? '' : preview.discount?.name ?? '',
+		lines: ( preview.lines ?? [] ).map( ( line ) => ( {
+			key: planOf( line.feature_id ),
+			amount: toCents( line.amount ),
+		} ) ),
 		net: toCents( preview.recurring ) - vat,
 		rate: ( Number( preview.tax?.percentage ) || 0 ) / 100,
 		vat,
@@ -527,9 +513,9 @@ export const quoteFrom = ( preview, catalog, cart, interval ) => {
 
 /**
  * The order summary from the catalog alone, for a buyer who has not signed up
- * yet: a line per plan at its catalog price and, for File security and Edge
- * protection put together by hand, Premium's bundle discount. No tax: Stripe
- * prices it once there is an account (`vat` is null), so the total is the net.
+ * yet: a line per plan at its catalog price, File security and Edge protection
+ * put together as Premium. No tax: Stripe prices it once there is an account
+ * (`vat` is null), so the total is the net.
  *
  * @param {?Object}  catalog  `catalogFrom()`'s answer.
  * @param {string[]} cart     a normalized order.
@@ -540,29 +526,18 @@ export const catalogQuoteFrom = ( catalog, cart, interval ) => {
 	if ( ! catalog ) {
 		return null;
 	}
-	const lines = cart.map( ( key ) => ( {
+	const lines = billedPlans( catalog, cart, interval ).map( ( key ) => ( {
 		key,
 		amount: priceOf( catalog, key, interval ),
 	} ) );
 	const sum = lines.reduce( ( total, line ) => total + line.amount, 0 );
-	const bundled =
-		cart.includes( Plan.FILE_SECURITY ) &&
-		cart.includes( Plan.EDGE ) &&
-		sells( catalog, Plan.PREMIUM, interval );
-	const discount = bundled
-		? priceOf( catalog, Plan.PREMIUM, interval ) -
-		  priceOf( catalog, Plan.FILE_SECURITY, interval ) -
-		  priceOf( catalog, Plan.EDGE, interval )
-		: 0;
 	return {
 		lines,
-		discount,
-		discountName: '',
-		net: sum + discount,
+		net: sum,
 		rate: 0,
 		vat: null,
 		credit: 0,
-		total: sum + discount,
+		total: sum,
 		trialDays: 0,
 	};
 };
@@ -611,18 +586,7 @@ export const changeQuoteFrom = (
 	if ( ! preview ) {
 		return null;
 	}
-	const bundled =
-		plans.includes( Plan.FILE_SECURITY ) && plans.includes( Plan.EDGE );
-	const shown = bundled
-		? [
-				Plan.PREMIUM,
-				...plans.filter(
-					( key ) =>
-						! [ Plan.FILE_SECURITY, Plan.EDGE ].includes( key )
-				),
-		  ]
-		: plans;
-	const lines = shown.map( ( key ) => ( {
+	const lines = billedPlans( catalog, plans, interval ).map( ( key ) => ( {
 		key,
 		amount: seats > 1 ? null : priceOf( catalog, key, interval ),
 	} ) );
@@ -641,8 +605,6 @@ export const changeQuoteFrom = (
 	const vat = invoiced ? toCents( preview.tax.amount ) : null;
 	return {
 		lines,
-		discount: 0,
-		discountName: '',
 		net,
 		seats,
 		rate: invoiced ? ( Number( preview.tax.percentage ) || 0 ) / 100 : 0,

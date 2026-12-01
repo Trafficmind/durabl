@@ -54,6 +54,12 @@ export const ClientIpDetection = () => {
 
 	return (
 		<PageCard
+			id={ CURRENT_DETECTION_ID }
+			ref={ landing.ref }
+			className={ classNames(
+				styles.landingTarget,
+				landing.landed && styles.landed
+			) }
 			title={ __( 'Client IP detection' ) }
 			subtitle={ __(
 				'How Durabl detects visitor IP addresses behind proxies'
@@ -116,15 +122,7 @@ export const ClientIpDetection = () => {
 							ariaLabelledBy="tm-ip-proxies"
 						/>
 					</div>
-					<div
-						id={ CURRENT_DETECTION_ID }
-						ref={ landing.ref }
-						className={ classNames(
-							styles.field,
-							styles.landingTarget,
-							landing.landed && styles.landed
-						) }
-					>
+					<div className={ styles.field }>
 						<FieldHead
 							title={ __( 'Detected IP' ) }
 							subtitle={ __(

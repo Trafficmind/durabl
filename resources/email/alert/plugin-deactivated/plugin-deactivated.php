@@ -26,9 +26,12 @@ return array(
 			'rows'    => (array) ( $data['summary'] ?? array() ),
 		),
 	),
+	'button'        => array(
+		'url'   => (string) ( $data['plugins_url'] ?? '' ),
+		'label' => __( 'Manage plugins', 'durabl' ),
+		'width' => 'auto',
+	),
 	'data'          => array(
-		'plugins_label' => __( 'Go to Plugins', 'durabl' ),
-		'plugins_url'   => (string) ( $data['plugins_url'] ?? '' ),
-		'manage_url'    => (string) ( $data['manage_url'] ?? '' ),
+		'manage_url' => (string) ( $data['manage_url'] ?? '' ),
 	),
 );

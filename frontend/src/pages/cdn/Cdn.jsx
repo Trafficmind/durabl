@@ -8,6 +8,7 @@ import { useGate } from 'hooks/useFeatureGate';
 import { useGatedPageLicenseSync } from 'lib/licenseSync';
 import { useTabbedPage } from 'hooks/useTabbedPage';
 import { PAGE_GATES } from 'lib/pageGates';
+import { inert } from 'lib/inert';
 import { useCdnConfigQuery } from './hooks/useCdnConfigApi';
 import { CdnControl, CdnControlIntro, CdnControlPitch } from './control';
 import { CdnStatistics } from './statistics';
@@ -136,7 +137,7 @@ export const Cdn = () => {
 			>
 				<div
 					className={ styles.lockScope }
-					inert={ unlocked ? undefined : '' }
+					inert={ inert( ! unlocked ) }
 				>
 					{ renderTab( activeTab, period ) }
 				</div>

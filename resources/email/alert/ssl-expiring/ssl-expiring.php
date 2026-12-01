@@ -27,9 +27,12 @@ return array(
 			'rows'    => (array) ( $data['details'] ?? array() ),
 		),
 	),
+	'button'        => array(
+		'url'   => (string) ( $data['certificate_url'] ?? '' ),
+		'label' => __( 'View certificate', 'durabl' ),
+		'width' => 'full',
+	),
 	'data'          => array(
-		'certificate_label' => __( 'View certificate', 'durabl' ),
-		'certificate_url'   => (string) ( $data['certificate_url'] ?? '' ),
-		'manage_url'        => (string) ( $data['manage_url'] ?? '' ),
+		'manage_url' => (string) ( $data['manage_url'] ?? '' ),
 	),
 );

@@ -7,8 +7,8 @@
  * `subject`, `heading`, `intro`, `footer_reason`, `kpis` (`blocked_requests`, `failed_sign_ins`
  * and, when known, `blocked_ips`, each `value` and, against the previous period, `change` in
  * percent and `trend` `up`/`down`), the row lists `top_ips`, `top_countries` (with its `ips`
- * column when `with_ips`), `top_rules`, `failed_sign_ins` and `recent_requests`, the `notes`
- * and the links. An empty row list drops its section. `graphics` may carry the `map` image and the
+ * column when `with_ips`), `top_rules`, `failed_sign_ins` and `recent_requests`, and the
+ * links. An empty row list drops its section. `graphics` may carry the `map` image and the
  * `sparkline_blocked_requests`, `sparkline_blocked_ips` and `sparkline_failed_sign_ins`
  * images from `Notifications\Graphics\EmailGraphics`; the renderer embeds them.
  */
@@ -61,7 +61,6 @@ return array(
 			)
 		)
 	),
-	'paragraphs'    => array_values( array_map( 'strval', (array) ( $data['notes'] ?? array() ) ) ),
 	'tables'        => array(
 		'top_ips'         => array(
 			'columns' => array(
@@ -186,10 +185,7 @@ return array(
 				'recent_requests',
 				static function ( array $row ): array {
 					return array(
-						array(
-							'text'   => $row['time'],
-							'valign' => 'top',
-						),
+						$row['time'],
 						array( 'lines' => $row['lines'] ),
 					);
 				}
@@ -207,13 +203,13 @@ return array(
 		'top_rules_more_url'       => ! empty( $data['top_rules'] ) ? (string) ( $data['top_rules_url'] ?? '' ) : '',
 		'failed_sign_ins_more_url' => ! empty( $data['failed_sign_ins'] ) ? (string) ( $data['failed_sign_ins_url'] ?? '' ) : '',
 		'recent_requests_more_url' => ! empty( $data['recent_requests'] ) ? (string) ( $data['recent_requests_url'] ?? '' ) : '',
-		'top_ips_title'            => __( 'Top blocked IP addresses', 'durabl' ),
-		'top_countries_title'      => __( 'Top blocked countries', 'durabl' ),
-		'top_rules_title'          => __( 'Top firewall rules', 'durabl' ),
-		'failed_sign_ins_title'    => __( 'Failed sign-ins by username', 'durabl' ),
-		'recent_requests_title'    => __( 'Recently blocked requests', 'durabl' ),
+		'top_ips_title'            => __( 'Top source IP addresses', 'durabl' ),
+		'top_countries_title'      => __( 'Top source countries', 'durabl' ),
+		'top_rules_title'          => __( 'Most triggered firewall rules', 'durabl' ),
+		'failed_sign_ins_title'    => __( 'Failed sign-in attempts by username', 'durabl' ),
+		'recent_requests_title'    => __( 'Recent blocked requests', 'durabl' ),
 		'view_all'                 => __( 'View all', 'durabl' ),
-		'settings_label'           => __( 'Change summary settings', 'durabl' ),
+		'settings_label'           => __( 'Report settings', 'durabl' ),
 		'firewall_label'           => __( 'Open Web Firewall', 'durabl' ),
 	),
 );

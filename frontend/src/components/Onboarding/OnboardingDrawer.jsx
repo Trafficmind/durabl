@@ -4,78 +4,31 @@ import { __, sprintf } from 'lib/i18n';
 import {
 	CheckmarkIcon,
 	ChevronRightIcon,
-	StarIcon,
+	FileSearchIcon,
+	GlobeIcon,
+	ShieldIcon,
 	UserRoundIcon,
 	XIcon,
 } from 'assets/icons';
+import { Button } from 'components/Button';
 import { Drawer } from 'components/Drawer';
 import { IconButton } from 'components/IconButton';
 import { NoData } from 'components/NoData';
 import { ProgressBar } from 'components/ProgressBar';
 import { useOnboardingDrawer } from './hooks/useOnboardingDrawer';
-import { OnboardingStepKeys } from './onboardingSteps';
+import { AdditionalKeys } from './onboardingSteps';
 
 import styles from './drawer.module.css';
 
-// The drawer's own short copy, per step and state. Every string translated up
-// front and chosen by key — see onboardingSteps.js. A key missing here falls
-// back to the step's own copy (`onboardingSteps.js`).
-const ROW_COPY = {
-	[ OnboardingStepKeys.OWASP ]: {
-		pending: {
-			title: __( 'Enable OWASP firewall rules' ),
-			description: __( 'Set the firewall to Blocking mode' ),
-		},
-		done: {
-			title: __( 'Enable OWASP firewall rules' ),
-			description: __( 'Firewall is active in Blocking mode' ),
-		},
-	},
-	[ OnboardingStepKeys.IP_DETECTION ]: {
-		pending: {
-			title: __( 'Verify visitor IP detection' ),
-			description: __(
-				'Confirm that visitor IP addresses are identified correctly'
-			),
-		},
-	},
-	[ OnboardingStepKeys.FIRST_SCAN ]: {
-		pending: {
-			title: __( 'Run a security scan' ),
-			description: __(
-				'Check for malware, vulnerabilities and configuration issues'
-			),
-		},
-	},
-	[ OnboardingStepKeys.PRIVACY ]: {
-		pending: {
-			title: __( 'Review privacy and data settings' ),
-			description: __( 'Control what data Durabl collects and shares' ),
-		},
-	},
-	[ OnboardingStepKeys.CONNECT ]: {
-		pending: {
-			title: __( 'Connect your Trafficmind account' ),
-			description: __(
-				'Enable account-based features and synchronization'
-			),
-		},
-	},
+const ADDITIONAL_ICONS = {
+	[ AdditionalKeys.CONNECT ]: UserRoundIcon,
+	[ AdditionalKeys.EDGE ]: ShieldIcon,
+	[ AdditionalKeys.CDN ]: GlobeIcon,
+	[ AdditionalKeys.FILE_SECURITY ]: FileSearchIcon,
 };
 
-const rowCopy = ( step ) => {
-	const copy = ROW_COPY[ step.key ];
-	return (
-		( step.done && copy?.done ) ||
-		copy?.pending || {
-			title: step.title,
-			description: step.description,
-		}
-	);
-};
-
-const StepRow = ( { row } ) => (
-	<a className={ styles.row } href={ row.href }>
+const StepRow = ( { row, onFollow } ) => (
+	<div className={ styles.row }>
 		<span className={ styles.rowMain }>
 			<span className={ styles.status } aria-hidden="true">
 				{ row.done ? (
@@ -87,47 +40,86 @@ const StepRow = ( { row } ) => (
 				) }
 			</span>
 			<span className={ styles.rowText }>
-				<span className={ styles.rowTitle }>
-					{ rowCopy( row ).title }
-				</span>
-				<span className={ styles.rowDesc }>
-					{ rowCopy( row ).description }
-				</span>
+				<a
+					className={ styles.rowLink }
+					href={ row.href ?? undefined }
+					onClick={ onFollow }
+				>
+					{ row.title }
+				</a>
+				<span className={ styles.rowDesc }>{ row.description }</span>
 			</span>
 		</span>
-		<ChevronRightIcon size={ 20 } className={ styles.chevron } />
-	</a>
+		{ row.action ? (
+			<Button
+				variant="secondary"
+				className={ styles.rowAction }
+				loading={ row.busy }
+				disabled={ row.disabled }
+				onClick={ row.onAction }
+			>
+				{ row.buttonLabel }
+			</Button>
+		) : (
+			<ChevronRightIcon
+				size={ 20 }
+				className={ styles.chevron }
+				aria-hidden="true"
+			/>
+		) }
+	</div>
 );
 
-const RecommendedRow = ( {
-	href,
-	tileClassName,
-	icon,
-	title,
-	description,
-} ) => (
-	<a className={ styles.row } href={ href }>
-		<span className={ styles.rowMainCentered }>
-			<span className={ tileClassName } aria-hidden="true">
-				{ icon }
+const AdditionalRow = ( { row, onFollow } ) => {
+	const Icon = ADDITIONAL_ICONS[ row.key ];
+	return (
+		<div className={ styles.row }>
+			<span className={ styles.rowMainCentered }>
+				<span className={ styles.tileAccent } aria-hidden="true">
+					<Icon size={ 20 } />
+				</span>
+				<span className={ styles.rowText }>
+					<a
+						className={ styles.rowLink }
+						href={ row.href ?? undefined }
+						onClick={ onFollow }
+					>
+						{ row.title }
+					</a>
+					<span className={ styles.rowDesc }>
+						{ row.description }
+					</span>
+				</span>
 			</span>
-			<span className={ styles.rowText }>
-				<span className={ styles.rowTitle }>{ title }</span>
-				<span className={ styles.rowDesc }>{ description }</span>
-			</span>
-		</span>
-		<ChevronRightIcon size={ 20 } className={ styles.chevron } />
-	</a>
-);
+			<ChevronRightIcon
+				size={ 20 }
+				className={ styles.chevron }
+				aria-hidden="true"
+			/>
+		</div>
+	);
+};
 
 /**
+ * The setup drawer (design "Set up Durabl", TM-3472).
+ *
  * @param {Object}   props
  * @param {boolean}  props.open    Whether the drawer is shown.
  * @param {Function} props.onClose Closes it (close button, Esc, outside click).
  */
 export const OnboardingDrawer = ( { open, onClose } ) => {
-	const { isLoading, isError, progress, rows, connect, planHref } =
-		useOnboardingDrawer();
+	const {
+		isLoading,
+		isError,
+		progress,
+		groups,
+		canApplyAll,
+		applyingAll,
+		applyAllDisabled,
+		handleApplyAll,
+		additional,
+		closeOnFollow,
+	} = useOnboardingDrawer( { onClose } );
 
 	return (
 		<Drawer
@@ -181,47 +173,59 @@ export const OnboardingDrawer = ( { open, onClose } ) => {
 				/>
 			) : (
 				<>
-					<section className={ styles.card }>
-						<div className={ styles.list }>
-							{ rows.map( ( row ) => (
-								<StepRow key={ row.key } row={ row } />
-							) ) }
-						</div>
-					</section>
-
-					{ ( connect || planHref ) && (
-						<section className={ styles.recommended }>
-							<h3 className={ styles.recommendedTitle }>
-								{ __( 'Additional protection' ) }
-							</h3>
+					{ groups.map( ( group, index ) => (
+						<section key={ group.key } className={ styles.group }>
+							<div className={ styles.groupHead }>
+								<h3 className={ styles.groupTitle }>
+									{ group.title }
+								</h3>
+								{ 0 === index && canApplyAll && (
+									<Button
+										loading={ applyingAll }
+										disabled={ applyAllDisabled }
+										onClick={ handleApplyAll }
+									>
+										{ __( 'Apply all' ) }
+									</Button>
+								) }
+							</div>
 							<div
 								className={ classNames(
 									styles.card,
 									styles.list
 								) }
 							>
-								{ connect && (
-									<RecommendedRow
-										href={ connect.href }
-										tileClassName={ styles.tileAccent }
-										icon={ <UserRoundIcon size={ 20 } /> }
-										title={ rowCopy( connect ).title }
-										description={
-											rowCopy( connect ).description
-										}
+								{ group.rows.map( ( row ) => (
+									<StepRow
+										key={ row.key }
+										row={ row }
+										onFollow={ closeOnFollow }
 									/>
+								) ) }
+							</div>
+						</section>
+					) ) }
+
+					{ additional.length > 0 && (
+						<section className={ styles.group }>
+							<div className={ styles.groupHead }>
+								<h3 className={ styles.groupTitle }>
+									{ __( 'Additional protection' ) }
+								</h3>
+							</div>
+							<div
+								className={ classNames(
+									styles.card,
+									styles.list
 								) }
-								{ planHref && (
-									<RecommendedRow
-										href={ planHref }
-										tileClassName={ styles.tileCaution }
-										icon={ <StarIcon size={ 20 } /> }
-										title={ __( 'Select a plan' ) }
-										description={ __(
-											'Explore additional protection features'
-										) }
+							>
+								{ additional.map( ( row ) => (
+									<AdditionalRow
+										key={ row.key }
+										row={ row }
+										onFollow={ closeOnFollow }
 									/>
-								) }
+								) ) }
 							</div>
 						</section>
 					) }

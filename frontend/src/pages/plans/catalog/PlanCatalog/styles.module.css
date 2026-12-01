@@ -55,6 +55,14 @@
 	box-shadow: var( --tmc-shadow-elevated );
 }
 
+.planTarget {
+	composes: target from '../../../../assets/landing.module.css';
+}
+
+.planLanded {
+	composes: landed from '../../../../assets/landing.module.css';
+}
+
 .featured {
 	border-color: var( --tmc-color-border-accent );
 }

@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 
 // How long the landing highlight stays on — `assets/landing.module.css`'s
-// animation plus the delay it waits for the smooth scroll to land.
-export const LANDING_HIGHLIGHT_MS = 3000;
+// animation (2.4s) plus the delay it waits for the smooth scroll to land
+// (0.5s), with room for a late start: taken off sooner, the class cut a fading
+// line off at full strength.
+export const LANDING_HIGHLIGHT_MS = 3600;
 
 /**
  * The short "you landed here" window a section highlights itself with

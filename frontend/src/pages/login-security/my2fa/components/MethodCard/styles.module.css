@@ -1,0 +1,8 @@
+/* The setup drawer's 2FA step lands here (`#two-factor-setup`). */
+.landingTarget {
+	composes: target from '../../../../../assets/landing.module.css';
+}
+
+.landed {
+	composes: landed from '../../../../../assets/landing.module.css';
+}

@@ -24,15 +24,14 @@ return array(
 		__( '[%s] Sign-in paused after repeated wrong verification codes', 'durabl' ),
 		$data['site_host']
 	),
-	'heading'       => __( 'Repeated wrong verification codes', 'durabl' ),
-	'intro'         => sprintf(
-		/* translators: %s: the site's host name. */
-		__( 'Someone entered your password on %s, then several wrong verification codes, so sign-ins to your account are paused for a while.', 'durabl' ),
-		$durabl_host
-	) . ' ' . __( 'If this was not you, someone knows your password: change it as soon as you can sign in again.', 'durabl' ),
+	'heading'       => __( 'Sign-in to your account is temporarily paused', 'durabl' ),
+	'intro'         => \Durabl\Plugin\Tools\Sentences::join(
+		__( 'Sign-in has been temporarily suspended following multiple invalid verification attempts', 'durabl' ),
+		__( 'If you do not recognize this activity, change your password and terminate all other active sessions', 'durabl' )
+	),
 	'footer_reason' => sprintf(
 		/* translators: %s: the site's host name. */
-		__( 'sign-ins to your account on %s were paused', 'durabl' ),
+		__( 'You are receiving this email because unusual sign-in activity was detected on your account on %s', 'durabl' ),
 		$durabl_host
 	),
 	'tables'        => array(
@@ -41,7 +40,7 @@ return array(
 			'columns' => array(
 				array(
 					'label' => '',
-					'width' => 172,
+					'width' => 130,
 					'tone'  => 'label',
 				),
 				array( 'label' => '' ),
@@ -49,7 +48,9 @@ return array(
 			'rows'    => $durabl_rows,
 		),
 	),
-	'data'          => array(
-		'action_label' => __( 'Review your profile', 'durabl' ),
+	'button'        => array(
+		'url'   => (string) ( $data['profile_url'] ?? '' ),
+		'label' => __( 'Open profile', 'durabl' ),
+		'width' => 'full',
 	),
 );

@@ -73,6 +73,7 @@ const CURRENT_SUBMIT = {
 export const LoginSecurityMy2fa = () => {
 	const {
 		loaded,
+		setupLanding,
 		dialog,
 		purpose,
 		backupLength,
@@ -306,6 +307,7 @@ export const LoginSecurityMy2fa = () => {
 			{ ! enabled && roleWithdrawn && <UnavailableCard /> }
 			{ ! enabled && ! roleWithdrawn && (
 				<MethodCard
+					landing={ setupLanding }
 					method={ selectedMethod }
 					disabled={ ! featureEnabled }
 					onSelect={ handleSelectMethod }

@@ -130,6 +130,34 @@ class LoginSecurityTodoService {
 	}
 
 	/**
+	 * The administrators without a second factor beside all administrators, counted
+	 * as the "Require 2FA for administrators" task counts them — the network's on a
+	 * network. Null where the figures are not read (core's large-user threshold, or
+	 * past `wp_is_large_network()`).
+	 *
+	 * @return array{missing: int, total: int}|null
+	 */
+	public function administrators_without_two_factor(): ?array {
+		$roles = Scope::network_installation()
+			? $this->network_role_counts( $this->network_members( false ) )
+			: $this->role_counts();
+
+		if ( null === $roles ) {
+			return null;
+		}
+
+		$counts = $roles[ self::ADMINISTRATOR ] ?? array(
+			'total'    => 0,
+			'enrolled' => 0,
+		);
+
+		return array(
+			'missing' => max( 0, $counts['total'] - $counts['enrolled'] ),
+			'total'   => $counts['total'],
+		);
+	}
+
+	/**
 	 * Every recommendation that applies, in the order the card lists them.
 	 *
 	 * @return array<int, array<string, mixed>>

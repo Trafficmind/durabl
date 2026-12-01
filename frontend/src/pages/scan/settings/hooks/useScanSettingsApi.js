@@ -3,15 +3,18 @@ import { getUploadValidation, updateUploadValidation } from '@api';
 import { queryKeys } from 'lib/queryKeys';
 
 /**
- * Data hooks used only by the Scan settings screen. The scan settings themselves
+ * Data hooks of the Scan settings screen (the upload check is read by the setup
+ * drawer too). The scan settings themselves
  * are shared with the overview (`hooks/useScanSettings`).
  */
 
 // The upload check's switch: its own route, not a field of the scan settings.
-export const useUploadValidationQuery = () =>
+// The setup drawer reads it too, and keeps it off while it does not need it.
+export const useUploadValidationQuery = ( { enabled = true } = {} ) =>
 	useQuery( {
 		queryKey: queryKeys.uploadValidation(),
 		queryFn: getUploadValidation,
+		enabled,
 	} );
 
 // Saved by the form's Save, so the draft lives in the screen's hook; the cache
