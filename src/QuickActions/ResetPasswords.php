@@ -196,15 +196,11 @@ class ResetPasswords implements QuickAction {
 	}
 
 	/**
-	 * Removes the account's application passwords (WordPress 5.6+).
+	 * Removes the account's application passwords.
 	 *
 	 * @return int|null Passwords removed, or `null` when they could not be.
 	 */
 	private function remove_app_passwords( int $user_id ): ?int {
-		if ( ! class_exists( 'WP_Application_Passwords' ) ) {
-			return 0;
-		}
-
 		$removed = \WP_Application_Passwords::delete_all_application_passwords( $user_id );
 
 		return is_int( $removed ) ? $removed : null;

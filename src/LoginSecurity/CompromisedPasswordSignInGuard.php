@@ -47,8 +47,8 @@ final class CompromisedPasswordSignInGuard {
 	/** Set while lookups are paused after an unknown answer; network-wide, like the quota. */
 	public const PAUSE_TRANSIENT = DURABL_PREFIX . 'breach_sign_in_pause';
 
-	/** The pause while the site is not connected. */
-	public const PAUSE_NOT_CONNECTED = HOUR_IN_SECONDS;
+	/** The pause while the platform refuses the site's key and the site has no account. */
+	public const PAUSE_KEY_REJECTED = HOUR_IN_SECONDS;
 
 	/** The pause after a 429 without `Retry-After`: the panel's daily caps send none. */
 	public const PAUSE_RATE_LIMITED = HOUR_IN_SECONDS;
@@ -142,6 +142,13 @@ final class CompromisedPasswordSignInGuard {
 			return $user;
 		}
 
+		// Without an account and without "Breached password check" nothing may be sent:
+		// skip before the password is hashed again, and pause nothing, so a grant applies
+		// to the next sign-in.
+		if ( ! CompromisedPasswordService::lookup_permitted() ) {
+			return $user;
+		}
+
 		if ( false !== get_site_transient( self::PAUSE_TRANSIENT ) ) {
 			return $user;
 		}
@@ -200,8 +207,8 @@ final class CompromisedPasswordSignInGuard {
 
 	/**
 	 * Hold further lookups off after an unknown answer, for as long as asking again could
-	 * not be answered either. The service has already logged an HTTP failure; it logs a
-	 * disconnected site at debug level only, so that one line is written here.
+	 * not be answered either. The service has already logged an HTTP failure; it logs an
+	 * unusable credential at debug level only, so a refused key's line is written here.
 	 *
 	 * @param array{reason: string, retry_after: int|null}|null $failure
 	 */
@@ -209,9 +216,15 @@ final class CompromisedPasswordSignInGuard {
 		$reason      = (string) ( $failure['reason'] ?? 'unknown' );
 		$retry_after = $failure['retry_after'] ?? null;
 
-		if ( 'not_connected' === $reason ) {
-			$seconds = self::PAUSE_NOT_CONNECTED;
-			Logger::log_warning( 'Compromised password check at sign-in skipped: the site is not connected.', array( 'reason' => $reason ) );
+		// A missing consent is a local state, not an outage: asking again costs nothing,
+		// and a pause would only delay a grant.
+		if ( CompromisedPasswordService::FAILURE_NOT_CONSENTED === $reason ) {
+			return;
+		}
+
+		if ( CompromisedPasswordService::FAILURE_KEY_REJECTED === $reason ) {
+			$seconds = self::PAUSE_KEY_REJECTED;
+			Logger::log_warning( 'Compromised password check at sign-in skipped: the service refused this site\'s key. Connect a Trafficmind account to use the check.', array( 'reason' => $reason ) );
 		} elseif ( 'rate_limited' === $reason ) {
 			$seconds = null === $retry_after ? self::PAUSE_RATE_LIMITED : min( max( (int) $retry_after, self::PAUSE_MIN ), self::PAUSE_MAX );
 		} else {

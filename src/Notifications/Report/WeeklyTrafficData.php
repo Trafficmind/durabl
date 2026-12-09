@@ -49,6 +49,7 @@ defined( 'ABSPATH' ) || exit;
  *     bytes:Pair,
  *     visitors:Pair|null,
  *     cache_ratio:float|null,
+ *     cache_ratio_previous:float|null,
  *     blocked:array{0:int,1:int|null}|null,
  *     response_time:Pair|null,
  *     days:array<int,array{0:int,1:int,2:int|null}>,
@@ -191,29 +192,30 @@ class WeeklyTrafficData {
 		}
 
 		return array(
-			'source'          => self::SOURCE_LOCAL,
-			'requests'        => array( (int) ( $current['requests'] ?? 0 ), null === $before ? null : (int) ( $before['requests'] ?? 0 ) ),
-			'bytes'           => array( (int) ( $current['bytes_out'] ?? 0 ), null === $before ? null : (int) ( $before['bytes_out'] ?? 0 ) ),
-			'visitors'        => array(
+			'source'               => self::SOURCE_LOCAL,
+			'requests'             => array( (int) ( $current['requests'] ?? 0 ), null === $before ? null : (int) ( $before['requests'] ?? 0 ) ),
+			'bytes'                => array( (int) ( $current['bytes_out'] ?? 0 ), null === $before ? null : (int) ( $before['bytes_out'] ?? 0 ) ),
+			'visitors'             => array(
 				TrafficAggregateQueries::visitor_count_between( $day, $from, $until, true ),
 				$retained( AnalyticsTier::KIND_VISITORS, $day ) ? TrafficAggregateQueries::visitor_count_between( $day, $previous_from, $previous_until, true ) : null,
 			),
-			'cache_ratio'     => null,
-			'blocked'         => $blocked,
-			'response_time'   => null,
-			'days'            => $days,
-			'hourly'          => self::local_hourly( $from, $until ),
-			'hourly_visitors' => array() === $hourly_visitors ? null : $hourly_visitors,
-			'bytes_series'    => ReportSeries::from_rows( TrafficAggregateQueries::totals_series_between( $resolution, $from, $until, array( 'bytes_out' ), true ), 'bytes_out', $from, $until ),
-			'blocked_series'  => $blocked_series,
-			'cache_series'    => null,
-			'response_series' => null,
-			'pages'           => self::label_rows( TrafficAggregateQueries::dimension_totals_between( TrafficDimensions::DIM_PATH, $day, $from, $until, array( 'page_views' ), self::TOP_ROWS, false, true ), 'page_views' ),
-			'page_times'      => $page_times,
-			'countries'       => self::label_rows( TrafficAggregateQueries::dimension_totals_between( TrafficDimensions::DIM_COUNTRY, $day, $from, $until, array( 'requests' ), self::TOP_ROWS, false, true ), 'requests' ),
-			'referrers'       => self::label_rows( TrafficAggregateQueries::dimension_totals_between( TrafficDimensions::DIM_REFERER_HOST, $day, $from, $until, array( 'visits' ), self::TOP_ROWS, false, true ), 'visits' ),
-			'clients'         => self::clients( self::label_rows( TrafficAggregateQueries::dimension_totals_between( TrafficDimensions::DIM_CRAWLER_CODE, $day, $from, $until, array( 'requests' ), 0, true, true ), 'requests' ) ),
-			'statuses'        => self::statuses( self::label_rows( TrafficAggregateQueries::dimension_totals_between( TrafficDimensions::DIM_RESPONSE_STATUS, $day, $from, $until, array( 'requests' ), 0, false, true ), 'requests' ) ),
+			'cache_ratio'          => null,
+			'cache_ratio_previous' => null,
+			'blocked'              => $blocked,
+			'response_time'        => null,
+			'days'                 => $days,
+			'hourly'               => self::local_hourly( $from, $until ),
+			'hourly_visitors'      => array() === $hourly_visitors ? null : $hourly_visitors,
+			'bytes_series'         => ReportSeries::from_rows( TrafficAggregateQueries::totals_series_between( $resolution, $from, $until, array( 'bytes_out' ), true ), 'bytes_out', $from, $until ),
+			'blocked_series'       => $blocked_series,
+			'cache_series'         => null,
+			'response_series'      => null,
+			'pages'                => self::label_rows( TrafficAggregateQueries::dimension_totals_between( TrafficDimensions::DIM_PATH, $day, $from, $until, array( 'page_views' ), self::TOP_ROWS, false, true ), 'page_views' ),
+			'page_times'           => $page_times,
+			'countries'            => self::label_rows( TrafficAggregateQueries::dimension_totals_between( TrafficDimensions::DIM_COUNTRY, $day, $from, $until, array( 'requests' ), self::TOP_ROWS, false, true ), 'requests' ),
+			'referrers'            => self::label_rows( TrafficAggregateQueries::dimension_totals_between( TrafficDimensions::DIM_REFERER_HOST, $day, $from, $until, array( 'visits' ), self::TOP_ROWS, false, true ), 'visits' ),
+			'clients'              => self::clients( self::label_rows( TrafficAggregateQueries::dimension_totals_between( TrafficDimensions::DIM_CRAWLER_CODE, $day, $from, $until, array( 'requests' ), 0, true, true ), 'requests' ) ),
+			'statuses'             => self::statuses( self::label_rows( TrafficAggregateQueries::dimension_totals_between( TrafficDimensions::DIM_RESPONSE_STATUS, $day, $from, $until, array( 'requests' ), 0, false, true ), 'requests' ) ),
 		);
 	}
 
@@ -261,6 +263,22 @@ class WeeklyTrafficData {
 		}
 
 		return $seconds <= WEEK_IN_SECONDS ? AnalyticsPeriod::PERIOD_7D : AnalyticsPeriod::PERIOD_30D;
+	}
+
+	/**
+	 * The share of the previous period's requests served from the cache, in percent, or null when
+	 * the panel answers no previous total or cache hits, or the previous period had no requests.
+	 *
+	 * @param mixed $row The panel's requests total.
+	 */
+	private static function edge_previous_cache_ratio( $row ): ?float {
+		$total  = self::edge_previous( $row );
+		$cached = is_array( $row ) ? ( $row['prev_cached'] ?? null ) : null;
+		if ( null === $total || $total <= 0 || ! is_numeric( $cached ) ) {
+			return null;
+		}
+
+		return min( (float) $total, max( 0.0, (float) $cached ) ) * 100 / $total;
 	}
 
 	/**
@@ -334,32 +352,33 @@ class WeeklyTrafficData {
 		}
 
 		return array(
-			'source'          => self::SOURCE_EDGE,
-			'requests'        => array( (int) ( $requests['total'] ?? 0 ), self::edge_previous( $requests ) ),
-			'bytes'           => array( (int) ( $bytes['total'] ?? 0 ), self::edge_previous( $bytes ) ),
-			'visitors'        => is_array( $visitors ) && null !== $visitors['total']
+			'source'               => self::SOURCE_EDGE,
+			'requests'             => array( (int) ( $requests['total'] ?? 0 ), self::edge_previous( $requests ) ),
+			'bytes'                => array( (int) ( $bytes['total'] ?? 0 ), self::edge_previous( $bytes ) ),
+			'visitors'             => is_array( $visitors ) && null !== $visitors['total']
 				? array( (int) $visitors['total'], self::edge_previous( $visitors ) )
 				: null,
-			'cache_ratio'     => $served > 0 ? $cached * 100 / $served : null,
-			'blocked'         => is_array( $blocked ) && null !== $blocked['total']
+			'cache_ratio'          => $served > 0 ? $cached * 100 / $served : null,
+			'cache_ratio_previous' => self::edge_previous_cache_ratio( $requests ),
+			'blocked'              => is_array( $blocked ) && null !== $blocked['total']
 				? array( (int) $blocked['total'], null === $blocked['prev_total'] ? null : (int) $blocked['prev_total'] )
 				: null,
-			'response_time'   => is_array( $over_time['response_time'] ?? null )
+			'response_time'        => is_array( $over_time['response_time'] ?? null )
 				? array( (int) ( $over_time['response_time']['total'] ?? 0 ), self::edge_previous( $over_time['response_time'] ) )
 				: null,
-			'days'            => array_values( $days ),
-			'hourly'          => $hourly,
-			'hourly_visitors' => ReportSeries::hourly( $from, $until ) ? self::edge_hourly_visitors( $over_time['hourly_visitors'] ?? null, $from, $until ) : null,
-			'bytes_series'    => self::edge_bytes_series( is_array( $bytes['data'] ?? null ) ? $bytes['data'] : array(), $from, $until ),
-			'blocked_series'  => array() === $blocked_series ? null : $blocked_series,
-			'cache_series'    => self::edge_cache_series( $served_points, $cached_points, $from, $until ),
-			'response_series' => self::edge_response_series( $over_time['response_time_series'] ?? null, $from, $until ),
-			'pages'           => is_array( $by_page_views ) && isset( $by_page_views['path'] ) ? self::total_rows( $by_page_views['path'] ) : null,
-			'page_times'      => $page_times,
-			'countries'       => is_array( $by_requests ) && isset( $by_requests['country'] ) ? self::total_rows( $by_requests['country'] ) : null,
-			'referrers'       => is_array( $by_visits ) && isset( $by_visits['referer_host'] ) ? self::total_rows( $by_visits['referer_host'] ) : null,
-			'clients'         => is_array( $over_time['crawler_counts'] ?? null ) ? self::clients( self::total_rows( $over_time['crawler_counts'] ) ) : null,
-			'statuses'        => $statuses,
+			'days'                 => array_values( $days ),
+			'hourly'               => $hourly,
+			'hourly_visitors'      => ReportSeries::hourly( $from, $until ) ? self::edge_hourly_visitors( $over_time['hourly_visitors'] ?? null, $from, $until ) : null,
+			'bytes_series'         => self::edge_bytes_series( is_array( $bytes['data'] ?? null ) ? $bytes['data'] : array(), $from, $until ),
+			'blocked_series'       => array() === $blocked_series ? null : $blocked_series,
+			'cache_series'         => self::edge_cache_series( $served_points, $cached_points, $from, $until ),
+			'response_series'      => self::edge_response_series( $over_time['response_time_series'] ?? null, $from, $until ),
+			'pages'                => is_array( $by_page_views ) && isset( $by_page_views['path'] ) ? self::total_rows( $by_page_views['path'] ) : null,
+			'page_times'           => $page_times,
+			'countries'            => is_array( $by_requests ) && isset( $by_requests['country'] ) ? self::total_rows( $by_requests['country'] ) : null,
+			'referrers'            => is_array( $by_visits ) && isset( $by_visits['referer_host'] ) ? self::total_rows( $by_visits['referer_host'] ) : null,
+			'clients'              => is_array( $over_time['crawler_counts'] ?? null ) ? self::clients( self::total_rows( $over_time['crawler_counts'] ) ) : null,
+			'statuses'             => $statuses,
 		);
 	}
 

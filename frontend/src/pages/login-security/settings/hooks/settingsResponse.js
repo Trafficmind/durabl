@@ -105,6 +105,7 @@ const LOGIN_LIMIT_BOOLEANS = [
 	'block_missing_headers',
 	'check_passwords_on_update',
 	'share_login_failures',
+	'block_page_branding',
 	'always_show_login_security',
 ];
 

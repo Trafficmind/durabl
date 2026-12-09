@@ -752,6 +752,15 @@ div.rowMenu {
   flex: 1 1 auto;
 }
 
+/* Figma 13548:165879: 698px high, the chart taking what the figures and the
+   footer leave; the reputation cards beside it stretch to the row. On a phone
+   PageCard turns a min-height into the height, so the card keeps its content's. */
+@media ( min-width: 783px ) {
+  .malwareCard.malwareCard {
+    min-height: 698px;
+  }
+}
+
 .malwareHead.malwareHead {
   align-items: center;
   min-height: 27px;
@@ -773,10 +782,11 @@ div.rowMenu {
   gap: 16px;
 }
 
+/* The figure and its label on one line, their feet aligned (Figma 13548:165884). */
 .malwareStatTop {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: flex-end;
+  gap: 8px;
 }
 
 .malwarePercent {
@@ -801,51 +811,238 @@ div.rowMenu {
   white-space: nowrap;
 }
 
+/* No files planned and no scan running (Figma 13545:165530). */
+.malwareTopMuted .malwarePercent,
+.malwareTopMuted .malwareStatLabel,
+.malwareTopMuted .malwareFiles {
+  color: var( --tmc-color-text-disabled );
+}
+
+/* The Y labels beside the plot, the dates under it. Figma: the top label 16px
+   under the figures (its grid line 23.5px); the dates 16.5px under the 0 line,
+   where the app's recharts charts put their X labels; the plot at least 207px
+   high, and as tall as the card's row leaves it. */
 .malwareChartCol {
   flex: 1 1 auto;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding-bottom: 16px;
+  display: grid;
+  grid-template-columns: auto minmax( 0, 1fr );
+  grid-template-rows: minmax( 207px, 1fr ) auto;
+  column-gap: 12px;
+  row-gap: 16.5px;
+  padding: 7.5px 0 16px;
   border-bottom: 1px solid var( --tmc-color-border-neutral-med );
 }
 
-/* Figma: at least 207px, and as tall as the card's row leaves it. */
+/* Each label centred on its grid line: the column reaches half a label past the
+   plot's top and foot, and the labels are spread over it, the lowest first.
+   The tick style of `standardAxes`: right-aligned, `text-chart-axis`. */
+.malwareYAxis {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: space-between;
+  margin: -7.5px 0;
+  font-size: 12px;
+  line-height: 15px;
+  color: var( --tmc-color-text-chart-axis );
+  text-align: right;
+  white-space: nowrap;
+}
+
+
 .malwareChartArea {
-  flex: 1 1 207px;
-  min-height: 207px;
+  min-width: 0;
 }
 
-.malwareChartArea :global( .recharts-surface ) {
-  overflow: visible;
-}
-
-.malwareXLabels {
-  flex-shrink: 0;
+.malwareBars {
+  position: relative;
+  height: 100%;
   display: flex;
   justify-content: space-between;
+  column-gap: 2px;
+}
+
+.malwareGridLine {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var( --tmc-color-border-neutral-low );
+  transform: translateY( 50% );
+}
+
+/* A day's column, 12px wide (narrower when the card is), the first and the last
+   flush with the plot's edges (Figma): the whole column takes the pointer, the
+   bar stands at its foot. */
+.malwareBar {
+  position: relative;
+  flex: 0 1 12px;
+  min-width: 0;
+}
+
+.malwareBarFill,
+.malwareBarOutline,
+.malwareBarStub,
+.malwareBarSkeleton {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  box-sizing: border-box;
+  border-radius: 8px 8px 0 0;
+}
+
+/* A day without a complete scan. */
+.malwareBarStub {
+  height: 9px;
+  background: var( --tmc-color-surface-neutral-high );
+}
+
+/* The empty and unavailable states' columns (Figma 13545:165570). */
+.malwareBarSkeleton {
+  min-height: 6px;
+  background: var( --tmc-color-bg-skeleton );
+}
+
+.malwareBarFill {
+  min-height: 2px;
+  background: color-mix( in srgb, var( --tmc-color-bg-accent ) 18%, transparent );
+  /* The status is polled every two seconds: the fill glides to each new figure. */
+  transition: height 2s linear;
+}
+
+.malwareBarEmphasis .malwareBarFill {
+  background: var( --tmc-color-bg-accent );
+}
+
+.malwareBarOutline {
+  border: 1px solid var( --tmc-color-border-accent );
+  background: color-mix( in srgb, var( --tmc-color-bg-accent ) 18%, transparent );
+  transition: height 2s linear;
+}
+
+/* A bar with figures can take focus, so the keyboard reaches its tooltip; it shows
+   the app's shared focus ring. */
+.malwareBarFocusable {
+  cursor: pointer;
+}
+
+/* Over the skeleton columns while there is nothing to draw (Figma 13545:165870). */
+.malwareBarsEmpty {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 250px;
+  max-width: 100%;
+  color: var( --tmc-color-text-secondary );
+  text-align: center;
+  transform: translate( -50%, -50% );
+  pointer-events: none;
+}
+
+.malwareEmptyText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: normal;
+}
+
+.malwareEmptyTitle {
+  font-weight: 500;
+}
+
+.malwareTooltip {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Beside the bar, its arrow's tip at the bar's centre (placed by the hook) and
+   half its height, kept inside the plot. The bound is half the two-line
+   tooltip's height. */
+.malwareTooltipAfter,
+.malwareTooltipBefore {
+  top: clamp( 40px, calc( ( 1 - var( --malware-bar-level ) ) * 100% ), calc( 100% - 40px ) );
+  transform: translateY( -50% );
+}
+
+.malwareTooltipAfter::before,
+.malwareTooltipBefore::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+  transform: translateY( -50% );
+}
+
+.malwareTooltipAfter {
+  padding-left: 11px;
+}
+
+.malwareTooltipAfter::before {
+  left: 0;
+  border-right: 11px solid var( --tmc-color-bg-card );
+}
+
+.malwareTooltipBefore {
+  padding-right: 11px;
+}
+
+.malwareTooltipBefore::before {
+  right: 0;
+  border-left: 11px solid var( --tmc-color-bg-card );
+}
+
+/* No room on either side (a phone): over the plot, placed by the hook, its arrow
+   pointing down at the bar. */
+.malwareTooltipOver {
+  padding-bottom: 11px;
+}
+
+.malwareTooltipOver::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: var( --malware-arrow-x );
+  border-right: 9px solid transparent;
+  border-left: 9px solid transparent;
+  border-top: 11px solid var( --tmc-color-bg-card );
+  transform: translateX( -50% );
+}
+
+@media ( prefers-reduced-motion: reduce ) {
+  .malwareBarFill,
+  .malwareBarOutline {
+    transition: none;
+  }
+}
+
+/* The first date at the plot's left edge, the last at its right, the same free
+   space between every two (Figma 13548:165890). */
+.malwareXLabels {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
 }
 
 .malwareXLabel {
-  flex: 1 1 0;
+  flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
   font-size: 12px;
   font-weight: 400;
   line-height: normal;
-  color: var( --tmc-color-text-secondary );
-  text-align: center;
+  color: var( --tmc-color-text-chart-axis );
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.malwareXLabelFirst {
-  text-align: left;
-}
-
-.malwareXLabelLast {
-  text-align: right;
 }
 
 /* ═══ Scan Results (Figma 10595:70665) ═══════════════════════════════════ */
@@ -882,7 +1079,7 @@ span.srSevBadge {
 
 .srSevHigh {
   background: var( --tmc-color-bg-scan-severity-high );
-  color: var( --tmc-color-text-on-color );
+  color: var( --tmc-color-text-on-scan-severity-high );
 }
 
 .srSevMedium {

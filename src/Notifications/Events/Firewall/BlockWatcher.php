@@ -8,6 +8,7 @@ use Durabl\Plugin\Logging\Redactor;
 use Durabl\Plugin\Notifications\Events\AlertLimiter;
 use Durabl\Plugin\Notifications\Events\DeferredDispatch;
 use Durabl\Plugin\Notifications\Events\EventCatalogue;
+use Durabl\Plugin\Notifications\Events\Login\LoginEventFacts;
 use Durabl\Plugin\Notifications\Events\NotificationEvent;
 use Durabl\Plugin\Notifications\Report\ReportFormat;
 use Durabl\Plugin\Notifications\MailerResult;
@@ -69,6 +70,9 @@ final class BlockWatcher {
 
 	/** First sightings of an address `firewall.ip_blocked` may record in an hour, whatever the alert limit. */
 	public const NEW_ADDRESSES_PER_HOUR = 60;
+
+	/** Rows of the alert's recent requests: the banning request and the ones before it. */
+	private const RECENT_REQUESTS = 5;
 
 	private const ATTACK_BUCKET = 'fw_attack';
 	private const ATTACK_SENT   = 'fw_attack_sent';
@@ -257,7 +261,7 @@ final class BlockWatcher {
 		}
 		FixedWindowCounter::exceeded( self::ADDRESS_NEW, self::NETWORK_KEY, PHP_INT_MAX, HOUR_IN_SECONDS, true );
 
-		return new NotificationEvent(
+		return ( new NotificationEvent(
 			EventCatalogue::FIREWALL_IP_BLOCKED,
 			array(
 				// The privacy switch of Live Traffic holds for the email too: no full address while it is on.
@@ -266,12 +270,13 @@ final class BlockWatcher {
 				'rule'        => Utf8::cut( $rule, 200 ),
 				'duration'    => max( 0, $seconds ),
 				'path'        => self::path( $request ),
+				'requests'    => self::requests( $request, $ip ),
 				'country'     => $request->get_country(),
 				// Looked up on the real address: a network names no one, and both copies show it (D2).
 				'network'     => ReportFormat::network( $ip ),
 				'occurred_at' => current_time( 'mysql', true ),
-			)
-		);
+			) + LoginEventFacts::device_families_of( $request->get_user_agent() )
+		) )->with_addresses( array( '' => $ip ) );
 	}
 
 	/**
@@ -279,7 +284,65 @@ final class BlockWatcher {
 	 * dropped, at most 200 bytes.
 	 */
 	private static function path( Request $request ): string {
-		return Utf8::cut( Utf8::clean( Redactor::redact_path( $request->get_logged_path() ) ), 200 );
+		return self::clean_path( $request->get_logged_path() );
+	}
+
+	private static function clean_path( string $path ): string {
+		return Utf8::cut( Utf8::clean( Redactor::redact_path( $path ) ), 200 );
+	}
+
+	/**
+	 * The banning request, answered with 429, and the address's latest requests before it in the
+	 * request log of the last day, newest first. The log is read only while it keeps full
+	 * addresses: an anonymized one is a whole subnet's.
+	 *
+	 * @return array<int,array{at:string,method:string,path:string,status?:int}>
+	 */
+	private static function requests( Request $request, string $ip ): array {
+		$requests = array();
+		$path     = self::path( $request );
+		if ( '' !== $path ) {
+			$requests[] = array(
+				'at'     => current_time( 'mysql', true ),
+				'method' => self::method( $request->get_method() ),
+				'path'   => $path,
+				'status' => 429,
+			);
+		}
+		if ( LiveTrafficSettingsService::anonymize_ip() ) {
+			return $requests;
+		}
+
+		try {
+			$logged = ( new RequestLogsRepository() )->recent_for_ip( $ip, time() - DAY_IN_SECONDS, self::RECENT_REQUESTS - 1 );
+		} catch ( \Throwable $throwable ) {
+			// The alert goes without the history rather than not at all.
+			$logged = null;
+		}
+		foreach ( null !== $logged ? $logged : array() as $row ) {
+			$path = self::clean_path( $row['path'] );
+			if ( '' === $path ) {
+				continue;
+			}
+			$entry = array(
+				'at'     => $row['created_at'],
+				'method' => self::method( $row['method'] ),
+				'path'   => $path,
+			);
+			if ( $row['response_status'] >= 100 && $row['response_status'] <= 599 ) {
+				$entry['status'] = $row['response_status'];
+			}
+			$requests[] = $entry;
+		}
+
+		return $requests;
+	}
+
+	/** An HTTP method as a token of up to ten capital letters, '' for anything else. */
+	private static function method( string $method ): string {
+		$method = strtoupper( $method );
+
+		return 1 === preg_match( '/^[A-Z]{1,10}$/D', $method ) ? $method : '';
 	}
 
 	private static function limiter(): AlertLimiter {

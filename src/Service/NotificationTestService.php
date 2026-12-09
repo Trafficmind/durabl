@@ -1,6 +1,7 @@
 <?php
 namespace Durabl\Plugin\Service;
 
+use Durabl\Plugin\Access\InstallationTokenState;
 use Durabl\Plugin\Api\ApiError;
 use Durabl\Plugin\Notifications\DeliveryResolver;
 use Durabl\Plugin\Notifications\DeliveryStatus;
@@ -15,9 +16,9 @@ use Durabl\Plugin\Scanner\ScanSites;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * The "Send test email" action (spec `test.delivery`): a fixed message to every address on its
- * own channel — the account owner through the panel (or WordPress), the recipients through
- * `wp_mail()` — through the very path a real notification takes, fallback included.
+ * The "Send test email" action (spec `test.delivery`): a fixed message to every address on the
+ * channel {@see DeliveryResolver::plan()} assigns it, through the very path a real notification
+ * takes — the fallback, and forgetting the addresses the panel reports as not verified, included.
  *
  * The panel renders its own test email from the site identity; the `wp_mail()` copy is the
  * `test-email` template, whole in the installation's language (D16). It is an administrator's
@@ -64,7 +65,8 @@ class NotificationTestService {
 				),
 				true
 			),
-			$this->test_rendered( $site )
+			$this->test_rendered( $site ),
+			InstallationTokenState::ownership_unproven() ? null : $this->test_rendered( $site, true )
 		);
 		DeliveryStatus::record( $delivery, 'test' );
 
@@ -90,20 +92,23 @@ class NotificationTestService {
 	 *
 	 * @return array{subject:string,body:string,is_html:bool,text?:string}
 	 */
-	private function test_rendered( string $site ): array {
+	private function test_rendered( string $site, bool $unsubscribe = false ): array {
 		return InstallationLocale::run(
-			function () use ( $site ): array {
-				return $this->templates->render(
-					'test-email',
-					array(
-						'site'          => $site,
-						'site_host'     => ReportLinks::host(),
-						'sent_at'       => ReportFormat::datetime( time() ),
-						'footer_reason' => ReportLinks::test_footer(),
-						'manage_url'    => ReportLinks::notifications(),
-						'test'          => true,
-					)
+			function () use ( $site, $unsubscribe ): array {
+				$data            = array(
+					'site'          => $site,
+					'site_host'     => ReportLinks::host(),
+					'sent_at'       => ReportFormat::datetime( time() ),
+					'footer_reason' => ReportLinks::test_footer(),
+					'manage_url'    => ReportLinks::notifications(),
+					'test'          => true,
 				);
+				$unsubscribe_url = $unsubscribe ? ReportLinks::unsubscribe() : '';
+				if ( '' !== $unsubscribe_url ) {
+					$data['footer_reason']   = '';
+					$data['unsubscribe_url'] = $unsubscribe_url;
+				}
+				return $this->templates->render( 'test-email', $data );
 			}
 		);
 	}

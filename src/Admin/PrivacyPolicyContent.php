@@ -61,7 +61,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * Keep this in agreement with the external services disclosure — the summary in
  * `readme.txt`'s External services section and the full description in
- * `external-services.txt`, under the same item letters: they describe the same
+ * `external-services.pdf`, under the same item letters: they describe the same
  * data to two audiences — the site's visitors and wordpress.org's reviewers — so
  * a change to what the plugin collects belongs in all of them, and
  * `tests/Unit/PrivacyPolicyContentTest.php` pins the parts that can be checked
@@ -86,12 +86,6 @@ class PrivacyPolicyContent {
 		// `wp_kses_post()` pass over ~3KB of markup for a postbox that request
 		// never renders.
 		if ( wp_doing_ajax() ) {
-			return;
-		}
-
-		// The Privacy Settings screen arrived in WordPress 4.9.6; before it there
-		// is no postbox to contribute to, so nothing is registered.
-		if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) {
 			return;
 		}
 
@@ -176,22 +170,35 @@ class PrivacyPolicyContent {
 				'durabl'
 			) . '</p>',
 
-			// External services item (o) (external-services.txt, summarised in readme.txt)
+			// External services item (o) (external-services.pdf, summarised in readme.txt)
 			// discloses the same transfer; they change together.
 			'<p>' . esc_html__(
 				'If this site\'s domain is linked to a Trafficmind account, its firewall rules are copied to the service and kept in step with it — including the IP addresses and countries the access rules allow, block or challenge, and the notes added to them.',
 				'durabl'
 			) . '</p>',
 
-			// External services item (k) (external-services.txt, summarised in readme.txt)
+			// External services item (k) (external-services.pdf, summarised in readme.txt)
 			// discloses the same transfer; they change together.
 			'<p>' . esc_html__(
-				'When the site emails a security report or an alert, the copy for the owner of the connected Trafficmind account is sent through the service by default: the report — the site name and address and its figures, such as the scan time, the number of findings and a link to the report, or for a firewall report the IP addresses blocked most often with their country and network — or the alert — the site name and address, the kind of event and the facts it is about, such as the time, an IP address, an account name or the plugin affected — goes to the service, which emails it to the address of the Trafficmind account this site is connected to. No recipient address is sent with it, and the service mails no other address. Every other address on the recipient list is mailed from this server by WordPress. A site that is not connected to an account sends everything from this server. Turning on Send through WordPress on the notifications screen sends the owner\'s copy from this server too, and then no report or alert is sent to the service.',
+				'When the site emails a security report or an alert, the copy for the owner of the connected Trafficmind account is sent through the service: the report — the site name and address and its figures, such as the scan time, the number of findings and a link to the report, or for a firewall report the IP addresses blocked most often with their country and network — or the alert — the site name and address, the kind of event and the facts it is about, such as the time, an IP address, an account name or the plugin affected — goes to the service, which emails it to the address of the Trafficmind account this site is connected to. On a paid plan with a domain linked to that account, the verified email addresses on the recipient list are sent with it, and the service emails each of them too. Otherwise every other verified address on the recipient list is mailed from this server by WordPress. A site that is not connected to an account sends everything from this server. When the service cannot take a report or an alert, this site sends it from this server instead, to the account owner and to the addresses it was for.',
+				'durabl'
+			) . '</p>',
+
+			// External services item (k) (external-services.pdf, summarised in readme.txt)
+			// discloses the same transfer; they change together.
+			'<p>' . esc_html__(
+				'Before an email address joins the recipient list, it is sent to the service with the IP address of the administrator who asks for the code, and the service emails that address a code to confirm it; the email shows that IP address. For this the site registers a key with the service, with or without a Trafficmind account, and sends that key with these requests and with the reports and alerts that name recipients. The service keeps a confirmed address under this site\'s key, and uses it only to email this site\'s reports and alerts, with no time limit: until an administrator removes it from the list or the recipient unsubscribes. Disconnecting this site from its Trafficmind account, connecting another account and deleting the plugin do not remove it from the service. On a site that may be a copy of the connected site, removing an address removes it from that site\'s list only. The exception is the WordPress administrator email address, which the plugin adds to the list when it is installed: it is not passed to the service for verification or delivery. Where the service emails the owner of the connected Trafficmind account and this is that owner\'s address, it receives the service\'s email. Otherwise this server emails it the reports and alerts, on a paid plan with a domain linked to a Trafficmind account too, until it is confirmed with a code like any other address; from then on it is emailed like any other confirmed address. Each email to a confirmed address on the recipient list links to a form on this site where a recipient can unsubscribe. The copy for the owner of the connected Trafficmind account has no such link, and neither has the copy the WordPress administrator email address receives before it is confirmed, nor any email from a site that may be a copy of the connected site. When the address entered there is a confirmed address on the list, other than the account owner\'s, that address and the IP address of the visitor who submits the form are sent to the service, which emails that address a code to confirm the request; the email shows that IP address and the time of the request. The service also keeps that IP address, or for IPv6 its network, with the code to limit repeated requests. Once the code is confirmed, the service deletes the address and this site removes it from the list.',
+				'durabl'
+			) . '</p>',
+
+			// The city lookup of the alert addresses and the download of the country maps.
+			'<p>' . esc_html__(
+				'While country detection is switched on and this site is connected to a Trafficmind account, the IP addresses an alert or an email to an account holder is about — the address of a sign-in, a lockout, a banned address or a newly added passkey, and of the recent sign-in attempts and active sessions it lists — are sent to the service when the email is prepared, so that the email can name the city they are in. The full address is sent, even while this site shortens addresses in its logs. The service answers with the city, its region and its coordinates, which this site keeps for a day per address. The map of a new sign-in alert and of a new passkey email is a map of the country, which this site downloads from cdn.durabl.net when it prepares the email: that request names the country and, like every request WordPress makes, this site\'s address.',
 				'durabl'
 			) . '</p>',
 
 			'<p>' . esc_html__(
-				'A scan report sent through the service also includes up to 25 new findings with their severity, type, component, name, version and path when available, and a vulnerability\'s advisory count. A core-file alert includes the changed-file count, the WordPress version, the scan time and the report link, and up to 25 files with their severity, path, change kind, size and modified time when available.',
+				'A scan report sent through the service also includes up to 25 new findings with their severity, type, component, name, version and path when available, a vulnerability\'s advisory count, the version an update would install, the missing security header and the firewall state. A core-file alert includes the changed-file count, the WordPress version, the scan time and the report link, and up to 25 files with their severity, path, change kind, size and modified time when available. An alert that a rate limiting rule blocked an IP address includes that address with its country and network, the rule and the length of the ban, the browser and operating system families of the visitor (never the full user-agent string), and up to five recent requests from that address with their time, method, path and status code. While IP addresses are anonymized in the request log, the address is shortened and only the request that triggered the block is included.',
 				'durabl'
 			) . '</p>',
 
@@ -200,19 +207,19 @@ class PrivacyPolicyContent {
 				'durabl'
 			) . '</p>',
 
-			// External services item (k) (external-services.txt, summarised in readme.txt)
+			// External services item (k) (external-services.pdf, summarised in readme.txt)
 			// discloses the same request; they change together.
 			'<p>' . esc_html__(
-				'The emails about this site — reports, alerts and emails to account holders, such as sign-in codes, whether this site sends them itself or the Trafficmind service sends them for it — load their header, country flags and icons from Durabl\'s image host, cdn.durabl.net, when the recipient opens them: the recipient\'s mail program, or its mail provider, then sends that host its IP address and user agent. The image addresses are the same for every site and carry no site, account or recipient data; a flag\'s address names its country. Until it is on that host, one status icon in an email this site sends itself is loaded from this site instead, so opening that email also sends this site that request. The maps and charts of a report this site sends itself are carried inside the message. WordPress turns an emoji in an email\'s text, such as one in a site name, into an image the recipient\'s mail program loads from WordPress.org.',
+				'The emails about this site — reports, alerts and emails to account holders, such as sign-in codes, whether this site sends them itself or the Trafficmind service sends them for it — load their header, country flags and icons from Durabl\'s image host, cdn.durabl.net, when the recipient opens them: the recipient\'s mail program, or its mail provider, then sends that host its IP address and user agent. The image addresses are the same for every site and carry no site, account or recipient data; a flag\'s address names its country. Until they are on that host, the header\'s logo and background and one status icon in an email this site sends itself are loaded from this site instead, so opening that email also sends this site that request. The maps and charts of a report this site sends itself are carried inside the message. WordPress turns an emoji in an email\'s text, such as one in a site name, into an image the recipient\'s mail program loads from WordPress.org.',
 				'durabl'
 			) . '</p>',
 
-			// External services item (m) (external-services.txt, summarised in readme.txt)
+			// External services item (m) (external-services.pdf, summarised in readme.txt)
 			// discloses the same transfer; they change together.
 			'<p>' . sprintf(
 				/* translators: %d: days between two sign-in checks of one account's unchanged password. */
 				esc_html__(
-					'When a password is set or changed for an account covered by the breached-password check — and, where the check at sign-in is switched on, when such an account signs in, at most once every %d days per account — the first five characters of the password\'s SHA-1 hash are sent to the service, which looks them up in the Have I Been Pwned Pwned Passwords database. The password itself and the rest of its hash never leave this site.',
+					'When a password is set or changed for an account covered by the breached-password check — and, where the check at sign-in is switched on, when such an account signs in, at most once every %d days per account — the first five characters of the password\'s SHA-1 hash are sent to the service, which looks them up in the Have I Been Pwned Pwned Passwords database. The password itself and the rest of its hash never leave this site. While this site is not connected to a Trafficmind account, this happens only after an administrator turns on the "Breached password check" agreement.',
 					'durabl'
 				),
 				intdiv( CompromisedPasswordSignInGuard::RECHECK_INTERVAL, DAY_IN_SECONDS )
@@ -220,7 +227,7 @@ class PrivacyPolicyContent {
 
 			$this->audit_history_section(),
 
-			// External services item (w) (external-services.txt, summarised in readme.txt)
+			// External services item (w) (external-services.pdf, summarised in readme.txt)
 			// discloses the same transfer; they change together.
 			'<p>' . esc_html__(
 				'When an administrator sends a request to Durabl support from the Site Information screen, the description they type, the email address they enter for the reply, this site\'s address and a technical report of the server and of the plugin\'s settings are sent to the service, which emails them to Durabl support. The report carries no visitor data, and its IP addresses and file paths are masked. The service deletes the report once the email is delivered.',
@@ -228,11 +235,11 @@ class PrivacyPolicyContent {
 			) . '</p>',
 
 			'<p>' . esc_html__(
-				'Apart from the reply address of a support request, no full email address is ever sent to the service — and neither are page or post content, account passwords or full password hashes, or the contents of visitor requests.',
+				'Page or post content, account passwords or full password hashes, and the contents of visitor requests are never sent to the service.',
 				'durabl'
 			) . '</p>',
 
-			// External services items (c) and (d) (external-services.txt, summarised in
+			// External services items (c) and (d) (external-services.pdf, summarised in
 			// readme.txt) disclose the same transfer; they change together.
 			'<p>' . esc_html__(
 				'Once this site is connected to a Trafficmind account, the service sends it the email address of that account. It is stored on this site, shown only to the administrators who manage the plugin\'s settings (on a multisite network, its super administrators), and deleted when the site is disconnected.',
@@ -447,7 +454,7 @@ class PrivacyPolicyContent {
 	 * ({@see ConsentService::AGREEMENT_IP_BLACKLIST}) like the page-performance one:
 	 * without it the site sends no visitor address for confirmation at all, so the
 	 * sentence that used to be unconditional described a transfer that never
-	 * happens. External services items (e), (g) and (r) (external-services.txt,
+	 * happens. External services items (e), (g) and (r) (external-services.pdf,
 	 * summarised in readme.txt) disclose the same transfers; the texts change together.
 	 */
 	private function ip_reputation_section(): string {
@@ -466,10 +473,10 @@ class PrivacyPolicyContent {
 
 
 	/**
-	 * The audit log history the service keeps for a subscribed site: only while it is
-	 * sent ({@see ActionLogsShipper::state()}). External services item (l)
-	 * (external-services.txt, summarised in readme.txt) discloses the same transfer;
-	 * they change together.
+	 * The audit log history the service keeps for a site holding the audit log history
+	 * capability: only while it is sent ({@see ActionLogsShipper::state()}). External
+	 * services item (l) (external-services.pdf, summarised in readme.txt) discloses the
+	 * same transfer; they change together.
 	 */
 	private function audit_history_section(): string {
 		if ( ! ActionLogsShipper::enabled() ) {

@@ -48,6 +48,8 @@ return array(
 	),
 	'data'          => array(
 		'files_title' => __( 'Modified core files', 'durabl' ),
+		// The note sits 12px under the table, in the same section ({{#if}} blocks do not nest).
+		'files_alone' => array() !== (array) ( $data['files'] ?? array() ) && '' === (string) ( $data['files_note'] ?? '' ) ? '1' : '',
 		'files_note'  => (string) ( $data['files_note'] ?? '' ),
 		'manage_url'  => (string) ( $data['manage_url'] ?? '' ),
 	),

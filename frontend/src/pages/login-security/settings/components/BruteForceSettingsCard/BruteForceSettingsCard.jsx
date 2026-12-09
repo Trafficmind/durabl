@@ -7,6 +7,7 @@ import { Select } from 'components/Select';
 import { TextArea } from 'components/TextArea';
 import { Toggle } from 'components/Toggle';
 import {
+	BadgeCheckLucideIcon,
 	ChevronDownIcon,
 	CircleCheckBigIcon,
 	ClockIcon,
@@ -161,6 +162,19 @@ export const BruteForceSettingsCard = () => {
 		),
 	};
 
+	// The Durabl logo, caption and name on the same block pages: off by default, the
+	// site owner's choice (WordPress.org guideline 10). Not gated by the master switch
+	// either, so it stays beside the block message when protection is off.
+	const blockPageBrandingRow = toggleRow(
+		'block-page-branding',
+		BadgeCheckLucideIcon,
+		__( 'Show Durabl branding on block pages' ),
+		__(
+			'Show the Durabl logo and name on the pages blocked and challenged visitors see'
+		),
+		'blockPageBranding'
+	);
+
 	const settingsRows = [
 		{
 			...selectRow(
@@ -258,25 +272,38 @@ export const BruteForceSettingsCard = () => {
 				/>
 			),
 		},
-		spaced(
-			selectRow(
-				'compromised',
-				ShieldBanIcon,
-				__( 'Block compromised passwords' ),
-				__(
-					'Reject known compromised passwords when breach checks are available. Requires a connected site; if checks fail, the password is accepted.'
-				),
-				'blockCompromisedPasswords',
-				card.compromisedOptions
-			)
-		),
+		{
+			...spaced(
+				selectRow(
+					'compromised',
+					ShieldBanIcon,
+					__( 'Block compromised passwords' ),
+					__(
+						'Reject known compromised passwords when breach checks are available. Without a Trafficmind account this needs the Breached password check consent; if checks fail, the password is accepted.'
+					),
+					'blockCompromisedPasswords',
+					card.compromisedOptions
+				)
+			),
+			// Both breach checks share one consent, so one line under the first.
+			note: card.breachCheckWaitsForConsent && (
+				<Note>
+					<span>
+						{ __(
+							'Breach checks send nothing until you connect a Trafficmind account or turn on Breached password check in Privacy and data'
+						) }{ ' ' }
+						<a href={ card.privacyUrl }>{ __( 'Turn it on' ) }</a>
+					</span>
+				</Note>
+			),
+		},
 		spaced(
 			selectRow(
 				'compromised-on-login',
 				CircleCheckBigIcon,
 				__( 'Check passwords at sign-in' ),
 				__(
-					'Check passwords against known breaches after sign-in, no more than once every seven days per account. A match requires a password reset. Requires a connected site; sign-in continues if the check is unavailable.'
+					'Check passwords against known breaches after sign-in, no more than once every seven days per account. A match requires a password reset. Without a Trafficmind account this needs the Breached password check consent; sign-in continues if the check is unavailable.'
 				),
 				'checkCompromisedOnLogin',
 				card.compromisedOptions
@@ -351,6 +378,7 @@ export const BruteForceSettingsCard = () => {
 			'blockMissingHeaders'
 		),
 		blockMessageRow,
+		blockPageBrandingRow,
 		toggleRow(
 			'check-passwords',
 			ShieldCheckIcon,
@@ -383,7 +411,7 @@ export const BruteForceSettingsCard = () => {
 				'Enable brute force protection to set sign-in limits and advanced settings'
 			) }
 			settingsRows={ settingsRows }
-			offRows={ [ blockMessageRow ] }
+			offRows={ [ blockMessageRow, blockPageBrandingRow ] }
 			advancedId="tm-ls-brute-force-advanced"
 			advancedRows={ advancedRows }
 		/>

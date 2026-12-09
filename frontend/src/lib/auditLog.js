@@ -146,7 +146,8 @@ export const requestSource = ( request ) => {
 	if ( '' === path ) {
 		return null;
 	}
-	if ( path.endsWith( '/wp-admin/admin-ajax.php' ) ) {
+	// Matched by core's file name, so an admin moved by the URL filters is read too.
+	if ( path.endsWith( '/admin-ajax.php' ) ) {
 		return 'ajax';
 	}
 	if ( /\/wp-admin(\/|$)/.test( path ) ) {

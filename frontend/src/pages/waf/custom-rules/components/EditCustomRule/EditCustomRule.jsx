@@ -29,6 +29,13 @@ const SUBMIT_LABEL = {
 
 const NAME_ERROR_ID = 'rule-name-error';
 
+// The parse-error confirm's title for an expression that parsed but names a
+// field or operator the builder does not offer here (e.g. the JA4 fingerprint
+// while the rules run on this server).
+const BUILDER_REFUSED_TITLE = __(
+	'The builder does not offer a field or operator this expression uses'
+);
+
 const ACTION_OPTIONS = Object.values( CUSTOM_RULE_ACTIONS ).map( ( a ) => ( {
 	value: a,
 	label: CUSTOM_RULE_ACTION_LABELS[ a ],
@@ -49,6 +56,7 @@ const EditCustomRule = ( { rule, isCreating, onClose } ) => {
 	const {
 		formRef,
 		isReadOnly,
+		fieldOperators,
 		name,
 		setName,
 		nameError,
@@ -59,6 +67,7 @@ const EditCustomRule = ( { rule, isCreating, onClose } ) => {
 		expressionEditMode,
 		parseErrorVisible,
 		setParseErrorVisible,
+		builderRefused,
 		expressionInvalid,
 		expressionError,
 		conditionsError,
@@ -115,6 +124,7 @@ const EditCustomRule = ( { rule, isCreating, onClose } ) => {
 
 			<ExpressionParseErrorModal
 				open={ parseErrorVisible }
+				title={ builderRefused ? BUILDER_REFUSED_TITLE : undefined }
 				onDiscard={ handleDiscard }
 				onClose={ () => setParseErrorVisible( false ) }
 			/>
@@ -130,6 +140,7 @@ const EditCustomRule = ( { rule, isCreating, onClose } ) => {
 						onRemoveCondition={ handleRemoveCondition }
 						onAddCondition={ handleAddCondition }
 						onConditionChange={ handleConditionChange }
+						fieldOperators={ fieldOperators }
 						readOnly={ isReadOnly }
 						error={ conditionsError }
 					/>

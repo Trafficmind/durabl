@@ -6,6 +6,8 @@ use FilesystemIterator;
 use SplFileInfo;
 use Durabl\Plugin\Tools\Filesystem\PrivateStorage;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Append-only JSON-lines logger with one file per day,
  * warning/error/fatal (SHIPPABLE_CHANNELS) share a single merged file under
@@ -353,16 +355,21 @@ class Logger {
 			}
 		}
 
-		// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.NonceVerification.Recommended,WordPress.Security.NonceVerification.Missing
-		if ( isset( $_REQUEST['action'] ) && is_string( $_REQUEST['action'] ) && 0 === strpos( $_REQUEST['action'], $prefix )
-			&& isset( $_SERVER['SCRIPT_NAME'] ) && is_string( $_SERVER['SCRIPT_NAME'] ) && 'admin-ajax.php' === basename( $_SERVER['SCRIPT_NAME'] ) ) {
+		// Each value is read with its control characters removed, through PHP's filter rather
+		// than WordPress's sanitizers, for the reason request_context() gives.
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended,WordPress.Security.NonceVerification.Missing
+		$action = isset( $_REQUEST['action'] ) && is_string( $_REQUEST['action'] ) ? (string) filter_var( wp_unslash( $_REQUEST['action'] ), FILTER_UNSAFE_RAW, FILTER_FLAG_STRIP_LOW ) : '';
+		$script = isset( $_SERVER['SCRIPT_NAME'] ) && is_string( $_SERVER['SCRIPT_NAME'] ) ? (string) filter_var( wp_unslash( $_SERVER['SCRIPT_NAME'] ), FILTER_UNSAFE_RAW, FILTER_FLAG_STRIP_LOW ) : '';
+		$route  = isset( $_GET['rest_route'] ) && is_string( $_GET['rest_route'] ) ? (string) filter_var( wp_unslash( $_GET['rest_route'] ), FILTER_UNSAFE_RAW, FILTER_FLAG_STRIP_LOW ) : '';
+		$uri    = isset( $_SERVER['REQUEST_URI'] ) && is_string( $_SERVER['REQUEST_URI'] ) ? (string) filter_var( wp_unslash( $_SERVER['REQUEST_URI'] ), FILTER_UNSAFE_RAW, FILTER_FLAG_STRIP_LOW ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended,WordPress.Security.NonceVerification.Missing
+
+		if ( 0 === strpos( $action, $prefix ) && 'admin-ajax.php' === basename( $script ) ) {
 			return true;
 		}
-		if ( isset( $_GET['rest_route'] ) && is_string( $_GET['rest_route'] ) && 0 === strpos( ltrim( $_GET['rest_route'], '/' ), 'durabl/v1' ) ) {
+		if ( 0 === strpos( ltrim( $route, '/' ), 'durabl/v1' ) ) {
 			return true;
 		}
-		$uri = isset( $_SERVER['REQUEST_URI'] ) && is_string( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : '';
-		// phpcs:enable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.NonceVerification.Recommended,WordPress.Security.NonceVerification.Missing
 
 		return false !== strpos( (string) substr( $uri, 0, strcspn( $uri, '?#' ) ), '/durabl/v1/' );
 	}
@@ -383,17 +390,18 @@ class Logger {
 		$context = array();
 
 		// Cleaned without WordPress's sanitizers: they run filters, i.e. third-party code,
-		// inside the fatal handler, where a second failure loses the entry.
-		// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash
+		// inside the fatal handler, where a second failure loses the entry. PHP's filter
+		// removes the control characters below 0x20; DEL is removed after it. wp_unslash()
+		// runs no filter.
 		if ( isset( $_SERVER['REQUEST_URI'] ) && is_string( $_SERVER['REQUEST_URI'] ) ) {
-			$url            = (string) preg_replace( '/[\x00-\x1F\x7F]/', '', $_SERVER['REQUEST_URI'] );
+			$url            = str_replace( "\x7F", '', (string) filter_var( wp_unslash( $_SERVER['REQUEST_URI'] ), FILTER_UNSAFE_RAW, FILTER_FLAG_STRIP_LOW ) );
 			$context['url'] = (string) substr( $url, 0, strcspn( $url, '?#' ) );
 		}
 
 		if ( isset( $_SERVER['REQUEST_METHOD'] ) && is_string( $_SERVER['REQUEST_METHOD'] ) ) {
-			$context['method'] = strtoupper( (string) substr( (string) preg_replace( '/[^A-Za-z]/', '', $_SERVER['REQUEST_METHOD'] ), 0, 10 ) );
+			$method            = (string) filter_var( wp_unslash( $_SERVER['REQUEST_METHOD'] ), FILTER_UNSAFE_RAW, FILTER_FLAG_STRIP_LOW );
+			$context['method'] = strtoupper( (string) substr( (string) preg_replace( '/[^A-Za-z]/', '', $method ), 0, 10 ) );
 		}
-		// phpcs:enable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash
 
 		// What the client actually got: usually the 500 core's handler set, but a response
 		// already sent — a static asset streamed to completion before shutdown — still

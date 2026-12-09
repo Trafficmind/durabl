@@ -22,7 +22,7 @@ const TITLE_ID = 'tm-expired-subscription-notice-title';
  * banner is visible, first in reading order, and now a named landmark.
  */
 export const ExpiredSubscriptionNotice = () => {
-	const { visible, settingsUrl, zoneStillDelegated } =
+	const { visible, plansUrl, zoneStillDelegated } =
 		useExpiredSubscriptionNotice();
 
 	if ( ! visible ) {
@@ -51,9 +51,9 @@ export const ExpiredSubscriptionNotice = () => {
 					</p>
 				) }
 			</div>
-			{ settingsUrl && (
-				<a className={ styles.action } href={ settingsUrl }>
-					{ __( 'Manage subscription' ) }
+			{ plansUrl && (
+				<a className={ styles.action } href={ plansUrl }>
+					{ __( 'Select a plan' ) }
 				</a>
 			) }
 		</aside>

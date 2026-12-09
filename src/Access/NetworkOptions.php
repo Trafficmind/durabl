@@ -291,7 +291,33 @@ final class NetworkOptions {
 
 	/** Network-scoped delete. Falls through to `delete_option()` on single-site. */
 	public static function delete( string $key ): bool {
-		return (bool) delete_site_option( $key );
+		$deleted = (bool) delete_site_option( $key );
+
+		if ( ! is_multisite() ) {
+			self::forget_autoloaded( $key );
+		}
+
+		return $deleted;
+	}
+
+	/**
+	 * On single-site, a save through {@see self::update()} without `$autoload` (core's
+	 * `update_site_option()`, i.e. `update_option( …, 'no' )`) or with `false` turns an
+	 * autoloaded row's autoload off; before WordPress 6.4 core leaves its value in the
+	 * cached `alloptions`. `delete_option()` then reads the row as not autoloaded and
+	 * clears only the option's own cache entry, so the deleted value is still served
+	 * from `alloptions` — for the rest of the request, and for good under a persistent
+	 * object cache, where a later {@see self::claim()} finds it and seeds nothing.
+	 *
+	 * The bundle is dropped rather than written back without the key: this request's
+	 * copy may predate other requests' writes, and writing it back would undo them.
+	 */
+	private static function forget_autoloaded( string $key ): void {
+		$alloptions = wp_cache_get( 'alloptions', 'options', true );
+
+		if ( is_array( $alloptions ) && array_key_exists( $key, $alloptions ) ) {
+			wp_cache_delete( 'alloptions', 'options' );
+		}
 	}
 
 	/**

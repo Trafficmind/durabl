@@ -70,12 +70,20 @@ class ConfigFileExportHandler {
 			$this->refuse( 500, 'config_file_failed' );
 		}
 
-		// Hold whatever is printed from here on (a notice from a `switch_blog` callback, a
-		// filesystem warning): Live Traffic's size counter passes each byte straight to the
-		// client, and one byte would commit the headers. Dropped unsent before the download.
+		// Hold whatever is printed while the file is read (a notice from a `switch_blog`
+		// callback, a filesystem warning): Live Traffic's size counter passes each byte
+		// straight to the client, and one byte would commit the headers. The buffer is
+		// dropped unsent here, with any buffer opened inside it, whatever the read does.
+		$level = ob_get_level();
 		ob_start();
+		try {
+			$file = $this->files->snapshot( $kind );
+		} finally {
+			while ( ob_get_level() > $level ) {
+				ob_end_clean();
+			}
+		}
 
-		$file = $this->files->snapshot( $kind );
 		if ( is_wp_error( $file ) ) {
 			$data   = $file->get_error_data();
 			$status = is_array( $data ) && in_array( $data['status'] ?? null, self::STATUSES, true ) ? $data['status'] : 500;
@@ -105,16 +113,18 @@ class ConfigFileExportHandler {
 	 * and `kind` one of the two identifiers as sent (not normalised into validity).
 	 */
 	private function requested_kind(): ?string {
-		// phpcs:disable WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput -- The nonce was verified by FilePostRequest; the shape is compared exactly.
+		// phpcs:disable WordPress.Security.NonceVerification -- The nonce was verified by FilePostRequest.
 		$keys = array_keys( $_POST );
 		sort( $keys );
-		if ( array() !== $_GET || array( '_wpnonce', 'action', 'kind' ) !== $keys ) {
+		if ( array() !== $_GET || array( '_wpnonce', 'action', 'kind' ) !== $keys || ! isset( $_POST['kind'] ) || ! is_string( $_POST['kind'] ) ) {
 			return null;
 		}
-		$kind = wp_unslash( $_POST['kind'] );
+		// Validated against the identifiers as sent, not normalised into validity: the
+		// answer is the matching identifier, never the request's own string.
+		$index = array_search( wp_unslash( $_POST['kind'] ), ConfigFileKind::ALL, true );
 		// phpcs:enable
 
-		return is_string( $kind ) && ConfigFileKind::is_valid( $kind ) ? $kind : null;
+		return false === $index ? null : ConfigFileKind::ALL[ $index ];
 	}
 
 	/**
@@ -126,7 +136,7 @@ class ConfigFileExportHandler {
 	 */
 	private function refuse( int $status, string $code, ?string $message = null ): void {
 		status_header( $status );
-		wp_die( esc_html( $message ?? self::message( $code ) ), '', array( 'response' => $status ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- An int status code, never printed.
+		wp_die( esc_html( $message ?? self::message( $code ) ), '', array( 'response' => intval( $status ) ) );
 	}
 
 	private static function message( string $code ): string {
@@ -148,8 +158,9 @@ class ConfigFileExportHandler {
 	}
 
 	/**
-	 * Drop every output buffer unsent, then report whether the headers can still be set.
-	 * A seam for tests only.
+	 * Drop every output buffer still open unsent — one opened before this handler ran
+	 * holds bytes that would precede the file — then report whether the headers can
+	 * still be set. A seam for tests only.
 	 */
 	protected function release_output(): bool {
 		while ( ob_get_level() > 0 ) {

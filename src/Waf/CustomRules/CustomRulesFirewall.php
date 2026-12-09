@@ -91,7 +91,8 @@ class CustomRulesFirewall {
 			$matcher = $this->compiler->compile( (string) $rule->expression, $permissive );
 			if ( null === $matcher ) {
 				// The expression no longer compiles — a stored-configuration
-				// fault, already refused at write time by ExpressionValidator.
+				// fault, already refused at write time by ExpressionValidator —
+				// or names a field only the Trafficmind edge can read.
 				// Deliberately not the runtime-failure path below: one malformed
 				// rule must not start blocking every visitor.
 				continue;

@@ -50,7 +50,7 @@ class ActionLogsService {
 
 	public const RETENTION_DEFAULT = 30;
 
-	/** How many days the platform keeps a subscribed installation's records. */
+	/** How many days the platform keeps the records of an installation holding the audit log history capability. */
 	public const HISTORY_DAYS = 730;
 
 	/**
@@ -329,8 +329,8 @@ class ActionLogsService {
 		}
 
 		// The cursor comes from the client: the platform is read on it only while the
-		// history still is (a copy of the site, a withdrawn agreement or an ended
-		// subscription stops it). A page of the local part goes on over the site's own
+		// history still is (a copy of the site, a withdrawn agreement, or an ended
+		// subscription or audit log history capability stops it). A page of the local part goes on over the site's own
 		// tables, whose newest records are that part; a page of the platform's has no
 		// local counterpart.
 		if ( false !== $position['boundary'] && ! ActionLogsShipper::enabled() ) {
@@ -504,7 +504,8 @@ class ActionLogsService {
 
 	/**
 	 * How many days back the list reaches: two years while the platform keeps the log
-	 * (a subscription and the "Diagnostic logs" agreement), what this site keeps otherwise.
+	 * (a live subscription granting the audit log history capability and the "Diagnostic
+	 * logs" agreement), what this site keeps otherwise.
 	 */
 	public static function history_days(): int {
 		return ActionLogsShipper::enabled() ? self::HISTORY_DAYS : self::retention_days();

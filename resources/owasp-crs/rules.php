@@ -8699,7 +8699,6 @@ return array(
 	),
 	941100 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(
@@ -8737,7 +8736,6 @@ return array(
 	),
 	941110 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(
@@ -8762,7 +8760,6 @@ return array(
 	),
 	941120 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(
@@ -8787,7 +8784,6 @@ return array(
 	),
 	941130 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(
@@ -8811,7 +8807,6 @@ return array(
 	),
 	941140 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(
@@ -8845,7 +8840,6 @@ return array(
 	),
 	941150 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(
@@ -8869,7 +8863,6 @@ return array(
 	),
 	941160 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(
@@ -8896,7 +8889,6 @@ return array(
 	),
 	941170 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(
@@ -8923,7 +8915,6 @@ return array(
 	),
 	941180 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(
@@ -8961,7 +8952,6 @@ return array(
 	),
 	941181 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(
@@ -8992,7 +8982,6 @@ return array(
 	),
 	941190 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(
@@ -9016,7 +9005,6 @@ return array(
 	),
 	941200 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(
@@ -9040,7 +9028,6 @@ return array(
 	),
 	941210 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(
@@ -9063,7 +9050,6 @@ return array(
 	),
 	941220 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(
@@ -9086,7 +9072,6 @@ return array(
 	),
 	941230 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(
@@ -9110,7 +9095,6 @@ return array(
 	),
 	941240 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(
@@ -9142,7 +9126,6 @@ return array(
 	),
 	941250 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(
@@ -9166,7 +9149,6 @@ return array(
 	),
 	941260 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(
@@ -9189,7 +9171,6 @@ return array(
 	),
 	941270 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(
@@ -9213,7 +9194,6 @@ return array(
 	),
 	941280 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(
@@ -9237,7 +9217,6 @@ return array(
 	),
 	941290 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(
@@ -9260,7 +9239,6 @@ return array(
 	),
 	941300 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(
@@ -9284,7 +9262,6 @@ return array(
 	),
 	941310 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(
@@ -9317,7 +9294,6 @@ return array(
 	),
 	941320 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(
@@ -9340,7 +9316,6 @@ return array(
 	),
 	941330 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(
@@ -9364,7 +9339,6 @@ return array(
 	),
 	941340 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(
@@ -9387,7 +9361,6 @@ return array(
 	),
 	941350 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(
@@ -9411,7 +9384,6 @@ return array(
 	),
 	941360 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(
@@ -9434,7 +9406,6 @@ return array(
 	),
 	941370 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(
@@ -9456,7 +9427,6 @@ return array(
 	),
 	941380 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(
@@ -9480,7 +9450,6 @@ return array(
 	),
 	941390 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(
@@ -9503,7 +9472,6 @@ return array(
 	),
 	941400 => array(
 		'phase' => 2,
-		'exclusions' => array( 'wordpress_editor_content' ),
 		'links' => array(
 			array(
 				'vars' => array(

@@ -4,9 +4,11 @@ import {
 	DatabaseIcon,
 	FileSearchIcon,
 	FileTextIcon,
+	KeyRoundIcon,
 	ModuleGlobeIcon,
 	MonitorCheckIcon,
 	ScanTextIcon,
+	TimerIcon,
 } from 'assets/icons';
 import { PageCard } from 'components/PageCard';
 import { Toggle } from 'components/Toggle';
@@ -25,6 +27,8 @@ const ICONS = {
 	ip_blacklist: MonitorCheckIcon,
 	site_reputation: ScanTextIcon,
 	proxy_detection: MonitorCheckIcon,
+	breached_passwords: KeyRoundIcon,
+	site_latency: TimerIcon,
 };
 
 /**

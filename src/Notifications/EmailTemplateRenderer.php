@@ -147,6 +147,12 @@ class EmailTemplateRenderer {
 	/** Brand link in every footer. */
 	private const BRAND_URL = 'https://durabl.net/';
 
+	/** The design's gap above each intro paragraph, in pixels; a definition's `intro_gap` picks one of `INTRO_GAPS`. */
+	private const INTRO_GAP = 12;
+
+	/** The intro gaps the designs draw: 12px, and 16px in the account emails whose intro runs to three paragraphs. */
+	private const INTRO_GAPS = array( 12, 16 );
+
 	/** Severity → badge and dot colour, and the badge's text colour. */
 	private const SEVERITIES = array(
 		'critical' => array(
@@ -349,7 +355,7 @@ class EmailTemplateRenderer {
 	 * @param array<mixed>        $graphics Images by slot from {@see EmailGraphics}, never from the event's data.
 	 * @return Rendered
 	 */
-	public function render_event( string $event_id, array $data, bool $test = false, array $graphics = array() ): array {
+	public function render_event( string $event_id, array $data, bool $test = false, array $graphics = array(), bool $unsubscribe = false ): array {
 		if ( ! EventCatalogue::exists( $event_id ) && ! EventCatalogue::is_service_event( $event_id ) ) {
 			throw new \InvalidArgumentException( 'Unknown notification event.' );
 		}
@@ -362,6 +368,11 @@ class EmailTemplateRenderer {
 			list( $key, $adapter ) = self::EVENT_TEMPLATES[ $event_id ];
 			$template              = $adapter::template( $adapter::facts( $data ) );
 			$template['graphics']  = $graphics;
+			$unsubscribe_url       = $unsubscribe ? ReportLinks::unsubscribe() : '';
+			if ( '' !== $unsubscribe_url ) {
+				$template['footer_reason']   = '';
+				$template['unsubscribe_url'] = $unsubscribe_url;
+			}
 
 			return $this->render( $key, $template );
 		}
@@ -422,7 +433,7 @@ class EmailTemplateRenderer {
 						'cid'    => $images[ $slot ]['cid'],
 						'width'  => $images[ $slot ]['width'],
 						'height' => $images[ $slot ]['height'],
-						'radius' => EmailGraphics::MAP_RADIUS,
+						'radius' => EmailGraphics::FOCUS_MAP_HEIGHT === $images[ $slot ]['height'] ? EmailGraphics::FOCUS_MAP_RADIUS : EmailGraphics::MAP_RADIUS,
 						'alt'    => (string) ( $graphic['alt'] ?? '' ),
 					)
 				);
@@ -457,6 +468,8 @@ class EmailTemplateRenderer {
 			'intro_strong'    => (string) ( $definition['intro_strong'] ?? '' ),
 			'intro_after'     => (string) ( $definition['intro_after'] ?? '' ),
 			'intro_more'      => (string) ( $definition['intro_more'] ?? '' ),
+			'intro_last'      => (string) ( $definition['intro_last'] ?? '' ),
+			'intro_gap'       => (int) ( $definition['intro_gap'] ?? self::INTRO_GAP ),
 			'manage_url'      => (string) ( $values['manage_url'] ?? '' ),
 			'unsubscribe_url' => (string) ( $values['unsubscribe_url'] ?? '' ),
 		);
@@ -513,12 +526,14 @@ class EmailTemplateRenderer {
 	 * carries the Manage link alone) and the brand line. A test send carries no
 	 * banner: the test email's own text says it is a test.
 	 *
-	 * @param array{intro?:string,intro_strong?:string,intro_after?:string,intro_more?:string,manage_url?:string,unsubscribe_url?:string} $parts Optional layout parts.
+	 * @param array{intro?:string,intro_strong?:string,intro_after?:string,intro_more?:string,intro_last?:string,intro_gap?:int,manage_url?:string,unsubscribe_url?:string} $parts Optional layout parts.
 	 * @return array<string,string|bool>
 	 */
 	private function chrome( string $footer_text, array $parts ): array {
 		$manage_url      = (string) ( $parts['manage_url'] ?? '' );
 		$unsubscribe_url = '' !== $manage_url ? (string) ( $parts['unsubscribe_url'] ?? '' ) : '';
+
+		$intro_gap = $parts['intro_gap'] ?? self::INTRO_GAP;
 
 		// The intro is one sentence cut around its bold part, and ends with a period as the email texts write it.
 		$intro        = (string) ( $parts['intro'] ?? '' );
@@ -537,6 +552,8 @@ class EmailTemplateRenderer {
 			'intro_strong'      => $intro_strong,
 			'intro_after'       => $intro_after,
 			'intro_more'        => self::close_end( (string) ( $parts['intro_more'] ?? '' ) ),
+			'intro_last'        => self::close_end( (string) ( $parts['intro_last'] ?? '' ) ),
+			'intro_gap'         => (string) ( in_array( $intro_gap, self::INTRO_GAPS, true ) ? $intro_gap : self::INTRO_GAP ),
 			'footer_text'       => $footer_text,
 			'manage_both'       => '' !== $manage_url && '' !== $unsubscribe_url,
 			'manage_only'       => '' !== $manage_url && '' === $unsubscribe_url,
@@ -564,13 +581,13 @@ class EmailTemplateRenderer {
 	}
 
 	/**
-	 * Wrap rendered content in the shared layout: header image, heading, optional
-	 * intro line, and the footer.
+	 * Wrap rendered content in the shared layout: the header (the logo over the globe
+	 * background), heading, optional intro line, and the footer.
 	 *
-	 * @param array{intro?:string,intro_strong?:string,intro_after?:string,intro_more?:string,manage_url?:string,unsubscribe_url?:string} $parts Optional layout parts.
+	 * @param array{intro?:string,intro_strong?:string,intro_after?:string,intro_more?:string,intro_last?:string,intro_gap?:int,manage_url?:string,unsubscribe_url?:string} $parts Optional layout parts.
 	 */
 	private function layout( string $subject, string $heading, string $content, string $footer_text = '', string $template_css = '', array $parts = array() ): string {
-		$header_url = $this->asset( 'header.png' );
+		$logo_url = $this->asset( 'logo.png' );
 
 		return $this->render_file(
 			$this->directory() . '/layout.html',
@@ -581,16 +598,26 @@ class EmailTemplateRenderer {
 				'content'         => $content,
 				'has_content'     => '' !== trim( $content ),
 				'template_css'    => $template_css,
-				'header_url'      => $header_url,
-				'no_header_image' => '' === $header_url,
+				'logo_url'        => $logo_url,
+				'header_bg_url'   => self::css_url( $this->asset( 'header-background.png' ) ),
+				'no_header_image' => '' === $logo_url,
 			) + $this->chrome( $footer_text, $parts )
 		);
 	}
 
 	/**
+	 * `$url` when it can stand inside a CSS `url('…')` of a `style` attribute, else ''. `esc_url()` keeps
+	 * parentheses and turns a quote into an entity the HTML parser decodes again before the CSS is read, so
+	 * a URL with a quote, a parenthesis, a backslash or white space is refused instead of printed.
+	 */
+	private static function css_url( string $url ): string {
+		return 1 === preg_match( '#^https?://[^\s\'"()\\\\<>]+$#', $url ) ? $url : '';
+	}
+
+	/**
 	 * The plain-text counterpart of {@see self::layout()}.
 	 *
-	 * @param array{intro?:string,intro_strong?:string,intro_after?:string,intro_more?:string,manage_url?:string,unsubscribe_url?:string} $parts Optional layout parts.
+	 * @param array{intro?:string,intro_strong?:string,intro_after?:string,intro_more?:string,intro_last?:string,intro_gap?:int,manage_url?:string,unsubscribe_url?:string} $parts Optional layout parts.
 	 */
 	private function layout_text( string $heading, string $content, string $footer_text = '', array $parts = array() ): string {
 		$text = $this->render_file(
@@ -767,6 +794,16 @@ class EmailTemplateRenderer {
 			},
 			$escaped
 		);
+	}
+
+	/**
+	 * Escaped text with every `@` and every dot broken for auto-linkers, for a value that is a
+	 * login, a name or a host (`help@evil.example`, `verify.example.com`) and so is not always
+	 * recognizable as an address. A zero-width non-joiner follows each `@` and precedes each dot,
+	 * so the text reads as it is but no mail program turns it into a link.
+	 */
+	private static function no_autolink_name( string $escaped ): string {
+		return str_replace( array( '@', '.' ), array( '@&zwnj;', '&zwnj;.' ), $escaped );
 	}
 
 	/**
@@ -951,7 +988,8 @@ class EmailTemplateRenderer {
 	 * there are no days. `offset` is the weekday of the first day (0 Monday … 6 Sunday), so blank
 	 * squares come before it. A grid's five shades rank its days: the lowest fifth gets the
 	 * lightest, the highest fifth the darkest, and equal values the same shade. The grids are
-	 * left out of the text part, which reads `lines` instead, one per day.
+	 * left out of the text part, which reads `lines` instead, one per day; each day's square carries
+	 * its line as its `aria-label`, since the values are not otherwise in the visible markup.
 	 *
 	 * @param array{offset?:int,weekdays:array<int,string>,lines?:array<int,string>,grids:array<int,array{label:string,tone?:string,values:array<int,int>,titles?:array<int,string>}>} $calendar
 	 */
@@ -974,6 +1012,8 @@ class EmailTemplateRenderer {
 			$letters[] = $this->render_file( $this->directory() . '/components/calendar-weekday.html', array( 'letter' => (string) $letter ) );
 		}
 
+		// The screen-reader label of a day is the text part's line for it, so both read the same words.
+		$lines = array_values( $calendar['lines'] ?? array() );
 		$grids = array();
 		foreach ( $calendar['grids'] as $grid ) {
 			$shades = self::CALENDAR_SHADES[ $grid['tone'] ?? 'accent' ] ?? self::CALENDAR_SHADES['accent'];
@@ -990,6 +1030,7 @@ class EmailTemplateRenderer {
 						array(
 							'color' => $known ? ( $shades[ $levels[ $day ] ] ?? '' ) : '',
 							'title' => $known ? (string) ( $titles[ $day ] ?? '' ) : '',
+							'aria'  => $known ? (string) ( $lines[ $day ] ?? '' ) : '',
 						)
 					);
 				}
@@ -1344,7 +1385,7 @@ class EmailTemplateRenderer {
 	 * A single primary button, from a definition's `button`: `url` (from `$data`; an empty one
 	 * renders nothing, so no email carries an empty link), `label`, and `width` — `full`, the
 	 * button filling the card's 550px content width (`components/button-full.html`), or `auto`
-	 * (the default), as wide as its label plus 20px on each side and aligned right
+	 * (the default), as wide as its label plus 18px on each side (17px padding, 1px border) and aligned right
 	 * (`components/button-right.html`). Both are 44px high.
 	 *
 	 * @param array{url?:string,label?:string,width?:string} $button
@@ -1513,6 +1554,7 @@ class EmailTemplateRenderer {
 	 * for HTML, or verbatim for a plain-text file. `{{key:nolink}}` is escaped text
 	 * in which no email address is turned into a link by the mail program
 	 * ({@see self::no_autolink()}); in a plain-text file it is the plain value.
+	 * `{{key:nolinkname}}` does the same for a name or host ({@see self::no_autolink_name()}).
 	 *
 	 * @param array<string,mixed> $data
 	 */
@@ -1527,7 +1569,7 @@ class EmailTemplateRenderer {
 		);
 
 		return (string) preg_replace_callback(
-			'/\{\{\s*([a-z0-9_]+)(?::(html|url|nolink))?\s*\}\}/i',
+			'/\{\{\s*([a-z0-9_]+)(?::(html|url|nolink|nolinkname))?\s*\}\}/i',
 			static function ( array $matches ) use ( $data, $html ): string {
 				$key = $matches[1];
 				if ( ! isset( $data[ $key ] ) || ! is_scalar( $data[ $key ] ) ) {
@@ -1544,6 +1586,9 @@ class EmailTemplateRenderer {
 				}
 				if ( 'nolink' === $mode && $html ) {
 					return self::no_autolink( self::escape_text( $value ) );
+				}
+				if ( 'nolinkname' === $mode && $html ) {
+					return self::no_autolink_name( self::escape_text( $value ) );
 				}
 
 				return $html ? self::escape_text( $value ) : self::plain_text( $value );

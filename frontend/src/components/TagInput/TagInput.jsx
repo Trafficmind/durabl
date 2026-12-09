@@ -1,4 +1,4 @@
-import { useState, useRef } from '@wordpress/element';
+import { useId, useState, useRef } from '@wordpress/element';
 import classNames from 'classnames';
 import { __, sprintf } from 'lib/i18n';
 import { XIcon } from 'assets/icons';
@@ -49,6 +49,12 @@ const TagInput = ( {
 	collapseMax = COLLAPSE_MAX,
 	// `( tag, index ) => boolean`: the chips drawn as refused.
 	isTagInvalid,
+	// `( tag, index ) => ?{ label, hint, actionLabel, onAction }`: a status the
+	// chip carries (a caution tint): `label` as text after the entry, `hint` as
+	// the chip's hover tooltip and a screen-reader description instead, with an
+	// optional action button. Not a refusal: the field stays valid. Fields that
+	// do not collapse only.
+	tagNote,
 	// Drawn under the field and moved with it when it expands: a field
 	// error's `FieldBubble` `stack`. Collapsing fields only.
 	below,
@@ -56,6 +62,7 @@ const TagInput = ( {
 	const [ inputValue, setInputValue ] = useState( '' );
 	const [ focused, setFocused ] = useState( false );
 	const inputRef = useRef( null );
+	const idBase = useId();
 	const { measuring, lineRef, copyRef, shown } = useCollapsedChips( {
 		enabled: collapse,
 		count: value.length,
@@ -184,23 +191,58 @@ const TagInput = ( {
 
 	const chip = ( tag, i ) => {
 		const invalid = invalidAt( tag, i );
+		const note = tagNote ? tagNote( tag, i ) : null;
+		const action = Boolean(
+			note?.actionLabel && note?.onAction && ! disabled
+		);
+		// The action's label is the same on every chip: the chip's text
+		// describes it, so a screen reader names the entry it acts on.
+		const textId = action && ! collapse ? `${ idBase }-tag-${ i }` : null;
+		const hintId =
+			note?.hint && ! collapse ? `${ idBase }-hint-${ i }` : null;
+		const describedBy = [ textId, hintId ].filter( Boolean ).join( ' ' );
 		return (
 			// `data-refused`, not `data-invalid`: the text field carries the
 			// field's invalid state, and a refused submit focuses it, not a
 			// chip's Remove button.
 			<span
 				key={ i }
-				className={ chipClass( invalid ) }
+				className={ classNames(
+					chipClass( invalid ),
+					note && styles.tagNoted
+				) }
 				data-refused={ invalid ? 'true' : undefined }
+				title={ hintId ? note.hint : undefined }
 			>
-				{ collapse ? (
+				{ collapse && (
 					<TruncatedLabel
 						bare
 						className={ styles.tagText }
 						text={ tag }
 					/>
-				) : (
-					tag
+				) }
+				{ ! collapse && textId && <span id={ textId }>{ tag }</span> }
+				{ ! collapse && ! textId && tag }
+				{ note?.label && (
+					<span className={ styles.tagNote }>{ note.label }</span>
+				) }
+				{ hintId && (
+					<span id={ hintId } className={ styles.srOnly }>
+						{ note.hint }
+					</span>
+				) }
+				{ action && (
+					<button
+						type="button"
+						className={ styles.tagAction }
+						aria-describedby={ describedBy || undefined }
+						onClick={ ( e ) => {
+							e.stopPropagation();
+							note.onAction( tag, i );
+						} }
+					>
+						{ note.actionLabel }
+					</button>
 				) }
 				{ ! disabled && (
 					<button

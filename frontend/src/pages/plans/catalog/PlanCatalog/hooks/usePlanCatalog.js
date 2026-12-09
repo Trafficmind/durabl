@@ -1,7 +1,8 @@
 import { useState } from '@wordpress/element';
 import { __, sprintf } from 'lib/i18n';
-import { useLicenseQuery } from 'hooks/useLicense';
+import { useLicenseQuery, useReconnectRequired } from 'hooks/useLicense';
 import { useScrollToHash } from 'hooks/useScrollToHash';
+import { reconnectUrl } from 'lib/installationState';
 import { usePlanCatalogQuery } from '../../../hooks/usePlansApi';
 import {
 	Interval,
@@ -110,6 +111,9 @@ export const usePlanCatalog = (
 	const catalog = catalogFrom( data );
 	const { data: license } = useLicenseQuery();
 	const heldPlans = heldPlansFrom( license?.features );
+	// The panel rejects the token: the licence reads free, so no card may offer
+	// to buy — the catalog is not read and every button stays off.
+	const reconnect = useReconnectRequired();
 	const [ comparing, setComparing ] = useState( true );
 	const currency = catalog?.currency;
 	const yearly = Interval.YEAR === interval;
@@ -194,8 +198,14 @@ export const usePlanCatalog = (
 	} );
 
 	return {
-		plans,
-		ready: Boolean( catalog ),
+		// While the panel rejects the token the licence reads free whatever the
+		// site holds: no card is drawn, so none offers its own plan as a purchase
+		// or a price dash — the page is the reconnect note alone.
+		plans: reconnect ? [] : plans,
+		ready: Boolean( catalog ) && ! reconnect,
+		reconnect,
+		// Where the note's link fixes it: the one reconnect target.
+		reconnectHref: reconnect ? reconnectUrl() : null,
 		// The panel sells nothing in the account's currency.
 		empty: Boolean( catalog ) && 0 === plans.length,
 		isLoading,

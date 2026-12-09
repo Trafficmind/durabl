@@ -17,6 +17,8 @@ const stripLeadingZeros = ( raw ) => raw.replace( /^0+(?=\d)/, '' );
  * display while the input is NOT focused (steppers, reset, external changes),
  * so a parent that coerces the value — e.g. clamping "" back to a default —
  * can't snap the field back mid-edit. `onChange` emits the cleaned string.
+ * A change while the field is not focused is not typing — a password manager
+ * writing a saved username — and is dropped, so the value stays.
  *
  * @param {Object}        props
  * @param {string}        [props.id]
@@ -38,6 +40,9 @@ const stripLeadingZeros = ( raw ) => raw.replace( /^0+(?=\d)/, '' );
  * @param {string}        [props.ariaLabel]       accessible name when no `<label>` points at it
  * @param {string}        [props.ariaDescribedBy] id of the element describing the field (its error)
  * @param {string}        [props.className]
+ * @param {Function}      [props.onBlur]          `(event) => void`, after the field re-syncs
+ *                                                its display (Email notifications puts the
+ *                                                saved alert limit back into an emptied field)
  * @param {Function}      [props.onKeyDown]       the field's own keydown (Enter saving a
  *                                                row editor that is no form: Caching →
  *                                                Cache headers)
@@ -62,6 +67,7 @@ export const NumberInput = forwardRef( function NumberInput(
 		ariaLabel,
 		ariaDescribedBy,
 		className,
+		onBlur,
 		onKeyDown,
 	},
 	ref
@@ -141,11 +147,22 @@ export const NumberInput = forwardRef( function NumberInput(
 				onFocus={ () => {
 					focused.current = true;
 				} }
-				onBlur={ () => {
+				onBlur={ ( event ) => {
 					focused.current = false;
 					setDraft( String( value ?? '' ) );
+					onBlur?.( event );
 				} }
-				onChange={ ( e ) => emit( e.target.value ) }
+				onChange={ ( e ) => {
+					// A change while nobody is in the field is a script or an
+					// extension, not typing — LastPass writes a saved username
+					// into it (dropped to empty, or a number when the name is
+					// digits). Keep the value; the steppers go through nudge().
+					if ( ! focused.current ) {
+						setDraft( String( value ?? '' ) );
+						return;
+					}
+					emit( e.target.value );
+				} }
 			/>
 			{ suffix && <span className={ styles.suffix }>{ suffix }</span> }
 			{ steppers && (

@@ -4,14 +4,25 @@ namespace Durabl\Plugin\Scanner\FileHash;
 
 use Durabl\Plugin\Client\ApiClient;
 use Durabl\Plugin\Client\ApiException;
+use Durabl\Plugin\Client\PluginBuild;
+use Durabl\Plugin\Client\RestrictedKeyApiClient;
 use Durabl\Plugin\Compat\Str;
 use Durabl\Plugin\Logging\Logger;
+use Durabl\Plugin\Service\ConsentService;
+use Durabl\Plugin\Service\RestrictedKeyRegistration;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Fetches file checksums, preferring the Trafficmind API when an installation
- * token is configured and falling back to the public WP.org endpoints otherwise.
+ * Fetches file checksums, preferring the Trafficmind API and falling back to the
+ * public WP.org endpoints. A connected site asks the platform with its installation
+ * token, which also lets the platform fetch and store a release it lacks; a site
+ * without an account asks the same public routes with no credential and is answered
+ * from what the platform already stores, so a miss there only means "not stored yet".
+ * A site without an account asks the platform only with the "Vulnerability database
+ * lookup" consent ({@see self::platform_lookup_permitted()}): the lookups name every
+ * installed component and its version. Without it core and plugins come from WP.org
+ * alone, a standalone theme has no map, and no vendor map is requested.
  * Themes have no WP.org fallback: WordPress.org publishes no theme checksums feed,
  * so a standalone theme's map comes from the platform alone. Default twenty* themes
  * use only the core-bundled lookup, never the standalone map.
@@ -45,7 +56,8 @@ defined( 'ABSPATH' ) || exit;
  *
  * The premium plugin maps ({@see self::premium_plugin()}) are the exception to all of the
  * above: a third party's catalogue of releases sold outside WordPress.org, served by the
- * platform alone, with no WP.org fallback (WP.org's map of the same slug describes another
+ * platform alone to a credential — the installation token, or without an account the
+ * restricted key — with no WP.org fallback (WP.org's map of the same slug describes another
  * package), a platform 404 cached as a miss, kept under their own prefix and SHA-256 only.
  * A match against one is never `known` ({@see PluginOrigin}).
  *
@@ -78,8 +90,14 @@ class ChecksumsFetcher {
 	/** Transient prefix of the premium plugin maps, kept apart from the wordpress.org ones of the same slug. */
 	const PREMIUM_PLUGIN_CACHE_PREFIX = DURABL_PREFIX . 'chksum2_premium_';
 
-	/** Why premium_plugin() has no map: the installation holds no credentials. */
-	const PREMIUM_MISS_NOT_CONNECTED = 'not_connected';
+	/** Why premium_plugin() has no map: no account and no usable restricted key (not registered yet, or refused). */
+	const PREMIUM_MISS_NO_CREDENTIAL = 'no_credential';
+
+	/**
+	 * Why premium_plugin() has no map: no account and no "Vulnerability database lookup"
+	 * consent, so the platform was not asked and no key was registered.
+	 */
+	const PREMIUM_MISS_NOT_CONSENTED = 'not_consented';
 
 	/** Why premium_plugin() has no map: the platform did not answer this time. Never cached. */
 	const PREMIUM_MISS_UNAVAILABLE = 'unavailable';
@@ -96,8 +114,12 @@ class ChecksumsFetcher {
 	/** @var ApiClient */
 	private $api_client;
 
-	public function __construct( ApiClient $api_client ) {
-		$this->api_client = $api_client;
+	/** @var RestrictedKeyRegistration|null */
+	private $registration;
+
+	public function __construct( ApiClient $api_client, ?RestrictedKeyRegistration $registration = null ) {
+		$this->api_client   = $api_client;
+		$this->registration = $registration;
 	}
 
 	/**
@@ -148,8 +170,12 @@ class ChecksumsFetcher {
 	/**
 	 * Checksums of a plugin sold outside wordpress.org, or null when none are available.
 	 *
-	 * Only the platform answers, and only to an installation holding credentials: there is
+	 * Only the platform answers, and only to a credential — the installation token, or on a
+	 * site without an account the restricted key, registered on first need
+	 * ({@see RestrictedKeyRegistration::ensure()}, at most one attempt a minute): there is
 	 * no wordpress.org fallback, whose map for the same slug describes another package.
+	 * Without an account it is asked only while {@see self::platform_lookup_permitted()},
+	 * before any key registration.
 	 * Only SHA-256 entries are kept: an MD5 must not decide a match. A 404 is cached as a
 	 * miss like a wordpress.org 404, since the platform is the only source; any other
 	 * failure is not.
@@ -169,8 +195,13 @@ class ChecksumsFetcher {
 			$miss = self::PREMIUM_MISS_NOT_PUBLISHED;
 			return null;
 		}
-		if ( ! $this->api_client->has_credentials() ) {
-			$miss = self::PREMIUM_MISS_NOT_CONNECTED;
+		if ( ! $this->platform_lookup_permitted() ) {
+			$miss = self::PREMIUM_MISS_NOT_CONSENTED;
+			return null;
+		}
+		$client = $this->premium_client();
+		if ( null === $client ) {
+			$miss = self::PREMIUM_MISS_NO_CREDENTIAL;
 			return null;
 		}
 
@@ -179,7 +210,7 @@ class ChecksumsFetcher {
 			'version' => $version,
 		);
 		try {
-			$response = $this->api_client->get( '/wordpress/checksums/premium', $query );
+			$response = $client->get( '/wordpress/checksums/premium', $query );
 		} catch ( ApiException $e ) {
 			if ( 404 === $e->status ) {
 				set_site_transient( $key, array( 'found' => false ), self::NOT_FOUND_TTL );
@@ -226,6 +257,53 @@ class ChecksumsFetcher {
 			self::FOUND_TTL
 		);
 		return $checksums;
+	}
+
+	/**
+	 * Whether the platform may be asked for checksums: always while the site is connected
+	 * (its account covers the request), and without an account only with the
+	 * "Vulnerability database lookup" consent ({@see ConsentService::AGREEMENT_VULNERABILITY_SCAN}),
+	 * since every lookup names an installed component and its version. Read on each
+	 * lookup, so a grant or a revocation applies to the next one. The core-bundled
+	 * lookups are not gated: they ran on every site before the platform lookups did.
+	 */
+	public function platform_lookup_permitted(): bool {
+		return $this->api_client->has_credentials()
+			|| ConsentService::granted( ConsentService::AGREEMENT_VULNERABILITY_SCAN );
+	}
+
+	/**
+	 * The client the premium lookup goes through, or null when no credential can be
+	 * presented: the account's while connected, otherwise one holding the restricted
+	 * key, which is registered now when it has no answered registration. A key client
+	 * is built after the registration, since it takes the registration it sends under
+	 * when it is built.
+	 */
+	private function premium_client(): ?ApiClient {
+		if ( $this->api_client->has_credentials() ) {
+			return $this->api_client;
+		}
+		if ( RestrictedKeyRegistration::READY !== $this->registration()->ensure() ) {
+			return null;
+		}
+		$client = $this->key_client();
+
+		return $client->has_credentials() ? $client : null;
+	}
+
+	/**
+	 * A client presenting the restricted key. A seam for tests.
+	 */
+	protected function key_client(): ApiClient {
+		return new RestrictedKeyApiClient( RestrictedKeyApiClient::CONSUMER_CHECKSUMS );
+	}
+
+	private function registration(): RestrictedKeyRegistration {
+		if ( null === $this->registration ) {
+			$this->registration = new RestrictedKeyRegistration();
+		}
+
+		return $this->registration;
 	}
 
 	/**
@@ -531,7 +609,9 @@ class ChecksumsFetcher {
 	}
 
 	/**
-	 * Cache → TM API (if key configured) → WP.org fallback, when there is a WP.org URL.
+	 * Cache → TM API (with the installation token when connected, with no credential
+	 * otherwise, and only while {@see self::platform_lookup_permitted()}) → WP.org
+	 * fallback, when there is a WP.org URL.
 	 *
 	 * @param array<string, scalar>                                     $tm_query  Query params for the TM checksums endpoint.
 	 * @param string|null                                               $wporg_url WP.org feed URL, or null when the platform is the only source.
@@ -544,7 +624,7 @@ class ChecksumsFetcher {
 			return (bool) $cached['found'] ? $cached['data'] : null;
 		}
 
-		if ( $this->api_client->has_credentials() ) {
+		if ( $this->platform_lookup_permitted() ) {
 			$restore_unavailable = false;
 			$result              = $this->try_tm_api( $tm_query, $restore_unavailable );
 			if ( null !== $result ) {
@@ -576,13 +656,19 @@ class ChecksumsFetcher {
 	 */
 	private function try_tm_api( array $query, bool &$restore_unavailable ): ?array {
 		$restore_unavailable = false;
+		$authenticated       = $this->api_client->has_credentials();
 		try {
-			$response            = $this->api_client->get( '/wordpress/checksums', $query );
+			$response            = $this->api_client->get( '/wordpress/checksums', $query, $authenticated );
 			$resource            = $response['payload']['resource'] ?? null;
 			$map                 = self::extract_digest_map( $resource['files'] ?? null );
 			$restore_unavailable = null !== $map && self::is_restore_unavailable( $resource );
 			return $map;
 		} catch ( \Throwable $e ) {
+			// Without a credential the platform answers from its store, so a 404 is the
+			// ordinary "not stored yet", not a failure worth a line on every scan.
+			if ( ! $authenticated && $e instanceof ApiException && 404 === $e->status ) {
+				return null;
+			}
 			Logger::log_warning(
 				'Checksums TM API fetch failed.',
 				array(
@@ -599,10 +685,11 @@ class ChecksumsFetcher {
 	 * per-item transients that resolve() reads, so the per-component scan loop hits a
 	 * warm cache instead of issuing one GET per component.
 	 *
-	 * Best-effort and source-consistent with resolve(): requires installation
-	 * credentials (WP.org has no batch endpoint — without a token resolve() goes
-	 * straight to WP.org for plugins and finds nothing for themes, so there is
-	 * nothing to warm).  Only status='ok' items are cached; 'not_found' /
+	 * Best-effort and source-consistent with resolve(): asks the platform with the
+	 * installation token when connected and with no credential otherwise (WP.org has no
+	 * batch endpoint; without an account the platform answers from its store only, and is
+	 * asked only while {@see self::platform_lookup_permitted()}). Only status='ok'
+	 * items are cached; 'not_found' /
 	 * 'pending' / 'unavailable' / 'error' are left uncached so resolve() still
 	 * issues its single GET (→ WP.org for a plugin; a theme has no WP.org feed),
 	 * preserving the "TM 404 is never cached" invariant.  A theme the platform
@@ -619,13 +706,14 @@ class ChecksumsFetcher {
 	 * @param array<string, string> $slug_versions slug => version.
 	 */
 	private function warm_batch( string $endpoint, string $key_prefix, array $slug_versions ): void {
-		if ( empty( $slug_versions ) || ! $this->api_client->has_credentials() ) {
+		if ( empty( $slug_versions ) || ! $this->platform_lookup_permitted() ) {
 			return;
 		}
 
+		$authenticated = $this->api_client->has_credentials();
 		foreach ( array_chunk( $slug_versions, self::BATCH_SIZE, true ) as $chunk ) {
 			try {
-				$response = $this->api_client->post( $endpoint, $chunk );
+				$response = $this->api_client->post( $endpoint, $chunk, $authenticated );
 			} catch ( \Throwable $e ) {
 				Logger::log_warning(
 					'Checksums batch warm failed — falling back to per-item resolution.',
@@ -686,7 +774,14 @@ class ChecksumsFetcher {
 	 * @return array<string, string|string[]>|null
 	 */
 	private function fetch_wporg( string $key, string $url, callable $extract ): ?array {
-		$response = wp_remote_get( $url, array( 'timeout' => self::REQUEST_TIMEOUT ) );
+		$response = wp_remote_get(
+			$url,
+			array(
+				'timeout'    => self::REQUEST_TIMEOUT,
+				// Its own, so WordPress.org is not sent the site's address in WordPress's default.
+				'user-agent' => PluginBuild::user_agent(),
+			)
+		);
 
 		if ( is_wp_error( $response ) ) {
 			Logger::log_warning(

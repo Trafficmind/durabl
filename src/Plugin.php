@@ -11,6 +11,7 @@ use Durabl\Plugin\Admin\LoginAttemptsPersonalData;
 use Durabl\Plugin\Admin\SessionActivityPersonalData;
 use Durabl\Plugin\Admin\PersonalDataRequests;
 use Durabl\Plugin\Admin\PluginUnsupportedNotice;
+use Durabl\Plugin\Admin\SubscriptionDeletionNotice;
 use Durabl\Plugin\Admin\PrivacyPolicyContent;
 use Durabl\Plugin\Admin\ActionLogsPersonalData;
 use Durabl\Plugin\Admin\ConnectionAddressHealthCheck;
@@ -58,7 +59,6 @@ use Durabl\Plugin\Service\DatabaseStorageService;
 use Durabl\Plugin\Service\DiskUsageService;
 use Durabl\Plugin\Cron\Heartbeat;
 use Durabl\Plugin\Cron\NetworkJobGuard;
-use Durabl\Plugin\Compat\WpVersion;
 use Durabl\Plugin\Installer\AsnDatabaseInstaller;
 use Durabl\Plugin\Installer\CrawlerIpDatabaseInstaller;
 use Durabl\Plugin\Installer\DomainBlocklistInstaller;
@@ -69,8 +69,8 @@ use Durabl\Plugin\Lifecycle\ActivationSweep;
 use Durabl\Plugin\Lifecycle\Activator;
 use Durabl\Plugin\Lifecycle\Deactivator;
 use Durabl\Plugin\Lifecycle\DeletedAccountData;
-use Durabl\Plugin\Lifecycle\LegacySiteEvents;
 use Durabl\Plugin\Lifecycle\NetworkSites;
+use Durabl\Plugin\Lifecycle\SetupConsent;
 use Durabl\Plugin\Lifecycle\SiteProvisioner;
 use Durabl\Plugin\Lifecycle\Upgrader;
 use Durabl\Plugin\Migration\Migrator;
@@ -108,7 +108,9 @@ use Durabl\Plugin\Service\FileChangeTrackingService;
 use Durabl\Plugin\Service\UploadValidationService;
 use Durabl\Plugin\Scanner\IncrementalScanCron;
 use Durabl\Plugin\Scanner\MalwareSignaturesProvider;
+use Durabl\Plugin\Scanner\SignatureDescriptions;
 use Durabl\Plugin\Service\IncrementalFindingsService;
+use Durabl\Plugin\Service\IpLocationService;
 use Durabl\Plugin\Service\CompromisedPasswordService;
 use Durabl\Plugin\Service\WeakPasswordFindingService;
 use Durabl\Plugin\Service\CdnSettingsService;
@@ -136,6 +138,7 @@ use Durabl\Plugin\Service\ManagedRobotsTxt;
 use Durabl\Plugin\Notifications\AccountMail;
 use Durabl\Plugin\Notifications\Graphics\EmailGraphics;
 use Durabl\Plugin\Notifications\MessageSender;
+use Durabl\Plugin\Notifications\RecipientKeyRegistration;
 use Durabl\Plugin\Service\NetworkSitesInventory;
 use Durabl\Plugin\Service\NetworkSitesService;
 use Durabl\Plugin\Service\NetworkSitesSyncService;
@@ -167,7 +170,6 @@ use Durabl\Plugin\Hardening\StandardHeaders;
 use Durabl\Plugin\Http\Request;
 use Durabl\Plugin\Waf\LoginLimit\LockoutIndex;
 use Durabl\Plugin\Waf\LoginLimit\LockoutUnlock;
-use Durabl\Plugin\Waf\LoginLimit\LoginFailureError;
 use Durabl\Plugin\Waf\LoginLimit\LoginLimiter;
 use Durabl\Plugin\Waf\LoginLimit\UndeclaredProxySignal;
 use Durabl\Plugin\Logging\Logger;
@@ -223,14 +225,6 @@ class Plugin {
 	/** @var self|null */
 	private static $instance;
 
-	/**
-	 * Set while {@see self::handle_legacy_site_cache_cleaned()} hands a row to the
-	 * rename path, so a cache clean that path causes is not read as another update.
-	 *
-	 * @var bool
-	 */
-	private static $legacy_site_update_running = false;
-
 	/** @var Container */
 	private $container;
 
@@ -269,7 +263,8 @@ class Plugin {
 					$container->make( PasskeyRepository::class ),
 					static function () use ( $container ): EmailGraphics {
 						return $container->make( EmailGraphics::class );
-					}
+					},
+					$container->make( IpLocationService::class )
 				);
 			}
 		);
@@ -277,7 +272,6 @@ class Plugin {
 	}
 
 	private function init(): void {
-		add_action( 'init', array( $this, 'load_textdomain' ) );
 		add_action( 'rest_api_init', array( $this, 'register_rest_routes' ) );
 
 		add_action( 'init', array( $this, 'upgrade_schema' ) );
@@ -406,6 +400,7 @@ class Plugin {
 		// membership plugin's profile form), and `profile_update` fires wherever it does.
 		$this->container->make( EmailAddressNotices::class )->register();
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_rum_beacon' ) );
+		$this->container->make( \Durabl\Plugin\Notifications\NotificationUnsubscribePage::class )->register();
 
 		// Both halves of the passkey sign-in, and both cheap on the request path: the
 		// button's hooks only fire on `wp-login.php`, and the gate's filter only inside
@@ -508,6 +503,7 @@ class Plugin {
 		$this->container->make( WooCommerceIntegrationNotice::class )->register();
 		$this->container->make( UndeclaredProxyNotice::class )->register();
 		$this->container->make( PluginUnsupportedNotice::class )->register();
+		$this->container->make( SubscriptionDeletionNotice::class )->register();
 		// Neither of these carries a Scope gate: Settings → Privacy and the
 		// Export/Erase Personal Data tools are site-admin screens with no Network
 		// Admin counterpart, so a NETWORK gate would unregister them on the only
@@ -576,8 +572,6 @@ class Plugin {
 				return $this->container->make( LockoutUnlock::class );
 			}
 		);
-		// The error behind a failed sign-in, which `wp_login_failed` carries only from 5.4.
-		LoginFailureError::register_hooks();
 		// The admin screen's list of active lockouts, and the record of a failed sign-in
 		// through an undeclared proxy; both write only on a lockout or on the first such failure.
 		LockoutIndex::register_hooks();
@@ -599,6 +593,8 @@ class Plugin {
 		IpBlacklistInstaller::register_hooks();
 		// Its cron job and its listeners on the restricted key's registration and refusal.
 		IpBlacklistRegistration::register_hooks();
+		// Its cron job and its listener on the notification service's refusal of the key.
+		RecipientKeyRegistration::register_hooks();
 		DomainBlocklistInstaller::register_hooks();
 		RequestLogsPurger::register_hooks();
 		TrafficRollupCron::register_hooks();
@@ -638,6 +634,7 @@ class Plugin {
 		// Performance: the daily renewal of this blog's host verification while it has
 		// tracked URLs. Lazy, as above.
 		add_action( PerformanceHostVerification::RENEWAL_HOOK, array( $this, 'handle_performance_host_renewal' ) );
+		add_action( SignatureDescriptions::REFRESH_HOOK, array( $this, 'handle_signature_descriptions_refresh' ) );
 
 		// Wire the scan-notification hooks to lazy handlers: the dispatcher's
 		// dependency graph is only built when a scan actually completes or the
@@ -757,46 +754,23 @@ class Plugin {
 	 * Network lifecycle. Registered unconditionally — every one of these hooks exists
 	 * only on multisite, so a single-site install never reaches the handlers. See each
 	 * handler for why the priorities frame core's own (which runs at 10).
-	 *
-	 * WordPress 5.1 introduced the three events the handlers are written for; before it
-	 * the nearest older events stand in ({@see LegacySiteEvents}). The two sets are
-	 * exclusive: on 5.1+ `wpmu_new_blog` and `delete_blog` are deprecated and fire a
-	 * notice for every subscriber, and `clean_site_cache` would only repeat what
-	 * `wp_update_site` already reported.
 	 */
 	private function register_site_lifecycle_hooks(): void {
-		if ( WpVersion::at_least( '5.1' ) ) {
-			// `wp_update_site` is the third host-lifecycle event, and the one core fires for
-			// reasons that have nothing to do with hosts — `wpmu_update_blogs_date()` reaches
-			// it on every post publication of every blog. Priority 20 puts it behind
-			// `forget_digest` at 10 below, so the cached digest is already gone by the time
-			// the handler runs; nothing depends on that order, but it should stay readable.
-			add_action( 'wp_initialize_site', array( $this, 'handle_site_initialized' ), 20, 1 );
-			add_action( 'wp_uninitialize_site', array( $this, 'handle_site_uninitialized' ), 5, 1 );
-			add_action( 'wp_update_site', array( $this, 'handle_site_updated' ), 20, 2 );
-			// The network's composition changed: creation and deletion are covered by the
-			// two handlers above, `wp_update_site` by the third — a subsite moved to
-			// another host keeps its blog id, so nothing else would notice. All three drop
-			// the cached digest statically, without building a service graph.
-			add_action( 'wp_initialize_site', array( NetworkSitesInventory::class, 'forget_digest' ), 20, 0 );
-			add_action( 'wp_uninitialize_site', array( NetworkSitesInventory::class, 'forget_digest' ), 5, 0 );
-			add_action( 'wp_update_site', array( NetworkSitesInventory::class, 'forget_digest' ), 10, 0 );
-
-			return;
-		}
-
-		// WordPress < 5.1. `wpmu_new_blog` fires after `wpmu_create_blog()` has installed
-		// the blog's tables — core's own subscribers run at 10 and create nothing, so 20
-		// only keeps the reading "after core". `delete_blog` fires before anything is
-		// dropped, switched into the blog, which is what priority 5 buys on 5.1+.
-		// `clean_site_cache` carries the row before a write and is the only event a
-		// rename reaches at all.
-		add_action( 'wpmu_new_blog', array( $this, 'handle_legacy_site_created' ), 20, 1 );
-		add_action( 'delete_blog', array( $this, 'handle_legacy_site_deleting' ), 5, 2 );
-		add_action( 'clean_site_cache', array( $this, 'handle_legacy_site_cache_cleaned' ), 20, 2 );
-		add_action( 'wpmu_new_blog', array( NetworkSitesInventory::class, 'forget_digest' ), 20, 0 );
-		add_action( 'delete_blog', array( NetworkSitesInventory::class, 'forget_digest' ), 5, 0 );
-		add_action( 'clean_site_cache', array( NetworkSitesInventory::class, 'forget_digest' ), 10, 0 );
+		// `wp_update_site` is the third host-lifecycle event, and the one core fires for
+		// reasons that have nothing to do with hosts — `wpmu_update_blogs_date()` reaches
+		// it on every post publication of every blog. Priority 20 puts it behind
+		// `forget_digest` at 10 below, so the cached digest is already gone by the time
+		// the handler runs; nothing depends on that order, but it should stay readable.
+		add_action( 'wp_initialize_site', array( $this, 'handle_site_initialized' ), 20, 1 );
+		add_action( 'wp_uninitialize_site', array( $this, 'handle_site_uninitialized' ), 5, 1 );
+		add_action( 'wp_update_site', array( $this, 'handle_site_updated' ), 20, 2 );
+		// The network's composition changed: creation and deletion are covered by the
+		// two handlers above, `wp_update_site` by the third — a subsite moved to
+		// another host keeps its blog id, so nothing else would notice. All three drop
+		// the cached digest statically, without building a service graph.
+		add_action( 'wp_initialize_site', array( NetworkSitesInventory::class, 'forget_digest' ), 20, 0 );
+		add_action( 'wp_uninitialize_site', array( NetworkSitesInventory::class, 'forget_digest' ), 5, 0 );
+		add_action( 'wp_update_site', array( NetworkSitesInventory::class, 'forget_digest' ), 10, 0 );
 	}
 
 	/**
@@ -906,6 +880,11 @@ class Plugin {
 		}
 	}
 
+	/** The refresh a grant books ({@see SignatureDescriptions::REFRESH_HOOK}). Never throws. */
+	public function handle_signature_descriptions_refresh(): void {
+		$this->container->make( SignatureDescriptions::class )->refresh();
+	}
+
 	/**
 	 * The daily renewal of this blog's performance host verification; it calls the
 	 * panel only when the verification needs renewing
@@ -993,23 +972,6 @@ class Plugin {
 			$this->container->make( NetworkSitesService::class )
 				->auto_bind_site( SiteProvisioner::blog_id( $site ), NetworkSitesService::EVENT_SITE_CREATED );
 		}
-	}
-
-	/**
-	 * WordPress < 5.1: `wpmu_new_blog` stands in for `wp_initialize_site`
-	 * ({@see LegacySiteEvents}) and takes the same path. Its first argument is the new
-	 * blog's id, which both halves of {@see self::handle_site_initialized()} accept as
-	 * readily as a `WP_Site`.
-	 *
-	 * @param mixed $blog_id As core passes it.
-	 */
-	public function handle_legacy_site_created( $blog_id ): void {
-		$blog_id = SiteProvisioner::blog_id( $blog_id );
-		if ( 0 === $blog_id ) {
-			return;
-		}
-
-		$this->handle_site_initialized( $blog_id );
 	}
 
 	/**
@@ -1142,58 +1104,6 @@ class Plugin {
 	}
 
 	/**
-	 * WordPress < 5.1: a blog's cached row was dropped — the only trace a rename leaves
-	 * there, since `wp_update_site` does not exist yet. Hands the row before and after
-	 * the write to {@see self::handle_site_updated()}, so the decision, its order and
-	 * every guard are the 5.1+ ones.
-	 *
-	 * `$old_site` is the row **before** the write: `update_blog_details()` — what the
-	 * Site Info screen and every programmatic rename call — primes the site cache with
-	 * `get_site()` before it writes, and `clean_blog_cache()` reads that entry before it
-	 * deletes it ({@see LegacySiteEvents}). The row after the write is the one read here.
-	 *
-	 * **Hot path.** Core reaches this from every `update_blog_details()`, i.e. from
-	 * `wpmu_update_blogs_date()` on every post publication. The network-active check is
-	 * an in-memory read of `active_sitewide_plugins` and runs first; the one cost the
-	 * fallback adds over 5.1+ is the primary-key read of the row after it, because no
-	 * event before 5.1 hands it over. Nothing else runs before the host comparison in
-	 * {@see self::handle_site_updated()}: no option read, no service resolved.
-	 *
-	 * What this does not see: an `update_blog_status( $id, 'domain', … )` on a blog
-	 * whose row was not cached yet (core passes the fresh row as the old one — nothing
-	 * in core renames that way), and a write made while
-	 * `$_wp_suspend_cache_invalidation` holds `clean_blog_cache()` back.
-	 *
-	 * @param mixed $blog_id  As core passes it.
-	 * @param mixed $old_site `WP_Site` as core passes it — the cached row before the write.
-	 */
-	public function handle_legacy_site_cache_cleaned( $blog_id, $old_site = null ): void {
-		if ( self::$legacy_site_update_running || ! is_object( $old_site ) || ! NetworkSites::plugin_network_active() ) {
-			return;
-		}
-
-		$blog_id = SiteProvisioner::blog_id( $blog_id );
-		if ( 0 === $blog_id ) {
-			return;
-		}
-
-		// The cache entry is gone, so this reads the row as written. `false` is a blog
-		// that no longer exists — `wpmu_delete_blog()` cleans the cache after the drop.
-		$new_site = get_site( $blog_id );
-		if ( ! (bool) $new_site ) {
-			return;
-		}
-
-		// Whatever the handler does must not re-enter it through another cache clean.
-		self::$legacy_site_update_running = true;
-		try {
-			$this->handle_site_updated( $new_site, $old_site );
-		} finally {
-			self::$legacy_site_update_running = false;
-		}
-	}
-
-	/**
 	 * One line for either half of a rename that threw where nothing should.
 	 *
 	 * The context is the whole of what may be written: the blog, **the hostname that
@@ -1249,31 +1159,6 @@ class Plugin {
 	public function handle_site_uninitialized( $site ): void {
 		$this->container->make( SiteProvisioner::class )
 			->deprovision_site( $site, $this->host_release_for( $site ) );
-	}
-
-	/**
-	 * WordPress < 5.1: `delete_blog` stands in for `wp_uninitialize_site`, but only
-	 * when core is going to drop the blog ({@see LegacySiteEvents::deletion_drops()}).
-	 * The hook fires before core decides, and on every `wpmu_delete_blog()` — also the
-	 * one without `$drop`, which only flags the blog `deleted` and keeps its row, its
-	 * tables and its host. Sweeping that blog's rows would delete the history of a site
-	 * a super administrator can restore with one click.
-	 *
-	 * Then the same path as 5.1+, with the row as core reads it.
-	 *
-	 * @param mixed $blog_id As core passes it.
-	 * @param mixed $drop    As core passes it — the caller's wish, not core's answer.
-	 */
-	public function handle_legacy_site_deleting( $blog_id, $drop = false ): void {
-		$blog_id = SiteProvisioner::blog_id( $blog_id );
-		if ( ! LegacySiteEvents::deletion_drops( $blog_id, (bool) $drop ) ) {
-			return;
-		}
-
-		$site = get_site( $blog_id );
-		if ( (bool) $site ) {
-			$this->handle_site_uninitialized( $site );
-		}
 	}
 
 	/**
@@ -1403,10 +1288,9 @@ class Plugin {
 	 * recorded: a locked IP hammering the form would otherwise add a row per request.
 	 *
 	 * @param mixed $username As typed.
-	 * @param mixed $error    WordPress 5.4+; before it, {@see LoginFailureError} supplies it.
+	 * @param mixed $error    As core passes it.
 	 */
 	public function record_login_failure( $username = '', $error = null ): void {
-		$error = LoginFailureError::resolve( $username, $error );
 		if ( $error instanceof \WP_Error && LoginLimiter::ERROR_CODE === $error->get_error_code() ) {
 			return;
 		}
@@ -1967,10 +1851,18 @@ class Plugin {
 
 			$this->handle_waf_sync();
 
+			// Same send lease: book the restricted key's registration again for the notification
+			// recipients when a refusal left it unregistered and no retry is booked.
+			RecipientKeyRegistration::backstop();
+
 			// Same send lease as consent: refresh the AI-crawler policy without an admin
 			// visit. After the WAF sync, which runs a pending move first: until that move
 			// has pushed the local crawler list and response, the refresh leaves them be.
 			$this->container->make( AICrawlersService::class )->refresh_local_policy();
+
+			// Same send lease: the malware signature descriptions, Deep File Inspection's. No
+			// request while the stored copy is current; forgotten without the capability.
+			$this->container->make( SignatureDescriptions::class )->refresh();
 
 			// Same send lease: retry a CDN restore that failed after a renewal. Silent
 			// unless a restore point exists and the capability is held.
@@ -2233,6 +2125,8 @@ class Plugin {
 
 		if ( in_array( FeaturesState::FILE_INSPECTION, $lost, true ) ) {
 			RemoteAnalysisTierService::book( RemoteAnalysisTierService::COLLAPSE_HOOK );
+			// A site without the capability keeps no signature description.
+			SignatureDescriptions::forget();
 		}
 	}
 
@@ -2328,6 +2222,12 @@ class Plugin {
 
 		if ( in_array( FeaturesState::DOMAIN_BLOCKLIST, $gained, true ) ) {
 			DomainBlocklistInstaller::schedule_install_now();
+		}
+
+		// Shown on the findings without waiting for the next heartbeat. Booked, not run: a
+		// grant may arrive in the panel's webhook, which must not call the panel back.
+		if ( in_array( FeaturesState::FILE_INSPECTION, $gained, true ) ) {
+			SignatureDescriptions::schedule_refresh();
 		}
 
 		if ( in_array( FeaturesState::EDGE, $gained, true ) ) {
@@ -2453,19 +2353,26 @@ class Plugin {
 	 * has one filesystem to scan. Re-booking stays **outside** the guard — a blog that
 	 * skipped the body must still arm its own next window, or the one blog that won the
 	 * turn would end up the only one still scheduling.
+	 *
+	 * No scan starts before the first-run setup is accepted ({@see SetupConsent}): a scan
+	 * downloads the malware signatures and the official checksums and probes the site over
+	 * loopback. The slot is skipped, not moved: the first scan after the acceptance runs
+	 * on the schedule's next slot, or when an administrator starts one.
 	 */
 	public function handle_scheduled_scan(): void {
-		NetworkJobGuard::run_once(
-			NetworkJobGuard::JOB_SCAN_RUN,
-			NetworkJobGuard::SCAN_RUN_WINDOW_SECONDS,
-			function (): void {
-				$result = $this->container->make( ScanRunService::class )->start_scan();
-				if ( is_wp_error( $result ) && 'scan_running' !== $result->get_error_code() ) {
-					// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-					error_log( 'Durabl: scheduled scan failed to start: ' . $result->get_error_message() );
+		if ( ! SetupConsent::pending() ) {
+			NetworkJobGuard::run_once(
+				NetworkJobGuard::JOB_SCAN_RUN,
+				NetworkJobGuard::SCAN_RUN_WINDOW_SECONDS,
+				function (): void {
+					$result = $this->container->make( ScanRunService::class )->start_scan();
+					if ( is_wp_error( $result ) && 'scan_running' !== $result->get_error_code() ) {
+						// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+						error_log( 'Durabl: scheduled scan failed to start: ' . $result->get_error_message() );
+					}
 				}
-			}
-		);
+			);
+		}
 
 		// Re-book the rolling 7-day window so the next slot is always queued
 		// even if no settings change happens between scans.
@@ -2497,30 +2404,6 @@ class Plugin {
 			array(
 				'endpoint' => rest_url( 'durabl/v1/rum-beacon' ),
 			)
-		);
-	}
-
-	/**
-	 * Register the plugin's own translation directory.
-	 *
-	 * Plugin Check flags this call as discouraged since WP 4.6, and for a plugin
-	 * that ships no catalogue it would be: WordPress finds language packs in
-	 * `wp-content/languages/plugins/` by itself, just in time. It does not find
-	 * a *bundled* one. `WP_Textdomain_Registry::get_paths_for_domain()` looks in
-	 * `WP_LANG_DIR` and in the custom paths — and the only thing that registers a
-	 * custom path is this call. Drop it and every file under `languages/` becomes
-	 * dead weight: the plugin would be translatable only once, and only for the
-	 * locales translate.wordpress.org has built a pack for.
-	 *
-	 * The JS half is registered separately, per script
-	 * ({@see Admin::enqueue_page_assets()}), and reads the same directory.
-	 */
-	public function load_textdomain(): void {
-		// phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- registers the bundled languages/ directory, which just-in-time loading does not search; see above.
-		load_plugin_textdomain(
-			'durabl',
-			false,
-			dirname( DURABL_PLUGIN_BASENAME ) . '/languages'
 		);
 	}
 

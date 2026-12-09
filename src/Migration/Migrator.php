@@ -148,6 +148,7 @@ class Migrator {
 			46 => Migration0046TrafficVisitorsBlocked::class,
 			47 => Migration0047TrafficVisitorsBlockedIp::class,
 			48 => Migration0048CreateCspLearning::class,
+			49 => Migration0049CreateScanHistory::class,
 		);
 	}
 

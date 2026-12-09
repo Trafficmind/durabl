@@ -41,10 +41,7 @@ return array(
 		$data['site_host']
 	),
 	'heading'       => __( 'Unlock your access', 'durabl' ),
-	'intro'         => \Durabl\Plugin\Tools\Sentences::join(
-		__( 'A request was submitted to unlock your access', 'durabl' ),
-		__( 'If you did not initiate this request, no action is required', 'durabl' )
-	),
+	'intro'         => __( 'A request was submitted to unlock your access', 'durabl' ),
 	'footer_reason' => sprintf(
 		/* translators: %s: the site's host name. */
 		__( 'You are receiving this email because an account unlock was requested for %s', 'durabl' ),
@@ -56,7 +53,7 @@ return array(
 			'columns' => array(
 				array(
 					'label' => '',
-					'width' => 190,
+					'width' => 185,
 					'tone'  => 'label',
 				),
 				array( 'label' => '' ),
@@ -70,6 +67,7 @@ return array(
 		'width' => 'full',
 	),
 	'data'          => array(
+		'no_action'              => \Durabl\Plugin\Tools\Sentences::close( __( 'If you did not initiate this request, no action is required', 'durabl' ) ),
 		'note'                   => \Durabl\Plugin\Tools\Sentences::join(
 			sprintf(
 				/* translators: %s: minutes until the unlock link expires. */

@@ -9,8 +9,16 @@ defined( 'ABSPATH' ) || exit;
  * itself and registers with the panel, with or without a Trafficmind account.
  * The single owner of the key and of its registration's state, as
  * {@see InstallationTokenState} is of the account token. It knows nothing of the
- * features that present it: the IP blacklist and the performance benchmark
- * without an account, and the VPN promo codes always.
+ * features that present it: the IP blacklist and performance without an account,
+ * the notification recipient calls in every state (the bearer without an account,
+ * the `restricted_key` proof beside the account token with one) and the VPN promo
+ * codes always.
+ *
+ * **The key owns the notification recipient records** on the panel, with or without
+ * an account: connecting, disconnecting and changing the account never move or delete
+ * them, and they outlive the plugin's removal. A copy of the site carrying the same
+ * key reaches the same records and can remove them; that is accepted and only
+ * documented.
  *
  * **Network-scoped and born there**: one network is one installation, one key and
  * one registration, so a blog is never a second allowance. The registration state
@@ -27,7 +35,8 @@ defined( 'ABSPATH' ) || exit;
  * HTML, a URL or a log line, and it survives deactivation, so the registration
  * and its history upstream come back with it. Only uninstall removes it, and
  * nothing ever replaces it with another key. The panel retires a key nobody used
- * for 90 days; a 401 therefore hands the same key back to registration, which
+ * for 90 days; a 401 to the key, or a 409 `restricted_key_required` to the key
+ * sent as proof, therefore hands the same key back to registration, which
  * reactivates it ({@see self::refused()}). Only a refusal of the registration
  * itself is final ({@see self::mark_rejected()}): a 401 on a feature's route
  * never is, so one feature's refusals cannot take the key from the other. A
@@ -56,7 +65,7 @@ class RestrictedKey {
 	 * Single-site autoload of {@see self::OPTION_REGISTRATION}: read on every request,
 	 * so it belongs in `alloptions` there, as the network prime holds it on multisite.
 	 */
-	private const REGISTRATION_AUTOLOAD = true;
+	public const REGISTRATION_AUTOLOAD = true;
 
 	private const RANDOM_BYTES = 32;
 

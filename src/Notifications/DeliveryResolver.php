@@ -4,27 +4,43 @@ namespace Durabl\Plugin\Notifications;
 
 use Durabl\Plugin\Access\AccessGate;
 use Durabl\Plugin\Access\InstallationState;
+use Durabl\Plugin\Access\InstallationTokenState;
 use Durabl\Plugin\Logging\Logger;
 use Durabl\Plugin\Notifications\Events\NotificationEvent;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * The delivery core (spec D1/D6): the channel depends on the address, not on the site.
+ * The delivery core (spec D1/D6). {@see self::plan()} is the one place that decides who gets an
+ * event on which channel, from the site's state:
  *
- * - **The account owner** (the connected Trafficmind account; its address comes with the
- *   heartbeat, {@see InstallationState::account_email()}) gets the event through the panel
- *   ({@see ConnectedMailer}), which renders its own template. When that fails (not 2xx, timeout,
- *   network) and fallback is on, the owner's copy alone goes through `wp_mail()`. With "Send
- *   through WordPress" on, the owner is simply one more `wp_mail()` address.
- * - **Every other address** gets the locally rendered email through `wp_mail()`
- *   ({@see WordPressMailer}), one message per address, so that recipients do not see each other. There is no
- *   reverse fallback: a `wp_mail()` failure never goes to the panel, which mails the owner only (it
- *   must not become a channel for arbitrary addresses).
+ * - **A possible copy** ({@see InstallationTokenState::ownership_unproven()}: a copy of the site, or a
+ *   move whose address is not confirmed): the panel is never called and nothing falls back to it;
+ *   the verified addresses get the local email through `wp_mail()`, and the account owner gets nothing.
+ * - **Not connected**: the verified addresses through `wp_mail()`; there is no owner.
+ * - **Connected with a linked domain** ({@see AccessGate::domain_linked()}): one panel call
+ *   ({@see ConnectedMailer}) for the account owner and every verified address, as `recipients`.
+ * - **Connected otherwise**: the account owner through the panel, every other verified address
+ *   through `wp_mail()`.
+ * - Each `wp_mail()` address gets its own message ({@see WordPressMailer}), so that recipients
+ *   do not see each other.
  *
- * Connection is account-scoped ({@see AccessGate::connected()}, the stored token alone): Free is
- * enough, no zone needed. Each transport's failure, a throw included, is that channel's error;
- * the other channel still goes out.
+ * The site's own address ({@see NotificationSettingsService::site_recipient()}, the administrator
+ * email a fresh install saved) is trusted without a code in every state, a linked domain included:
+ * while the platform has not verified it, it gets the owner's copy through `wp_mail()` in the same
+ * send, unless it is the owner's address the panel mails. Verified by the platform, it is an
+ * ordinary recipient; reported unverified again, it loses that verification and gets `wp_mail()`
+ * from the next event. A change of state (a linked domain gained or lost, a disconnect) changes
+ * only its channel, never whether it receives email.
+ *
+ * The owner's address comes with the heartbeat ({@see InstallationState::account_email()}) and is
+ * never mailed twice (compared without letter case). Any failure of the panel call (not 2xx,
+ * timeout, network, a throw) sends the owner and that call's `recipients` through `wp_mail()` instead,
+ * flagged as a fallback: the owner the owner's rendering, the recipients their own (with the unsubscribe
+ * link) when the caller gave one. There is no reverse fallback: a `wp_mail()` failure never goes to the panel.
+ * After a panel call the panel accepted, the addresses it reported as not verified for this
+ * installation lose their local verification; that step never changes the delivery's outcome.
+ * Each transport's failure, a throw included, is that channel's error; the other channel still goes out.
  *
  * @phpstan-import-type Rendered from Mailer
  */
@@ -48,34 +64,86 @@ class DeliveryResolver {
 	}
 
 	/**
-	 * Who gets the email on which channel: whether the owner's copy goes through the panel, the
-	 * owner's address (`''` when unknown or not connected) and the `wp_mail()` addresses, owner
-	 * included when it is sent through WordPress, without duplicates.
+	 * Who gets the email on which channel: whether the panel is called (`service`), whether that
+	 * call carries the additional addresses (`remote`, a linked domain), the owner's address (`''`
+	 * when unknown or not called), the additional addresses of that call, the `wp_mail()`
+	 * addresses, and the site's own address, to which the `wp_mail()` channel sends the owner's
+	 * copy (`site_addresses`), without duplicates. Only verified addresses and the site's own are named.
 	 *
-	 * @return array{service:bool,owner:string,addresses:string[]}
+	 * @return array{service:bool,remote:bool,owner:string,service_recipients:string[],addresses:string[],site_addresses:string[]}
 	 */
 	public function plan(): array {
-		$connected = AccessGate::connected();
-		$owner     = $connected ? self::owner_address() : '';
-		$service   = $connected && ! $this->settings->send_through_wordpress();
+		$state   = self::service_state();
+		$service = $state['service'];
+		$remote  = $state['remote'];
+		$owner   = $service ? self::owner_address() : '';
 
-		$addresses = array();
-		if ( ! $service && '' !== $owner ) {
-			$addresses[ strtolower( $owner ) ] = $owner;
-		}
+		$addresses          = array();
+		$service_recipients = array();
 		foreach ( $this->settings->recipients() as $address ) {
 			$key = strtolower( $address );
 			// The owner's copy goes through the panel: the same address must not get a second one.
-			if ( $service && strtolower( $owner ) === $key ) {
+			if ( $service && '' !== $owner && strtolower( $owner ) === $key ) {
 				continue;
 			}
-			$addresses[ $key ] = $addresses[ $key ] ?? $address;
+			if ( $remote ) {
+				$service_recipients[ $key ] = $service_recipients[ $key ] ?? $address;
+			} else {
+				$addresses[ $key ] = $addresses[ $key ] ?? $address;
+			}
 		}
 
+		$site = $this->settings->site_recipient();
+
 		return array(
-			'service'   => $service,
-			'owner'     => $owner,
-			'addresses' => array_values( $addresses ),
+			'service'            => $service,
+			'remote'             => $remote,
+			'owner'              => $owner,
+			'service_recipients' => array_values( $service_recipients ),
+			'addresses'          => array_values( $addresses ),
+			// The owner's address is the owner's copy already, sent by the panel.
+			'site_addresses'     => '' !== $site && ! self::same_address( $site, $owner ) ? array( $site ) : array(),
+		);
+	}
+
+	/**
+	 * The saved addresses that receive nothing until they are verified: the unverified ones,
+	 * without the site's own address, which receives email in every state (through `wp_mail()`,
+	 * or as the owner's address the panel mails).
+	 *
+	 * @return string[]
+	 */
+	public function unreached_recipients(): array {
+		$unverified = $this->settings->unverified_recipients();
+		$site       = $this->settings->site_recipient();
+		if ( '' === $site ) {
+			return $unverified;
+		}
+
+		return array_values(
+			array_filter(
+				$unverified,
+				static function ( string $email ) use ( $site ): bool {
+					return ! self::same_address( $email, $site );
+				}
+			)
+		);
+	}
+
+	/**
+	 * Which panel delivery the site's state allows, the one source of {@see plan()} and of the
+	 * settings page: `service`, the panel is called for the account owner (connected, and not a
+	 * possible copy); `remote`, that call also carries every verified address (a linked domain).
+	 *
+	 * @return array{service:bool,remote:bool}
+	 */
+	public static function service_state(): array {
+		// A possible copy is checked first: it never calls the panel, whatever its plan.
+		$service = AccessGate::connected() && ! InstallationTokenState::ownership_unproven();
+
+		return array(
+			'service' => $service,
+			'remote'  => $service && AccessGate::domain_linked(),
 		);
 	}
 
@@ -83,38 +151,131 @@ class DeliveryResolver {
 	public function reaches_anyone(): bool {
 		$plan = $this->plan();
 
-		return $plan['service'] || array() !== $plan['addresses'];
+		return $plan['service'] || array() !== $plan['addresses'] || array() !== $plan['site_addresses'];
 	}
 
 	/**
 	 * Deliver the event on every channel {@see plan()} names.
 	 *
-	 * @param NotificationEvent $event    The event; the panel renders from its data.
-	 * @param Rendered          $rendered The local rendering for `wp_mail()`: a complete document, already in the
-	 *                                    shared layout; sent as it is.
+	 * @param NotificationEvent $event              The event; the panel renders from its data.
+	 * @param Rendered          $rendered           The owner's rendering for `wp_mail()`, sent as it is.
+	 * @param Rendered|null     $recipient_rendered The additional recipients' rendering, with their unsubscribe link;
+	 *                                                `null` sends everyone `$rendered`.
 	 */
-	public function deliver( NotificationEvent $event, array $rendered ): Delivery {
+	public function deliver( NotificationEvent $event, array $rendered, ?array $recipient_rendered = null ): Delivery {
 		$plan     = $this->plan();
 		$channels = array();
 
 		if ( $plan['service'] ) {
-			$owner = $this->attempt(
+			$result = $this->attempt(
 				NotificationSettingsService::METHOD_SERVICE,
-				function () use ( $event, $rendered ): MailerResult {
-					return $this->connected->send( $event, array(), $rendered );
+				function () use ( $event, $plan, $rendered ): MailerResult {
+					return $this->connected->send( $event, $plan['service_recipients'], $rendered );
 				}
 			);
-			if ( ! $owner->is_sent() && '' !== $plan['owner'] && $this->settings->allow_fallback() ) {
-				$owner = $this->send_wordpress( $event, array( $plan['owner'] ), $rendered )->as_fallback();
+			if ( $result->is_sent() ) {
+				self::forget_unverified( $result );
+			} else {
+				$owners   = '' !== $plan['owner'] ? array( $plan['owner'] ) : array();
+				$fallback = $this->send_copies( $event, 'owner', $owners, $plan['service_recipients'], $rendered, $recipient_rendered, true );
+				if ( null !== $fallback ) {
+					$result = $fallback->as_fallback();
+				}
 			}
-			$channels[ Delivery::CHANNEL_SERVICE ] = $owner;
+			$channels[ Delivery::CHANNEL_SERVICE ] = $result;
 		}
 
-		if ( array() !== $plan['addresses'] ) {
-			$channels[ Delivery::CHANNEL_WORDPRESS ] = $this->send_wordpress( $event, $plan['addresses'], $rendered );
+		$wordpress = $this->send_copies( $event, 'site', $plan['site_addresses'], $plan['addresses'], $rendered, $recipient_rendered, false );
+		if ( null !== $wordpress ) {
+			$channels[ Delivery::CHANNEL_WORDPRESS ] = $wordpress;
 		}
 
 		return new Delivery( $channels );
+	}
+
+	/**
+	 * Send the owner's copy to `$owners` and the recipients' copy to `$recipients` through
+	 * `wp_mail()`: one send to all of them without a recipients' rendering. Two sends are one
+	 * outcome for the channel: sent when either went out (a retry would mail those addresses
+	 * twice), otherwise the first error. When exactly one of two sends failed, a warning names
+	 * the copy that was lost (`$owner_copy` or `recipients`), since the outcome no longer shows
+	 * it. `null` when there is nobody.
+	 *
+	 * @param string[]      $owners
+	 * @param string[]      $recipients
+	 * @param Rendered      $rendered
+	 * @param Rendered|null $recipient_rendered
+	 */
+	private function send_copies( NotificationEvent $event, string $owner_copy, array $owners, array $recipients, array $rendered, ?array $recipient_rendered, bool $fallback ): ?MailerResult {
+		if ( null === $recipient_rendered ) {
+			$everyone = array_values( array_merge( $owners, $recipients ) );
+
+			return array() !== $everyone ? $this->send_wordpress( $event, $everyone, $rendered ) : null;
+		}
+
+		$results = array();
+		if ( array() !== $owners ) {
+			$results[ $owner_copy ] = $this->send_wordpress( $event, $owners, $rendered );
+		}
+		if ( array() !== $recipients ) {
+			$results['recipients'] = $this->send_wordpress( $event, $recipients, $recipient_rendered );
+		}
+		if ( array() === $results ) {
+			return null;
+		}
+		$failed = array_filter(
+			$results,
+			static function ( MailerResult $result ): bool {
+				return $result->is_error();
+			}
+		);
+		if ( 2 === count( $results ) && 1 === count( $failed ) ) {
+			foreach ( $failed as $copy => $result ) {
+				// The copy and the transport only: no addresses, no message.
+				Logger::log_warning(
+					$fallback
+						? '[messages] One copy of a fallback notification email could not be delivered.'
+						: '[messages] One copy of a notification email could not be delivered.',
+					array(
+						'copy'      => $copy,
+						'transport' => $result->transport(),
+					)
+				);
+			}
+		}
+		foreach ( $results as $result ) {
+			if ( $result->is_sent() ) {
+				return $result;
+			}
+		}
+		foreach ( $results as $result ) {
+			if ( $result->is_error() ) {
+				return $result;
+			}
+		}
+
+		return array_values( $results )[0];
+	}
+
+	/**
+	 * Forget the local verification of the addresses the panel reported as not verified for
+	 * this installation. Its own failure is logged and never changes the delivery: the panel
+	 * has already queued the email.
+	 */
+	private static function forget_unverified( MailerResult $result ): void {
+		try {
+			NotificationRecipientVerification::forget_unverified( $result->unverified() );
+		} catch ( \Throwable $throwable ) {
+			Logger::log_warning(
+				'[messages] The unverified notification recipients could not be updated.',
+				array( 'exception' => get_class( $throwable ) )
+			);
+		}
+	}
+
+	/** Whether two addresses are one, without letter case; `''` matches nothing. */
+	private static function same_address( string $first, string $second ): bool {
+		return '' !== $first && strtolower( $first ) === strtolower( $second );
 	}
 
 	/**

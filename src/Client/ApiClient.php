@@ -28,7 +28,7 @@ class ApiClient {
 	/** Env var or `wp-config.php` constant overriding the base URL. */
 	public const OVERRIDE_BASE_URL = 'DURABL_TM_API_BASE_URL';
 
-	protected const DEFAULT_BASE_URL = 'https://api.trafficmind.com';
+	protected const DEFAULT_BASE_URL = 'https://api.durabl.net';
 	protected const NAMESPACE_PATH   = '/plugin/v1';
 
 	/**
@@ -73,6 +73,14 @@ class ApiClient {
 	 * @var string|null
 	 */
 	private $token_override;
+
+	/**
+	 * Whether the call in flight goes to a route that serves a refused token anonymously
+	 * ({@see self::post_soft_auth()}), so its answer says nothing about the token.
+	 *
+	 * @var bool
+	 */
+	private $soft_auth = false;
 
 	/**
 	 * Whether the call in flight ignores the unavailability window ({@see self::post_teardown()}).
@@ -326,6 +334,24 @@ class ApiClient {
 			return $this->post_teardown( $path, $body );
 		} finally {
 			$this->token_override = null;
+		}
+	}
+
+	/**
+	 * POST with the stored installation token to a route that also serves anonymous
+	 * callers and answers a refused token as one, never with a 401. A 2xx there does
+	 * not mean the token was accepted, so the reconnect flag is neither raised nor
+	 * cleared by its answer: clearing it could undo a 401 another request just received.
+	 *
+	 * @param array<string, mixed>|null $body
+	 * @return array<string, mixed>
+	 */
+	public function post_soft_auth( string $path, ?array $body = null ): array {
+		$this->soft_auth = true;
+		try {
+			return $this->request( 'POST', $path, $body );
+		} finally {
+			$this->soft_auth = false;
 		}
 	}
 
@@ -769,7 +795,7 @@ class ApiClient {
 	 * {@see self::RECONNECT_STATUSES} raises it.
 	 */
 	protected function inspect_connection_status( int $status, bool $requires_auth ): void {
-		if ( null !== $this->token_override || ! $requires_auth || '' === $this->installation_token() ) {
+		if ( $this->soft_auth || null !== $this->token_override || ! $requires_auth || '' === $this->installation_token() ) {
 			return;
 		}
 

@@ -95,14 +95,9 @@ class WpFilesystem {
 
 	/**
 	 * Whether the site lets plugin and core files be changed — `DISALLOW_FILE_MODS` and
-	 * core's `file_mod_allowed` filter, which arrived in 4.8; below it the constant alone.
+	 * core's `file_mod_allowed` filter.
 	 */
 	public static function mods_allowed( string $context ): bool {
-		if ( function_exists( 'wp_is_file_mod_allowed' ) ) {
-			return wp_is_file_mod_allowed( $context );
-		}
-
-		// @phpstan-ignore phpstanWP.wpConstant.fetch (the fallback for WordPress before 4.8, which has no wp_is_file_mod_allowed().)
-		return ! defined( 'DISALLOW_FILE_MODS' ) || ! DISALLOW_FILE_MODS;
+		return wp_is_file_mod_allowed( $context );
 	}
 }

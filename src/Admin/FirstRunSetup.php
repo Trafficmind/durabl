@@ -5,6 +5,7 @@ namespace Durabl\Plugin\Admin;
 use Durabl\Plugin\Access\NetworkOptions;
 use Durabl\Plugin\Access\Scope;
 use Durabl\Plugin\Lifecycle\Activator;
+use Durabl\Plugin\Lifecycle\SetupConsent;
 use Durabl\Plugin\Service\ConsentAcceptAllService;
 
 defined( 'ABSPATH' ) || exit;
@@ -34,7 +35,23 @@ class FirstRunSetup {
 		add_action( 'admin_post_' . self::CANCEL, array( $this, 'cancel' ) );
 	}
 
+	/**
+	 * `admin_init`: send the administrator to the first-run setup, once after activation
+	 * and on every plugin screen while the setup is required.
+	 *
+	 * Only an interactive admin screen is redirected: a request that no browser follows
+	 * neither redirects nor consumes the one-time activation flag. Those are WP-CLI, whose
+	 * 3.x runs the `plugin` and `theme` commands in an admin context that fires
+	 * `admin_init` (the redirect's `exit` ended `wp plugin deactivate` with status 0 before
+	 * it deactivated anything), and AJAX requests, which fire `admin_init` from
+	 * `admin-ajax.php`. A form post (POST or `admin-post.php`) keeps the flag
+	 * ({@see self::activation_redirect_allowed()}).
+	 */
 	public function redirect_to_setup(): void {
+		if ( ( defined( 'WP_CLI' ) && WP_CLI ) || wp_doing_ajax() ) {
+			return;
+		}
+
 		if ( ! Scope::served_here( Scope::NETWORK ) || ! Scope::permitted( Scope::NETWORK ) ) {
 			return;
 		}
@@ -169,13 +186,17 @@ class FirstRunSetup {
 				esc_html( $result->get_error_message() ),
 				'',
 				array(
-					'response'  => $status, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- bounded integer HTTP status.
+					'response'  => intval( $status ),
 					'back_link' => true,
 				)
 			);
 		}
 
 		NetworkOptions::delete( Activator::OPTION_SETUP_REQUIRED );
+
+		// After the marker is gone, so the jobs booked here find the acceptance when they run.
+		SetupConsent::start_deferred_jobs();
+
 		wp_safe_redirect( self::page_url( 'durabl-dashboard' ) );
 		exit;
 	}
@@ -183,7 +204,9 @@ class FirstRunSetup {
 	/**
 	 * "Cancel installation": deactivates the plugin and returns to the Plugins screen.
 	 * The setup marker stays and the one-time redirect is armed again, so the next
-	 * activation, which is no fresh install any more, opens the setup at once.
+	 * activation, which is no fresh install any more, opens the setup at once. The
+	 * marker also keeps the downloads that wait for the acceptance from running after a
+	 * reactivation ({@see SetupConsent}).
 	 */
 	public function cancel(): void {
 		$this->require_capability();
@@ -239,7 +262,7 @@ class FirstRunSetup {
 	}
 
 	private static function is_setup_screen(): bool {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- read-only comparison with a fixed slug.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only comparison with a fixed slug.
 		return isset( $_GET['page'] ) && self::PAGE_SLUG === $_GET['page'];
 	}
 

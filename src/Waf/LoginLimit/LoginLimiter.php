@@ -374,11 +374,9 @@ class LoginLimiter {
 	 * otherwise log into their own account between guesses and never reach the limit.
 	 *
 	 * @param mixed $username The name as typed — only compared with the blocked list.
-	 * @param mixed $error    The `WP_Error` `wp_authenticate()` answered with (WP 5.4+; before
-	 *                        it, {@see LoginFailureError} supplies it).
+	 * @param mixed $error    The `WP_Error` `wp_authenticate()` answered with.
 	 */
 	public static function record_failure( $username = '', $error = null ): void {
-		$error = LoginFailureError::resolve( $username, $error );
 		if ( $error instanceof \WP_Error && in_array( LoginHardening::original_code( $error ), self::UNCOUNTED_CODES, true ) ) {
 			return;
 		}
@@ -448,8 +446,7 @@ class LoginLimiter {
 	 * request is not counted.
 	 *
 	 * @param mixed $errors    The `WP_Error` `retrieve_password()` stops on when it is non-empty.
-	 * @param mixed $user_data The account the request names, `false` when none does (WP 5.4+;
-	 *                         before it, {@see ResetRequestAccount} resolves it as core does).
+	 * @param mixed $user_data The account the request names, `false` when none does.
 	 */
 	public static function limit_password_reset( $errors = null, $user_data = false ): void {
 		if ( current_user_can( 'edit_users' ) ) {
@@ -465,9 +462,8 @@ class LoginLimiter {
 			return;
 		}
 
-		$user_data = ResetRequestAccount::resolve( $user_data );
-		$username  = $user_data instanceof \WP_User ? $user_data->user_login : self::submitted_reset_login();
-		$lock      = self::lock_on( $ip, $username );
+		$username = $user_data instanceof \WP_User ? $user_data->user_login : self::submitted_reset_login();
+		$lock     = self::lock_on( $ip, $username );
 		if ( null !== $lock ) {
 			if ( $errors instanceof \WP_Error ) {
 				$locked = self::locked_error( $lock['remaining'], $lock['state']['reason'] );

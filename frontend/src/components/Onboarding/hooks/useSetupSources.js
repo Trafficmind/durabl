@@ -1,6 +1,7 @@
 import { useMemo } from '@wordpress/element';
 import { menuPageUrl } from 'lib/adminMenu';
-import { useLicenseQuery } from 'hooks/useLicense';
+import { needsReconnect } from 'lib/installationState';
+import { useHeldByAnotherAccount, useLicenseQuery } from 'hooks/useLicense';
 import { useOnboardingQuery } from 'hooks/useOnboardingApi';
 import { useSetupExtrasQuery } from '../../../pages/settings/general/hooks/useSetupApi';
 import { useUploadValidationQuery } from '../../../pages/scan/settings/hooks/useScanSettingsApi';
@@ -42,6 +43,7 @@ export const useSetupSources = ( {
 	const extras = useSetupExtrasQuery( { enabled } );
 	const upload = useUploadValidationQuery( { enabled } );
 	const license = useLicenseQuery();
+	const elsewhere = useHeldByAnotherAccount();
 
 	// Read once: the admin menu does not change while the page is open.
 	const urls = useMemo(
@@ -87,10 +89,12 @@ export const useSetupSources = ( {
 					features: Array.isArray( license.data?.features )
 						? license.data.features
 						: null,
+					reconnect: needsReconnect( { license: license.data } ),
+					elsewhere,
 				},
 				urls
 			),
-		[ onboarding.data, license.data, urls ]
+		[ onboarding.data, license.data, elsewhere, urls ]
 	);
 
 	return {

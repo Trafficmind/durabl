@@ -2,8 +2,8 @@ import { PremiumBadge } from 'components/PremiumBadge';
 import styles from '../../../scan.module.css';
 
 /**
- * The value of a detail row the server withheld (a signature's matched text and
- * description need Deep File Inspection): the shared Premium pill and nothing else,
+ * The value of a detail row the server withheld (a signature's description needs
+ * Deep File Inspection): the shared Premium pill and nothing else,
  * as on every other locked surface. What it stands for is the wrapper's accessible
  * name and tooltip, not text on the row.
  *

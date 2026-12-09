@@ -341,8 +341,8 @@ class Admin {
 	 * pages ({@see CriticalFindingsNotice}) stay off them: the page already says it.
 	 */
 	public static function is_plugin_screen(): bool {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- read-only comparison with a fixed slug.
-		$page = isset( $_GET['page'] ) && is_string( $_GET['page'] ) ? $_GET['page'] : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only comparison with a fixed slug.
+		$page = isset( $_GET['page'] ) && is_string( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '';
 
 		return 'durabl' === $page || 0 === strpos( $page, self::SLUG_PREFIX );
 	}
@@ -1141,10 +1141,13 @@ class Admin {
 	/**
 	 * Hand a page build, or a shared chunk that holds strings, its JS translations.
 	 *
-	 * Loads languages/durabl-<locale>-<md5>.json, where the md5 is over the
-	 * script's path relative to the plugin directory ('frontend/build/<build>.js').
-	 * That is core's naming, not ours, and it is why the catalogue is extracted from
-	 * the built bundles rather than from frontend/src — see bin/i18n.sh.
+	 * Loads durabl-<locale>-<md5>.json from the language packs in
+	 * `wp-content/languages/plugins/`, where the md5 is over the script's path
+	 * relative to the plugin directory ('frontend/build/<build>.js'). That is core's
+	 * naming, not ours, and it is why the catalogue is extracted from the built
+	 * bundles rather than from frontend/src — see bin/i18n.sh. No path is passed: the
+	 * PHP strings come from the same language packs, and WordPress loads them just in
+	 * time, so a catalogue bundled under languages/ would translate the scripts alone.
 	 *
 	 * wp_set_script_translations() prints the catalogue into `wp.i18n` and makes the
 	 * script depend on `wp-i18n`; the bundles read @wordpress/i18n from that same
@@ -1155,7 +1158,7 @@ class Admin {
 	 * @param string $handle Script handle of the entry or the shared chunk.
 	 */
 	public static function set_script_translations( string $handle ): void {
-		wp_set_script_translations( $handle, 'durabl', DURABL_PLUGIN_DIR . 'languages' );
+		wp_set_script_translations( $handle, 'durabl' );
 	}
 
 	private function render_page( string $slug ): void {

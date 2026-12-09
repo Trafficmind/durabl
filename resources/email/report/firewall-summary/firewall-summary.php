@@ -185,7 +185,10 @@ return array(
 				'recent_requests',
 				static function ( array $row ): array {
 					return array(
-						$row['time'],
+						array(
+							'text'   => $row['time'],
+							'valign' => 'top',
+						),
 						array( 'lines' => $row['lines'] ),
 					);
 				}

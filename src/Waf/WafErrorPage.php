@@ -185,23 +185,16 @@ class WafErrorPage {
 		nocache_headers();
 		header( 'Content-Type: text/html; charset=utf-8' );
 
-		$html = self::compose( $template, $code, $extra );
-
-		if ( null === $html ) {
+		if ( ! self::print_page( $template, $code, $extra ) ) {
 			echo esc_html( (string) $code ) . ' ' . esc_html( get_status_header_desc( $code ) );
-			exit;
 		}
-
-		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template escapes every value it prints.
 		exit;
 	}
 
 	/**
-	 * The page a template renders to, or `null` when the template is missing. The
-	 * template escapes every value as it prints it; `styles` and `scripts` are the
-	 * tags WordPress's registries print. No headers, no output: {@see self::render()}
-	 * serves it, and a test can read it, which a method ending in `exit` does not
-	 * allow.
+	 * The page a template renders to, or `null` when the template is missing: what
+	 * {@see self::render()} serves, without headers and without ending the request, so
+	 * a test can read it.
 	 *
 	 * @internal
 	 *
@@ -210,9 +203,37 @@ class WafErrorPage {
 	 * @param array<string,string> $extra    Values the template needs beyond the shared ones.
 	 */
 	public static function compose( string $template, int $code, array $extra = array() ): ?string {
+		ob_start();
+		try {
+			$printed = self::print_page( $template, $code, $extra );
+		} finally {
+			$html = (string) ob_get_clean();
+		}
+
+		return $printed ? $html : null;
+	}
+
+	/**
+	 * Print the page a template renders to; false, with nothing printed, when the
+	 * template is missing.
+	 *
+	 * The template is handed raw values and escapes each one where it prints it. Its
+	 * stylesheet and scripts are not values: `styles` and `scripts` name the handles,
+	 * and the template prints them through {@see self::print_styles()} and
+	 * {@see self::print_scripts()}, where WordPress's registries write the tags.
+	 *
+	 * `branding` is {@see BlockPageBranding::enabled()}, read here and nowhere else on
+	 * the request path: with it off the templates leave out the Durabl logo, the caption
+	 * and the plugin's name, and keep the card, its styles and the visitor's text.
+	 *
+	 * @param string               $template Template file basename (without .php).
+	 * @param int                  $code     HTTP status code.
+	 * @param array<string,string> $extra    Values the template needs beyond the shared ones.
+	 */
+	private static function print_page( string $template, int $code, array $extra ): bool {
 		$path = __DIR__ . '/templates/' . $template . '.php';
 		if ( ! is_readable( $path ) ) {
-			return null;
+			return false;
 		}
 
 		$domain = wp_parse_url( home_url(), PHP_URL_HOST );
@@ -225,46 +246,57 @@ class WafErrorPage {
 		$page = array_merge(
 			array(
 				'domain'        => $domain,
+				'branding'      => BlockPageBranding::enabled(),
 				'logo_url'      => DURABL_PLUGIN_URL . 'assets/durabl.svg',
 				'status_code'   => $code,
 				'block_message' => '',
-				'styles'        => '' === $assets[0] ? '' : self::print_styles( array( $assets[0] ) ),
-				'scripts'       => array() === $assets[1] ? '' : self::print_scripts( $assets[1] ),
+				'styles'        => '' === $assets[0] ? array() : array( $assets[0] ),
+				'scripts'       => $assets[1],
 			),
 			$extra
 		);
 
-		ob_start();
 		include $path;
 
-		return (string) ob_get_clean();
+		return true;
 	}
 
 	/**
-	 * The page's stylesheet tags, printed by WordPress's style registry.
+	 * Print the page's stylesheet tags through WordPress's style registry. Called by
+	 * the templates with `$page['styles']`.
 	 *
 	 * Through the registry object rather than `wp_register_style()`/`wp_print_styles()`:
 	 * most of these pages are served at `plugins_loaded`, before `init`, where those
 	 * wrappers report a `_doing_it_wrong()` notice, and there by {@see PageStyles},
 	 * since building `wp_styles()` that early reports one too. Only the named handles
-	 * and their dependencies are printed, never the queue.
+	 * and their dependencies are printed, never the queue. The registry escapes every
+	 * attribute it writes.
 	 *
 	 * @param string[] $handles Keys of {@see self::STYLES}.
 	 */
-	private static function print_styles( array $handles ): string {
-		return self::print_items( did_action( 'init' ) > 0 ? wp_styles() : new PageStyles(), self::STYLES, $handles );
+	public static function print_styles( array $handles ): void {
+		if ( array() === $handles ) {
+			return;
+		}
+
+		self::print_items( did_action( 'init' ) > 0 ? wp_styles() : new PageStyles(), self::STYLES, $handles );
 	}
 
 	/**
-	 * The page's script tags, printed by WordPress's script registry like
-	 * {@see self::print_styles()}, with ALTCHA's widget marked as a module.
+	 * Print the page's script tags through WordPress's script registry like
+	 * {@see self::print_styles()}, with ALTCHA's widget marked as a module. Called by
+	 * the templates with `$page['scripts']`.
 	 *
 	 * @param string[] $handles Keys of {@see self::SCRIPTS}.
 	 */
-	private static function print_scripts( array $handles ): string {
+	public static function print_scripts( array $handles ): void {
+		if ( array() === $handles ) {
+			return;
+		}
+
 		add_filter( 'script_loader_tag', array( self::class, 'module_tag' ), 10, 2 );
 		try {
-			return self::print_items( wp_scripts(), self::SCRIPTS, $handles );
+			self::print_items( wp_scripts(), self::SCRIPTS, $handles );
 		} finally {
 			remove_filter( 'script_loader_tag', array( self::class, 'module_tag' ), 10 );
 		}
@@ -289,27 +321,20 @@ class WafErrorPage {
 	}
 
 	/**
-	 * Registers the plugin's handles not registered yet and returns what the
-	 * registry prints for `$handles`.
+	 * Registers the plugin's handles not registered yet and prints `$handles` through
+	 * the registry.
 	 *
 	 * @param \WP_Dependencies                            $registry A style or script registry.
 	 * @param array<string, array{0: string, 1: string[]}> $assets   Path under `assets/` and dependencies, by handle.
 	 * @param string[]                                     $handles  Handles to print.
 	 */
-	private static function print_items( $registry, array $assets, array $handles ): string {
+	private static function print_items( $registry, array $assets, array $handles ): void {
 		foreach ( $assets as $handle => $asset ) {
 			if ( false === $registry->query( $handle, 'registered' ) ) {
 				$registry->add( $handle, DURABL_PLUGIN_URL . 'assets/' . $asset[0], $asset[1], DURABL_PLUGIN_VERSION );
 			}
 		}
 
-		ob_start();
-		try {
-			$registry->do_items( $handles );
-		} finally {
-			$printed = (string) ob_get_clean();
-		}
-
-		return $printed;
+		$registry->do_items( $handles );
 	}
 }

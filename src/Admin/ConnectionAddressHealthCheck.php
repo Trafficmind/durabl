@@ -56,17 +56,17 @@ class ConnectionAddressHealthCheck {
 	 */
 	public function maybe_record_address(): void {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- The dedicated action nonce is checked immediately below.
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Strict comparisons accept only the exact request method and action flag.
-		if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || '1' !== ( $_POST[ self::RECORD_ARG ] ?? null ) || ! Scope::permitted( Scope::NETWORK ) ) {
+		// Strict comparisons accept only the exact request method and action flag.
+		if ( ! isset( $_SERVER['REQUEST_METHOD'], $_POST[ self::RECORD_ARG ] ) || 'POST' !== $_SERVER['REQUEST_METHOD'] || '1' !== $_POST[ self::RECORD_ARG ] || ! Scope::permitted( Scope::NETWORK ) ) {
 			return;
 		}
 
-		$nonce = $_POST['_wpnonce'] ?? null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Validated as a string before sanitization below.
-		if ( ! is_string( $nonce ) || '' === $nonce || ! (bool) wp_verify_nonce( sanitize_text_field( wp_unslash( $nonce ) ), self::RECORD_ARG ) ) {
+		$nonce = isset( $_POST['_wpnonce'] ) && is_string( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
+		if ( '' === $nonce || ! (bool) wp_verify_nonce( $nonce, self::RECORD_ARG ) ) {
 			wp_die( esc_html__( 'Invalid security token. Reload the page and try again.', 'durabl' ), '', array( 'response' => 403 ) );
 		}
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Only the exact confirmation value is accepted.
-		if ( '1' !== ( $_POST[ self::CONFIRM_FIELD ] ?? null ) ) {
+		// Only the exact confirmation value is accepted.
+		if ( ! isset( $_POST[ self::CONFIRM_FIELD ] ) || '1' !== $_POST[ self::CONFIRM_FIELD ] ) {
 			return;
 		}
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
@@ -86,8 +86,8 @@ class ConnectionAddressHealthCheck {
 
 	/** Native confirmation form: no application bundle or Heartbeat is needed. */
 	public function render_confirmation(): void {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput -- Strict flag comparisons select a read-only confirmation form.
-		if ( 'durabl-settings' !== ( $_GET['page'] ?? null ) || '1' !== ( $_GET[ self::RECORD_ARG ] ?? null ) || ! Scope::served_here( Scope::NETWORK ) || ! Scope::permitted( Scope::NETWORK ) || ! AccessGate::connected() ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Strict flag comparisons select a read-only confirmation form.
+		if ( ! isset( $_GET['page'], $_GET[ self::RECORD_ARG ] ) || 'durabl-settings' !== $_GET['page'] || '1' !== $_GET[ self::RECORD_ARG ] || ! Scope::served_here( Scope::NETWORK ) || ! Scope::permitted( Scope::NETWORK ) || ! AccessGate::connected() ) {
 			return;
 		}
 		?>

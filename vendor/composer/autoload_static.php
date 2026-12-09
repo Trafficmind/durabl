@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitb2605780e6f10c521af24737c8978b2a
+class ComposerStaticInit3b0d297e73767331f395c55a79fd26c5
 {
     public static $prefixLengthsPsr4 = array (
         'D' =>
@@ -38,6 +38,7 @@ class ComposerStaticInitb2605780e6f10c521af24737c8978b2a
         'Durabl\\Plugin\\Access\\PlanSnapshot' => __DIR__ . '/../..' . '/src/Access/PlanSnapshot.php',
         'Durabl\\Plugin\\Access\\RestrictedKey' => __DIR__ . '/../..' . '/src/Access/RestrictedKey.php',
         'Durabl\\Plugin\\Access\\Scope' => __DIR__ . '/../..' . '/src/Access/Scope.php',
+        'Durabl\\Plugin\\Access\\SubscriptionStanding' => __DIR__ . '/../..' . '/src/Access/SubscriptionStanding.php',
         'Durabl\\Plugin\\Access\\SubscriptionState' => __DIR__ . '/../..' . '/src/Access/SubscriptionState.php',
         'Durabl\\Plugin\\Access\\SubsiteAccessPolicy' => __DIR__ . '/../..' . '/src/Access/SubsiteAccessPolicy.php',
         'Durabl\\Plugin\\Access\\WebhookSecretState' => __DIR__ . '/../..' . '/src/Access/WebhookSecretState.php',
@@ -82,6 +83,7 @@ class ComposerStaticInitb2605780e6f10c521af24737c8978b2a
         'Durabl\\Plugin\\Admin\\ScannerCredentialsHandler' => __DIR__ . '/../..' . '/src/Admin/ScannerCredentialsHandler.php',
         'Durabl\\Plugin\\Admin\\SessionActivityPersonalData' => __DIR__ . '/../..' . '/src/Admin/SessionActivityPersonalData.php',
         'Durabl\\Plugin\\Admin\\SiteReportDownloadHandler' => __DIR__ . '/../..' . '/src/Admin/SiteReportDownloadHandler.php',
+        'Durabl\\Plugin\\Admin\\SubscriptionDeletionNotice' => __DIR__ . '/../..' . '/src/Admin/SubscriptionDeletionNotice.php',
         'Durabl\\Plugin\\Admin\\TwoFactorResetControl' => __DIR__ . '/../..' . '/src/Admin/TwoFactorResetControl.php',
         'Durabl\\Plugin\\Admin\\UndeclaredProxyHealthCheck' => __DIR__ . '/../..' . '/src/Admin/UndeclaredProxyHealthCheck.php',
         'Durabl\\Plugin\\Admin\\UndeclaredProxyNotice' => __DIR__ . '/../..' . '/src/Admin/UndeclaredProxyNotice.php',
@@ -124,6 +126,7 @@ class ComposerStaticInitb2605780e6f10c521af24737c8978b2a
         'Durabl\\Plugin\\Api\\MapsRemoteResult' => __DIR__ . '/../..' . '/src/Api/MapsRemoteResult.php',
         'Durabl\\Plugin\\Api\\NetworkSitesController' => __DIR__ . '/../..' . '/src/Api/NetworkSitesController.php',
         'Durabl\\Plugin\\Api\\NotificationSettingsController' => __DIR__ . '/../..' . '/src/Api/NotificationSettingsController.php',
+        'Durabl\\Plugin\\Api\\NotificationUnsubscribeController' => __DIR__ . '/../..' . '/src/Api/NotificationUnsubscribeController.php',
         'Durabl\\Plugin\\Api\\OWASPLogsController' => __DIR__ . '/../..' . '/src/Api/OWASPLogsController.php',
         'Durabl\\Plugin\\Api\\OWASPRulesController' => __DIR__ . '/../..' . '/src/Api/OWASPRulesController.php',
         'Durabl\\Plugin\\Api\\OWASPSettingsController' => __DIR__ . '/../..' . '/src/Api/OWASPSettingsController.php',
@@ -138,7 +141,6 @@ class ComposerStaticInitb2605780e6f10c521af24737c8978b2a
         'Durabl\\Plugin\\Api\\RequestLogsController' => __DIR__ . '/../..' . '/src/Api/RequestLogsController.php',
         'Durabl\\Plugin\\Api\\RestController' => __DIR__ . '/../..' . '/src/Api/RestController.php',
         'Durabl\\Plugin\\Api\\RestRouter' => __DIR__ . '/../..' . '/src/Api/RestRouter.php',
-        'Durabl\\Plugin\\Api\\RestSchemaFallback' => __DIR__ . '/../..' . '/src/Api/RestSchemaFallback.php',
         'Durabl\\Plugin\\Api\\RestThrottle' => __DIR__ . '/../..' . '/src/Api/RestThrottle.php',
         'Durabl\\Plugin\\Api\\RumBeaconController' => __DIR__ . '/../..' . '/src/Api/RumBeaconController.php',
         'Durabl\\Plugin\\Api\\ScannerController' => __DIR__ . '/../..' . '/src/Api/ScannerController.php',
@@ -187,6 +189,7 @@ class ComposerStaticInitb2605780e6f10c521af24737c8978b2a
         'Durabl\\Plugin\\Client\\DnsConnection' => __DIR__ . '/../..' . '/src/Client/DnsConnection.php',
         'Durabl\\Plugin\\Client\\DomainConnection' => __DIR__ . '/../..' . '/src/Client/DomainConnection.php',
         'Durabl\\Plugin\\Client\\GeoIpConnection' => __DIR__ . '/../..' . '/src/Client/GeoIpConnection.php',
+        'Durabl\\Plugin\\Client\\IpLocationConnection' => __DIR__ . '/../..' . '/src/Client/IpLocationConnection.php',
         'Durabl\\Plugin\\Client\\LicenseConnection' => __DIR__ . '/../..' . '/src/Client/LicenseConnection.php',
         'Durabl\\Plugin\\Client\\LoginFailuresConnection' => __DIR__ . '/../..' . '/src/Client/LoginFailuresConnection.php',
         'Durabl\\Plugin\\Client\\OwaspConnection' => __DIR__ . '/../..' . '/src/Client/OwaspConnection.php',
@@ -194,6 +197,7 @@ class ComposerStaticInitb2605780e6f10c521af24737c8978b2a
         'Durabl\\Plugin\\Client\\PerformanceConnection' => __DIR__ . '/../..' . '/src/Client/PerformanceConnection.php',
         'Durabl\\Plugin\\Client\\PlatformConnection' => __DIR__ . '/../..' . '/src/Client/PlatformConnection.php',
         'Durabl\\Plugin\\Client\\PluginBuild' => __DIR__ . '/../..' . '/src/Client/PluginBuild.php',
+        'Durabl\\Plugin\\Client\\PwnedPasswordsConnection' => __DIR__ . '/../..' . '/src/Client/PwnedPasswordsConnection.php',
         'Durabl\\Plugin\\Client\\RateLimitsConnection' => __DIR__ . '/../..' . '/src/Client/RateLimitsConnection.php',
         'Durabl\\Plugin\\Client\\RdapClient' => __DIR__ . '/../..' . '/src/Client/RdapClient.php',
         'Durabl\\Plugin\\Client\\RestrictedKeyApiClient' => __DIR__ . '/../..' . '/src/Client/RestrictedKeyApiClient.php',
@@ -205,6 +209,7 @@ class ComposerStaticInitb2605780e6f10c521af24737c8978b2a
         'Durabl\\Plugin\\Client\\SftpAuthException' => __DIR__ . '/../..' . '/src/Client/SftpAuthException.php',
         'Durabl\\Plugin\\Client\\SftpConnectException' => __DIR__ . '/../..' . '/src/Client/SftpConnectException.php',
         'Durabl\\Plugin\\Client\\SftpException' => __DIR__ . '/../..' . '/src/Client/SftpException.php',
+        'Durabl\\Plugin\\Client\\SiteLatencyConnection' => __DIR__ . '/../..' . '/src/Client/SiteLatencyConnection.php',
         'Durabl\\Plugin\\Client\\SiteTimeZone' => __DIR__ . '/../..' . '/src/Client/SiteTimeZone.php',
         'Durabl\\Plugin\\Client\\SslConnection' => __DIR__ . '/../..' . '/src/Client/SslConnection.php',
         'Durabl\\Plugin\\Client\\SupportConnection' => __DIR__ . '/../..' . '/src/Client/SupportConnection.php',
@@ -221,7 +226,6 @@ class ComposerStaticInitb2605780e6f10c521af24737c8978b2a
         'Durabl\\Plugin\\Compat\\Post' => __DIR__ . '/../..' . '/src/Compat/Post.php',
         'Durabl\\Plugin\\Compat\\RequestFormat' => __DIR__ . '/../..' . '/src/Compat/RequestFormat.php',
         'Durabl\\Plugin\\Compat\\Rest' => __DIR__ . '/../..' . '/src/Compat/Rest.php',
-        'Durabl\\Plugin\\Compat\\RestSchema' => __DIR__ . '/../..' . '/src/Compat/RestSchema.php',
         'Durabl\\Plugin\\Compat\\Str' => __DIR__ . '/../..' . '/src/Compat/Str.php',
         'Durabl\\Plugin\\Compat\\Time' => __DIR__ . '/../..' . '/src/Compat/Time.php',
         'Durabl\\Plugin\\Compat\\Users' => __DIR__ . '/../..' . '/src/Compat/Users.php',
@@ -269,9 +273,9 @@ class ComposerStaticInitb2605780e6f10c521af24737c8978b2a
         'Durabl\\Plugin\\Lifecycle\\Activator' => __DIR__ . '/../..' . '/src/Lifecycle/Activator.php',
         'Durabl\\Plugin\\Lifecycle\\Deactivator' => __DIR__ . '/../..' . '/src/Lifecycle/Deactivator.php',
         'Durabl\\Plugin\\Lifecycle\\DeletedAccountData' => __DIR__ . '/../..' . '/src/Lifecycle/DeletedAccountData.php',
-        'Durabl\\Plugin\\Lifecycle\\LegacySiteEvents' => __DIR__ . '/../..' . '/src/Lifecycle/LegacySiteEvents.php',
         'Durabl\\Plugin\\Lifecycle\\NetworkOptionsMigrator' => __DIR__ . '/../..' . '/src/Lifecycle/NetworkOptionsMigrator.php',
         'Durabl\\Plugin\\Lifecycle\\NetworkSites' => __DIR__ . '/../..' . '/src/Lifecycle/NetworkSites.php',
+        'Durabl\\Plugin\\Lifecycle\\SetupConsent' => __DIR__ . '/../..' . '/src/Lifecycle/SetupConsent.php',
         'Durabl\\Plugin\\Lifecycle\\SiteProvisioner' => __DIR__ . '/../..' . '/src/Lifecycle/SiteProvisioner.php',
         'Durabl\\Plugin\\Lifecycle\\Uninstaller' => __DIR__ . '/../..' . '/src/Lifecycle/Uninstaller.php',
         'Durabl\\Plugin\\Lifecycle\\Upgrader' => __DIR__ . '/../..' . '/src/Lifecycle/Upgrader.php',
@@ -396,6 +400,7 @@ class ComposerStaticInitb2605780e6f10c521af24737c8978b2a
         'Durabl\\Plugin\\Migration\\Migration0046TrafficVisitorsBlocked' => __DIR__ . '/../..' . '/src/Migration/Migration0046TrafficVisitorsBlocked.php',
         'Durabl\\Plugin\\Migration\\Migration0047TrafficVisitorsBlockedIp' => __DIR__ . '/../..' . '/src/Migration/Migration0047TrafficVisitorsBlockedIp.php',
         'Durabl\\Plugin\\Migration\\Migration0048CreateCspLearning' => __DIR__ . '/../..' . '/src/Migration/Migration0048CreateCspLearning.php',
+        'Durabl\\Plugin\\Migration\\Migration0049CreateScanHistory' => __DIR__ . '/../..' . '/src/Migration/Migration0049CreateScanHistory.php',
         'Durabl\\Plugin\\Migration\\MigrationInterface' => __DIR__ . '/../..' . '/src/Migration/MigrationInterface.php',
         'Durabl\\Plugin\\Migration\\Migrator' => __DIR__ . '/../..' . '/src/Migration/Migrator.php',
         'Durabl\\Plugin\\Migration\\Schema' => __DIR__ . '/../..' . '/src/Migration/Schema.php',
@@ -424,6 +429,7 @@ class ComposerStaticInitb2605780e6f10c521af24737c8978b2a
         'Durabl\\Plugin\\Model\\ScanFileBackup' => __DIR__ . '/../..' . '/src/Model/ScanFileBackup.php',
         'Durabl\\Plugin\\Model\\ScanFileEntry' => __DIR__ . '/../..' . '/src/Model/ScanFileEntry.php',
         'Durabl\\Plugin\\Model\\ScanFileState' => __DIR__ . '/../..' . '/src/Model/ScanFileState.php',
+        'Durabl\\Plugin\\Model\\ScanHistoryEntry' => __DIR__ . '/../..' . '/src/Model/ScanHistoryEntry.php',
         'Durabl\\Plugin\\Model\\ScanIncrementalFinding' => __DIR__ . '/../..' . '/src/Model/ScanIncrementalFinding.php',
         'Durabl\\Plugin\\Model\\ScanIssue' => __DIR__ . '/../..' . '/src/Model/ScanIssue.php',
         'Durabl\\Plugin\\Model\\ScanLog' => __DIR__ . '/../..' . '/src/Model/ScanLog.php',
@@ -444,6 +450,7 @@ class ComposerStaticInitb2605780e6f10c521af24737c8978b2a
         'Durabl\\Plugin\\Notifications\\Events\\EventAvailability' => __DIR__ . '/../..' . '/src/Notifications/Events/EventAvailability.php',
         'Durabl\\Plugin\\Notifications\\Events\\EventCatalogue' => __DIR__ . '/../..' . '/src/Notifications/Events/EventCatalogue.php',
         'Durabl\\Plugin\\Notifications\\Events\\EventDataCut' => __DIR__ . '/../..' . '/src/Notifications/Events/EventDataCut.php',
+        'Durabl\\Plugin\\Notifications\\Events\\EventLocations' => __DIR__ . '/../..' . '/src/Notifications/Events/EventLocations.php',
         'Durabl\\Plugin\\Notifications\\Events\\EventSettings' => __DIR__ . '/../..' . '/src/Notifications/Events/EventSettings.php',
         'Durabl\\Plugin\\Notifications\\Events\\EventSubsite' => __DIR__ . '/../..' . '/src/Notifications/Events/EventSubsite.php',
         'Durabl\\Plugin\\Notifications\\Events\\Firewall\\BlockSummary' => __DIR__ . '/../..' . '/src/Notifications/Events/Firewall/BlockSummary.php',
@@ -472,6 +479,8 @@ class ComposerStaticInitb2605780e6f10c521af24737c8978b2a
         'Durabl\\Plugin\\Notifications\\Events\\Site\\SiteNotifications' => __DIR__ . '/../..' . '/src/Notifications/Events/Site/SiteNotifications.php',
         'Durabl\\Plugin\\Notifications\\Events\\Site\\SslExpiryWatch' => __DIR__ . '/../..' . '/src/Notifications/Events/Site/SslExpiryWatch.php',
         'Durabl\\Plugin\\Notifications\\Graphics\\EmailGraphics' => __DIR__ . '/../..' . '/src/Notifications/Graphics/EmailGraphics.php',
+        'Durabl\\Plugin\\Notifications\\Graphics\\FocusMapFiles' => __DIR__ . '/../..' . '/src/Notifications/Graphics/FocusMapFiles.php',
+        'Durabl\\Plugin\\Notifications\\Graphics\\FocusMapRenderer' => __DIR__ . '/../..' . '/src/Notifications/Graphics/FocusMapRenderer.php',
         'Durabl\\Plugin\\Notifications\\Graphics\\MapAssets' => __DIR__ . '/../..' . '/src/Notifications/Graphics/MapAssets.php',
         'Durabl\\Plugin\\Notifications\\Graphics\\MapRenderer' => __DIR__ . '/../..' . '/src/Notifications/Graphics/MapRenderer.php',
         'Durabl\\Plugin\\Notifications\\Graphics\\PngWriter' => __DIR__ . '/../..' . '/src/Notifications/Graphics/PngWriter.php',
@@ -482,8 +491,12 @@ class ComposerStaticInitb2605780e6f10c521af24737c8978b2a
         'Durabl\\Plugin\\Notifications\\MailerResult' => __DIR__ . '/../..' . '/src/Notifications/MailerResult.php',
         'Durabl\\Plugin\\Notifications\\MessageQueue' => __DIR__ . '/../..' . '/src/Notifications/MessageQueue.php',
         'Durabl\\Plugin\\Notifications\\MessageSender' => __DIR__ . '/../..' . '/src/Notifications/MessageSender.php',
+        'Durabl\\Plugin\\Notifications\\NotificationRecipientVerification' => __DIR__ . '/../..' . '/src/Notifications/NotificationRecipientVerification.php',
         'Durabl\\Plugin\\Notifications\\NotificationSettingsService' => __DIR__ . '/../..' . '/src/Notifications/NotificationSettingsService.php',
+        'Durabl\\Plugin\\Notifications\\NotificationUnsubscribe' => __DIR__ . '/../..' . '/src/Notifications/NotificationUnsubscribe.php',
+        'Durabl\\Plugin\\Notifications\\NotificationUnsubscribePage' => __DIR__ . '/../..' . '/src/Notifications/NotificationUnsubscribePage.php',
         'Durabl\\Plugin\\Notifications\\QueuedMessage' => __DIR__ . '/../..' . '/src/Notifications/QueuedMessage.php',
+        'Durabl\\Plugin\\Notifications\\RecipientKeyRegistration' => __DIR__ . '/../..' . '/src/Notifications/RecipientKeyRegistration.php',
         'Durabl\\Plugin\\Notifications\\Report\\AttackRateReport' => __DIR__ . '/../..' . '/src/Notifications/Report/AttackRateReport.php',
         'Durabl\\Plugin\\Notifications\\Report\\CoreFilesChangedReport' => __DIR__ . '/../..' . '/src/Notifications/Report/CoreFilesChangedReport.php',
         'Durabl\\Plugin\\Notifications\\Report\\DatabaseBackupFailedReport' => __DIR__ . '/../..' . '/src/Notifications/Report/DatabaseBackupFailedReport.php',
@@ -578,6 +591,7 @@ class ComposerStaticInitb2605780e6f10c521af24737c8978b2a
         'Durabl\\Plugin\\Repository\\ScanFileBackupsRepository' => __DIR__ . '/../..' . '/src/Repository/ScanFileBackupsRepository.php',
         'Durabl\\Plugin\\Repository\\ScanFileEntriesRepository' => __DIR__ . '/../..' . '/src/Repository/ScanFileEntriesRepository.php',
         'Durabl\\Plugin\\Repository\\ScanFileStateRepository' => __DIR__ . '/../..' . '/src/Repository/ScanFileStateRepository.php',
+        'Durabl\\Plugin\\Repository\\ScanHistoryRepository' => __DIR__ . '/../..' . '/src/Repository/ScanHistoryRepository.php',
         'Durabl\\Plugin\\Repository\\ScanIncrementalFindingsRepository' => __DIR__ . '/../..' . '/src/Repository/ScanIncrementalFindingsRepository.php',
         'Durabl\\Plugin\\Repository\\ScanIssuesRepository' => __DIR__ . '/../..' . '/src/Repository/ScanIssuesRepository.php',
         'Durabl\\Plugin\\Repository\\ScanLogsRepository' => __DIR__ . '/../..' . '/src/Repository/ScanLogsRepository.php',
@@ -680,6 +694,7 @@ class ComposerStaticInitb2605780e6f10c521af24737c8978b2a
         'Durabl\\Plugin\\Scanner\\Settings\\ScanPerformance' => __DIR__ . '/../..' . '/src/Scanner/Settings/ScanPerformance.php',
         'Durabl\\Plugin\\Scanner\\Settings\\ScanSchedule' => __DIR__ . '/../..' . '/src/Scanner/Settings/ScanSchedule.php',
         'Durabl\\Plugin\\Scanner\\Settings\\ScanSettings' => __DIR__ . '/../..' . '/src/Scanner/Settings/ScanSettings.php',
+        'Durabl\\Plugin\\Scanner\\SignatureDescriptions' => __DIR__ . '/../..' . '/src/Scanner/SignatureDescriptions.php',
         'Durabl\\Plugin\\Scanner\\SignatureDetailsGate' => __DIR__ . '/../..' . '/src/Scanner/SignatureDetailsGate.php',
         'Durabl\\Plugin\\Scanner\\SignatureFileKind' => __DIR__ . '/../..' . '/src/Scanner/SignatureFileKind.php',
         'Durabl\\Plugin\\Scanner\\UrlExtractor' => __DIR__ . '/../..' . '/src/Scanner/UrlExtractor.php',
@@ -740,6 +755,7 @@ class ComposerStaticInitb2605780e6f10c521af24737c8978b2a
         'Durabl\\Plugin\\Service\\IgnoreRulesService' => __DIR__ . '/../..' . '/src/Service/IgnoreRulesService.php',
         'Durabl\\Plugin\\Service\\IncrementalFindingsService' => __DIR__ . '/../..' . '/src/Service/IncrementalFindingsService.php',
         'Durabl\\Plugin\\Service\\InstallationMetadataService' => __DIR__ . '/../..' . '/src/Service/InstallationMetadataService.php',
+        'Durabl\\Plugin\\Service\\IpLocationService' => __DIR__ . '/../..' . '/src/Service/IpLocationService.php',
         'Durabl\\Plugin\\Service\\LicenseService' => __DIR__ . '/../..' . '/src/Service/LicenseService.php',
         'Durabl\\Plugin\\Service\\LiveTrafficLogService' => __DIR__ . '/../..' . '/src/Service/LiveTrafficLogService.php',
         'Durabl\\Plugin\\Service\\LiveTrafficSettingsService' => __DIR__ . '/../..' . '/src/Service/LiveTrafficSettingsService.php',
@@ -785,6 +801,7 @@ class ComposerStaticInitb2605780e6f10c521af24737c8978b2a
         'Durabl\\Plugin\\Service\\ScanBlockAccessService' => __DIR__ . '/../..' . '/src/Service/ScanBlockAccessService.php',
         'Durabl\\Plugin\\Service\\ScanFileBackupService' => __DIR__ . '/../..' . '/src/Service/ScanFileBackupService.php',
         'Durabl\\Plugin\\Service\\ScanFindingsIgnoreService' => __DIR__ . '/../..' . '/src/Service/ScanFindingsIgnoreService.php',
+        'Durabl\\Plugin\\Service\\ScanHistoryService' => __DIR__ . '/../..' . '/src/Service/ScanHistoryService.php',
         'Durabl\\Plugin\\Service\\ScanIgnoreRuleService' => __DIR__ . '/../..' . '/src/Service/ScanIgnoreRuleService.php',
         'Durabl\\Plugin\\Service\\ScanInventoryService' => __DIR__ . '/../..' . '/src/Service/ScanInventoryService.php',
         'Durabl\\Plugin\\Service\\ScanIssueFileService' => __DIR__ . '/../..' . '/src/Service/ScanIssueFileService.php',
@@ -897,6 +914,7 @@ class ComposerStaticInitb2605780e6f10c521af24737c8978b2a
         'Durabl\\Plugin\\Tools\\OriginAuth' => __DIR__ . '/../..' . '/src/Tools/OriginAuth.php',
         'Durabl\\Plugin\\Tools\\OriginalFileFetcher' => __DIR__ . '/../..' . '/src/Tools/OriginalFileFetcher.php',
         'Durabl\\Plugin\\Tools\\PcreError' => __DIR__ . '/../..' . '/src/Tools/PcreError.php',
+        'Durabl\\Plugin\\Tools\\ResponseBuffer' => __DIR__ . '/../..' . '/src/Tools/ResponseBuffer.php',
         'Durabl\\Plugin\\Tools\\RobotsSnapshotRequest' => __DIR__ . '/../..' . '/src/Tools/RobotsSnapshotRequest.php',
         'Durabl\\Plugin\\Tools\\Sentences' => __DIR__ . '/../..' . '/src/Tools/Sentences.php',
         'Durabl\\Plugin\\Tools\\SiteInformation\\ConnectionTest' => __DIR__ . '/../..' . '/src/Tools/SiteInformation/ConnectionTest.php',
@@ -940,10 +958,12 @@ class ComposerStaticInitb2605780e6f10c521af24737c8978b2a
         'Durabl\\Plugin\\VisitorLockout\\PageCachePurger' => __DIR__ . '/../..' . '/src/VisitorLockout/PageCachePurger.php',
         'Durabl\\Plugin\\VisitorLockout\\VisitorLockout' => __DIR__ . '/../..' . '/src/VisitorLockout/VisitorLockout.php',
         'Durabl\\Plugin\\Waf\\AccessRules\\AccessRulesFirewall' => __DIR__ . '/../..' . '/src/Waf/AccessRules/AccessRulesFirewall.php',
+        'Durabl\\Plugin\\Waf\\AccessRules\\OwnAccess' => __DIR__ . '/../..' . '/src/Waf/AccessRules/OwnAccess.php',
         'Durabl\\Plugin\\Waf\\AiCrawler\\AiCrawlerFirewall' => __DIR__ . '/../..' . '/src/Waf/AiCrawler/AiCrawlerFirewall.php',
         'Durabl\\Plugin\\Waf\\AiCrawler\\CrawlerIdentity' => __DIR__ . '/../..' . '/src/Waf/AiCrawler/CrawlerIdentity.php',
         'Durabl\\Plugin\\Waf\\AiCrawler\\CrawlerIpVerifier' => __DIR__ . '/../..' . '/src/Waf/AiCrawler/CrawlerIpVerifier.php',
         'Durabl\\Plugin\\Waf\\BlockMessage' => __DIR__ . '/../..' . '/src/Waf/BlockMessage.php',
+        'Durabl\\Plugin\\Waf\\BlockPageBranding' => __DIR__ . '/../..' . '/src/Waf/BlockPageBranding.php',
         'Durabl\\Plugin\\Waf\\Challenge\\AltchaService' => __DIR__ . '/../..' . '/src/Waf/Challenge/AltchaService.php',
         'Durabl\\Plugin\\Waf\\Challenge\\ChallengeFirewall' => __DIR__ . '/../..' . '/src/Waf/Challenge/ChallengeFirewall.php',
         'Durabl\\Plugin\\Waf\\Challenge\\ChallengeService' => __DIR__ . '/../..' . '/src/Waf/Challenge/ChallengeService.php',
@@ -954,10 +974,8 @@ class ComposerStaticInitb2605780e6f10c521af24737c8978b2a
         'Durabl\\Plugin\\Waf\\LoginLimit\\LockoutIndex' => __DIR__ . '/../..' . '/src/Waf/LoginLimit/LockoutIndex.php',
         'Durabl\\Plugin\\Waf\\LoginLimit\\LockoutUnlock' => __DIR__ . '/../..' . '/src/Waf/LoginLimit/LockoutUnlock.php',
         'Durabl\\Plugin\\Waf\\LoginLimit\\LockoutUnlockMessage' => __DIR__ . '/../..' . '/src/Waf/LoginLimit/LockoutUnlockMessage.php',
-        'Durabl\\Plugin\\Waf\\LoginLimit\\LoginFailureError' => __DIR__ . '/../..' . '/src/Waf/LoginLimit/LoginFailureError.php',
         'Durabl\\Plugin\\Waf\\LoginLimit\\LoginHardening' => __DIR__ . '/../..' . '/src/Waf/LoginLimit/LoginHardening.php',
         'Durabl\\Plugin\\Waf\\LoginLimit\\LoginLimiter' => __DIR__ . '/../..' . '/src/Waf/LoginLimit/LoginLimiter.php',
-        'Durabl\\Plugin\\Waf\\LoginLimit\\ResetRequestAccount' => __DIR__ . '/../..' . '/src/Waf/LoginLimit/ResetRequestAccount.php',
         'Durabl\\Plugin\\Waf\\LoginLimit\\SharedBruteForce' => __DIR__ . '/../..' . '/src/Waf/LoginLimit/SharedBruteForce.php',
         'Durabl\\Plugin\\Waf\\LoginLimit\\UndeclaredProxySignal' => __DIR__ . '/../..' . '/src/Waf/LoginLimit/UndeclaredProxySignal.php',
         'Durabl\\Plugin\\Waf\\MissingHeaders\\MissingHeadersFirewall' => __DIR__ . '/../..' . '/src/Waf/MissingHeaders/MissingHeadersFirewall.php',
@@ -970,6 +988,13 @@ class ComposerStaticInitb2605780e6f10c521af24737c8978b2a
         'Durabl\\Plugin\\Waf\\OWASP\\Engine\\StyleUrlMatcher' => __DIR__ . '/../..' . '/src/Waf/OWASP/Engine/StyleUrlMatcher.php',
         'Durabl\\Plugin\\Waf\\OWASP\\Exclusions\\ChallengePayloadExclusion' => __DIR__ . '/../..' . '/src/Waf/OWASP/Exclusions/ChallengePayloadExclusion.php',
         'Durabl\\Plugin\\Waf\\OWASP\\Exclusions\\CspLearningReportExclusion' => __DIR__ . '/../..' . '/src/Waf/OWASP/Exclusions/CspLearningReportExclusion.php',
+        'Durabl\\Plugin\\Waf\\OWASP\\Exclusions\\FieldRuleLists' => __DIR__ . '/../..' . '/src/Waf/OWASP/Exclusions/FieldRuleLists.php',
+        'Durabl\\Plugin\\Waf\\OWASP\\Exclusions\\PasswordFieldExclusion' => __DIR__ . '/../..' . '/src/Waf/OWASP/Exclusions/PasswordFieldExclusion.php',
+        'Durabl\\Plugin\\Waf\\OWASP\\Exclusions\\PublicFormExclusion' => __DIR__ . '/../..' . '/src/Waf/OWASP/Exclusions/PublicFormExclusion.php',
+        'Durabl\\Plugin\\Waf\\OWASP\\Exclusions\\RequestRoute' => __DIR__ . '/../..' . '/src/Waf/OWASP/Exclusions/RequestRoute.php',
+        'Durabl\\Plugin\\Waf\\OWASP\\Exclusions\\RuleExclusionSet' => __DIR__ . '/../..' . '/src/Waf/OWASP/Exclusions/RuleExclusionSet.php',
+        'Durabl\\Plugin\\Waf\\OWASP\\Exclusions\\SignedInFieldExclusion' => __DIR__ . '/../..' . '/src/Waf/OWASP/Exclusions/SignedInFieldExclusion.php',
+        'Durabl\\Plugin\\Waf\\OWASP\\Exclusions\\UserSettingsCookieExclusion' => __DIR__ . '/../..' . '/src/Waf/OWASP/Exclusions/UserSettingsCookieExclusion.php',
         'Durabl\\Plugin\\Waf\\OWASP\\Exclusions\\WordPressRuleExclusions' => __DIR__ . '/../..' . '/src/Waf/OWASP/Exclusions/WordPressRuleExclusions.php',
         'Durabl\\Plugin\\Waf\\OWASP\\Libinjection\\Sqli' => __DIR__ . '/../..' . '/src/Waf/OWASP/Libinjection/Sqli.php',
         'Durabl\\Plugin\\Waf\\OWASP\\Libinjection\\Xss' => __DIR__ . '/../..' . '/src/Waf/OWASP/Libinjection/Xss.php',
@@ -988,9 +1013,9 @@ class ComposerStaticInitb2605780e6f10c521af24737c8978b2a
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitb2605780e6f10c521af24737c8978b2a::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitb2605780e6f10c521af24737c8978b2a::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInitb2605780e6f10c521af24737c8978b2a::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit3b0d297e73767331f395c55a79fd26c5::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit3b0d297e73767331f395c55a79fd26c5::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit3b0d297e73767331f395c55a79fd26c5::$classMap;
 
         }, null, ClassLoader::class);
     }

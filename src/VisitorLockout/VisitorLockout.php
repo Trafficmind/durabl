@@ -66,8 +66,7 @@ final class VisitorLockout {
 		}
 
 		self::send_headers();
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- page() escapes the title and serves the cleaned message.
-		echo self::page( LockoutSettings::message() );
+		self::print_page( LockoutSettings::message() );
 		exit;
 	}
 
@@ -90,34 +89,40 @@ final class VisitorLockout {
 	}
 
 	/**
-	 * The page visitors are served: the message alone, centred on a blank page —
-	 * the same document the admin screen's preview draws (`lockoutPreviewDocument()`).
+	 * The page visitors are served, as a string: what {@see self::print_page()} prints.
 	 */
 	public static function page( string $message ): string {
-		return '<!doctype html><html><head><meta charset="utf-8">'
-			. '<meta name="viewport" content="width=device-width, initial-scale=1">'
-			. '<meta name="robots" content="noindex">'
-			. '<title>' . esc_html__( 'Service unavailable', 'durabl' ) . '</title>'
-			. self::styles()
-			. '</head><body><main>'
-			. LockoutSettings::clean( $message )
-			. '</main></body></html>';
+		ob_start();
+		try {
+			self::print_page( $message );
+		} finally {
+			$page = (string) ob_get_clean();
+		}
+
+		return $page;
 	}
 
 	/**
-	 * The page's stylesheet tag, printed by WordPress's style registry. The page
-	 * has no wp_head(), so only this handle is printed.
+	 * Print the page visitors are served: the message alone, centred on a blank page —
+	 * the same document the admin screen's preview draws (`lockoutPreviewDocument()`).
+	 *
+	 * Every part is escaped where it is printed. The message is HTML the administrator
+	 * wrote in the editor, so it goes through kses with the editor's own tags and
+	 * protocols ({@see LockoutSettings::allowed_html()}), after
+	 * {@see LockoutSettings::clean()} has removed script and style contents and every
+	 * inline style but an alignment. The page has no wp_head(), so its one stylesheet is
+	 * printed by WordPress's style registry, which escapes the tag's attributes.
 	 */
-	private static function styles(): string {
+	public static function print_page( string $message ): void {
+		echo '<!doctype html><html><head><meta charset="utf-8">'
+			. '<meta name="viewport" content="width=device-width, initial-scale=1">'
+			. '<meta name="robots" content="noindex">'
+			. '<title>' . esc_html__( 'Service unavailable', 'durabl' ) . '</title>';
 		wp_register_style( self::STYLE, DURABL_PLUGIN_URL . 'assets/visitor-lockout.css', array(), DURABL_PLUGIN_VERSION );
-		ob_start();
-		try {
-			wp_print_styles( array( self::STYLE ) );
-		} finally {
-			$printed = (string) ob_get_clean();
-		}
-
-		return $printed;
+		wp_print_styles( array( self::STYLE ) );
+		echo '</head><body><main>';
+		echo wp_kses( LockoutSettings::clean( $message ), LockoutSettings::allowed_html(), LockoutSettings::ALLOWED_PROTOCOLS );
+		echo '</main></body></html>';
 	}
 
 	/**

@@ -20,10 +20,8 @@ return array(
 		$durabl_host
 	),
 	'heading'       => __( 'Your sign-in settings were updated', 'durabl' ),
-	'intro'         => \Durabl\Plugin\Tools\Sentences::join(
-		__( 'An administrator has updated the authentication settings for your account', 'durabl' ),
-		__( 'If you did not expect this change, contact your site administrator', 'durabl' )
-	),
+	'intro'         => __( 'An administrator has updated the authentication settings for your account', 'durabl' ),
+	'intro_more'    => __( 'If you did not expect this change, contact your site administrator', 'durabl' ),
 	'footer_reason' => sprintf(
 		/* translators: %s: the site's host name. */
 		__( 'You are receiving this email because your account security settings on %s have changed', 'durabl' ),

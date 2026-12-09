@@ -341,12 +341,13 @@ final class StrongPasswordGuard {
 		}
 
 		// The classic checkout names the account after the billing name; My Account sends none.
-		// phpcs:disable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the store verifies its nonce; compared, never stored.
+		// The names as the store saves them (wc_clean(), that is sanitize_text_field()); compared, never stored.
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- the store verifies its nonce.
 		$submitted = array(
 			'user_login' => is_string( $username ) ? $username : '',
 			'user_email' => is_string( $email ) ? $email : '',
-			'first_name' => isset( $_POST['billing_first_name'] ) && is_string( $_POST['billing_first_name'] ) ? wp_unslash( $_POST['billing_first_name'] ) : '',
-			'last_name'  => isset( $_POST['billing_last_name'] ) && is_string( $_POST['billing_last_name'] ) ? wp_unslash( $_POST['billing_last_name'] ) : '',
+			'first_name' => isset( $_POST['billing_first_name'] ) && is_string( $_POST['billing_first_name'] ) ? sanitize_text_field( wp_unslash( $_POST['billing_first_name'] ) ) : '',
+			'last_name'  => isset( $_POST['billing_last_name'] ) && is_string( $_POST['billing_last_name'] ) ? sanitize_text_field( wp_unslash( $_POST['billing_last_name'] ) ) : '',
 		);
 		// phpcs:enable
 

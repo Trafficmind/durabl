@@ -251,7 +251,7 @@ class PluginFileHashCheck extends AbstractIndexedFileHashCheck {
 
 		$hidden_wporg_plugin = in_array(
 			$miss,
-			array( ChecksumsFetcher::PREMIUM_MISS_NOT_PUBLISHED, ChecksumsFetcher::PREMIUM_MISS_NOT_CONNECTED, ChecksumsFetcher::PREMIUM_MISS_UNAVAILABLE ),
+			array( ChecksumsFetcher::PREMIUM_MISS_NOT_PUBLISHED, ChecksumsFetcher::PREMIUM_MISS_NO_CREDENTIAL, ChecksumsFetcher::PREMIUM_MISS_NOT_CONSENTED, ChecksumsFetcher::PREMIUM_MISS_UNAVAILABLE ),
 			true
 		) && null !== $this->fetcher->plugin( $slug, $version );
 		if ( ! $hidden_wporg_plugin ) {
@@ -304,12 +304,25 @@ class PluginFileHashCheck extends AbstractIndexedFileHashCheck {
 			return;
 		}
 
+		if ( ChecksumsFetcher::PREMIUM_MISS_NOT_CONSENTED === $miss ) {
+			$this->log_info(
+				'plugin_file_hash_no_vendor_checksums',
+				sprintf(
+					/* translators: %s: plugin name */
+					__( 'The files of "%s" were not checked: it is updated from outside WordPress.org, and without a Trafficmind account the checksums of its release are requested only after Vulnerability database lookup is turned on in Settings → Privacy and data', 'durabl' ),
+					$name
+				),
+				$context
+			);
+			return;
+		}
+
 		$this->log_info(
 			'plugin_file_hash_no_vendor_checksums',
-			ChecksumsFetcher::PREMIUM_MISS_NOT_CONNECTED === $miss
+			ChecksumsFetcher::PREMIUM_MISS_NO_CREDENTIAL === $miss
 				? sprintf(
 					/* translators: %s: plugin name */
-					__( 'The files of "%s" were not checked: it is updated from outside WordPress.org, and the checksums of its release are available only to a site connected to Trafficmind', 'durabl' ),
+					__( 'The files of "%s" were not checked: it is updated from outside WordPress.org, and without a Trafficmind account the checksums of its release are requested with this installation\'s key, which Trafficmind has not accepted', 'durabl' ),
 					$name
 				)
 				: sprintf(

@@ -17,6 +17,9 @@ export const getScanStatus = () => http.get( `${ R }/status` );
 
 export const getScanReputation = () => http.get( `${ R }/reputation` );
 
+// What each complete run scanned over the last thirty days, oldest first.
+export const getScanHistory = () => http.get( `${ R }/history` );
+
 export const getScanRun = ( runId ) => http.get( `${ R }/runs/${ runId }` );
 
 // What is installed (core, PHP, plugins, themes) with pending updates, read live;

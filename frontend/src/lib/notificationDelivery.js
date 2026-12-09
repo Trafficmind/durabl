@@ -1,28 +1,8 @@
 /**
- * How notification emails go out, and whether an event is on, on the client.
- * Read by Settings → Email notifications and by the Disconnect dialog.
+ * Notification delivery rules on the client: whether an event is on, and which
+ * saved recipients are verified. Read by Email notifications and the Disconnect
+ * dialog.
  */
-
-/**
- * Who sends the emails (spec D1/D6), the client twin of
- * `DeliveryResolver::plan()`: without an account WordPress sends everything;
- * with one the account owner gets its copy from Trafficmind and the other
- * addresses from WordPress, unless "Send through WordPress" is on.
- *
- * @param {Object}  settings
- * @param {boolean} settings.has_connected_account  Whether an installation token is stored.
- * @param {boolean} settings.send_through_wordpress The owner's copy goes through WordPress too.
- * @return {'wordpress'|'hybrid'|'allWordpress'} The page's delivery fact.
- */
-export const deliveryMode = ( {
-	has_connected_account,
-	send_through_wordpress,
-} ) => {
-	if ( ! has_connected_account ) {
-		return 'wordpress';
-	}
-	return send_through_wordpress ? 'allWordpress' : 'hybrid';
-};
 
 /**
  * Whether an event is on: its own switch and its group's master switch, the
@@ -41,4 +21,33 @@ export const eventEnabled = ( settings, eventId ) => {
 	);
 
 	return Boolean( event?.enabled && group?.enabled );
+};
+
+/**
+ * Whether a saved address waits for verification: it is among the answer's
+ * `unverified_recipients`, compared without letter case.
+ *
+ * @param {?string[]} unverified The answer's `unverified_recipients`.
+ * @return {function(string): boolean} True for an address that receives nothing yet.
+ */
+export const awaitsVerification = ( unverified ) => {
+	const pending = new Set(
+		( unverified ?? [] ).map( ( email ) => email.toLowerCase() )
+	);
+
+	return ( email ) => pending.has( String( email ).toLowerCase() );
+};
+
+/**
+ * The saved addresses that receive email: the list without the ones that wait
+ * for verification ({@see awaitsVerification}).
+ *
+ * @param {?string[]} recipients The saved list.
+ * @param {?string[]} unverified The answer's `unverified_recipients`.
+ * @return {string[]} The verified addresses, in the list's order.
+ */
+export const verifiedRecipients = ( recipients, unverified ) => {
+	const pending = awaitsVerification( unverified );
+
+	return ( recipients ?? [] ).filter( ( email ) => ! pending( email ) );
 };

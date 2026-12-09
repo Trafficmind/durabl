@@ -4,6 +4,7 @@ namespace Durabl\Plugin\Notifications\Events;
 
 use Durabl\Plugin\Access\NetworkOptions;
 use Durabl\Plugin\Compat\Cron;
+use Durabl\Plugin\Notifications\NotificationSettingsService;
 use Durabl\Plugin\Tools\NamedLock;
 
 defined( 'ABSPATH' ) || exit;
@@ -43,9 +44,10 @@ class AlertDigest {
 				$digest = self::read();
 				if ( null === $digest ) {
 					$digest = array(
-						'opened_at' => time(),
-						'counts'    => array(),
-						'items'     => array(),
+						'opened_at'   => time(),
+						'alert_limit' => NotificationSettingsService::current_alert_limit_per_hour(),
+						'counts'      => array(),
+						'items'       => array(),
 					);
 					self::book( time() + self::DELAY_SECONDS );
 				}
@@ -117,7 +119,7 @@ class AlertDigest {
 	/**
 	 * The event's data, as {@see EventCatalogue::data_contract()} names it.
 	 *
-	 * @param array{opened_at:int,counts:array<string,int>,items:array<int,array{event:string,ip:string,occurred_at:string}>} $digest
+	 * @param array{opened_at:int,alert_limit:int,counts:array<string,int>,items:array<int,array{event:string,ip:string,occurred_at:string}>} $digest
 	 * @return array<string,mixed>
 	 */
 	private static function data( array $digest ): array {
@@ -133,6 +135,7 @@ class AlertDigest {
 			'period_start' => gmdate( 'Y-m-d H:i:s', $digest['opened_at'] ),
 			'period_end'   => current_time( 'mysql', true ),
 			'total'        => (int) array_sum( $digest['counts'] ),
+			'alert_limit'  => $digest['alert_limit'] > 0 ? $digest['alert_limit'] : NotificationSettingsService::current_alert_limit_per_hour(),
 			'counts'       => $counts,
 			'items'        => $digest['items'],
 		);
@@ -141,7 +144,7 @@ class AlertDigest {
 	/**
 	 * The stored summary, null when none is open.
 	 *
-	 * @return array{opened_at:int,counts:array<string,int>,items:array<int,array{event:string,ip:string,occurred_at:string}>}|null
+	 * @return array{opened_at:int,alert_limit:int,counts:array<string,int>,items:array<int,array{event:string,ip:string,occurred_at:string}>}|null
 	 */
 	private static function read(): ?array {
 		$stored = NetworkOptions::get( self::OPTION, null );
@@ -166,10 +169,12 @@ class AlertDigest {
 			}
 		}
 
+		$limit = (int) ( $stored['alert_limit'] ?? 0 );
 		return array(
-			'opened_at' => (int) $stored['opened_at'],
-			'counts'    => $counts,
-			'items'     => array_slice( $items, 0, self::MAX_ITEMS ),
+			'opened_at'   => (int) $stored['opened_at'],
+			'alert_limit' => $limit >= 1 && $limit <= 1000 ? $limit : 0,
+			'counts'      => $counts,
+			'items'       => array_slice( $items, 0, self::MAX_ITEMS ),
 		);
 	}
 

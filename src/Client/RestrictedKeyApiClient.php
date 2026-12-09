@@ -13,7 +13,11 @@ defined( 'ABSPATH' ) || exit;
  * token. Used for the key's registration ({@see RestrictedKeyConnection}), the IP
  * blacklist calls without an account
  * ({@see BlocklistConnection::ip_blacklist_client()}), the performance benchmark
- * without an account ({@see PerformanceConnection}) and the VPN promo codes
+ * without an account ({@see PerformanceConnection}), the notification recipient
+ * calls without an account ({@see PlatformConnection}), the breached-password lookup
+ * without an account ({@see PwnedPasswordsConnection}), the response time read
+ * without an account ({@see SiteLatencyConnection}), the premium plugin checksums
+ * without an account ({@see \Durabl\Plugin\Scanner\FileHash\ChecksumsFetcher}) and the VPN promo codes
  * ({@see VpnPromoCodesConnection}); never hand it to another connection.
  *
  * Its answers never touch the account's reconnect flag: a refused key is the
@@ -24,14 +28,20 @@ class RestrictedKeyApiClient extends ApiClient {
 	/**
 	 * Fired when a 401 handed the key back to registration
 	 * ({@see RestrictedKey::refused()}), with the consumer whose request was
-	 * refused, for the consumers that book it again.
+	 * refused, for the consumers that book it again. {@see PlatformConnection} also
+	 * fires it, for {@see self::CONSUMER_NOTIFICATION_RECIPIENT}, when the panel
+	 * refused the key sent as proof beside the account token.
 	 */
 	public const REFUSED_HOOK = DURABL_PREFIX . 'restricted_key_refused';
 
-	public const CONSUMER_REGISTRATION = 'registration';
-	public const CONSUMER_IP_BLACKLIST = 'ip_blacklist';
-	public const CONSUMER_VPN          = 'vpn';
-	public const CONSUMER_PERFORMANCE  = 'performance';
+	public const CONSUMER_REGISTRATION           = 'registration';
+	public const CONSUMER_IP_BLACKLIST           = 'ip_blacklist';
+	public const CONSUMER_VPN                    = 'vpn';
+	public const CONSUMER_PERFORMANCE            = 'performance';
+	public const CONSUMER_NOTIFICATION_RECIPIENT = 'notification_recipient';
+	public const CONSUMER_PWNED_PASSWORDS        = 'pwned_passwords';
+	public const CONSUMER_CHECKSUMS              = 'checksums';
+	public const CONSUMER_SITE_LATENCY           = 'site_latency';
 
 	/**
 	 * The consumer this client sends for, one of the `CONSUMER_*` values, passed

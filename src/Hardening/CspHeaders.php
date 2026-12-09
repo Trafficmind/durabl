@@ -15,10 +15,8 @@ defined( 'ABSPATH' ) || exit;
  *   and `xmlrpc.php` answer with data a browser does not render, and none of them runs
  *   `send_headers` anyway.
  * - An oEmbed `/embed/` page is framed by other sites by design, so `frame-ancestors`
- *   (with the embedding domains in it) is left out there. Whether a page is an embed
- *   is known only once the main query ran, which on WordPress before 6.1 is after
- *   `send_headers`: the header is sent for an ordinary page and exchanged on
- *   `template_redirect` for an embed.
+ *   (with the embedding domains in it) is left out there. `send_headers` runs after the
+ *   main query, so `is_embed()` already tells the page kind there.
  * - A `Content-Security-Policy` the theme, another plugin or core already set is kept,
  *   and this one is added beside it: a browser enforces every policy it receives, so a
  *   second one can only restrict further.
@@ -49,20 +47,12 @@ final class CspHeaders {
 	 */
 	private static $memo = null;
 
-	/**
-	 * The value this request sent, for the embed exchange; null when it sent none.
-	 *
-	 * @var string|null
-	 */
-	private static $sent = null;
-
 	public static function register_hooks(): void {
 		if ( '' === self::front_value( false ) && '' === self::report_only_value() ) {
 			return;
 		}
 
 		add_action( 'send_headers', array( self::class, 'send_front_headers' ) );
-		add_action( 'template_redirect', array( self::class, 'send_embed_headers' ) );
 	}
 
 	/**
@@ -136,9 +126,9 @@ final class CspHeaders {
 	}
 
 	/**
-	 * `send_headers`: the value for an ordinary page — the stricter one, since an embed
-	 * only drops `frame-ancestors` — and, while learning mode runs, the report-only value,
-	 * the same on every page kind.
+	 * `send_headers`: the value for this page kind — an embed ({@see is_embed()}) without
+	 * `frame-ancestors` — and, while learning mode runs, the report-only value, the same
+	 * on every page kind.
 	 */
 	public static function send_front_headers(): void {
 		if ( ResponseHeaders::sent() ) {
@@ -147,30 +137,14 @@ final class CspHeaders {
 
 		$present = ResponseHeaders::present();
 
-		$value = self::plan( self::front_value( false ), $present[ strtolower( self::HEADER ) ] ?? array() );
+		$value = self::plan( self::front_value( is_embed() ), $present[ strtolower( self::HEADER ) ] ?? array() );
 		if ( null !== $value ) {
 			ResponseHeaders::send( self::HEADER, $value, false );
-			self::$sent = $value;
 		}
 
 		$report_only = self::plan( self::report_only_value(), $present[ strtolower( self::HEADER_REPORT_ONLY ) ] ?? array() );
 		if ( null !== $report_only ) {
 			ResponseHeaders::send( self::HEADER_REPORT_ONLY, $report_only, false );
-		}
-	}
-
-	/**
-	 * `template_redirect`, once the main query decided the page: an embed gets its own
-	 * value in place of the one sent for an ordinary page.
-	 */
-	public static function send_embed_headers(): void {
-		if ( null === self::$sent || ResponseHeaders::sent() || ! is_embed() ) {
-			return;
-		}
-
-		$embed = self::front_value( true );
-		if ( ResponseHeaders::swap( self::HEADER, self::$sent, $embed ) ) {
-			self::$sent = '' === $embed ? null : $embed;
 		}
 	}
 

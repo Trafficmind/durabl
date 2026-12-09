@@ -186,10 +186,8 @@ final class ShopSignInProof {
 
 	/** The posted proof, or `''`. */
 	private static function posted(): string {
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- verified against its signature before anything is read from it; the caller established the form it belongs to.
-		$posted = isset( $_POST[ self::FIELD ] ) && is_string( $_POST[ self::FIELD ] ) ? wp_unslash( $_POST[ self::FIELD ] ) : '';
-
-		return (string) $posted;
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified against its signature before anything is read from it; the caller established the form it belongs to.
+		return isset( $_POST[ self::FIELD ] ) && is_string( $_POST[ self::FIELD ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::FIELD ] ) ) : '';
 	}
 
 	/**

@@ -11,49 +11,6 @@
     font-weight: 600;
     color: #242528;
 }
-
-.durabl-ip-blocklisted-actions {
-    border-collapse: separate;
-    border-spacing: 0;
-}
-
-.durabl-ip-blocklisted-action {
-    width: 269px;
-    padding: 0;
-    text-align: center;
-    direction: ltr;
-}
-
-.durabl-ip-blocklisted-action-gap {
-    width: 12px;
-    font-size: 0;
-    line-height: 0;
-}
-
-.durabl-ip-blocklisted-button,
-.durabl-ip-blocklisted-button-secondary {
-    display: block;
-    padding: 11px 17px;
-    border-radius: 8px;
-    font-family: Inter, Arial, Helvetica, sans-serif;
-    font-size: 16px;
-    line-height: 20px;
-    font-weight: 500;
-    text-decoration: none;
-    text-align: center;
-}
-
-.durabl-ip-blocklisted-button {
-    border: 1px solid #1B5FFF;
-    background-color: #1B5FFF;
-    color: #FFFFFF;
-}
-
-.durabl-ip-blocklisted-button-secondary {
-    border: 1px solid #F0F0F0;
-    background-color: #FFFFFF;
-    color: #242528;
-}
 </style>
 <div class="durabl-ip-blocklisted-section">
     {{summary:html}}
@@ -64,8 +21,4 @@
     {{checks:html}}
 </div>
 {{/if}}
-<table role="presentation" align="right" cellpadding="0" cellspacing="0" border="0" dir="rtl" class="durabl-ip-blocklisted-actions durabl-email-actions">
-    <tr>
-        {{#if reputation_url}}<td align="center" class="durabl-ip-blocklisted-action durabl-email-action"><a href="{{reputation_url:url}}" class="durabl-ip-blocklisted-button">{{reputation_label}}</a></td>{{/if}}{{#if removal_url}}<td class="durabl-ip-blocklisted-action-gap durabl-email-action-gap">&nbsp;</td><td align="center" class="durabl-ip-blocklisted-action durabl-email-action"><a href="{{removal_url:url}}" class="durabl-ip-blocklisted-button-secondary">{{removal_label}}</a></td>{{/if}}
-    </tr>
-</table>
+{{button:html}}

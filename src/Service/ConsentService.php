@@ -40,6 +40,12 @@ class ConsentService {
 	 * Unlike the other three this gate is **not** about credentials or a
 	 * subscription — the check is meant to work on an unconnected site once the
 	 * grant exists, so nothing here may start asking for a token.
+	 *
+	 * It also covers the official-checksum lookups on a site **without an account**
+	 * (component slug and version, and the restricted key for a vendor plugin's
+	 * release): {@see \Durabl\Plugin\Scanner\FileHash\ChecksumsFetcher} asks the
+	 * platform only while the site is connected or this consent is granted, and
+	 * otherwise uses WordPress.org alone.
 	 */
 	public const AGREEMENT_VULNERABILITY_SCAN = 'vulnerability_scan';
 
@@ -92,6 +98,26 @@ class ConsentService {
 	public const AGREEMENT_PROXY_DETECTION = 'proxy_detection';
 
 	/**
+	 * The breached-password lookup on a site **without an account**: the first five
+	 * characters of a password's SHA-1 hash, sent with the installation's restricted
+	 * key, which the lookup registers on first need. A connected site is covered by its
+	 * account and never reads this consent, so connecting does not clear it and a
+	 * disconnect finds the previous answer in place. Read by
+	 * {@see CompromisedPasswordService} and
+	 * {@see \Durabl\Plugin\LoginSecurity\CompromisedPasswordSignInGuard}.
+	 */
+	public const AGREEMENT_BREACHED_PASSWORDS = 'breached_passwords';
+
+	/**
+	 * The response-time measurement on a site **without an account**: the site's
+	 * hostname and the busiest visitor countries, sent with the installation's
+	 * restricted key, which the read registers on first need, after the host
+	 * challenge. A connected site is covered by its account and never reads this
+	 * consent; connecting does not clear it. Read by {@see SiteLatencyService}.
+	 */
+	public const AGREEMENT_SITE_LATENCY = 'site_latency';
+
+	/**
 	 * Every consent the installation holds — what {@see self::get()} discloses and
 	 * what carries a trail.
 	 */
@@ -104,6 +130,8 @@ class ConsentService {
 		self::AGREEMENT_IP_BLACKLIST,
 		self::AGREEMENT_SITE_REPUTATION,
 		self::AGREEMENT_PROXY_DETECTION,
+		self::AGREEMENT_BREACHED_PASSWORDS,
+		self::AGREEMENT_SITE_LATENCY,
 	);
 
 	/**
@@ -122,6 +150,8 @@ class ConsentService {
 		self::AGREEMENT_IP_BLACKLIST,
 		self::AGREEMENT_SITE_REPUTATION,
 		self::AGREEMENT_PROXY_DETECTION,
+		self::AGREEMENT_BREACHED_PASSWORDS,
+		self::AGREEMENT_SITE_LATENCY,
 	);
 
 	/** Trail sources: the administrator on one of the consent screens (Privacy and data, Visitor Sessions, Getting started), or the panel's own answer. */

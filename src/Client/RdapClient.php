@@ -199,6 +199,8 @@ class RdapClient {
 					'timeout'             => min( (float) self::TIMEOUT_SECONDS, $left ),
 					'redirection'         => 0,
 					'limit_response_size' => self::MAX_BODY_BYTES,
+					// Its own, so the registry is not sent the site's address in WordPress's default.
+					'user-agent'          => PluginBuild::user_agent(),
 					'headers'             => array( 'Accept' => self::ACCEPT ),
 				)
 			);

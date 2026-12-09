@@ -46,6 +46,24 @@ const CANCEL_TEXT = {
 
 const CANCEL_RESUME = __( 'You can resume it from this card until then' );
 
+// An overdue subscription (`canCancelNow()`) ends at once.
+const CANCEL_NOW = __(
+	'Cancelling ends the subscription now and stops further payment attempts'
+);
+const CANCEL_NOW_EFFECT = __( 'Paid features stop on the sites using it' );
+
+// The dialog's text: an overdue subscription ends now, any other one at the
+// date it stays on until. Built from strings translated above, chosen by key.
+const cancelText = ( card ) =>
+	card.cancelEndsNow
+		? joinSentences( CANCEL_NOW, CANCEL_NOW_EFFECT )
+		: joinSentences(
+				CANCEL_TEXT[ card.cancelEndsAt ? 'dated' : 'undated' ](
+					card.cancelEndsAt
+				),
+				CANCEL_RESUME
+		  );
+
 const state = ( pending ) => ( pending ? 'pending' : 'idle' );
 
 /**
@@ -65,16 +83,18 @@ export const SubscriptionDialogsView = ( { card } ) => (
 			width={ WIDE }
 			className={ styles.switchDialog }
 			title={ __( 'Switch subscription' ) }
-			footerAlign="space-between"
+			footerAlign={ card.heldElsewhere ? 'end' : 'space-between' }
 			footer={
 				<>
-					<button
-						type="button"
-						className={ styles.buyLink }
-						onClick={ card.buy }
-					>
-						{ __( 'Select a plan' ) }
-					</button>
+					{ ! card.heldElsewhere && (
+						<button
+							type="button"
+							className={ styles.buyLink }
+							onClick={ card.buy }
+						>
+							{ __( 'Select a plan' ) }
+						</button>
+					) }
 					<span className={ styles.footerActions }>
 						<Button
 							variant="secondary"
@@ -142,14 +162,7 @@ export const SubscriptionDialogsView = ( { card } ) => (
 			busy={ card.cancelling }
 		>
 			<DialogClose onClose={ card.close } disabled={ card.cancelling } />
-			<p className={ styles.dialogText }>
-				{ joinSentences(
-					CANCEL_TEXT[ card.cancelEndsAt ? 'dated' : 'undated' ](
-						card.cancelEndsAt
-					),
-					CANCEL_RESUME
-				) }
-			</p>
+			<p className={ styles.dialogText }>{ cancelText( card ) }</p>
 		</PageModal>
 
 		<PageModal

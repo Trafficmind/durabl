@@ -9,8 +9,9 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * The images of the scheduled reports and the sign-in alert, built beside the event and never put
- * in its `data`: the reports' country maps and stat-card sparklines, and the world map with the
- * country of a sign-in highlighted.
+ * in its `data`: the reports' country maps and stat-card sparklines, and the sign-in's map — zoomed
+ * to its country with a pin on the city ({@see EmailGraphics::focus_map()}), or the world map with
+ * the country highlighted when the focus map cannot be drawn.
  *
  * Only the slots the report declares through its `graphics()` method are drawn: a card that
  * is not in the email gets no line, and a country table that is not in the email gets no map.
@@ -66,7 +67,8 @@ class ReportGraphics {
 			}
 
 			try {
-				$map = $this->graphics->highlight_map( $country );
+				$map = $this->graphics->focus_map( $country, $data['city_latitude'] ?? null, $data['city_longitude'] ?? null )
+					?? $this->graphics->highlight_map( $country );
 			} catch ( \Throwable $throwable ) {
 				return array();
 			}

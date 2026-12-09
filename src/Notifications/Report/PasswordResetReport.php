@@ -23,7 +23,7 @@ final class PasswordResetReport {
 			'at'       => ReportFacts::from_mysql( $data['occurred_at'] ?? '' ),
 			'ip'       => (string) ( $data['ip'] ?? '' ),
 			'country'  => strtoupper( (string) ( $data['country'] ?? '' ) ),
-			'location' => ReportFormat::country( (string) ( $data['country'] ?? '' ) ),
+			'location' => ReportFormat::location( (string) ( $data['country'] ?? '' ), (string) ( $data['city'] ?? '' ), (string) ( $data['region'] ?? '' ) ),
 		);
 	}
 

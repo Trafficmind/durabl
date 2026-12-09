@@ -33,9 +33,10 @@ abstract class AbstractIndexedFileHashCheck extends AbstractFileHashCheck {
 
 	/**
 	 * A plugin updated from outside wordpress.org without a usable vendor map: one code
-	 * for the ChecksumsFetcher::PREMIUM_MISS_NOT_PUBLISHED, _NOT_CONNECTED and _UNAVAILABLE
-	 * misses. They give the same finding text and switch between scans on their own (a
-	 * cached 404 expires, a platform call fails, a site is disconnected or copied), so a
+	 * for the ChecksumsFetcher::PREMIUM_MISS_NOT_PUBLISHED, _NO_CREDENTIAL, _NOT_CONSENTED
+	 * and _UNAVAILABLE misses. They give the same finding text and switch between scans on
+	 * their own (a cached 404 expires, a platform call fails, a site is disconnected or
+	 * copied, a consent changes), so a
 	 * code per miss would bring an ignored finding back. The scan log names the miss.
 	 */
 	public const UNVERIFIED_NO_VENDOR_MAP = 'no_vendor_map';

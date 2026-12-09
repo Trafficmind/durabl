@@ -22,6 +22,7 @@ import styles from './drawer.module.css';
 
 const ADDITIONAL_ICONS = {
 	[ AdditionalKeys.CONNECT ]: UserRoundIcon,
+	[ AdditionalKeys.RECONNECT ]: UserRoundIcon,
 	[ AdditionalKeys.EDGE ]: ShieldIcon,
 	[ AdditionalKeys.CDN ]: GlobeIcon,
 	[ AdditionalKeys.FILE_SECURITY ]: FileSearchIcon,

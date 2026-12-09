@@ -97,18 +97,53 @@ class IpUtil {
 	 * @return string[]
 	 */
 	public static function parse_proxy_list( string $raw ): array {
-		$out   = array();
-		$parts = preg_split( '/[\r\n,]+/', $raw, -1, PREG_SPLIT_NO_EMPTY );
-		if ( false === $parts ) {
-			return array();
-		}
-		foreach ( $parts as $entry ) {
-			$entry = trim( $entry );
-			if ( '' !== $entry && self::is_valid_range( $entry ) ) {
+		$out = array();
+		foreach ( self::proxy_list_entries( $raw ) as $entry ) {
+			if ( self::is_valid_range( $entry ) ) {
 				$out[] = $entry;
 			}
 		}
 		return array_values( array_unique( $out ) );
+	}
+
+	/**
+	 * The entries of a user-entered trusted-proxy list that are not a valid IP or CIDR
+	 * range, split the way {@see self::parse_proxy_list()} splits them, each once and in
+	 * the order entered. Empty for a list whose every entry is valid, and for an empty
+	 * list.
+	 *
+	 * @return string[]
+	 */
+	public static function invalid_proxy_entries( string $raw ): array {
+		$out = array();
+		foreach ( self::proxy_list_entries( $raw ) as $entry ) {
+			if ( ! self::is_valid_range( $entry ) ) {
+				$out[] = $entry;
+			}
+		}
+		return array_values( array_unique( $out ) );
+	}
+
+	/**
+	 * A trusted-proxy list's entries: split at line breaks and commas, trimmed, blank
+	 * entries dropped.
+	 *
+	 * @return string[]
+	 */
+	private static function proxy_list_entries( string $raw ): array {
+		$parts = preg_split( '/[\r\n,]+/', $raw, -1, PREG_SPLIT_NO_EMPTY );
+		if ( false === $parts ) {
+			return array();
+		}
+
+		$out = array();
+		foreach ( $parts as $entry ) {
+			$entry = trim( $entry );
+			if ( '' !== $entry ) {
+				$out[] = $entry;
+			}
+		}
+		return $out;
 	}
 
 	/**

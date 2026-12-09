@@ -91,7 +91,7 @@ class WeeklyTrafficReport {
 			$kpis['bandwidth'] = ReportFacts::template_figure( $facts['bytes'] );
 		}
 		if ( isset( $facts['cache_permille'] ) ) {
-			$kpis['cache_ratio'] = array( 'value' => (int) round( (int) $facts['cache_permille'] / 10 ) );
+			$kpis['cache_ratio'] = self::cache_figure( (int) $facts['cache_permille'], isset( $facts['cache_permille_previous'] ) ? (int) $facts['cache_permille_previous'] : null );
 		}
 		if ( isset( $facts['response_ms']['current'] ) ) {
 			$current  = (int) $facts['response_ms']['current'];
@@ -352,6 +352,9 @@ class WeeklyTrafficReport {
 		if ( null !== $data['cache_ratio'] ) {
 			// Per mille: the contract carries integers only.
 			$facts['cache_permille'] = (int) round( $data['cache_ratio'] * 10 );
+			if ( null !== $data['cache_ratio_previous'] ) {
+				$facts['cache_permille_previous'] = (int) round( $data['cache_ratio_previous'] * 10 );
+			}
 		}
 		if ( null !== $data['blocked'] ) {
 			$facts['blocked'] = ReportFacts::wire_comparison( $data['blocked'][0], $data['blocked'][1] );
@@ -367,6 +370,26 @@ class WeeklyTrafficReport {
 		}
 
 		return $facts;
+	}
+
+	/**
+	 * The cache card: the share in percent and, with the previous period's share, its change in
+	 * percentage points ("31%", up 3%), as the design draws it.
+	 *
+	 * @return array{value:int,change?:int,trend?:string}
+	 */
+	private static function cache_figure( int $permille, ?int $previous ): array {
+		$figure = array( 'value' => (int) round( $permille / 10 ) );
+		if ( null === $previous ) {
+			return $figure;
+		}
+		$change = $figure['value'] - (int) round( $previous / 10 );
+		if ( 0 !== $change ) {
+			$figure['change'] = abs( $change );
+			$figure['trend']  = $change > 0 ? 'up' : 'down';
+		}
+
+		return $figure;
 	}
 
 	/**

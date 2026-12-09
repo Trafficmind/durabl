@@ -3,10 +3,28 @@
  * Firewall alert: a rule banned an IP address, so all its requests are blocked.
  *
  * Expects `$data` from {@see \Durabl\Plugin\Notifications\Report\IpAddressBlockedReport::template()}.
- * An empty request table is left out. The design has no map.
+ * An empty request table is left out; its Status column only when a request knows its status. The design has no map.
  */
 
 defined( 'ABSPATH' ) || exit;
+
+$durabl_request_columns = array(
+	array(
+		'label' => __( 'Last attempt (UTC)', 'durabl' ),
+		'width' => 170,
+	),
+	array(
+		'label'  => __( 'Request', 'durabl' ),
+		'nowrap' => true,
+	),
+);
+if ( ! empty( $data['requests_status'] ) ) {
+	$durabl_request_columns[] = array(
+		'label' => __( 'Status', 'durabl' ),
+		'width' => 189,
+		'align' => 'right',
+	);
+}
 
 return array(
 	'subject'       => (string) $data['subject'],
@@ -27,16 +45,7 @@ return array(
 			'rows'    => (array) ( $data['summary'] ?? array() ),
 		),
 		'requests' => array(
-			'columns' => array(
-				array(
-					'label' => __( 'Last attempt (UTC)', 'durabl' ),
-					'width' => 170,
-				),
-				array(
-					'label'  => __( 'Request', 'durabl' ),
-					'nowrap' => true,
-				),
-			),
+			'columns' => $durabl_request_columns,
 			'rows'    => (array) ( $data['requests'] ?? array() ),
 		),
 	),
@@ -47,8 +56,6 @@ return array(
 		'requests_url'      => (string) ( $data['requests_url'] ?? '' ),
 		'blocked_ips_label' => __( 'View blocked IP addresses', 'durabl' ),
 		'blocked_ips_url'   => (string) ( $data['blocked_ips_url'] ?? '' ),
-		'unblock_label'     => __( 'Unblock IP address', 'durabl' ),
-		'unblock_url'       => (string) ( $data['unblock_url'] ?? '' ),
 		'manage_url'        => (string) ( $data['manage_url'] ?? '' ),
 	),
 );

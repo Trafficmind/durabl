@@ -5,6 +5,7 @@ namespace Durabl\Plugin\Repository;
 use Durabl\Plugin\Model\ScanIssue;
 use Durabl\Plugin\Model\ScanRun;
 use Durabl\Plugin\Repository\Query\Sql;
+use Durabl\Plugin\Scanner\SignatureDetailsGate;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -280,7 +281,8 @@ class ScanIssuesRepository {
 	 * filesystem, one run, one findings set, and one network-admin reader — so a row has
 	 * no owning blog. A finding that came from one blog's own data (a post, a comment, an
 	 * option, an administrator) names that site inside its `context`, which is where the
-	 * UI reads it.
+	 * UI reads it. A catalogue signature's finding is stored without its `long_message`
+	 * ({@see SignatureDetailsGate::stored_message()}).
 	 *
 	 * @param array<int, array<string, mixed>> $issues
 	 */
@@ -299,7 +301,10 @@ class ScanIssuesRepository {
 			$values    = array( $table );
 
 			foreach ( $chunk as $data ) {
-				$long_message = $data['long_message'] ?? null;
+				$long_message = SignatureDetailsGate::stored_message(
+					$data['long_message'] ?? null,
+					isset( $data['context'] ) && is_array( $data['context'] ) ? $data['context'] : null
+				);
 				$context_json = isset( $data['context'] ) ? wp_json_encode( $data['context'] ) : null;
 				$ignore_hash  = $data['ignore_hash'] ?? null;
 
@@ -350,7 +355,8 @@ class ScanIssuesRepository {
 	}
 
 	/**
-	 * Inserts one `ignored` row — an ignore rule — and answers it.
+	 * Inserts one `ignored` row — an ignore rule — and answers it. A catalogue signature's
+	 * finding is stored without its `long_message`, as in {@see self::insert_batch()}.
 	 *
 	 * @param array<string,mixed> $data scan_run_id, type, severity, short_message, long_message,
 	 *                                  context, ignore_hash, ignore_file_sha256, rel_path_hash.
@@ -375,7 +381,7 @@ class ScanIssuesRepository {
 				'severity'           => (string) $data['severity'],
 				'status'             => ScanIssue::STATUS_IGNORED,
 				'short_message'      => (string) $data['short_message'],
-				'long_message'       => $data['long_message'] ?? null,
+				'long_message'       => SignatureDetailsGate::stored_message( $data['long_message'] ?? null, $context ),
 				'context'            => null === $context ? null : wp_json_encode( $context ),
 				'ignore_hash'        => (string) $data['ignore_hash'],
 				'ignore_file_sha256' => $data['ignore_file_sha256'] ?? null,
@@ -995,5 +1001,30 @@ class ScanIssuesRepository {
 		$wpdb->update( $table, $data, array( 'id' => $id ), $formats, array( '%d' ) );
 
 		return $this->find( $id );
+	}
+
+	/**
+	 * Clears the stored `long_message` of every finding by a catalogue signature (a context
+	 * naming a `signature_id`, the administrator's own patterns excepted), once on the update
+	 * that stopped storing signature descriptions. Their text is rebuilt on output
+	 * ({@see \Durabl\Plugin\Scanner\SignatureDetailsGate}), so nothing shown changes.
+	 *
+	 * @return bool Whether the statement ran.
+	 */
+	public function clear_catalogue_signature_messages(): bool {
+		global $wpdb;
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- prepared by Sql::prepare().
+		$result = $wpdb->query(
+			Sql::prepare(
+				'UPDATE %i SET `long_message` = NULL WHERE `context` LIKE %s AND `context` NOT LIKE %s',
+				ScanIssue::table(),
+				'%' . $wpdb->esc_like( '"signature_id":' ) . '%',
+				'%' . $wpdb->esc_like( '"signature_src":"user"' ) . '%'
+			)
+		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
+
+		return false !== $result;
 	}
 }

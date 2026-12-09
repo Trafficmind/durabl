@@ -261,7 +261,7 @@
 
 .badgeHigh {
   background: var( --tmc-color-bg-scan-severity-high );
-  color: var( --tmc-color-text-on-color );
+  color: var( --tmc-color-text-on-scan-severity-high );
 }
 
 .badgeMedium {

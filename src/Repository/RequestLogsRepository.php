@@ -704,6 +704,49 @@ class RequestLogsRepository {
 	}
 
 	/**
+	 * The latest requests logged from `$ip` since `$since`, newest first, across the
+	 * installation: time, method, path and response status. `null` when the query failed.
+	 *
+	 * The range walks `idx_created_blog_ip` backwards and matches the address in the index,
+	 * so the walk stops at the limit without a filesort. Ordering by anything beyond
+	 * `created_at` would force a filesort of the whole range.
+	 *
+	 * @return array<int,array{created_at:string,method:string,path:string,response_status:int}>|null
+	 */
+	public function recent_for_ip( string $ip, int $since, int $limit ): ?array {
+		global $wpdb;
+
+		[ $from_sql, $params ] = self::installation_from( null, null );
+
+		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
+		$rows = $wpdb->get_results(
+			Sql::prepare(
+				'SELECT `created_at`, `method`, `path`, `response_status`' . $from_sql . ' AND `created_at` >= %s AND `ip` = %s ORDER BY `created_at` DESC LIMIT %d',
+				...array_merge( $params, array( gmdate( 'Y-m-d H:i:s', $since ), $ip, max( 1, $limit ) ) )
+			),
+			ARRAY_A
+		);
+		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
+
+		if ( '' !== $wpdb->last_error ) {
+			self::log_report_failure( 'Recent requests of an address' );
+			return null;
+		}
+
+		$out = array();
+		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			$out[] = array(
+				'created_at'      => (string) $row['created_at'],
+				'method'          => (string) $row['method'],
+				'path'            => (string) $row['path'],
+				'response_status' => (int) $row['response_status'],
+			);
+		}
+
+		return $out;
+	}
+
+	/**
 	 * The time of the oldest row the installation reports can read (UTC `Y-m-d H:i:s`),
 	 * `''` when the log is empty: a window that starts before it is only partly logged.
 	 * `null` when the query failed.

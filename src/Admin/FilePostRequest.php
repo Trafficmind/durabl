@@ -19,7 +19,7 @@ final class FilePostRequest {
 		if ( ! Scope::permitted( Scope::NETWORK ) ) {
 			self::refuse( 403, __( 'You are not allowed to access this file', 'durabl' ) );
 		}
-		if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Only the exact method is accepted.
+		if ( ! isset( $_SERVER['REQUEST_METHOD'] ) || 'POST' !== $_SERVER['REQUEST_METHOD'] ) {
 			header( 'Allow: POST' );
 			self::refuse( 405, __( 'This file requires a POST request', 'durabl' ) );
 		}
@@ -39,13 +39,12 @@ final class FilePostRequest {
 	 */
 	private static function refuse( int $status, string $message ): void {
 		status_header( $status );
-		wp_die( esc_html( $message ), '', array( 'response' => $status ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- An int status code, never printed.
+		wp_die( esc_html( $message ), '', array( 'response' => intval( $status ) ) );
 	}
 
 	/** Read a scalar text field from the body only, never from query parameters. */
 	public static function text( string $key ): string {
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput -- The caller verifies the nonce; type is checked before sanitization.
-		$value = $_POST[ $key ] ?? null;
-		return is_string( $value ) ? sanitize_text_field( wp_unslash( $value ) ) : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- The caller verifies the nonce.
+		return isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : '';
 	}
 }

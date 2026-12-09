@@ -4,6 +4,7 @@ namespace Durabl\Plugin\Tools;
 
 use Durabl\Plugin\Access\NetworkOptions;
 use Durabl\Plugin\Compat\Cron;
+use Durabl\Plugin\Lifecycle\SetupConsent;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -153,8 +154,17 @@ class LoopbackDetector {
 	 * ({@see \Durabl\Plugin\Service\SteppedStorageJob}). `false` means
 	 * no strategy works here: the caller books its WP-Cron fallback. `true` says only
 	 * that the request left; whether it landed is what the caller's watchdog checks.
+	 *
+	 * Before the first-run setup is accepted ({@see SetupConsent}) it sends nothing, not
+	 * even the strategy probes, and answers `false`: the steps that run then (the
+	 * activation sweep of a large network, the storage measurements) travel as WP-Cron
+	 * events instead.
 	 */
 	public static function dispatch_ajax( string $action ): bool {
+		if ( SetupConsent::pending() ) {
+			return false;
+		}
+
 		$loopback = self::get();
 		if ( null === $loopback ) {
 			return false;
@@ -361,7 +371,7 @@ class LoopbackDetector {
 	 * at {@see self::verify_cron_self_request()}.
 	 */
 	private static function verify_loopback_request(): bool {
-		$provided = isset( $_SERVER[ DURABL_LOOPBACK_SERVER_KEY ] ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$provided = isset( $_SERVER[ DURABL_LOOPBACK_SERVER_KEY ] )
 			? sanitize_text_field( wp_unslash( $_SERVER[ DURABL_LOOPBACK_SERVER_KEY ] ) )
 			: '';
 
@@ -375,14 +385,14 @@ class LoopbackDetector {
 			return false;
 		}
 
-		$method = isset( $_SERVER['REQUEST_METHOD'] ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$method = isset( $_SERVER['REQUEST_METHOD'] )
 			? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) )
 			: '';
-		$target = isset( $_SERVER['REQUEST_URI'] ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-			? wp_unslash( $_SERVER['REQUEST_URI'] ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$target = isset( $_SERVER['REQUEST_URI'] ) && is_string( $_SERVER['REQUEST_URI'] )
+			? (string) filter_var( wp_unslash( $_SERVER['REQUEST_URI'] ), FILTER_UNSAFE_RAW, FILTER_FLAG_STRIP_LOW )
 			: '';
 
-		if ( '' === $method || ! is_string( $target ) ) {
+		if ( '' === $method ) {
 			return false;
 		}
 
@@ -447,7 +457,7 @@ class LoopbackDetector {
 	 * would pull the first `php://input` read ahead of every other plugin.
 	 */
 	private static function verify_cron_self_request(): bool {
-		$provided = isset( $_SERVER[ DURABL_CRON_SERVER_KEY ] ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$provided = isset( $_SERVER[ DURABL_CRON_SERVER_KEY ] )
 			? sanitize_text_field( wp_unslash( $_SERVER[ DURABL_CRON_SERVER_KEY ] ) )
 			: '';
 
@@ -458,7 +468,7 @@ class LoopbackDetector {
 		// Core's own cron stamp, read only to identify the cycle — nothing here acts
 		// on it, so there is no nonce to verify.
 		$stamp = isset( $_GET['doing_wp_cron'] ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			? sanitize_text_field( wp_unslash( $_GET['doing_wp_cron'] ) ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput
+			? sanitize_text_field( wp_unslash( $_GET['doing_wp_cron'] ) ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			: '';
 
 		if ( '' === $stamp || ! hash_equals( (string) get_transient( 'doing_cron' ), $stamp ) ) {
@@ -540,9 +550,9 @@ class LoopbackDetector {
 	 */
 	private static function candidates( bool $force_ipv4 = false ): array {
 		$admin_url = admin_url( 'admin-ajax.php' );
-		$parsed    = wp_parse_url( $admin_url );
+		$parsed    = self::parse_admin_ajax( $admin_url );
 		$scheme    = $parsed['scheme'] ?? 'http';
-		$path      = $parsed['path'] ?? '/wp-admin/admin-ajax.php';
+		$path      = $parsed['path'] ?? '';
 		// The public host+port for the Host header, so a direct hit lands on the right vhost.
 		$host        = ( $parsed['host'] ?? 'localhost' )
 			. ( isset( $parsed['port'] ) ? ':' . $parsed['port'] : '' );
@@ -557,7 +567,9 @@ class LoopbackDetector {
 		// public domain so the correct vhost is served.  Each host is probed on its internal http
 		// port (reconstructed from the live request) before the site's public scheme, so a host that
 		// terminates TLS upstream isn't 301-redirected back out through the very proxy we're avoiding.
-		foreach ( self::direct_hosts( $force_ipv4 ) as $connect_host ) {
+		// Without a path in admin_url() there is no address to put behind a direct host: the
+		// public URL below is the one candidate left.
+		foreach ( '' === $path ? array() : self::direct_hosts( $force_ipv4 ) as $connect_host ) {
 			foreach ( self::direct_bases( $connect_host, $scheme, $public_port ) as $base ) {
 				if ( isset( $seen[ $base ] ) ) {
 					continue;
@@ -668,23 +680,44 @@ class LoopbackDetector {
 	}
 
 	/**
+	 * The parts of admin-ajax.php's URL as `admin_url()` gives it, which follows a
+	 * relocated wp-admin (the `admin_url` and `site_url` filters). An empty array when
+	 * the URL does not parse; a URL without a path has no `path` key.
+	 *
+	 * @return array{scheme?: string, host?: string, port?: int, user?: string, pass?: string, path?: string, query?: string, fragment?: string}
+	 */
+	private static function parse_admin_ajax( string $admin_url ): array {
+		$parsed = wp_parse_url( $admin_url );
+		if ( ! is_array( $parsed ) ) {
+			return array();
+		}
+		if ( isset( $parsed['path'] ) && '' === $parsed['path'] ) {
+			unset( $parsed['path'] );
+		}
+
+		return $parsed;
+	}
+
+	/**
 	 * Builds the admin-ajax.php URL + Host header from a cached base URL or 'site'.
 	 *
 	 * @return array{url:string,headers:array<string,string>}
 	 */
 	private static function build_admin_ajax( string $cached ): array {
 		$admin_url = admin_url( 'admin-ajax.php' );
+		$parsed    = self::parse_admin_ajax( $admin_url );
+		$path      = $parsed['path'] ?? '';
 
-		if ( self::STRATEGY_SITE === $cached ) {
+		// A cached direct base needs the path admin_url() names; without one the public URL
+		// is the only address WordPress gives for admin-ajax.php.
+		if ( self::STRATEGY_SITE === $cached || '' === $path ) {
 			return array(
 				'url'     => $admin_url,
 				'headers' => array(),
 			);
 		}
 
-		$parsed = wp_parse_url( $admin_url );
-		$path   = $parsed['path'] ?? '/wp-admin/admin-ajax.php';
-		$host   = ( $parsed['host'] ?? 'localhost' )
+		$host = ( $parsed['host'] ?? 'localhost' )
 			. ( isset( $parsed['port'] ) ? ':' . $parsed['port'] : '' );
 
 		return array(

@@ -215,7 +215,8 @@ class ShopScreen implements EnrollmentScreen {
 	public static function return_url( \WP_User $user ): string {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- WooCommerce's login nonce was verified before the sign-in began (SignInContext).
 		if ( ! empty( $_POST['redirect'] ) && is_string( $_POST['redirect'] ) ) {
-			$redirect = wp_unslash( $_POST['redirect'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- validated by wp_validate_redirect(), as WooCommerce does.
+			// Sanitized as wp_validate_redirect() sanitizes it, then validated there.
+			$redirect = wp_sanitize_redirect( wp_unslash( $_POST['redirect'] ) );
 		} else {
 			$referer  = function_exists( 'wc_get_raw_referer' ) ? wc_get_raw_referer() : false;
 			$redirect = is_string( $referer ) && '' !== $referer ? $referer : self::account_url();

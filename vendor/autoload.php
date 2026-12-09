@@ -21,4 +21,4 @@ if (file_exists(__DIR__ . '/../vendor-prefixed/autoload.php')) {
 }
 
 require_once __DIR__ . '/composer/autoload_real.php';
-return ComposerAutoloaderInitb2605780e6f10c521af24737c8978b2a::getLoader();
+return ComposerAutoloaderInit3b0d297e73767331f395c55a79fd26c5::getLoader();

@@ -119,26 +119,29 @@ final class SignInNotifier {
 		if ( in_array( $method, self::METHODS, true ) ) {
 			$data['method'] = $method;
 		}
-		$sessions = self::sessions( $user );
+		$addresses = array( '' => $ip );
+		$sessions  = self::sessions( $user, $addresses );
 		if ( array() !== $sessions ) {
 			$data['sessions'] = $sessions;
 		}
-		$attempts = $this->attempts( $user );
+		$attempts = $this->attempts( $user, $addresses );
 		if ( array() !== $attempts ) {
 			$data['attempts'] = $attempts;
 		}
 		$data['occurred_at'] = LoginEventFacts::now();
 
-		DeferredDispatch::queue( new NotificationEvent( EventCatalogue::LOGIN_SIGN_IN, $data ) );
+		DeferredDispatch::queue( ( new NotificationEvent( EventCatalogue::LOGIN_SIGN_IN, $data ) )->with_addresses( $addresses ) );
 	}
 
 	/**
 	 * The account's active sessions, newest first: when each began, its country and its device families.
-	 * The address itself is not listed; the country is looked up on it.
+	 * The address itself is not listed; the country is looked up on it, and it is added to
+	 * `$addresses` for the city.
 	 *
+	 * @param array<string, string> $addresses
 	 * @return array<int, array<string, string>>
 	 */
-	private static function sessions( \WP_User $user ): array {
+	private static function sessions( \WP_User $user, array &$addresses ): array {
 		$sessions = array_filter( \WP_Session_Tokens::get_instance( (int) $user->ID )->get_all(), 'is_array' );
 		usort(
 			$sessions,
@@ -154,9 +157,11 @@ final class SignInNotifier {
 				continue;
 			}
 			$row     = array( 'signed_in' => gmdate( 'Y-m-d H:i:s', $login ) );
-			$country = GeoIpResolver::country_for( (string) ( $session['ip'] ?? '' ) );
+			$address = (string) ( $session['ip'] ?? '' );
+			$country = GeoIpResolver::country_for( $address );
 			if ( '' !== $country ) {
-				$row['country'] = strtoupper( $country );
+				$row['country']                            = strtoupper( $country );
+				$addresses[ 'sessions.' . count( $rows ) ] = $address;
 			}
 			$rows[] = array_merge( $row, LoginEventFacts::device_families_of( (string) ( $session['ua'] ?? '' ) ) );
 		}
@@ -166,11 +171,13 @@ final class SignInNotifier {
 
 	/**
 	 * The account's latest sign-in attempts on this network, newest first, this sign-in included:
-	 * those made with its login and those made with its email address.
+	 * those made with its login and those made with its email address. The stored address of each is
+	 * added to `$addresses` for the city.
 	 *
+	 * @param array<string, string> $addresses
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function attempts( \WP_User $user ): array {
+	private function attempts( \WP_User $user, array &$addresses ): array {
 		$usernames = array_values(
 			array_unique(
 				array_filter(
@@ -197,7 +204,8 @@ final class SignInNotifier {
 				'success' => LoginAttempt::STATUS_SUCCESS === $attempt->status,
 			);
 			if ( 1 === preg_match( '/^[A-Z]{2}$/', $attempt->country ) ) {
-				$row['country'] = $attempt->country;
+				$row['country']                            = $attempt->country;
+				$addresses[ 'attempts.' . count( $rows ) ] = (string) $attempt->ip;
 			}
 			$rows[] = $row;
 		}

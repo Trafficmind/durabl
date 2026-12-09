@@ -1,5 +1,5 @@
 The PHP files in this directory and in resources/libinjection/ are a port of libinjection-go
-v0.3.5 (https://github.com/corazawaf/libinjection-go), itself a Go port of libinjection by Nick
+v0.3.7 (https://github.com/corazawaf/libinjection-go), itself a Go port of libinjection by Nick
 Galbreath (BSD 3-Clause License, Copyright (c) 2012-2016 Nick Galbreath). libinjection-go is
 distributed under the same licence; its licence text follows.
 

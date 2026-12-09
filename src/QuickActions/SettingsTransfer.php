@@ -64,7 +64,7 @@ class SettingsTransfer {
 	private const GROUPS = array(
 		'login_limit'        => array(
 			'path'   => '/login-limit',
-			'fields' => array( 'enabled', 'max_attempts', 'max_resets', 'count_window_minutes', 'lockout_minutes', 'lock_invalid_usernames', 'blocked_usernames', 'mask_login_errors', 'prevent_user_enumeration', 'reserve_admin_username', 'disable_application_passwords', 'block_missing_headers', 'check_passwords_on_update', 'block_compromised_passwords', 'enforce_strong_passwords', 'block_message', 'always_show_login_security' ),
+			'fields' => array( 'enabled', 'max_attempts', 'max_resets', 'count_window_minutes', 'lockout_minutes', 'lock_invalid_usernames', 'blocked_usernames', 'mask_login_errors', 'prevent_user_enumeration', 'reserve_admin_username', 'disable_application_passwords', 'block_missing_headers', 'check_passwords_on_update', 'block_compromised_passwords', 'enforce_strong_passwords', 'block_message', 'block_page_branding', 'always_show_login_security' ),
 			// Sharing failed sign-ins and checking passwords at sign-in each send data
 			// to the platform, so both are this site's decision.
 			'keep'   => array( 'share_login_failures', 'check_compromised_on_login' ),
@@ -115,7 +115,7 @@ class SettingsTransfer {
 		),
 		'notifications'      => array(
 			'path'   => '/notification-settings',
-			'fields' => array( 'send_through_wordpress', 'allow_fallback', 'alert_limit', 'groups', 'events' ),
+			'fields' => array( 'alert_limit', 'groups', 'events' ),
 			'keep'   => array( 'recipients' ),
 		),
 		'subsite_access'     => array(

@@ -5,6 +5,8 @@ use Durabl\Plugin\Vendor\MaxMind\Db\Reader;
 use Durabl\Plugin\Access\NetworkOptions;
 use Durabl\Plugin\Client\ApiClient;
 use Durabl\Plugin\Client\CrawlerIpsConnection;
+use Durabl\Plugin\Lifecycle\SetupConsent;
+use Durabl\Plugin\Logging\Logger;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,6 +27,10 @@ defined( 'ABSPATH' ) || exit;
  * stored in a network option ({@see self::OPTION_CODES}): the file is shared by every blog,
  * and so is the answer to which crawlers it can verify. A verifier trusts the
  * pair only while the two epochs agree.
+ *
+ * Nothing is downloaded before the first-run setup screen is accepted
+ * ({@see SetupConsent}): the events stay booked on every blog, the run declines
+ * without a retry, and the acceptance books an install that is due at once.
  */
 class CrawlerIpDatabaseInstaller extends AbstractScheduledFileInstaller {
 
@@ -52,6 +58,21 @@ class CrawlerIpDatabaseInstaller extends AbstractScheduledFileInstaller {
 	// More codes than any catalogue holds, and the shape of one.
 	private const MAX_CODES    = 1000;
 	private const CODE_PATTERN = '/^[a-z0-9_]{1,64}$/';
+
+	/**
+	 * Declines before the first-run setup screen is accepted, ahead of the lock, the
+	 * storage directory and the freshness check, so a run booked before it creates
+	 * nothing and books no retry. {@see SetupConsent::start_deferred_jobs()} books the
+	 * install once it is accepted.
+	 */
+	public static function run_install( int $attempt = 0 ): bool {
+		if ( SetupConsent::pending() ) {
+			Logger::log_info( static::LABEL . ': install skipped — the first-run setup has not been accepted.' );
+			return false;
+		}
+
+		return parent::run_install( $attempt );
+	}
 
 	public static function database_path(): string {
 		return static::directory_path() . '/' . self::FILENAME;

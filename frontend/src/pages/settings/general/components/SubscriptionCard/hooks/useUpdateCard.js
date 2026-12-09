@@ -13,6 +13,12 @@ const FORM_FAILED = __(
 	'The card form could not be loaded. Please try again.'
 );
 
+// Stripe's word on the overdue payment → what the dialog says of it.
+const OVERDUE_OUTCOME = {
+	succeeded: 'paid',
+	processing: 'processing',
+};
+
 /**
  * What became of the overdue invoice once the bank asked to confirm its
  * payment with the new card (3-D Secure): Stripe's word on the payment intent.
@@ -20,7 +26,7 @@ const FORM_FAILED = __(
  * @param {Object} stripe       Stripe.js.
  * @param {string} clientSecret The invoice payment's client secret.
  * @param {string} card         The new card's payment method.
- * @return {Promise<string>} `paid`, or `unconfirmed` when the bank or the buyer did not confirm it.
+ * @return {Promise<string>} `paid`, `processing` while the bank still holds it (it may yet fail), or `unconfirmed` when the bank or the buyer did not confirm it.
  */
 const confirmOverdue = async ( stripe, clientSecret, card ) => {
 	const { paymentIntent, error } =
@@ -41,10 +47,10 @@ const confirmOverdue = async ( stripe, clientSecret, card ) => {
 			card ? { payment_method: card } : {}
 		);
 	}
-	return ! answer.error &&
-		[ 'succeeded', 'processing' ].includes( answer.paymentIntent?.status )
-		? 'paid'
-		: 'unconfirmed';
+	if ( answer.error ) {
+		return 'unconfirmed';
+	}
+	return OVERDUE_OUTCOME[ answer.paymentIntent?.status ] ?? 'unconfirmed';
 };
 
 /**

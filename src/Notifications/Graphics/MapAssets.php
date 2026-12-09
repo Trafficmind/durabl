@@ -13,7 +13,12 @@ defined( 'ABSPATH' ) || exit;
  * a PLTE chunk of 768 bytes whose data starts at `plte_offset`. Anything else — a missing,
  * unreadable or changed file — means no map.
  *
+ * The focus maps are not shipped: {@see self::focus()} answers only their metadata, the files come
+ * from the image host ({@see FocusMapFiles}).
+ *
  * @phpstan-type Meta array{width: int, height: int, file: string, plte_offset: int, colours: array{background: string, land: string, accent: string, levels: list<string>}, countries: array<string, int>}
+ * @phpstan-type FocusEntry array{code: string, zoom: float, left: int, top: int, pin_x: int, pin_y: int, sha256: string}
+ * @phpstan-type Focus array{width: int, height: int, scale: float, tx: float, ty: float, side: int, top: int, bottom: int, pin: array{x: int, y: int, width: int, height: int, pixels: string}, maps: array<string, FocusEntry>}
  */
 class MapAssets {
 
@@ -42,6 +47,13 @@ class MapAssets {
 	 * @var string|false|null
 	 */
 	private $base = null;
+
+	/**
+	 * The validated focus metadata; false once it failed to load.
+	 *
+	 * @var Focus|false|null
+	 */
+	private $focus = null;
 
 	/**
 	 * Assets read from `$directory`; a test passes a copy to corrupt.
@@ -203,6 +215,136 @@ class MapAssets {
 			'type'   => (string) substr( $png, $offset + 4, 4 ),
 			'length' => $length[1],
 			'data'   => $data,
+		);
+	}
+
+	/**
+	 * The focus map metadata (section 5.2) with the pin sprite decoded, or null when it is missing
+	 * or invalid.
+	 *
+	 * @return Focus|null
+	 */
+	public function focus(): ?array {
+		if ( null === $this->focus ) {
+			$this->focus = $this->load_focus();
+		}
+
+		return false === $this->focus ? null : $this->focus;
+	}
+
+	/**
+	 * The focus map entry of a code (section 5.2, step 1): its own, or for an alias the first entry
+	 * in code order whose code has the same index; null when there is none.
+	 *
+	 * @return FocusEntry|null
+	 */
+	public function focus_entry( string $code ): ?array {
+		$meta  = $this->meta();
+		$focus = $this->focus();
+		if ( null === $meta || null === $focus || ! isset( $meta['countries'][ $code ] ) ) {
+			return null;
+		}
+		if ( isset( $focus['maps'][ $code ] ) ) {
+			return $focus['maps'][ $code ];
+		}
+		foreach ( $focus['maps'] as $candidate => $entry ) {
+			if ( ( $meta['countries'][ $candidate ] ?? null ) === $meta['countries'][ $code ] ) {
+				return $entry;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * The focus section of `meta.php` when every value has its type and range, else false.
+	 *
+	 * @return Focus|false
+	 */
+	private function load_focus() {
+		$path = $this->directory . '/meta.php';
+		if ( null === $this->meta() || ! is_file( $path ) || ! is_readable( $path ) ) {
+			return false;
+		}
+
+		$meta  = include $path;
+		$focus = is_array( $meta ) ? ( $meta['focus'] ?? null ) : null;
+		if ( ! is_array( $focus ) || ! is_array( $focus['projection'] ?? null ) || ! is_array( $focus['margin'] ?? null ) || ! is_array( $focus['pin'] ?? null ) || ! is_array( $focus['maps'] ?? null ) ) {
+			return false;
+		}
+
+		$ints = array(
+			$focus['width'] ?? null,
+			$focus['height'] ?? null,
+			$focus['margin']['side'] ?? null,
+			$focus['margin']['top'] ?? null,
+			$focus['margin']['bottom'] ?? null,
+			$focus['pin']['x'] ?? null,
+			$focus['pin']['y'] ?? null,
+			$focus['pin']['width'] ?? null,
+			$focus['pin']['height'] ?? null,
+		);
+		foreach ( $ints as $value ) {
+			if ( ! is_int( $value ) ) {
+				return false;
+			}
+		}
+		$floats = array( $focus['projection']['scale'] ?? null, $focus['projection']['tx'] ?? null, $focus['projection']['ty'] ?? null );
+		foreach ( $floats as $value ) {
+			if ( ! is_int( $value ) && ! is_float( $value ) ) {
+				return false;
+			}
+		}
+		if ( $focus['width'] < 1 || $focus['height'] < 1 || $focus['pin']['width'] < 1 || $focus['pin']['height'] < 1 ) {
+			return false;
+		}
+
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- the generated pin sprite's coverage bytes, not obfuscation.
+		$pixels = is_string( $focus['pin']['pixels'] ?? null ) ? base64_decode( $focus['pin']['pixels'], true ) : false;
+		if ( false === $pixels || strlen( $pixels ) !== $focus['pin']['width'] * $focus['pin']['height'] * 3 ) {
+			return false;
+		}
+
+		$maps = array();
+		foreach ( $focus['maps'] as $code => $entry ) {
+			if (
+				! is_string( $code ) || 1 !== preg_match( '/^[A-Z]{2}$/D', $code ) || ! is_array( $entry )
+				|| ( ! is_int( $entry['zoom'] ?? null ) && ! is_float( $entry['zoom'] ?? null ) )
+				|| ! is_int( $entry['left'] ?? null ) || ! is_int( $entry['top'] ?? null )
+				|| ! is_int( $entry['pin_x'] ?? null ) || ! is_int( $entry['pin_y'] ?? null )
+				|| ! is_string( $entry['sha256'] ?? null ) || 1 !== preg_match( '/^[0-9a-f]{64}$/D', $entry['sha256'] )
+			) {
+				return false;
+			}
+			$maps[ $code ] = array(
+				'code'   => $code,
+				'zoom'   => (float) $entry['zoom'],
+				'left'   => $entry['left'],
+				'top'    => $entry['top'],
+				'pin_x'  => $entry['pin_x'],
+				'pin_y'  => $entry['pin_y'],
+				'sha256' => $entry['sha256'],
+			);
+		}
+		ksort( $maps, SORT_STRING );
+
+		return array(
+			'width'  => $focus['width'],
+			'height' => $focus['height'],
+			'scale'  => (float) $focus['projection']['scale'],
+			'tx'     => (float) $focus['projection']['tx'],
+			'ty'     => (float) $focus['projection']['ty'],
+			'side'   => $focus['margin']['side'],
+			'top'    => $focus['margin']['top'],
+			'bottom' => $focus['margin']['bottom'],
+			'pin'    => array(
+				'x'      => $focus['pin']['x'],
+				'y'      => $focus['pin']['y'],
+				'width'  => $focus['pin']['width'],
+				'height' => $focus['pin']['height'],
+				'pixels' => $pixels,
+			),
+			'maps'   => $maps,
 		);
 	}
 

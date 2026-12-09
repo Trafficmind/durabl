@@ -142,8 +142,8 @@ final class ScanIssuesReport {
 
 	/**
 	 * The table rows, the most severe first (the order of the Vulnerability Scanner page; a stable sort keeps
-	 * the event's order within a severity): a severity badge, then what the finding is about with its source
-	 * under it.
+	 * the event's order within a severity): a severity badge, then the finding's whole sentence when its facts
+	 * name it fully ({@see self::title()}), else what the finding is about with its source under it.
 	 *
 	 * @param array<int,array<string,mixed>> $issues
 	 * @return array<int,array<int,mixed>>
@@ -167,19 +167,113 @@ final class ScanIssuesReport {
 		foreach ( array_slice( $ranked, 0, self::MAX_ROWS ) as $entry ) {
 			$issue    = $entry[2];
 			$severity = (string) $issue['severity'];
+			$title    = self::title( $issue );
 			$rows[]   = array(
 				array(
 					'text'  => self::severity_label( $severity ),
 					'badge' => $severity,
 				),
 				array(
-					'text'      => self::item( $issue ),
-					'secondary' => self::source( $issue ),
+					'text'      => $title ?? self::item( $issue ),
+					'secondary' => null === $title ? self::source( $issue ) : '',
 				),
 			);
 		}
 
 		return $rows;
+	}
+
+	/**
+	 * The finding's whole sentence, worded as Scan Results words it, for a finding whose facts
+	 * name it fully: a vulnerable component, an update, a security header, the firewall's state.
+	 * Null for any other finding, which reads as {@see self::item()} with {@see self::source()} under it.
+	 *
+	 * @param array<string,mixed> $issue
+	 */
+	private static function title( array $issue ): ?string {
+		$type      = (string) ( $issue['type'] ?? '' );
+		$component = (string) ( $issue['component'] ?? '' );
+		$name      = (string) ( $issue['name'] ?? '' );
+		$version   = (string) ( $issue['version'] ?? '' );
+		$available = (string) ( $issue['available'] ?? '' );
+
+		switch ( $type ) {
+			case 'vulnerability':
+				if ( ! isset( $issue['count'] ) ) {
+					return null;
+				}
+				$labels = array(
+					'core'   => __( 'WordPress core', 'durabl' ),
+					'php'    => __( 'PHP', 'durabl' ),
+					'plugin' => __( 'Plugin', 'durabl' ),
+					'theme'  => __( 'Theme', 'durabl' ),
+				);
+				if ( ! isset( $labels[ $component ] ) ) {
+					return null;
+				}
+				$label = $labels[ $component ];
+				if ( '' !== $name && 'core' !== $component && 'php' !== $component ) {
+					$label .= ' ' . $name;
+				}
+				$count = max( 0, (int) $issue['count'] );
+
+				return sprintf(
+					/* translators: 1: the component (PHP 8.2.29, Plugin akismet 5.5), 2: number of known vulnerabilities. */
+					_n( '%1$s — %2$s known vulnerability', '%1$s — %2$s known vulnerabilities', $count, 'durabl' ),
+					trim( $label . ' ' . $version ),
+					ReportFormat::number( $count )
+				);
+			case 'core_update':
+				if ( '' === $available ) {
+					return null;
+				}
+
+				return sprintf(
+					/* translators: %s: the installed and the available WordPress version (6.8.3 → 7.1.5). */
+					__( 'WordPress core update available (%s)', 'durabl' ),
+					self::version_range( $version, $available )
+				);
+			case 'plugin_update':
+			case 'theme_update':
+				if ( '' === $available || '' === $name ) {
+					return null;
+				}
+
+				return sprintf(
+					'plugin_update' === $type
+						/* translators: 1: plugin name, 2: the installed and the available version (5.5 → 5.7.2). */
+						? __( 'Plugin update available: %1$s (%2$s)', 'durabl' )
+						/* translators: 1: theme name, 2: the installed and the available version (1.3 → 1.5). */
+						: __( 'Theme update available: %1$s (%2$s)', 'durabl' ),
+					$name,
+					self::version_range( $version, $available )
+				);
+			case 'security_header':
+				$headers = array(
+					'x-content-type-options'    => __( 'X-Content-Type-Options header is missing', 'durabl' ),
+					'x-frame-options'           => __( 'X-Frame-Options header is missing', 'durabl' ),
+					'referrer-policy'           => __( 'Referrer-Policy header is missing', 'durabl' ),
+					'x-xss-protection'          => __( 'X-XSS-Protection header uses an outdated value', 'durabl' ),
+					'strict-transport-security' => __( 'Strict-Transport-Security header is missing', 'durabl' ),
+				);
+
+				return $headers[ (string) ( $issue['header'] ?? '' ) ] ?? null;
+			case 'waf_status':
+				$states = array(
+					'off'      => __( 'The firewall is switched off', 'durabl' ),
+					'inactive' => __( 'The firewall is not protecting this site', 'durabl' ),
+					'log_only' => __( 'OWASP firewall is in log-only mode', 'durabl' ),
+					'edge_off' => __( 'OWASP firewall is off at the Trafficmind edge', 'durabl' ),
+				);
+
+				return $states[ (string) ( $issue['firewall'] ?? '' ) ] ?? null;
+		}
+
+		return null;
+	}
+
+	private static function version_range( string $installed, string $available ): string {
+		return '' === $installed ? $available : $installed . ' → ' . $available;
 	}
 
 	/**

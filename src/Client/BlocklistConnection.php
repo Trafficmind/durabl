@@ -27,8 +27,8 @@ class BlocklistConnection extends AbstractConnection {
 	 * every download against the installation's quota and keeps the charge once
 	 * its own upstream fetch (bounded at two minutes) succeeds, whether or not we
 	 * are still listening, so this outlasts that fetch plus the transfer: a cut-off
-	 * download is a quota unit spent on nothing, and without a subscription the
-	 * window it comes out of is 30 days long.
+	 * download is a quota unit spent on nothing, and without the
+	 * `threat_intel_daily` capability the window it comes out of is 30 days long.
 	 */
 	public const SNAPSHOT_TIMEOUT_SECONDS = 180;
 

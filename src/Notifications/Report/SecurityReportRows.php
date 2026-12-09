@@ -26,6 +26,36 @@ final class SecurityReportRows {
 	private const MAX_PATH_BYTES   = 2048;
 
 	/**
+	 * Words of a CRS description that keep their case in the reports (platforms, products,
+	 * vendors). The admin panel's `wpReportOWASPProperNouns` keeps the same list; change both together.
+	 */
+	private const OWASP_PROPER_NOUNS = array(
+		'Windows',
+		'Unix',
+		'Linux',
+		'Java',
+		'Python',
+		'Ruby',
+		'Perl',
+		'Oracle',
+		'Apache',
+		'Nginx',
+		'Microsoft',
+		'Shellshock',
+		'Spring',
+		'Struts',
+		'Drupal',
+		'Joomla',
+		'Magento',
+		'Node',
+		'Bash',
+		'Unicode',
+		'Google',
+		'Amazon',
+		'Azure',
+	);
+
+	/**
 	 * The rule that blocked the request, as the event contract carries it: `reason`, the
 	 * system type (each side words it, {@see ReportFormat::block_reason()}), and `detail`,
 	 * the rule's own name or OWASP group, `''` without one. OWASP blocks are named by the
@@ -80,15 +110,16 @@ final class SecurityReportRows {
 
 	/**
 	 * A CRS description as the reports show it: without a closing "Attack", in sentence case.
-	 * Only a word in title case ("Injection") is lowered; an acronym ("SQL", "XSS") or any
-	 * other spelling ("libinjection") stays as it is.
+	 * Only a word in title case ("Injection", also with trailing punctuation: "Execution:") is lowered; an acronym ("SQL", "XSS"), any
+	 * other spelling ("libinjection") and a word of {@see self::OWASP_PROPER_NOUNS} ("Windows")
+	 * stay as they are.
 	 */
 	private static function owasp_detail( string $detail ): string {
 		$detail = trim( (string) preg_replace( '/\s+Attack$/', '', trim( $detail ) ) );
 		$words  = explode( ' ', $detail );
 		foreach ( $words as $index => $word ) {
-			if ( $index > 0 && 1 === preg_match( '/^[A-Z][a-z]+$/', $word ) ) {
-				$words[ $index ] = strtolower( $word );
+			if ( $index > 0 && 1 === preg_match( '/^([A-Z][a-z]+)([.,:;!?)]*)$/', $word, $parts ) && ! in_array( $parts[1], self::OWASP_PROPER_NOUNS, true ) ) {
+				$words[ $index ] = strtolower( $parts[1] ) . $parts[2];
 			}
 		}
 

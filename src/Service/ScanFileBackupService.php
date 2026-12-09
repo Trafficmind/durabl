@@ -384,9 +384,7 @@ class ScanFileBackupService {
 	 * ceiling is asked for first, where the host lets a script raise it.
 	 */
 	private function memory_allows( int $bytes ): bool {
-		if ( function_exists( 'wp_raise_memory_limit' ) ) {
-			wp_raise_memory_limit( 'admin' );
-		}
+		wp_raise_memory_limit( 'admin' );
 
 		$limit = wp_convert_hr_to_bytes( (string) ini_get( 'memory_limit' ) );
 		if ( $limit <= 0 ) {

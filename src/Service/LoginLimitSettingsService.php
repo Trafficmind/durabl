@@ -4,6 +4,7 @@ namespace Durabl\Plugin\Service;
 
 use Durabl\Plugin\LoginSecurity\LoginSecurityMenu;
 use Durabl\Plugin\Waf\BlockMessage;
+use Durabl\Plugin\Waf\BlockPageBranding;
 use Durabl\Plugin\Waf\LoginLimit\LoginHardening;
 use Durabl\Plugin\Waf\LoginLimit\LoginLimiter;
 
@@ -14,11 +15,12 @@ defined( 'ABSPATH' ) || exit;
  * Login Security → Settings: the master switch, the lockout
  * ({@see LoginLimiter}), the eight hardening options ({@see LoginHardening}), sharing failed
  * sign-ins with the panel ({@see LoginFailuresReporter}), the block message every plugin
- * block page shows ({@see BlockMessage}) and whether subsites keep the Login
- * Security menu entry with nothing to show ({@see LoginSecurityMenu}), saved
- * together. The last two are the fields the master switch does not gate: the
- * block message belongs to the WAF's block pages as much as to the lockout, and
- * the menu entry has nothing to do with either.
+ * block page shows ({@see BlockMessage}), whether those pages carry the Durabl branding
+ * ({@see BlockPageBranding}) and whether subsites keep the Login Security menu entry
+ * with nothing to show ({@see LoginSecurityMenu}), saved together. The last three are
+ * the fields the master switch does not gate: the block message and the branding
+ * belong to the WAF's block pages as much as to the lockout, and the menu entry has
+ * nothing to do with either.
  *
  * Local only, whatever the connection state: unlike the other WAF settings the
  * panel has no counterpart to write to — the edge cannot tell a failed login
@@ -30,7 +32,7 @@ class LoginLimitSettingsService {
 	/**
 	 * The effective settings, defaults and clamping applied.
 	 *
-	 * @return array{enabled: bool, max_attempts: int, max_resets: int, count_window_minutes: int, lockout_minutes: int, lock_invalid_usernames: bool, blocked_usernames: string[], mask_login_errors: bool, prevent_user_enumeration: bool, reserve_admin_username: bool, disable_application_passwords: bool, block_missing_headers: bool, check_passwords_on_update: bool, block_compromised_passwords: string, enforce_strong_passwords: string, check_compromised_on_login: string, share_login_failures: bool, block_message: string, always_show_login_security: bool}
+	 * @return array{enabled: bool, max_attempts: int, max_resets: int, count_window_minutes: int, lockout_minutes: int, lock_invalid_usernames: bool, blocked_usernames: string[], mask_login_errors: bool, prevent_user_enumeration: bool, reserve_admin_username: bool, disable_application_passwords: bool, block_missing_headers: bool, check_passwords_on_update: bool, block_compromised_passwords: string, enforce_strong_passwords: string, check_compromised_on_login: string, share_login_failures: bool, block_message: string, block_page_branding: bool, always_show_login_security: bool}
 	 */
 	public function get(): array {
 		return array(
@@ -53,6 +55,7 @@ class LoginLimitSettingsService {
 			'check_compromised_on_login'    => LoginHardening::check_compromised_on_login(),
 			'share_login_failures'          => LoginFailuresReporter::is_enabled(),
 			'block_message'                 => BlockMessage::get(),
+			'block_page_branding'           => BlockPageBranding::enabled(),
 			'always_show_login_security'    => LoginSecurityMenu::always_show(),
 		);
 	}
@@ -60,7 +63,7 @@ class LoginLimitSettingsService {
 	/**
 	 * Store the settings.
 	 *
-	 * @param array{enabled: bool, max_attempts: int, max_resets: int, count_window_minutes: int, lockout_minutes: int, lock_invalid_usernames: bool, blocked_usernames: string[], mask_login_errors: bool, prevent_user_enumeration: bool, reserve_admin_username: bool, disable_application_passwords: bool, block_missing_headers: bool, check_passwords_on_update: bool, block_compromised_passwords: string, enforce_strong_passwords: string, check_compromised_on_login: string, share_login_failures: bool, block_message: string, always_show_login_security: bool} $data Validated by the route schema.
+	 * @param array{enabled: bool, max_attempts: int, max_resets: int, count_window_minutes: int, lockout_minutes: int, lock_invalid_usernames: bool, blocked_usernames: string[], mask_login_errors: bool, prevent_user_enumeration: bool, reserve_admin_username: bool, disable_application_passwords: bool, block_missing_headers: bool, check_passwords_on_update: bool, block_compromised_passwords: string, enforce_strong_passwords: string, check_compromised_on_login: string, share_login_failures: bool, block_message: string, block_page_branding: bool, always_show_login_security: bool} $data Validated by the route schema.
 	 */
 	public function update( array $data ): void {
 		// Failures are recorded while the master switch is off; none of them is shared.
@@ -94,6 +97,7 @@ class LoginLimitSettingsService {
 		);
 		LoginFailuresReporter::save_enabled( (bool) $data['share_login_failures'] );
 		BlockMessage::save( (string) $data['block_message'] );
+		BlockPageBranding::save( (bool) $data['block_page_branding'] );
 		LoginSecurityMenu::save_always_show( (bool) $data['always_show_login_security'] );
 	}
 

@@ -5,10 +5,11 @@ namespace Durabl\Plugin\Client;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * The audit log history the platform keeps for a subscribed installation: two years
- * of the records this site keeps for its retention period
+ * The audit log history the platform keeps for an installation whose live subscription
+ * grants {@see \Durabl\Plugin\Access\FeaturesState::AUDIT_LOG_HISTORY}: two years of
+ * the records this site keeps for its retention period
  * ({@see \Durabl\Plugin\Service\ActionLogsService::retention_days()}). The panel
- * answers 403 without a live subscription.
+ * answers 403 without that capability.
  */
 class AuditLogConnection extends AbstractConnection {
 

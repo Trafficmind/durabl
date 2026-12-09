@@ -13,10 +13,9 @@ defined( 'ABSPATH' ) || exit;
  *   headers; REST, `admin-ajax.php` and `xmlrpc.php` do not run `send_headers`.
  * - A header already on the response (theme, another plugin) is kept and this one is
  *   not sent: the value set closer to the site wins.
- * - An oEmbed `/embed/` page is framed by other sites by design, so it loses the
- *   `X-Frame-Options` and `Cross-Origin-Resource-Policy` this plugin sent. Whether a page
- *   is an embed is known only once the main query ran, so they are removed on
- *   `template_redirect`.
+ * - An oEmbed `/embed/` page is framed by other sites by design, so this plugin sends it
+ *   no `X-Frame-Options` or `Cross-Origin-Resource-Policy`. `send_headers` runs after the
+ *   main query, so `is_embed()` already tells the page kind there.
  * - `Strict-Transport-Security` is sent over HTTPS only, as browsers ignore it otherwise.
  */
 final class StandardHeaders {
@@ -29,15 +28,8 @@ final class StandardHeaders {
 		SecurityHeaderSettings::POLICY_CROSS_ORIGIN => CrossOriginPolicy::class,
 	);
 
-	/** The headers an embed loses when this plugin sent them. */
+	/** The headers this plugin never sends on an oEmbed `/embed/` page. */
 	public const EMBED_EXEMPT = array( 'X-Frame-Options', 'Cross-Origin-Resource-Policy' );
-
-	/**
-	 * The embed-exempt headers this request sent, `{ name: value }`.
-	 *
-	 * @var array<string, string>
-	 */
-	private static $sent_embed_exempt = array();
 
 	public static function register_hooks(): void {
 		$enabled = false;
@@ -50,7 +42,6 @@ final class StandardHeaders {
 		}
 
 		add_action( 'send_headers', array( self::class, 'send_front_headers' ) );
-		add_action( 'template_redirect', array( self::class, 'send_embed_headers' ) );
 	}
 
 	/**
@@ -74,38 +65,21 @@ final class StandardHeaders {
 	}
 
 	/**
-	 * `send_headers`: every header the policies send on an ordinary page that the
-	 * response does not carry yet.
+	 * `send_headers`: every header the policies send on this page that the response does
+	 * not carry yet; an embed ({@see is_embed()}) gets none of {@see self::EMBED_EXEMPT}.
 	 */
 	public static function send_front_headers(): void {
-		self::$sent_embed_exempt = array();
-
 		if ( ResponseHeaders::sent() ) {
 			return;
 		}
 
 		$headers = self::plan( self::headers( SecurityHeaderSettings::all(), is_ssl() ), ResponseHeaders::present() );
+		if ( is_embed() ) {
+			$headers = array_diff_key( $headers, array_flip( self::EMBED_EXEMPT ) );
+		}
 
 		foreach ( $headers as $name => $value ) {
 			ResponseHeaders::send( $name, $value );
-		}
-
-		self::$sent_embed_exempt = array_intersect_key( $headers, array_flip( self::EMBED_EXEMPT ) );
-	}
-
-	/**
-	 * `template_redirect`, once the main query decided the page: an embed loses the
-	 * embed-exempt headers this plugin sent. One another component set is left alone.
-	 */
-	public static function send_embed_headers(): void {
-		if ( array() === self::$sent_embed_exempt || ResponseHeaders::sent() || ! is_embed() ) {
-			return;
-		}
-
-		foreach ( self::$sent_embed_exempt as $name => $value ) {
-			if ( ResponseHeaders::swap( $name, $value, '' ) ) {
-				unset( self::$sent_embed_exempt[ $name ] );
-			}
 		}
 	}
 

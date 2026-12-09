@@ -41,8 +41,9 @@ final class EmailAssets {
 		'arrow-right.png',
 		'arrow-up-right-red.png',
 		'arrow-up-right.png',
+		'header-background.png',
 		'header-wide.png',
-		'header.png',
+		'logo.png',
 		'status-check.png',
 	);
 
@@ -54,6 +55,8 @@ final class EmailAssets {
 	 * the plugin ({@see self::url()}). Remove an entry once the file is uploaded to the image host.
 	 */
 	public const NOT_ON_HOST = array(
+		'header-background.png',
+		'logo.png',
 		'status-check.png',
 	);
 
@@ -323,7 +326,7 @@ final class EmailAssets {
 	 * an image of {@see self::NOT_ON_HOST}, kept only on a saved host ({@see OriginAuth::saved_host_url()});
 	 * the image host's when that URL cannot be built. '' for a name that is not one of the images.
 	 *
-	 * @param string $file A file name such as `header.png` or `flag-de.png`.
+	 * @param string $file A file name such as `logo.png` or `flag-de.png`.
 	 */
 	public static function url( string $file ): string {
 		if ( ! in_array( $file, self::names(), true ) ) {

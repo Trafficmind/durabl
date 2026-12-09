@@ -113,9 +113,11 @@ final class PreloadedFiles {
 			$components[] = WP_CONTENT_DIR . '/themes';
 		}
 
-		// stripslashes() is wp_unslash() for a string, without needing WordPress loaded in full.
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- a path, only compared with ABSPATH.
-		$document_root = isset( $_SERVER['DOCUMENT_ROOT'] ) && is_string( $_SERVER['DOCUMENT_ROOT'] ) ? stripslashes( $_SERVER['DOCUMENT_ROOT'] ) : '';
+		// A filesystem path, only compared with ABSPATH: kept as it is when it holds no control
+		// character, else read as absent.
+		$document_root = isset( $_SERVER['DOCUMENT_ROOT'] ) && is_string( $_SERVER['DOCUMENT_ROOT'] )
+			? (string) filter_var( wp_unslash( $_SERVER['DOCUMENT_ROOT'] ), FILTER_VALIDATE_REGEXP, array( 'options' => array( 'regexp' => '/\A[^\x00-\x1F\x7F]+\z/' ) ) )
+			: '';
 
 		return new self(
 			ABSPATH,

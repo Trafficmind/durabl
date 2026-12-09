@@ -19,7 +19,7 @@ return array(
 			'columns' => array(
 				array(
 					'label' => '',
-					'width' => 116,
+					'width' => 112,
 					'tone'  => 'label',
 				),
 				array( 'label' => '' ),
@@ -50,7 +50,6 @@ return array(
 		'sign_ins_more_url' => ! empty( $data['sign_ins'] ) ? (string) ( $data['sign_ins_url'] ?? '' ) : '',
 		'sign_ins_title'    => __( 'Recent failed sign-in attempts', 'durabl' ),
 		'view_all'          => __( 'View all', 'durabl' ),
-		'release_label'     => __( 'Release lockout', 'durabl' ),
 		'lockouts_label'    => __( 'View lockouts', 'durabl' ),
 	),
 );

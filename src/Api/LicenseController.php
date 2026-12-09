@@ -796,7 +796,7 @@ class LicenseController extends RestController {
 	 * `null` otherwise — never the paid-period end, see
 	 * {@see \Durabl\Plugin\Access\SubscriptionState}).
 	 *
-	 * @return array{has_installation_token: bool, reconnect_required: bool, is_premium: bool, features: string[], feature_names: string[], subscription: array{status:string,is_live:bool,trial_ends_at:string|null}|null}
+	 * @return array{has_installation_token: bool, reconnect_required: bool, is_premium: bool, features: string[], feature_names: string[], subscription: array{status:string,is_live:bool,trial_ends_at:string|null}|null, held_by_another_account: bool}
 	 */
 	private function shape(): array {
 		return LicenseService::state();

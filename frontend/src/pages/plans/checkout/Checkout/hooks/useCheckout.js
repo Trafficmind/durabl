@@ -55,11 +55,16 @@ import { PAY_METHODS, PayMethod } from '../../paymentMethods';
 import { useExpressCheckout } from './useExpressCheckout';
 import { changeReview, unusedDays } from '../../changeReview';
 import { useUpdateCard } from '../../../../settings/general/components/SubscriptionCard/hooks/useUpdateCard';
+// Relative, not the alias: the hook's tests load it for real.
+import { ENDED_PURCHASE_STATUSES } from '../../../../../lib/purchaseStatus';
 
 // The countries the panel bills.
 const COUNTRY_OPTIONS = getCountryOptions().filter(
 	( option ) => ! UNBILLED_COUNTRIES.has( option.value )
 );
+
+// A day in milliseconds, for the trial's first-payment date.
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 // The renewal sentence and an add-on's price, by interval: each string stays a
 // literal in its own call (see frontend/CLAUDE.md → i18n).
@@ -229,6 +234,30 @@ const STRIPE_FAILED = __(
 const STILL_WAITING = __(
 	'Your payment went through. The plan switches on in a few minutes; reload the page later.'
 );
+
+// What Stripe said of a purchase once it was confirmed here: paid, still with
+// the bank (`processing`: the plan waits for it, and it may yet fail), or a
+// trial's card saved — nothing paid.
+const PaidOutcome = {
+	PAID: 'paid',
+	PROCESSING: 'processing',
+	TRIAL: 'trial',
+};
+const paidOutcome = ( intent ) =>
+	'processing' === intent?.status ? PaidOutcome.PROCESSING : PaidOutcome.PAID;
+
+// The plan not live after the wait, said by that outcome: only a payment Stripe
+// confirmed is said to have gone through. Translated one by one (see
+// frontend/CLAUDE.md → i18n).
+const WAITING = {
+	[ PaidOutcome.PAID ]: STILL_WAITING,
+	[ PaidOutcome.PROCESSING ]: __(
+		'Your bank is still processing the payment. The plan switches on once it completes; reload the page later.'
+	),
+	[ PaidOutcome.TRIAL ]: __(
+		'Your card was confirmed. The trial starts in a few minutes; reload the page later.'
+	),
+};
 
 const LIVE = [ 'active', 'trialing' ];
 const NOT_OWNED = __(
@@ -617,14 +646,27 @@ export const useCheckout = ( {
 	// Under the order's lines: what the total does not say on its own.
 	const trialDays = quote?.trialDays ?? 0;
 	const seats = quote?.seats ?? 1;
+	// A trial names its first payment before it is confirmed (ToS §7, the card
+	// networks' rules): the panel's recurring amount, tax included, on the day
+	// the trial ends. Stripe counts the days from the subscription's creation,
+	// moments after this, so the date is today plus the trial's length.
+	const trialEndsAt = new Date(
+		Date.now() + trialDays * DAY_MS
+	).toISOString();
 	const trialNote = sprintf(
-		/* translators: %d: the trial's length in days. */
+		/* translators: 1: the trial's length in days; 2: the first payment, tax included, e.g. "€18.16"; 3: its date, e.g. "Dec 17, 2026". */
 		_n(
-			'The first %d day is free: nothing is charged today.',
-			'The first %d days are free: nothing is charged today.',
+			'The first %1$d day is free: nothing is charged today. Your first payment of %2$s is on %3$s.',
+			'The first %1$d days are free: nothing is charged today. Your first payment of %2$s is on %3$s.',
 			trialDays
 		),
-		trialDays
+		trialDays,
+		priceOrDash( quote ? quote.net + ( quote.vat ?? 0 ) : null ),
+		formatDate( trialEndsAt, {
+			month: 'short',
+			day: 'numeric',
+			year: 'numeric',
+		} )
 	);
 	const seatsNote = sprintf(
 		/* translators: %d: the subscription's seats. */
@@ -688,6 +730,21 @@ export const useCheckout = ( {
 	const receipt = useCheckoutReceiptQuery( paid?.uuid ?? null, live );
 	// Only once the panel has been asked its last time, not between two asks.
 	const stillWaiting = Boolean( paid ) && ! live && status.spent;
+	// A purchase the panel ended without making it live failed: the wait ends
+	// and the buyer may try again.
+	const purchaseEnded =
+		Boolean( paid ) &&
+		! paid.changed &&
+		ENDED_PURCHASE_STATUSES.includes( status.data?.status );
+	useEffect( () => {
+		if ( ! purchaseEnded ) {
+			return;
+		}
+		started.current = null;
+		setPaid( null );
+		setPaying( false );
+		setPayError( { code: PaymentNotice.FAILED } );
+	}, [ purchaseEnded ] );
 
 	// A change held for its payment is asked until it is applied, or until the
 	// panel says it never will be (its payment expired).
@@ -862,14 +919,19 @@ export const useCheckout = ( {
 			}
 			throw { type: 'card_error', message: CARD_REFUSED };
 		}
+		// What Stripe says of the payment decides what the wait says: one still
+		// with the bank is not said to have gone through.
+		let outcome = paidOutcome( paymentIntent );
 		// The bank asks to confirm the charge (3-D Secure).
 		if ( 'requires_action' === paymentIntent.status ) {
-			const { error } = await stripe.handleNextAction( {
-				clientSecret: answer.client_secret,
-			} );
+			const { error, paymentIntent: confirmed } =
+				await stripe.handleNextAction( {
+					clientSecret: answer.client_secret,
+				} );
 			if ( error ) {
 				throw error;
 			}
+			outcome = paidOutcome( confirmed );
 		}
 		setPaid( {
 			changed: true,
@@ -877,6 +939,7 @@ export const useCheckout = ( {
 			heldUuid: owned.subscription_uuid,
 			plan: { feature_ids: featureIds, billing_interval: interval },
 			quote,
+			outcome,
 		} );
 	};
 
@@ -986,20 +1049,23 @@ export const useCheckout = ( {
 					billing_details: { address: { country } },
 				},
 			};
+			let outcome = PaidOutcome.PAID;
 			if ( 'payment' === begun.intent_type && wallet ) {
-				const { error } = await wallet.stripe.confirmPayment( {
-					elements: wallet.elements,
-					clientSecret: begun.client_secret,
-					confirmParams: {
-						return_url: returnUrl( begun.subscription_uuid ),
-					},
-					redirect: 'if_required',
-				} );
+				const { error, paymentIntent } =
+					await wallet.stripe.confirmPayment( {
+						elements: wallet.elements,
+						clientSecret: begun.client_secret,
+						confirmParams: {
+							return_url: returnUrl( begun.subscription_uuid ),
+						},
+						redirect: 'if_required',
+					} );
 				if ( error ) {
 					throw error;
 				}
+				outcome = paidOutcome( paymentIntent );
 			} else if ( 'payment' === begun.intent_type ) {
-				const { error } =
+				const { error, paymentIntent } =
 					PayMethod.CARD === payMethod
 						? await payment.stripe.confirmCardPayment(
 								begun.client_secret,
@@ -1009,6 +1075,7 @@ export const useCheckout = ( {
 				if ( error ) {
 					throw error;
 				}
+				outcome = paidOutcome( paymentIntent );
 			} else if (
 				'none' === begun.intent_type &&
 				! begun.trial_ends_at
@@ -1034,8 +1101,14 @@ export const useCheckout = ( {
 					subscription_uuid: begun.subscription_uuid,
 					setup_intent_id: setupIntentId,
 				} );
+				// A trial saves a card (a setup, or nothing to set up on a
+				// card already saved): nothing is paid.
+				outcome =
+					'setup' === begun.intent_type || begun.trial_ends_at
+						? PaidOutcome.TRIAL
+						: PaidOutcome.PAID;
 			}
-			setPaid( { uuid: begun.subscription_uuid, quote } );
+			setPaid( { uuid: begun.subscription_uuid, quote, outcome } );
 		} catch ( error ) {
 			// The wallet sheet closes on a refusal; the notice says why.
 			wallet?.event?.paymentFailed?.();
@@ -1336,8 +1409,12 @@ export const useCheckout = ( {
 				( changing
 					? errorMessage( accountError, PREVIEW_FAILED )
 					: null ) ||
-				( changeWaiting ? STILL_WAITING : null ) ||
-				( stillWaiting ? STILL_WAITING : null ) ||
+				( changeWaiting
+					? WAITING[ paid.outcome ] ?? STILL_WAITING
+					: null ) ||
+				( stillWaiting
+					? WAITING[ paid.outcome ] ?? STILL_WAITING
+					: null ) ||
 				( changing && notApplied ? CHANGE_NOT_APPLIED : null ) ||
 				( changing &&
 				( previewMatches || NOTHING_TO_CHANGE === payError?.code )

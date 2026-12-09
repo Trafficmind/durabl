@@ -16,6 +16,7 @@ import {
 	previewCheckout,
 } from '@api';
 import { useInstallationStatusQuery } from 'hooks/useInstallationStatusQuery';
+import { useReconnectRequired } from 'hooks/useLicense';
 import { isConnected } from 'lib/installationState';
 import { __ } from 'lib/i18n';
 import { queryKeys } from 'lib/queryKeys';
@@ -52,13 +53,16 @@ export const pollsSpent = ( state ) =>
  * account registered from `country` is billed in, no trial, tax details or
  * payment key — so its checkout can price the order before the buyer signs up,
  * at the prices that hold after; connecting asks for the account's own. The
- * last answer stays on screen while another country's loads.
+ * last answer stays on screen while another country's loads. Not read while
+ * the panel rejects the token: it would refuse the account's catalog, and the
+ * page offers a reconnect instead.
  *
  * @param {string} [country] The buyer's country, for a site with no account.
  */
 export const usePlanCatalogQuery = ( country = DEFAULT_COUNTRY ) => {
 	const { data: status } = useInstallationStatusQuery();
 	const connected = isConnected( { status } );
+	const reconnect = useReconnectRequired();
 	return useQuery( {
 		queryKey: connected
 			? queryKeys.planCatalog( 'account' )
@@ -66,6 +70,7 @@ export const usePlanCatalogQuery = ( country = DEFAULT_COUNTRY ) => {
 		queryFn: () => getPlanCatalog( connected ? undefined : country ),
 		staleTime: Infinity,
 		placeholderData: connected ? undefined : keepPreviousData,
+		enabled: ! reconnect,
 	} );
 };
 

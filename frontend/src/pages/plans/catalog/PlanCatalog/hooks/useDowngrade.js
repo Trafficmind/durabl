@@ -80,6 +80,12 @@ export const useDowngrade = () => {
 		( subscription ) => subscription.active_on_this_site
 	);
 	const overdue = UNPAID_STATUSES.includes( owned?.status );
+	// The site holds a plan, and none of the account's subscriptions is it: it
+	// came with another account's licence key (a partner's). The panel changes
+	// it only from that account, so nothing is sold here — the checkout would
+	// refuse it in the same words (`useCheckout`'s `NOT_OWNED`).
+	const elsewhere =
+		held.length > 0 && Boolean( account ) && ! accountFailed && ! owned;
 	// A switch to monthly billing waits for the end of the paid year: the panel
 	// changes nothing else of the plan until then, or until it is cancelled.
 	const switching = 'month' === owned?.scheduled_billing_interval;
@@ -203,6 +209,8 @@ export const useDowngrade = () => {
 		available: Boolean( owned ) && ! overdue && ! switching,
 		// The site's plan waits for its overdue payment: nothing is sold here.
 		overdue,
+		// The site's plan belongs to another account: nothing is sold here.
+		elsewhere,
 		// Says when the scheduled switch to monthly billing starts.
 		switchNote: switchStartsAt ? switchOnDate : SWITCH_AT_YEAR_END,
 		switching,
@@ -216,8 +224,8 @@ export const useDowngrade = () => {
 		// The site's subscription could not be read.
 		accountFailed: held.length > 0 && Boolean( accountFailed ),
 		// No plan change can start: the subscription is overdue, switches to
-		// monthly billing, or is not read yet.
-		locked: overdue || switching || accountUnknown,
+		// monthly billing, belongs to another account, or is not read yet.
+		locked: overdue || switching || elsewhere || accountUnknown,
 		// The interval it is billed on.
 		interval: interval ?? null,
 		open,

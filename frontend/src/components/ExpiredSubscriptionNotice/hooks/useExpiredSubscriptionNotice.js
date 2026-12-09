@@ -4,7 +4,8 @@ import { resolveExpiredNoticeVisibility } from 'lib/subscriptionStatus';
 import { domainBindingFrom } from 'lib/domainBinding';
 
 const { adminUrls = {}, installationStatus = null } = window.durabl ?? {};
-const settingsUrl = adminUrls.settings ?? 'admin.php?page=durabl-settings';
+// The plan ended: the notice leads where one is bought again.
+const plansUrl = adminUrls.plans ?? 'admin.php?page=durabl-plans';
 // Read off the page's bootstrap, not the polled status query: this notice mounts on
 // every admin page and must stay free of requests. A lapse is a standing state, so
 // the value the page loaded with is current enough.
@@ -18,7 +19,7 @@ const { lapsed } = domainBindingFrom( installationStatus );
  *
  * A subsite administrator needs the notice — the lapse is why their screens are
  * locked — but not the action: only a network administrator can renew. Then
- * `settingsUrl` is `null` and the component drops the link.
+ * `plansUrl` is `null` and the component drops the link.
  *
  * `zoneStillDelegated` adds the one thing an expiry does not switch off: a zone
  * still bound (`lib/domainBinding` → `lapsed`) keeps answering for the domain wherever
@@ -33,7 +34,7 @@ export const useExpiredSubscriptionNotice = () => {
 
 	return {
 		visible: resolveExpiredNoticeVisibility( license ),
-		settingsUrl: manages ? settingsUrl : null,
+		plansUrl: manages ? plansUrl : null,
 		zoneStillDelegated: manages && lapsed,
 	};
 };

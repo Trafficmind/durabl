@@ -32,7 +32,9 @@ defined( 'ABSPATH' ) || exit;
  * check existed is flagged unsupported and cannot be enabled until it is edited. The
  * reverse does not hold: a rule written in the panel may use expr-lang the local
  * engine cannot compile, which is what
- * {@see \Durabl\Plugin\Service\WafLocalMirror} reports as edge-only.
+ * {@see \Durabl\Plugin\Service\WafLocalMirror} reports as edge-only. The one local
+ * field the local engine cannot run, the JA4 fingerprint (`tls.ja4`), is accepted
+ * only for a rule written to the zone, so it is edge-only on either side.
  */
 class ExpressionTranslator {
 
@@ -50,11 +52,15 @@ class ExpressionTranslator {
 		'http.request.version'   => 'http_version',
 		'http.x_forwarded_for'   => 'x_forwarded_for',
 		'http.request.mime_type' => 'mime_type',
+		// The JA4 TLS client fingerprint: read at the edge only, never by the local
+		// engine (ExpressionCompiler::EDGE_ONLY_FIELDS).
+		'tls.ja4'                => 'ja4',
 	);
 
 	/**
 	 * Wireshark word operator → expr-lang operator (single ident token; `not in`
-	 * is `not` + `in`). `regex` is listed before `matches` deliberately: both map
+	 * is `not` + `in`, `not starts_with` is `not` + `starts_with`). `regex` is
+	 * listed before `matches` deliberately: both map
 	 * to the same remote value, and array_flip() (used for the read direction)
 	 * keeps whichever key comes *last* on a value collision — `matches` must win
 	 * so to_local() never turns a panel rule's `matches` into the local `regex`
@@ -109,6 +115,10 @@ class ExpressionTranslator {
 
 		$out   = array();
 		$count = count( $tokens );
+		// expr-lang binds a unary `not` tighter than a comparison, so a bare `not`
+		// before an unbracketed comparison wraps that comparison in brackets on the
+		// way to the panel; this counts the brackets still to close after its value.
+		$open = 0;
 		// phpcs:ignore Generic.CodeAnalysis.JumbledIncrementer.Found
 		for ( $k = 0; $k < $count; $k++ ) {
 			$type = $tokens[ $k ]['type'];
@@ -134,11 +144,13 @@ class ExpressionTranslator {
 				$out[] = $to_remote
 					? '[' . implode( ',', $items ) . ']'
 					: '{' . implode( ', ', $items ) . '}';
+				$this->close( $out, $open );
 				continue;
 			}
 
 			if ( 'string' === $type ) {
 				$out[] = $val;
+				$this->close( $out, $open );
 				continue;
 			}
 
@@ -155,6 +167,10 @@ class ExpressionTranslator {
 					$out[] = $op_map[ $val ];
 				} elseif ( in_array( $lower, array( 'and', 'or', 'not' ), true ) ) {
 					$out[] = $lower;
+					if ( $to_remote && 'not' === $lower && $this->opens_bare_comparison( $tokens, $k + 1 ) ) {
+						$out[] = '(';
+						++$open;
+					}
 				} else {
 					$out[] = $val;
 				}
@@ -166,6 +182,39 @@ class ExpressionTranslator {
 		}
 
 		return $this->emit( $out );
+	}
+
+	/**
+	 * Whether the token after a `not` starts a comparison with no bracket of its
+	 * own: neither `(`, nor another `not` (which brackets what follows it
+	 * itself), nor the second word of a negated operator (`not in`,
+	 * `not starts_with`, `not contains`, …).
+	 *
+	 * @param array<int, array{type: string, value: string}> $tokens
+	 */
+	private function opens_bare_comparison( array $tokens, int $next ): bool {
+		if ( ! isset( $tokens[ $next ] ) ) {
+			return false;
+		}
+		if ( 'punct' === $tokens[ $next ]['type'] ) {
+			return false;
+		}
+		if ( 'ident' !== $tokens[ $next ]['type'] ) {
+			return true;
+		}
+		$word = strtolower( $tokens[ $next ]['value'] );
+		return 'not' !== $word && ! isset( self::OP_TO_REMOTE[ $word ] );
+	}
+
+	/**
+	 * Close the brackets a bare `not` opened, once its comparison's value is out.
+	 *
+	 * @param array<int, string> $out
+	 */
+	private function close( array &$out, int &$open ): void {
+		for ( ; $open > 0; --$open ) {
+			$out[] = ')';
+		}
 	}
 
 	/**

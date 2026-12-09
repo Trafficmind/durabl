@@ -21,12 +21,15 @@ import styles from './ddos-protection.module.css';
  * edge is led to finish the domain setup instead of to a purchase.
  */
 export const DdosProtection = () => {
-	const { enableUrl, active, offer, finishUrl } = useDdosProtection();
+	const { enableUrl, active, offer, finishUrl, reconnectHref } =
+		useDdosProtection();
 	// Both labels are translated unconditionally and only the result is
 	// chosen, so the minifier cannot fold the two calls into one.
 	const enableLabel = __( 'Enable DDoS Protection' );
 	const finishLabel = __( 'Finish domain setup' );
+	const reconnectLabel = __( 'Reconnect account' );
 	const cta =
+		( reconnectHref && { href: reconnectHref, label: reconnectLabel } ) ||
 		( offer && { href: enableUrl, label: enableLabel } ) ||
 		( finishUrl && { href: finishUrl, label: finishLabel } ) ||
 		null;

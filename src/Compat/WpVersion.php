@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
  * WordPress runs exactly the code it ran before the fallback was added. Never
  * write a `version_compare( $wp_version, … )` beside it: a second comparison is a
  * second rule for what "old" means. A missing *function* is not a version
- * question at all — it is a wrapper in this namespace ({@see Str}, {@see Cron}, …)
+ * question at all — it is a wrapper in this namespace ({@see Str}, {@see Mb})
  * that calls the function behind `function_exists()`.
  *
  * The answer is read from `$GLOBALS['wp_version']` on every call rather than

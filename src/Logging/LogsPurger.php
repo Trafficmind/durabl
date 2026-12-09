@@ -5,7 +5,6 @@ namespace Durabl\Plugin\Logging;
 use Durabl\Plugin\Compat\Cron;
 use FilesystemIterator;
 use SplFileInfo;
-use Durabl\Plugin\Compat\WpVersion;
 use Durabl\Plugin\Cron\NetworkJobGuard;
 use Durabl\Plugin\Tools\Filesystem\PrivateStorage;
 
@@ -44,8 +43,8 @@ class LogsPurger {
 	private const PRUNE_WINDOW_SECONDS = 6 * DAY_IN_SECONDS;
 
 	/**
-	 * Wire the prune action. Call once from Plugin::init(). Uses WP's built-in
-	 * schedules ({@see self::recurrence()}), so no cron_schedules filter is needed.
+	 * Wire the prune action. Call once from Plugin::init(). Uses core's built-in
+	 * `weekly` schedule, so no cron_schedules filter is needed.
 	 */
 	public static function register_hooks(): void {
 		add_action( self::CRON_PRUNE_HOOK, array( __CLASS__, 'run' ) );
@@ -60,18 +59,8 @@ class LogsPurger {
 	 */
 	public static function schedule(): void {
 		if ( false === wp_next_scheduled( self::CRON_PRUNE_HOOK ) ) {
-			wp_schedule_event( time() + DAY_IN_SECONDS, self::recurrence(), self::CRON_PRUNE_HOOK );
+			wp_schedule_event( time() + DAY_IN_SECONDS, 'weekly', self::CRON_PRUNE_HOOK );
 		}
-	}
-
-	/**
-	 * `weekly` from WordPress 5.4, which added it to the built-in schedules. Before it the
-	 * name is unknown and `wp_schedule_event()` books nothing, so the prune would never
-	 * run: there it is booked `daily`. The passes are idempotent and cheap, and on a
-	 * network {@see self::PRUNE_WINDOW_SECONDS} still lets one run through per week.
-	 */
-	public static function recurrence(): string {
-		return WpVersion::at_least( '5.4' ) ? 'weekly' : 'daily';
 	}
 
 	public static function unschedule(): void {

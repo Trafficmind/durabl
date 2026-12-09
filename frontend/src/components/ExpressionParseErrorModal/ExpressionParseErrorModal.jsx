@@ -9,7 +9,9 @@ const DEFAULT_TITLE = __( 'Failed to parse the expression' );
  * Shown by a rule editor when the raw expression the user typed can't be
  * mapped back onto the condition builder, so the only ways out are keeping the
  * raw text (Close) or restoring the previous conditions (Discard). The WAF
- * Custom Rules and Rate Limiting editors use the default title; the Caching
+ * Rate Limiting editor uses the default title. The WAF Custom Rules editor uses
+ * it for an expression that does not parse and passes its own for one that
+ * parses but uses a field or operator the builder does not offer. The Caching
  * rules editor passes its own.
  *
  * @param {Object}   props

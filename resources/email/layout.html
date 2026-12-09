@@ -10,10 +10,6 @@
         width: 100% !important;
     }
 
-    .durabl-email-header-image {
-        width: 100% !important;
-    }
-
     .durabl-email-cell-secondary {
         max-width: none !important;
         white-space: normal !important;
@@ -112,18 +108,21 @@
         <td align="center" style="padding:24px 12px;">
             <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="durabl-email-card" style="width:600px;max-width:600px;border-collapse:separate;border-spacing:0;border:1px solid #F0F0F0;border-radius:16px;overflow:hidden;">
                 <tr>
-                    <td style="padding:0;border-radius:15px 15px 0 0;background-color:#242528;font-family:Inter,Arial,Helvetica,sans-serif;font-size:24px;line-height:35px;font-weight:600;color:#FFFFFF;">
-                        {{#if header_url}}<img src="{{header_url}}" width="598" alt="Durabl" class="durabl-email-header-image" style="display:block;width:598px;max-width:100%;height:auto;border:0;outline:none;text-decoration:none;border-radius:15px 15px 0 0;">{{/if}}{{#if no_header_image}}<div style="padding:24px;">Durabl</div>{{/if}}
+                    <td {{#if header_bg_url}}background="{{header_bg_url:url}}" {{/if}}style="padding:24px;border-radius:15px 15px 0 0;background-color:#242528;{{#if header_bg_url}}background-image:url('{{header_bg_url:url}}');background-repeat:no-repeat;background-position:right top;background-size:598px 83px;{{/if}}font-family:Inter,Arial,Helvetica,sans-serif;font-size:24px;line-height:35px;font-weight:600;color:#FFFFFF;">
+                        {{#if logo_url}}<img src="{{logo_url}}" width="125" height="35" alt="Durabl" style="display:block;width:125px;height:35px;border:0;outline:none;text-decoration:none;">{{/if}}{{#if no_header_image}}<div>Durabl</div>{{/if}}
                     </td>
                 </tr>
                 <tr>
                     <td class="durabl-email-padding" style="padding:24px;border-radius:0 0 15px 15px;background-color:#FFFFFF;">
-                        <h1 style="margin:0;font-family:Inter,Arial,Helvetica,sans-serif;font-size:24px;line-height:29px;font-weight:600;color:#242528;">{{heading}}</h1>
+                        <h1 style="margin:0;font-family:Inter,Arial,Helvetica,sans-serif;font-size:24px;line-height:29px;font-weight:600;color:#242528;">{{heading:nolinkname}}</h1>
                         {{#if intro}}
-                        <p style="margin:8px 0 0 0;font-family:Inter,Arial,Helvetica,sans-serif;font-size:16px;line-height:20px;font-weight:400;color:#242528;">{{intro:nolink}}<span style="font-weight:500;">{{intro_strong:nolink}}</span>{{intro_after:nolink}}</p>
+                        <p style="margin:{{intro_gap}}px 0 0 0;font-family:Inter,Arial,Helvetica,sans-serif;font-size:16px;line-height:20px;font-weight:400;color:#242528;">{{intro:nolink}}<span style="font-weight:500;">{{intro_strong:nolink}}</span>{{intro_after:nolink}}</p>
                         {{/if}}
                         {{#if intro_more}}
-                        <p style="margin:8px 0 0 0;font-family:Inter,Arial,Helvetica,sans-serif;font-size:16px;line-height:20px;font-weight:400;color:#242528;">{{intro_more:nolink}}</p>
+                        <p style="margin:{{intro_gap}}px 0 0 0;font-family:Inter,Arial,Helvetica,sans-serif;font-size:16px;line-height:20px;font-weight:400;color:#242528;">{{intro_more:nolink}}</p>
+                        {{/if}}
+                        {{#if intro_last}}
+                        <p style="margin:{{intro_gap}}px 0 0 0;font-family:Inter,Arial,Helvetica,sans-serif;font-size:16px;line-height:20px;font-weight:400;color:#242528;">{{intro_last:nolink}}</p>
                         {{/if}}
                         {{#if has_content}}
                         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;">
@@ -139,18 +138,18 @@
             </table>
             <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="durabl-email-card" style="width:600px;max-width:600px;">
                 <tr>
-                    <td class="durabl-email-padding" style="padding:12px 24px 0 24px;font-family:Inter,Arial,Helvetica,sans-serif;font-size:12px;line-height:20px;color:#242528;text-align:left;">
+                    <td class="durabl-email-padding" style="padding:12px 24px 0 24px;font-family:Inter,Arial,Helvetica,sans-serif;font-size:12px;line-height:20px;color:#3E3F41;text-align:left;">
                         {{#if footer_text}}
-                        <p style="margin:0;font-family:Inter,Arial,Helvetica,sans-serif;font-size:12px;line-height:20px;color:#242528;">{{footer_text:nolink}}</p>
+                        <p style="margin:0;font-family:Inter,Arial,Helvetica,sans-serif;font-size:12px;line-height:20px;color:#3E3F41;">{{footer_text:nolink}}</p>
                         {{/if}}
                         {{#if manage_both}}
-                        <p style="margin:8px 0 0 0;font-family:Inter,Arial,Helvetica,sans-serif;font-size:12px;line-height:20px;color:#242528;">
-                            <a href="{{manage_url:url}}" style="color:#242528;text-decoration:underline;">{{manage_label}}</a> &middot; <a href="{{unsubscribe_url:url}}" style="color:#242528;text-decoration:underline;">{{unsubscribe_label}}</a>
+                        <p style="margin:8px 0 0 0;font-family:Inter,Arial,Helvetica,sans-serif;font-size:12px;line-height:20px;color:#3E3F41;">
+                            <a href="{{manage_url:url}}" style="color:#3E3F41;text-decoration:underline;">{{manage_label}}</a> &middot; <a href="{{unsubscribe_url:url}}" style="color:#3E3F41;text-decoration:underline;">{{unsubscribe_label}}</a>
                         </p>
                         {{/if}}
                         {{#if manage_only}}
-                        <p style="margin:8px 0 0 0;font-family:Inter,Arial,Helvetica,sans-serif;font-size:12px;line-height:20px;color:#242528;">
-                            <a href="{{manage_url:url}}" style="color:#242528;text-decoration:underline;">{{manage_label}}</a>
+                        <p style="margin:8px 0 0 0;font-family:Inter,Arial,Helvetica,sans-serif;font-size:12px;line-height:20px;color:#3E3F41;">
+                            <a href="{{manage_url:url}}" style="color:#3E3F41;text-decoration:underline;">{{manage_label}}</a>
                         </p>
                         {{/if}}
                     </td>
@@ -159,8 +158,8 @@
                     <td class="durabl-email-padding" style="padding:12px 24px 0 24px;">
                         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;">
                             <tr>
-                                <td align="left" style="padding:12px 0 0 0;border-top:1px solid #E6E7E9;font-family:Inter,Arial,Helvetica,sans-serif;font-size:12px;line-height:20px;color:#6A6B6D;text-align:left;white-space:nowrap;">&copy; {{year}} Durabl</td>
-                                <td align="right" style="padding:12px 0 0 0;border-top:1px solid #E6E7E9;font-family:Inter,Arial,Helvetica,sans-serif;font-size:12px;line-height:20px;color:#6A6B6D;text-align:right;white-space:nowrap;"><a href="{{brand_url:url}}" style="color:#6A6B6D;text-decoration:underline;">{{brand_host}}</a></td>
+                                <td align="left" style="padding:12px 0 0 0;border-top:1px solid #EAEBEC;font-family:Inter,Arial,Helvetica,sans-serif;font-size:12px;line-height:20px;color:#68696C;text-align:left;white-space:nowrap;">&copy; {{year}} Durabl</td>
+                                <td align="right" style="padding:12px 0 0 0;border-top:1px solid #EAEBEC;font-family:Inter,Arial,Helvetica,sans-serif;font-size:12px;line-height:20px;color:#68696C;text-align:right;white-space:nowrap;"><a href="{{brand_url:url}}" style="color:#68696C;text-decoration:underline;">{{brand_host}}</a></td>
                             </tr>
                         </table>
                     </td>

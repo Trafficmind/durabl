@@ -16,9 +16,11 @@ export const CONSENT_COPY = {
 		label: __( 'Remote malware analysis' ),
 		// Without Deep File Inspection the analysis is a weekly preview reported as
 		// one summary (`MalwareFileScanPolicy::full_analysis_entitled()`); the copy
-		// says so, and that the verdicts are an AI model's.
+		// says so. Without an account nothing is sent, the preview included
+		// (`remote_analysis_permitted()`), and the copy says that too, since the
+		// setup screen turns this consent on for every site.
 		description: __(
-			'Send eligible WordPress, plugin and theme files that differ from official releases to Trafficmind for remote malware analysis. Configuration files are excluded. Plans without remote analysis receive a summary preview.'
+			'Send eligible WordPress, plugin and theme files that differ from official releases to Trafficmind for remote malware analysis. Configuration files are excluded. Plans without remote analysis receive a summary preview. Requires a connected Trafficmind account.'
 		),
 	},
 	geo_ip: {
@@ -26,7 +28,7 @@ export const CONSENT_COPY = {
 		// The local firewall's country rules depend on it as much as the reports
 		// do: without it `GeoIpResolver` resolves no country and they never match.
 		description: __(
-			'Use visitor IP addresses to determine country for rules and reports'
+			'Use visitor IP addresses to determine country for rules and reports, and send the full IP addresses that alert and account emails are about, including those of active sessions, to Trafficmind to find their city'
 		),
 	},
 	log_sharing: {
@@ -39,10 +41,34 @@ export const CONSENT_COPY = {
 			'Send plugin warning and error logs to Durabl hourly for diagnostics. This does not provide additional site protection.'
 		),
 	},
+	// Also gates the official-checksum lookups of a site without an account
+	// (`ChecksumsFetcher::platform_lookup_permitted()`); a connected site makes them
+	// under its account either way.
 	vulnerability_scan: {
 		label: __( 'Vulnerability database lookup' ),
 		description: __(
-			'Send WordPress, PHP, plugin and theme versions for vulnerability checks'
+			'Send WordPress, PHP, plugin and theme versions for vulnerability checks and comparison with official releases'
+		),
+	},
+	// The breached-password lookup of a site without an account
+	// (`ConsentService::AGREEMENT_BREACHED_PASSWORDS`); a connected site makes it
+	// under its account, so Privacy and data shows this row only while the site is
+	// not connected.
+	breached_passwords: {
+		label: __( 'Breached password check' ),
+		description: __(
+			"When a password is set for an account covered by “Block compromised passwords”, or an account covered by “Check passwords at sign-in” signs in with its password, send the first 5 characters of the password's SHA-1 hash and this installation's key to Trafficmind to check it against known data breaches. The password never leaves the site."
+		),
+	},
+	// The response-time measurement of a site without an account
+	// (`ConsentService::AGREEMENT_SITE_LATENCY`): the Dashboard and the CDN page
+	// read it when opened, so a view alone is no consent. A connected site
+	// measures under its account, so Privacy and data shows this row only while
+	// the site is not connected.
+	site_latency: {
+		label: __( 'Response time measurement' ),
+		description: __(
+			"Send this site's hostname, the busiest visitor countries and this installation's key to Trafficmind, which verifies that the site controls the hostname and measures response times to it from those countries."
 		),
 	},
 	// Gates the scanner's domain reputation and spam checks

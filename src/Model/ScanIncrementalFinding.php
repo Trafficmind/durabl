@@ -175,7 +175,7 @@ class ScanIncrementalFinding extends Model {
 	 * @return array<string,mixed>
 	 */
 	public function to_result_row(): array {
-		// Output only: the stored finding keeps the signature's details.
+		// On output: the signature description is rebuilt here, never read from the stored row.
 		[ $long_message, $context ] = SignatureDetailsGate::apply( $this->long_message, $this->context );
 
 		return array(
@@ -202,7 +202,7 @@ class ScanIncrementalFinding extends Model {
 	 * @return array<string, mixed>
 	 */
 	public function jsonSerialize(): array {
-		// Output only: the stored finding keeps the signature's details.
+		// On output: the signature description is rebuilt here, never read from the stored row.
 		[ $long_message, $context ] = SignatureDetailsGate::apply( $this->long_message, $this->context );
 
 		return array(

@@ -15,15 +15,16 @@
 .durabl-core-files-changed-note {
     margin: 12px 0 0 0;
     font-family: Inter, Arial, Helvetica, sans-serif;
-    font-size: 14px;
+    font-size: 16px;
     line-height: 20px;
+    font-weight: 400;
     color: #6A6B6D;
 }
 </style>
 <div class="durabl-core-files-changed-section">
     {{summary:html}}
 </div>
-{{#if files}}
+{{#if files_alone}}
 <div class="durabl-core-files-changed-section">
     <h2 class="durabl-core-files-changed-title">{{files_title}}</h2>
     {{files:html}}
@@ -31,6 +32,8 @@
 {{/if}}
 {{#if files_note}}
 <div class="durabl-core-files-changed-section">
+    <h2 class="durabl-core-files-changed-title">{{files_title}}</h2>
+    {{files:html}}
     <p class="durabl-core-files-changed-note">{{files_note}}</p>
 </div>
 {{/if}}

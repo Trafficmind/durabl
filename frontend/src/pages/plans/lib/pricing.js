@@ -61,7 +61,7 @@ export const PLAN_COPY = {
 			},
 			{
 				icon: 'history',
-				text: __( 'Audit log backups retained for 30 days' ),
+				text: __( 'Audit log backups retained for 2 years' ),
 			},
 			{
 				icon: 'globe',
@@ -97,7 +97,7 @@ export const PLAN_COPY = {
 			{ icon: 'bot', text: __( 'AI bot detection' ) },
 			{
 				icon: 'history',
-				text: __( 'Audit log backups retained for 30 days' ),
+				text: __( 'Audit log backups retained for 2 years' ),
 			},
 			{
 				icon: 'globe',
@@ -158,7 +158,7 @@ export const COMPARE_SECTIONS = [
 			{
 				label: __( 'Audit log backups' ),
 				plans: EDGE,
-				value: __( '30 days' ),
+				value: __( '2 years' ),
 			},
 		],
 	},

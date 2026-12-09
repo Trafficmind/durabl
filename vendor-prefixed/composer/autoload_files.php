@@ -6,6 +6,5 @@ $vendorDir = dirname(__DIR__);
 $baseDir = dirname($vendorDir);
 
 return array(
-    'e9a448a15d5262b48309c45821c1736f' => $vendorDir . '/paragonie/sodium_compat/autoload.php',
     '6a3f50a78de0dbce936b6686c6197dc0' => $vendorDir . '/phpseclib/phpseclib/phpseclib/bootstrap.php',
 );

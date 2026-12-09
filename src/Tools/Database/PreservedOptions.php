@@ -5,12 +5,16 @@ namespace Durabl\Plugin\Tools\Database;
 use Durabl\Plugin\Access\DomainState;
 use Durabl\Plugin\Access\InstallationState;
 use Durabl\Plugin\Access\InstallationTokenState;
+use Durabl\Plugin\Access\IpBlacklistKeyLink;
 use Durabl\Plugin\Access\OriginAuthKeys;
+use Durabl\Plugin\Access\RestrictedKey;
 use Durabl\Plugin\Access\WebhookSecretState;
 use Durabl\Plugin\Client\ApiClient;
 use Durabl\Plugin\Cron\NetworkJobGuard;
 use Durabl\Plugin\Lifecycle\Upgrader;
 use Durabl\Plugin\Migration\Migrator;
+use Durabl\Plugin\Notifications\NotificationRecipientVerification;
+use Durabl\Plugin\Notifications\NotificationSettingsService;
 use Durabl\Plugin\Repository\Query\Sql;
 use Durabl\Plugin\Service\TrafficmindService;
 use Durabl\Plugin\Tools\LoopbackDetector;
@@ -25,8 +29,11 @@ defined( 'ABSPATH' ) || exit;
  *
  * A backup is a picture of an earlier database; some of what that database held belongs
  * to the installation, not to the moment: the panel identity (token, instance id, webhook
- * secret, bound zone, origin keys), the loopback secret the restore's own next step is
- * signed with, where the backups live and their schedule — and Durabl being active at all.
+ * secret, bound zone, origin keys), the restricted key with its registration, the
+ * verified notification recipients the panel keeps under that key and whether the site's
+ * own address was sent to the panel, the loopback secret the
+ * restore's own next step is signed with, where the backups live and their schedule — and
+ * Durabl being active at all.
  * A backup taken before Durabl was installed would otherwise switch the plugin off along
  * with its own Undo, and one taken under another connection would hand the site a
  * revoked token. So these rows are read before the swap and written back over it, by
@@ -62,6 +69,27 @@ final class PreservedOptions {
 			LoopbackDetector::OPTION_KEY_V4,
 			BackupDirectory::OPTION,
 			DURABL_PREFIX . 'backup_schedule',
+			// The panel keeps the notification recipients under this key: an older key, or
+			// none, would leave the site without access to them.
+			RestrictedKey::OPTION_KEY,
+			RestrictedKey::OPTION_REGISTRATION,
+			// Names the registration above, so it travels with it.
+			IpBlacklistKeyLink::OPTION_LINKED,
+		);
+	}
+
+	/**
+	 * The main site's rows kept as they are now.
+	 *
+	 * @return string[]
+	 */
+	public static function blog_keys(): array {
+		return array(
+			// The local copy of the recipients the panel verified under the key above.
+			NotificationRecipientVerification::OPTION_VERIFIED,
+			// Whether the site's own address was sent to the panel: a backup's older mark
+			// would skip the panel's deletion when the address is removed.
+			NotificationSettingsService::OPTION_SITE_RECIPIENT,
 		);
 	}
 
@@ -80,9 +108,23 @@ final class PreservedOptions {
 			$network[ $key ] = self::read_network( $key );
 		}
 
+		$blog = array();
+		foreach ( self::blog_keys() as $name ) {
+			$value = self::read_blog_option( $name );
+			// An absent verified set is not written back as a delete: without it the saved
+			// list would read as the legacy verified set. Every other absent row is: a
+			// backup's site address could claim an address the panel holds now as unshared.
+			if ( null !== $value || NotificationRecipientVerification::OPTION_VERIFIED !== $name ) {
+				$blog[ $name ] = $value;
+			}
+		}
+		if ( $schema ) {
+			$blog[ Upgrader::OPTION_VERSION_BLOG ] = self::read_blog_option( Upgrader::OPTION_VERSION_BLOG );
+		}
+
 		return array(
 			'network'        => $network,
-			'blog'           => $schema ? array( Upgrader::OPTION_VERSION_BLOG => self::read_blog_option( Upgrader::OPTION_VERSION_BLOG ) ) : array(),
+			'blog'           => $blog,
 			'active_plugins' => self::read_blog_option( 'active_plugins' ),
 			'sitewide'       => is_multisite() ? self::read_network( 'active_sitewide_plugins' ) : null,
 		);
@@ -152,7 +194,7 @@ final class PreservedOptions {
 		global $wpdb;
 
 		if ( ! is_multisite() ) {
-			self::write_blog_option( $key, $value );
+			self::write_blog_option( $key, $value, RestrictedKey::OPTION_REGISTRATION === $key ? RestrictedKey::REGISTRATION_AUTOLOAD : false );
 			return;
 		}
 
@@ -194,8 +236,13 @@ final class PreservedOptions {
 		return null === $value ? null : (string) $value;
 	}
 
-	/** Write the main site's option row, raw; null removes it. New rows are not autoloaded. */
-	private static function write_blog_option( string $name, ?string $value ): void {
+	/**
+	 * Write the main site's option row, raw; null removes it.
+	 *
+	 * @param bool $autoload Write the row autoloaded, as its owner does; otherwise a new row
+	 *                       is not autoloaded and an existing one keeps its flag.
+	 */
+	private static function write_blog_option( string $name, ?string $value, bool $autoload = false ): void {
 		global $wpdb;
 
 		$table = self::options_table();
@@ -207,11 +254,13 @@ final class PreservedOptions {
 
 		$wpdb->query(
 			Sql::prepare(
-				"INSERT INTO %i (`option_name`, `option_value`, `autoload`) VALUES (%s, %s, 'no')"
-				. ' ON DUPLICATE KEY UPDATE `option_value` = VALUES(`option_value`)',
+				'INSERT INTO %i (`option_name`, `option_value`, `autoload`) VALUES (%s, %s, %s)'
+				. ' ON DUPLICATE KEY UPDATE `option_value` = VALUES(`option_value`)'
+				. ( $autoload ? ', `autoload` = VALUES(`autoload`)' : '' ),
 				$table,
 				$name,
-				$value
+				$value,
+				$autoload ? 'yes' : 'no'
 			)
 		);
 		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared

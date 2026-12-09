@@ -4,8 +4,11 @@ namespace Durabl\Plugin\Client;
 
 use Durabl\Plugin\Access\AccessGate;
 use Durabl\Plugin\Access\InstallationTokenState;
+use Durabl\Plugin\Access\RestrictedKey;
+use Durabl\Plugin\Logging\Logger;
 use Durabl\Plugin\Service\InstallationMetadataService;
 use Durabl\Plugin\Service\TrafficmindService;
+use Durabl\Plugin\Tools\Ip\IpUtil;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -27,24 +30,201 @@ class PlatformConnection extends AbstractConnection {
 	 *
 	 * Fires `POST /plugin/v1/wordpress/notification` with `{ event, data, locale }` — a delivery
 	 * test is `{ event: "", data: site identity, locale, test: true }` — and returns the unwrapped
-	 * payload. The panel keeps the closed list of event ids ({@see \Durabl\Plugin\Notifications\Events\EventCatalogue}), renders its own
-	 * template from `data` and mails the account that owns the installation. ApiException
+	 * payload: `{ status: "queued", unverified?: string[] }`, `unverified` naming the sent
+	 * `recipients` the panel does not hold as verified under the site's restricted key. An
+	 * installation with a linked domain names its verified `recipients`, and then the body also
+	 * carries the registered restricted key as `restricted_key`, the proof of access to the
+	 * recipients the key owns; a send without recipients carries no key. An installation that is
+	 * not eligible for recipients gets a 409 `notification_recipients_not_eligible`; a key the panel
+	 * does not accept gets a 409 `restricted_key_required`, nothing is queued and the key is handed
+	 * back to registration ({@see self::hand_back_refused_key()}). The panel keeps the closed list
+	 * of event ids ({@see \Durabl\Plugin\Notifications\Events\EventCatalogue}), renders its own
+	 * template from `data` and mails the account owner and every verified recipient. ApiException
 	 * propagates so the caller can convert it to a safe delivery result.
 	 *
-	 * The body names no recipient and carries no markup, so a connected site can only mail its
-	 * own owner; the panel refuses a `site_url`/`report_url` off the installation's host with a 400.
+	 * The body carries no markup; the panel refuses a `site_url`/`report_url` off the installation's host with a 400.
 	 *
-	 * @param array{event:string,data:array<string,mixed>,locale:string,test?:bool} $wire The event's wire form ({@see \Durabl\Plugin\Notifications\Events\NotificationEvent::to_wire()}).
+	 * @param array{event:string,data:array<string,mixed>,locale:string,test?:bool,recipients?:string[]} $wire The event's wire form ({@see \Durabl\Plugin\Notifications\Events\NotificationEvent::to_wire()}).
 	 * @return array<string, mixed>
 	 */
 	public function send_notification( array $wire ): array {
-		$response = $this->client->post(
-			'/wordpress/notification',
-			$wire,
-			true
-		);
+		if ( empty( $wire['recipients'] ) ) {
+			$response = $this->client->post( '/wordpress/notification', $wire, true );
+
+			return $this->resource( $this->payload( $response ) );
+		}
+
+		$registered_at = RestrictedKey::registered_at();
+		$key           = RestrictedKey::key();
+		if ( '' !== $key ) {
+			$wire['restricted_key'] = $key;
+		}
+
+		try {
+			$response = $this->client->post( '/wordpress/notification', $wire, true );
+		} catch ( ApiException $exception ) {
+			self::hand_back_refused_key( $exception, $registered_at );
+			throw $exception;
+		}
 
 		return $this->resource( $this->payload( $response ) );
+	}
+
+	/**
+	 * Request or resend the verification code for a proposed notification recipient.
+	 * `$client_ip` is the requesting administrator's address as the plugin resolves it
+	 * (`Http\Request`), which the code email shows; it goes as the optional `client_ip`
+	 * field by {@see self::with_client_ip()}.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public function request_notification_recipient( string $email, string $client_ip = '' ): array {
+		return $this->notification_recipient_call(
+			'POST',
+			'/wordpress/notification-recipients',
+			self::with_client_ip( array( 'email' => $email ), $client_ip )
+		);
+	}
+
+	/**
+	 * Verify a proposed notification recipient with its six-digit code.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public function verify_notification_recipient( string $email, string $code ): array {
+		return $this->notification_recipient_call(
+			'POST',
+			'/wordpress/notification-recipients/verify',
+			array(
+				'email' => $email,
+				'code'  => $code,
+			)
+		);
+	}
+
+	/**
+	 * Request a code that removes an existing additional notification recipient.
+	 * `$client_ip` is the visitor's address as the plugin resolves it (`Http\Request`); it
+	 * goes as the optional `client_ip` field by {@see self::with_client_ip()}.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public function request_notification_unsubscribe( string $email, string $client_ip ): array {
+		return $this->notification_recipient_call(
+			'POST',
+			'/wordpress/notification-recipients/unsubscribe',
+			self::with_client_ip( array( 'email' => $email ), $client_ip )
+		);
+	}
+
+	/**
+	 * Add the optional `client_ip` field to a code request's body.
+	 *
+	 * The panel refuses a `client_ip` that is present but not an IP address with a 400, and
+	 * the resolved address is not always one: `Http\Request` falls back to the raw
+	 * `REMOTE_ADDR`, which is `unix:` behind a web server on a UNIX socket. The supported
+	 * model: the value is normalized by {@see IpUtil::normalize()} — surrounding whitespace
+	 * trimmed, a port dropped (`192.0.2.1:8080`, `[2001:db8::1]:8080`), an IPv4-mapped IPv6
+	 * address unwrapped to IPv4, IPv6 in its canonical form — and the field is sent with the
+	 * normalized value only when that is an IP address; anything else (empty, `unix:`, a host
+	 * name) leaves the field off, so the code is still sent without the address.
+	 *
+	 * @param array<string,mixed> $body
+	 * @return array<string,mixed>
+	 */
+	private static function with_client_ip( array $body, string $client_ip ): array {
+		$client_ip = IpUtil::normalize( $client_ip );
+		if ( '' !== $client_ip ) {
+			$body['client_ip'] = $client_ip;
+		}
+
+		return $body;
+	}
+
+	/**
+	 * Verify the removal code and delete the additional recipient on the platform.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public function verify_notification_unsubscribe( string $email, string $code ): array {
+		return $this->notification_recipient_call(
+			'POST',
+			'/wordpress/notification-recipients/unsubscribe/verify',
+			array(
+				'email' => $email,
+				'code'  => $code,
+			)
+		);
+	}
+
+	/**
+	 * Delete a proposed or verified notification recipient.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public function delete_notification_recipient( string $email ): array {
+		return $this->notification_recipient_call(
+			'DELETE',
+			'/wordpress/notification-recipients',
+			array( 'email' => $email )
+		);
+	}
+
+	/**
+	 * One call to the notification recipient routes. The records belong to the site's
+	 * restricted key in every state. Without an account the registered key is the
+	 * bearer ({@see RestrictedKeyApiClient}, whose 401 hands the key back to
+	 * registration). While connected the account token is the bearer, for the
+	 * account's context, and the body carries the key as `restricted_key`, the proof
+	 * of access to the key's records; a key the panel does not accept is handed back
+	 * to registration ({@see self::hand_back_refused_key()}). The caller registers the
+	 * key first and retries once after a refusal.
+	 *
+	 * @param array<string,mixed> $body
+	 * @return array<string,mixed>
+	 */
+	private function notification_recipient_call( string $method, string $path, array $body ): array {
+		if ( ! AccessGate::connected() ) {
+			$client   = new RestrictedKeyApiClient( RestrictedKeyApiClient::CONSUMER_NOTIFICATION_RECIPIENT );
+			$response = 'POST' === $method ? $client->post( $path, $body, true ) : $client->request( $method, $path, $body );
+
+			return $this->resource( $this->payload( $response ) );
+		}
+
+		$registered_at = RestrictedKey::registered_at();
+		$key           = RestrictedKey::key();
+		if ( '' !== $key ) {
+			$body['restricted_key'] = $key;
+		}
+
+		try {
+			$response = 'POST' === $method ? $this->client->post( $path, $body, true ) : $this->client->request( $method, $path, $body );
+		} catch ( ApiException $exception ) {
+			self::hand_back_refused_key( $exception, $registered_at );
+			throw $exception;
+		}
+
+		return $this->resource( $this->payload( $response ) );
+	}
+
+	/**
+	 * The panel refused the restricted key sent as proof beside the account token
+	 * (409 `restricted_key_required`): it does not know the key, retired it, or holds
+	 * it for another installation. The answer is the same in every case, so the key is
+	 * handed back to registration as a 401 on the key's own routes would hand it back
+	 * ({@see RestrictedKey::refused()}, against the registration the request was sent
+	 * under), and {@see RestrictedKeyApiClient::REFUSED_HOOK} fires for the
+	 * notification recipient consumer, so the next registration reactivates a retired
+	 * key. Without this a connected site would never learn that its key was retired.
+	 */
+	private static function hand_back_refused_key( ApiException $exception, int $registered_at ): void {
+		if ( ! $exception->is_restricted_key_required() || ! RestrictedKey::refused( $registered_at ) ) {
+			return;
+		}
+
+		Logger::log_warning( 'Restricted key: the notification service no longer accepts this installation\'s key; registering it again.' );
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- the constant holds a hook name with the plugin's durabl_ prefix.
+		do_action( RestrictedKeyApiClient::REFUSED_HOOK, RestrictedKeyApiClient::CONSUMER_NOTIFICATION_RECIPIENT );
 	}
 
 	/**
@@ -66,15 +246,26 @@ class PlatformConnection extends AbstractConnection {
 	/**
 	 * The TLS certificate the platform sees when it connects to `$domain` (`site.ssl_expiring`).
 	 *
-	 * Fires `POST /plugin/v1/ssl/certificate` with `{ domain }` **without** credentials: the route is
-	 * public (rate limited per client address), so the check works on a site that is not connected.
-	 * The answer carries `issuer`, `expires_at` (RFC 3339), `valid_from` and `is_valid`. ApiException
-	 * propagates; the caller treats any failure as "no answer today".
+	 * Fires `POST /plugin/v1/ssl/certificate` with `{ domain }`. The route is public (rate limited per
+	 * client address), but it adds `auto_renewal` only for a request authenticated by the installation
+	 * whose connected domain is that host, so a connected site sends its installation token. A site
+	 * without a token, a possible copy of the connected site ({@see InstallationTokenState::ownership_unproven()})
+	 * and a site whose token the panel already rejected ({@see InstallationTokenState::reconnect_required()})
+	 * ask without credentials. The panel answers a refused token as an anonymous caller, never
+	 * with a 401, so the authenticated call leaves the reconnect flag alone
+	 * ({@see ApiClient::post_soft_auth()}). The answer carries `issuer`, `expires_at` (RFC 3339), `valid_from`,
+	 * `is_valid` and, authenticated, `auto_renewal`. ApiException propagates; the caller treats any
+	 * failure as "no answer today".
 	 *
 	 * @return array<string, mixed>
 	 */
 	public function ssl_certificate( string $domain ): array {
-		$response = $this->client->post( '/ssl/certificate', array( 'domain' => $domain ), false );
+		$authenticated = AccessGate::connected()
+			&& ! InstallationTokenState::ownership_unproven()
+			&& ! InstallationTokenState::reconnect_required();
+		$response      = $authenticated
+			? $this->client->post_soft_auth( '/ssl/certificate', array( 'domain' => $domain ) )
+			: $this->client->post( '/ssl/certificate', array( 'domain' => $domain ), false );
 
 		return $this->resource( $this->payload( $response ) );
 	}
@@ -209,36 +400,6 @@ class PlatformConnection extends AbstractConnection {
 			),
 			true
 		);
-
-		return $this->resource( $this->payload( $response ) );
-	}
-
-	/**
-	 * Read the round trip from a probe in each country to `$host` and to the
-	 * nearest edge.
-	 *
-	 * Fires `GET /plugin/v1/wordpress/site-latency?host=…&countries=CA,DE` and
-	 * returns `{provider, host, pending, countries}`. The panel refuses a host the
-	 * installation does not report as its own. A value it has not measured yet is
-	 * `pending` and measured in the background; the caller asks again. For a host
-	 * behind the edge the panel pings the origin address from the zone's records.
-	 *
-	 * With `$refresh` the panel measures the host again past its cache, at most
-	 * once per ten minutes; the fresh values read as `pending` until they land.
-	 *
-	 * @param string[] $countries ISO 3166-1 alpha-2 codes.
-	 * @return array<string, mixed>
-	 */
-	public function site_latency( string $host, array $countries, bool $refresh = false ): array {
-		$query = array(
-			'host'      => $host,
-			'countries' => implode( ',', $countries ),
-		);
-		if ( $refresh ) {
-			$query['refresh'] = 'true';
-		}
-
-		$response = $this->client->get( '/wordpress/site-latency', $query );
 
 		return $this->resource( $this->payload( $response ) );
 	}
@@ -419,43 +580,6 @@ class PlatformConnection extends AbstractConnection {
 			'presets'     => $this->string_list_map( $data['presets'] ?? null ),
 			'user_agents' => $this->string_list_map( $data['user_agents'] ?? null ),
 		);
-	}
-
-	/**
-	 * The breached-password hashes sharing one five-character SHA-1 prefix
-	 * ("Block compromised passwords", Login Security → Settings).
-	 *
-	 * Fires `GET /plugin/v1/pwned-passwords/range/{prefix}` under the installation
-	 * token; the panel answers from its own cache or from the Have I Been Pwned range
-	 * API. **Only the prefix leaves the site** — one of 16^5 buckets, each holding
-	 * hundreds of breached hashes — and the suffix is matched by the caller, so
-	 * neither the panel nor the upstream learns which password was checked.
-	 *
-	 * The call sits inside a password save, so it gets a short timeout;
-	 * ApiException propagates and the caller decides what an unknown answer means.
-	 *
-	 * @param string $prefix Five uppercase hex characters.
-	 * @return array<string, int> Uppercase 35-character suffix → times seen in breaches.
-	 */
-	public function pwned_password_range( string $prefix, int $timeout ): array {
-		$response = $this->client->request( 'GET', '/pwned-passwords/range/' . rawurlencode( $prefix ), null, array(), true, $timeout );
-		$data     = $this->resource( $this->payload( $response ) );
-		$raw      = $data['suffixes'] ?? null;
-
-		if ( ! is_array( $raw ) ) {
-			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
-			throw new ApiException( 'Trafficmind API returned an unexpected pwned-passwords range shape.' );
-		}
-
-		$suffixes = array();
-		foreach ( $raw as $suffix => $count ) {
-			$suffix = strtoupper( (string) $suffix );
-			if ( 1 === preg_match( '/^[0-9A-F]{35}$/', $suffix ) && is_numeric( $count ) ) {
-				$suffixes[ $suffix ] = (int) $count;
-			}
-		}
-
-		return $suffixes;
 	}
 
 	/**

@@ -1,4 +1,8 @@
-import { EXPRESSION_OPERATORS, MULTI_VALUE_OPERATORS } from '../constants';
+import {
+	EXPRESSION_OPERATORS,
+	FIELD_BOUND_OPERATORS,
+	MULTI_VALUE_OPERATORS,
+} from '../constants';
 
 const KNOWN_OPERATORS = new Set( Object.values( EXPRESSION_OPERATORS ) );
 const SET_OPERATORS = new Set( MULTI_VALUE_OPERATORS );
@@ -192,6 +196,10 @@ const parseCondition = ( part ) => {
 	const operator = rest.slice( 0, valueStart ).trim();
 	const rawValue = rest.slice( valueStart ).trim();
 	if ( ! KNOWN_OPERATORS.has( operator ) || ! rawValue ) {
+		return null;
+	}
+	const boundFields = FIELD_BOUND_OPERATORS[ operator ];
+	if ( boundFields && ! boundFields.includes( field ) ) {
 		return null;
 	}
 	return {

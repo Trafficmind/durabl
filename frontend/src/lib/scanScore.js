@@ -248,6 +248,9 @@ export const normalizeScanOptions = ( data ) => {
 		capability: opt.capability ?? null,
 		needsConsent: !! opt.needs_consent,
 		consent: opt.consent ?? null,
+		// Runs, but covers less until the site connects or the consent is granted
+		// (`ScanGeneral::CONSENT_WIDENED`); the row stays editable.
+		limitedWithoutConsent: !! opt.limited_without_consent,
 	} ) );
 	return { preset: detectPreset( intent ), checks, intent, generalOptions };
 };

@@ -119,7 +119,7 @@ return array(
 					'label'    => __( 'URL', 'durabl' ),
 					'truncate' => true,
 				),
-				array_merge( $durabl_requests_column, array( 'width' => 99 ) ),
+				$durabl_requests_column,
 			),
 			'rows'    => $durabl_rows(
 				'top_urls',

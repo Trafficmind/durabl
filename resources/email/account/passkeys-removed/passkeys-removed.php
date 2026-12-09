@@ -21,10 +21,9 @@ return array(
 		__( 'An administrator has removed all registered passkeys from your account', 'durabl' ),
 		__( 'All active sessions have been terminated', 'durabl' )
 	),
-	'intro_more'    => \Durabl\Plugin\Tools\Sentences::join(
-		__( 'Sign in using your password to register a new passkey', 'durabl' ),
-		__( 'If you did not expect this change, contact your site administrator', 'durabl' )
-	),
+	'intro_more'    => __( 'Sign in using your password to register a new passkey', 'durabl' ),
+	'intro_last'    => __( 'If you did not expect this change, contact your site administrator', 'durabl' ),
+	'intro_gap'     => 16,
 	'footer_reason' => sprintf(
 		/* translators: %s: the site's host name. */
 		__( 'You are receiving this email because your account security settings on %s have changed', 'durabl' ),

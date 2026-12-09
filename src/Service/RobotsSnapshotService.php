@@ -5,13 +5,19 @@ namespace Durabl\Plugin\Service;
 use Durabl\Plugin\Access\AccessGate;
 use Durabl\Plugin\Client\RobotsSnapshotFetcher;
 use Durabl\Plugin\Compat\Cron;
+use Durabl\Plugin\Lifecycle\SetupConsent;
 use Durabl\Plugin\Logging\Logger;
 use Durabl\Plugin\Repository\RobotsSnapshotsRepository;
 use Durabl\Plugin\Tools\NamedLock;
 
 defined( 'ABSPATH' ) || exit;
 
-/** Background-only observation, independent of robots enforcement and report reads. */
+/**
+ * Background-only observation, independent of robots enforcement and report reads.
+ *
+ * Fetches nothing before the first-run setup screen is accepted ({@see SetupConsent}):
+ * the hourly event stays booked and repaired, and its body reads collection as inactive.
+ */
 class RobotsSnapshotService {
 
 	public const CRON_HOOK = DURABL_PREFIX . 'robots_snapshot';
@@ -39,6 +45,16 @@ class RobotsSnapshotService {
 		if ( false === wp_next_scheduled( self::CRON_HOOK ) ) {
 			wp_schedule_event( time() + MINUTE_IN_SECONDS, 'hourly', self::CRON_HOOK );
 		}
+	}
+
+	/**
+	 * Book a run that is due now, for the setup screen's acceptance
+	 * ({@see SetupConsent::start_deferred_jobs()}). WordPress refuses it as a duplicate
+	 * while the hourly event is due within ten minutes, which then runs first anyway; the
+	 * hourly run that follows soon after is handled by {@see self::is_duplicate_tick()}.
+	 */
+	public static function schedule_now(): void {
+		wp_schedule_single_event( time(), self::CRON_HOOK );
 	}
 
 	public static function unschedule(): void {
@@ -112,7 +128,10 @@ class RobotsSnapshotService {
 			&& $until > $now + HOUR_IN_SECONDS;
 	}
 
+	/** Collection waits for the setup screen's acceptance, then follows its switch and the proxy state. */
 	protected function collection_active(): bool {
-		return LiveTrafficSettingsService::crawl_collection_enabled() && ! AccessGate::domain_proxied();
+		return ! SetupConsent::pending()
+			&& LiveTrafficSettingsService::crawl_collection_enabled()
+			&& ! AccessGate::domain_proxied();
 	}
 }

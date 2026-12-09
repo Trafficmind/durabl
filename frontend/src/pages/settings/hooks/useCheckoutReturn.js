@@ -7,16 +7,17 @@ import {
 	urlWithoutCheckoutReturn,
 } from './checkoutReturn';
 import { useCheckoutReturnStatusQuery } from './useCheckoutReturnApi';
+// Relative, not the alias: the hook's tests load it for real.
+import { ENDED_PURCHASE_STATUSES } from '../../../lib/purchaseStatus';
 
 // The plan is switched on by a Stripe webhook, which can come a little after
 // the buyer: without a purchase to ask about, the licence is read once more
 // after this long.
 const SECOND_SYNC_MS = 10000;
 
-// The subscription statuses of a purchase that is live, and of one that ended
-// without being paid.
+// The subscription statuses of a purchase that is live; one that ended without
+// being paid is `ENDED_PURCHASE_STATUSES`, shared with the Plans checkout.
 const LIVE = [ 'active', 'trialing' ];
-const LOST = [ 'incomplete_expired', 'canceled' ];
 
 /** What the return from a payment that left the page says. */
 export const CheckoutReturnState = {
@@ -91,7 +92,7 @@ export const useCheckoutReturn = () => {
 			synced.current = true;
 			sync();
 			setState( CheckoutReturnState.NONE );
-		} else if ( LOST.includes( answer ) ) {
+		} else if ( ENDED_PURCHASE_STATUSES.includes( answer ) ) {
 			synced.current = true;
 			setState( CheckoutReturnState.REFUSED );
 		} else if ( status.spent ) {

@@ -3,7 +3,6 @@
 namespace Durabl\Plugin\Waf\LoginLimit;
 
 use Durabl\Plugin\Access\NetworkOptions;
-use Durabl\Plugin\Compat\WpVersion;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -186,13 +185,6 @@ class LoginHardening {
 		\Durabl\Plugin\LoginSecurity\PasswordAuthGate::ERROR_CODE,
 	);
 
-	/**
-	 * The legacy reset mask runs after every other `lostpassword_post` subscriber — the
-	 * lockout's refusal and any third-party check included — which is where 5.5+ runs
-	 * `lostpassword_errors`.
-	 */
-	private const LEGACY_RESET_MASK_PRIORITY = PHP_INT_MAX;
-
 	/** Core's users collection and single-user routes; `/users/me` is neither. */
 	private const USERS_ROUTE = '#^/wp/v2/users/?$#i';
 	private const USER_ROUTE  = '#^/wp/v2/users/(\d+)/?$#i';
@@ -200,13 +192,7 @@ class LoginHardening {
 	public static function register_hooks(): void {
 		add_filter( 'authenticate', array( self::class, 'equalize_unknown_user' ), self::EQUALIZE_PRIORITY, 3 );
 		add_filter( 'authenticate', array( self::class, 'mask_login_error' ), self::LOGIN_MASK_PRIORITY, 1 );
-		if ( WpVersion::at_least( '5.5' ) ) {
-			add_filter( 'lostpassword_errors', array( self::class, 'mask_unknown_reset' ), self::MASK_PRIORITY, 2 );
-		} else {
-			// WordPress < 5.5 has no `lostpassword_errors`: the last `lostpassword_post` is the
-			// final word before core decides (see mask_unknown_reset_before_errors()).
-			add_action( 'lostpassword_post', array( self::class, 'mask_unknown_reset_before_errors' ), self::LEGACY_RESET_MASK_PRIORITY, 2 );
-		}
+		add_filter( 'lostpassword_errors', array( self::class, 'mask_unknown_reset' ), self::MASK_PRIORITY, 2 );
 		add_filter( 'request', array( self::class, 'block_author_scan' ) );
 		add_filter( 'rest_request_before_callbacks', array( self::class, 'block_rest_users' ), 10, 3 );
 		add_filter( 'oembed_response_data', array( self::class, 'strip_oembed_author' ) );
@@ -516,26 +502,6 @@ class LoginHardening {
 		$target = empty( $_REQUEST['redirect_to'] ) || ! is_string( $_REQUEST['redirect_to'] ) ? 'wp-login.php?checkemail=confirm' : wp_sanitize_redirect( wp_unslash( $_REQUEST['redirect_to'] ) );
 		wp_safe_redirect( (string) $target );
 		exit;
-	}
-
-	/**
-	 * `lostpassword_post`, last, on WordPress before 5.5: the same answer as
-	 * {@see self::mask_unknown_reset()}, which has no filter to run on there.
-	 *
-	 * Below 5.5 `retrieve_password()` stops on any error present after this hook, and only
-	 * then adds the one that names a login no account carries (`invalidcombo`) — so at the
-	 * hook an unknown email already carries `invalid_email` and an unknown login carries
-	 * nothing at all. The account core resolved is not passed before 5.4, and
-	 * {@see ResetRequestAccount} resolves it the same way; with no account behind the name
-	 * the request gets core's own confirmation redirect, exactly what a real account gets
-	 * once its mail is sent. An empty field and the lockout's refusal keep their messages,
-	 * as on 5.5+.
-	 *
-	 * @param mixed $errors    The `WP_Error` retrieve_password() stops on when it is non-empty.
-	 * @param mixed $user_data The account the name resolved to (WP 5.4+).
-	 */
-	public static function mask_unknown_reset_before_errors( $errors, $user_data = false ): void {
-		self::mask_unknown_reset( $errors, ResetRequestAccount::resolve( $user_data ) );
 	}
 
 	/**

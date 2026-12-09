@@ -49,7 +49,6 @@ final class DatabaseBackupFailedReport {
 			'reason'        => self::reason( (string) ( $facts['reason'] ?? '' ) ),
 			'last_success'  => $last > 0 ? ReportFormat::datetime( $last ) : __( 'None yet', 'durabl' ),
 			'settings_url'  => ReportLinks::page( ReportLinks::TOOLS, 'database' ),
-			'backup_url'    => ReportLinks::page( ReportLinks::TOOLS, 'database' ),
 			'manage_url'    => ReportLinks::notifications(),
 		);
 	}

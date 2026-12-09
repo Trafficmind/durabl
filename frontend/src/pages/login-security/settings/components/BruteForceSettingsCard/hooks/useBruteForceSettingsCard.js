@@ -1,5 +1,9 @@
 import { useState } from '@wordpress/element';
 import { useScrollToHash } from 'hooks/useScrollToHash';
+import { useConsentsQuery } from 'hooks/useConsents';
+import { useInstallationStatusQuery } from 'hooks/useInstallationStatusQuery';
+import { useLicenseQuery } from 'hooks/useLicense';
+import { waitsForConsentWithoutAccount } from 'lib/accountConsent';
 
 import { useSettingsDraft } from '../../../SettingsDraft';
 import {
@@ -14,6 +18,17 @@ import {
 	usernameOptions,
 } from '../../../forms/bruteForceForm';
 import { BRUTE_FORCE_ANCHOR } from '../anchor';
+
+// Cached reads only for the connection state: the page's own status reader owns
+// the requests.
+const PASSIVE_STATUS = { enabled: false };
+const PASSIVE_LICENSE = { refetchOnMount: false };
+
+const { adminUrls = {} } = window.durabl ?? {};
+// Settings → General's Privacy and data card scrolls itself into view.
+const PRIVACY_URL = `${
+	adminUrls.settings ?? 'admin.php?page=durabl-settings'
+}#privacy`;
 
 export const useBruteForceSettingsCard = () => {
 	const { ready, draft, errors, isSaving, updateMethod } = useSettingsDraft();
@@ -35,6 +50,24 @@ export const useBruteForceSettingsCard = () => {
 	const value = ( field ) => settings?.[ field ];
 
 	const blocked = settings?.blockedUsernames ?? [];
+
+	// Without an account the breach lookup sends nothing until "Breached password
+	// check" is granted (`CompromisedPasswordService::lookup_permitted()`); the card
+	// says so while either breach check is on.
+	const { data: consents } = useConsentsQuery();
+	const { data: status } = useInstallationStatusQuery( PASSIVE_STATUS );
+	const { data: license } = useLicenseQuery( PASSIVE_LICENSE );
+	const breachCheckOn =
+		( settings?.blockCompromisedPasswords ?? 'off' ) !== 'off' ||
+		( settings?.checkCompromisedOnLogin ?? 'off' ) !== 'off';
+	const breachCheckWaitsForConsent =
+		breachCheckOn &&
+		waitsForConsentWithoutAccount( {
+			status,
+			license,
+			consents,
+			agreement: 'breached_passwords',
+		} );
 
 	return {
 		landingRef: landing.ref,
@@ -73,6 +106,8 @@ export const useBruteForceSettingsCard = () => {
 		blockMessageTooLong: Boolean( errors?.blockMessage ),
 		blockMessageMaxChars: MAX_BLOCK_MESSAGE_CHARS,
 		compromisedOptions: COMPROMISED_OPTIONS,
+		breachCheckWaitsForConsent,
+		privacyUrl: PRIVACY_URL,
 		strongPasswordOptions: STRONG_PASSWORD_OPTIONS,
 	};
 };

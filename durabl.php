@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Durabl
  * Description: Security plugin that protects your site with firewall rules, malware scanning, login protection, and security monitoring.
- * Version:     1.0.1
+ * Version:     1.0.2
  * Author:      Durabl
  * Author URI:  https://durabl.net/
  * License:     GPL-2.0-or-later
@@ -60,7 +60,7 @@ if ( version_compare( $wp_version, '6.2', '<' ) ) {
 	return;
 }
 
-define( 'DURABL_PLUGIN_VERSION', '1.0.1' );
+define( 'DURABL_PLUGIN_VERSION', '1.0.2' );
 define( 'DURABL_PLUGIN_BUILD', '' );
 define( 'DURABL_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DURABL_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -102,6 +102,7 @@ define( 'DURABL_CRON_SERVER_KEY', 'HTTP_X_TM_CRON' );
 require_once __DIR__ . '/vendor/autoload.php';
 
 use Durabl\Plugin\Installer\IpBlacklistRegistration;
+use Durabl\Plugin\Notifications\RecipientKeyRegistration;
 use Durabl\Plugin\Plugin;
 use Durabl\Plugin\Logging\Logger;
 use Durabl\Plugin\Waf\WafKernel;
@@ -126,6 +127,8 @@ register_deactivation_hook( __FILE__, array( Plugin::class, 'deactivate' ) );
 // `plugins_loaded` priority 1, and a 401 there hands the restricted key back to
 // registration, which only these listeners book again.
 IpBlacklistRegistration::register_key_listeners();
+// The notification service's refusal of the key can come from any send, a cron one included.
+RecipientKeyRegistration::register_key_listeners();
 
 if ( ! ( defined( 'WP_CLI' ) && WP_CLI ) ) {
 	WafKernel::register();

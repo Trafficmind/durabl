@@ -8,6 +8,7 @@ use Durabl\Plugin\Tools\Ip\GeoIpResolver;
 use Durabl\Plugin\Tools\Ip\IpUtil;
 use Durabl\Plugin\Logging\Logger;
 use Durabl\Plugin\Waf\AccessRules\AccessRulesFirewall;
+use Durabl\Plugin\Waf\AccessRules\OwnAccess;
 use Durabl\Plugin\Api\ApiError;
 use Durabl\Plugin\Tools\StableSort;
 
@@ -22,12 +23,17 @@ defined( 'ABSPATH' ) || exit;
  * from the row it already holds in the list ({@see \Durabl\Plugin\Api\AccessRulesController}
  * exposes no GET on the id route), so a single-rule seam would be a second source
  * of truth with no caller. `is_ip_whitelisted()` stays local. `create()` is
- * shared with the Live-Traffic manual-block flow, so that write also goes remote
- * when connected. See {@see CustomRulesService} for the shared rationale.
+ * shared with the Live-Traffic manual-block flow and the settings import, so those
+ * writes also go remote when connected, and every one of them refuses a block or
+ * challenge rule that reaches the administrator adding it ({@see OwnAccess}). See
+ * {@see CustomRulesService} for the shared rationale.
  */
 class AccessRulesService {
 
 	use ResolvesRemoteOrLocal;
+
+	/** The refusal of a rule that would reach the administrator adding it. */
+	private const OWN_ACCESS_REFUSED = 'self_block_forbidden';
 
 	/** @var AccessRulesRepository */
 	private $repository;
@@ -160,6 +166,11 @@ class AccessRulesService {
 			$data['value'] = $subnet;
 		}
 
+		$own_access = $this->refuse_own_access( (string) $data['action'], (string) $data['config_type'], (string) $data['value'] );
+		if ( null !== $own_access ) {
+			return $own_access;
+		}
+
 		// The panel's create endpoint has no expiry field, so on a connected site
 		// an expiring rule would be silently made permanent. Reject it rather than
 		// mislead — remote expiry is a follow-up.
@@ -184,6 +195,71 @@ class AccessRulesService {
 				return $this->create_local( $data );
 			}
 		);
+	}
+
+	/**
+	 * The refusal of a block or challenge rule that would reach the administrator adding
+	 * it, null when the rule may be added. A signed-in administrator passes the site's own
+	 * firewall, so such a rule bites only once they sign out, and on a connected site the
+	 * edge applies it at once. Nothing known about the administrator refuses nothing: an
+	 * unknown country is the default without the GeoIP consent. The one exception is a
+	 * country rule on a bound zone: the edge finds the country itself, so an unknown
+	 * country is refused there. Under WP-CLI the address
+	 * is the loopback one, so only a rule covering it is refused there. An allow rule
+	 * already covering the administrator does not count: deleting it would bring the
+	 * lockout back with no check.
+	 *
+	 * Each sentence is a literal at its call site, as every API error message is.
+	 */
+	public function refuse_own_access( string $action, string $config_type, string $value ): ?\WP_Error {
+		if ( 'allow' === $action ) {
+			return null;
+		}
+
+		$own       = $this->own_access();
+		$challenge = 'challenge' === $action;
+		if ( ! $own->covers( $config_type, $value ) ) {
+			if ( AccessRulesFirewall::CONFIG_COUNTRIES !== $config_type || $own->knows( $config_type ) || null === $this->remote->zone_id() ) {
+				return null;
+			}
+
+			// With the consent on, the country database may still be downloading or may not
+			// know the address, so pointing at the consent would be a dead end.
+			if ( $this->country_detection_granted() ) {
+				return $challenge
+					? ApiError::unprocessable( self::OWN_ACCESS_REFUSED, __( 'We could not determine which country you are connecting from, so this rule could challenge you. Try again later.', 'durabl' ) )
+					: ApiError::unprocessable( self::OWN_ACCESS_REFUSED, __( 'We could not determine which country you are connecting from, so this rule could block you. Try again later.', 'durabl' ) );
+			}
+
+			return $challenge
+				? ApiError::unprocessable( self::OWN_ACCESS_REFUSED, __( "We can't tell which country you are connecting from, so this rule could challenge you. Turn on Country detection in Settings → General → Privacy and data and try again.", 'durabl' ) )
+				: ApiError::unprocessable( self::OWN_ACCESS_REFUSED, __( "We can't tell which country you are connecting from, so this rule could block you. Turn on Country detection in Settings → General → Privacy and data and try again.", 'durabl' ) );
+		}
+
+		switch ( $config_type ) {
+			case AccessRulesFirewall::CONFIG_COUNTRIES:
+				return $challenge
+					? ApiError::unprocessable( self::OWN_ACCESS_REFUSED, __( "You can't challenge the country you are connecting from", 'durabl' ) )
+					: ApiError::unprocessable( self::OWN_ACCESS_REFUSED, __( "You can't block the country you are connecting from", 'durabl' ) );
+			case AccessRulesFirewall::CONFIG_SUBNETS:
+				return $challenge
+					? ApiError::unprocessable( self::OWN_ACCESS_REFUSED, __( "You can't challenge a subnet that includes an IP address your requests come from", 'durabl' ) )
+					: ApiError::unprocessable( self::OWN_ACCESS_REFUSED, __( "You can't block a subnet that includes an IP address your requests come from", 'durabl' ) );
+			default:
+				return $challenge
+					? ApiError::unprocessable( self::OWN_ACCESS_REFUSED, __( "You can't challenge an IP address your requests come from", 'durabl' ) )
+					: ApiError::unprocessable( self::OWN_ACCESS_REFUSED, __( "You can't block an IP address your requests come from", 'durabl' ) );
+		}
+	}
+
+	/** The administrator of the current request, whom a new rule must not reach. */
+	protected function own_access(): OwnAccess {
+		return OwnAccess::of_current_request();
+	}
+
+	/** Whether the administrator allowed the site to find countries by IP address. */
+	protected function country_detection_granted(): bool {
+		return ConsentService::granted( ConsentService::AGREEMENT_GEO_IP );
 	}
 
 	/**

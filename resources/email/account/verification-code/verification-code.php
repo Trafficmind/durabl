@@ -4,9 +4,9 @@
  *
  * Expects `$data` with `site`, `purpose`, `code`, `requested_at` and `ip`. The heading,
  * the intro and the footer are worded here for each purpose, the footer naming the site by
- * its host; every purpose adds the same "do not share this code" notice to its intro and has
- * no expiry note under the code. The code is shown as
- * two groups of three. An account email: no Manage notifications / Unsubscribe line.
+ * its host; every purpose shows the same "do not share this code" notice as its own paragraph
+ * under the code and has no expiry note. The code is shown as one group, as the design
+ * draws it. An account email: no Manage notifications / Unsubscribe line.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -22,7 +22,7 @@ if ( '' !== (string) ( $data['ip'] ?? '' ) ) {
 	$durabl_rows[] = array( __( 'IP address', 'durabl' ), $data['ip'] );
 }
 
-$durabl_texts = array(
+$durabl_texts  = array(
 	'sign_in'        => array(
 		/* translators: %s: the site's host. */
 		'subject' => __( '[%s] Your sign-in verification code', 'durabl' ),
@@ -80,17 +80,18 @@ $durabl_texts = array(
 		'footer'  => __( 'You are receiving this email because a passkey registration was requested for your account on %s', 'durabl' ),
 	),
 );
-$durabl_text  = $durabl_texts[ (string) ( $data['purpose'] ?? 'sign_in' ) ] ?? $durabl_texts['sign_in'];
-$durabl_intro = \Durabl\Plugin\Tools\Sentences::join(
-	$durabl_text['intro'],
-	__( 'Do not share this code with anyone', 'durabl' ),
-	__( 'If you did not initiate this request, no action is required', 'durabl' )
+$durabl_text   = $durabl_texts[ (string) ( $data['purpose'] ?? 'sign_in' ) ] ?? $durabl_texts['sign_in'];
+$durabl_notice = \Durabl\Plugin\Tools\Sentences::close(
+	\Durabl\Plugin\Tools\Sentences::join(
+		__( 'Do not share this code with anyone', 'durabl' ),
+		__( 'If you did not initiate this request, no action is required', 'durabl' )
+	)
 );
 
 return array(
 	'subject'       => sprintf( $durabl_text['subject'], $durabl_host ),
 	'heading'       => $durabl_text['heading'],
-	'intro'         => $durabl_intro,
+	'intro'         => $durabl_text['intro'],
 	'footer_reason' => sprintf( $durabl_text['footer'], $durabl_host ),
 	'tables'        => array(
 		'details' => array(
@@ -107,7 +108,7 @@ return array(
 		),
 	),
 	'data'          => array(
-		'code_first'  => substr( $durabl_code, 0, 3 ),
-		'code_second' => substr( $durabl_code, 3 ),
+		'code'   => $durabl_code,
+		'notice' => $durabl_notice,
 	),
 );

@@ -2,8 +2,9 @@
 
 namespace Durabl\Plugin\Service;
 
+use Durabl\Plugin\Access\AccessGate;
 use Durabl\Plugin\Client\ApiException;
-use Durabl\Plugin\Client\PlatformConnection;
+use Durabl\Plugin\Client\PwnedPasswordsConnection;
 use Durabl\Plugin\Logging\Logger;
 
 defined( 'ABSPATH' ) || exit;
@@ -14,12 +15,21 @@ defined( 'ABSPATH' ) || exit;
  *
  * The Have I Been Pwned range model (k-anonymity): the password is hashed with
  * SHA-1 here, **only the first five hex characters** go to the panel
- * ({@see PlatformConnection::pwned_password_range()}), and the remaining 35 are
+ * ({@see PwnedPasswordsConnection::pwned_password_range()}), and the remaining 35 are
  * matched against the bucket that comes back. The panel caches buckets by prefix,
  * so a repeated password — or any other one in the same bucket — costs no
  * upstream call.
  *
- * **Unknown is not compromised.** No connection, a timeout, a panel error or a
+ * **No account is needed, but then consent is.** A connected site asks with its
+ * installation token; a site without one asks with its restricted key
+ * ({@see RestrictedKeyRegistration}), registered on first need, and only once an
+ * administrator has granted "Breached password check"
+ * ({@see ConsentService::AGREEMENT_BREACHED_PASSWORDS}, {@see self::lookup_permitted()}):
+ * without it nothing is registered or sent. The lookup is only reached by an account
+ * that just proved its password (a sign-in) or is setting one, never by an anonymous
+ * visitor.
+ *
+ * **Unknown is not compromised.** No usable key, a timeout, a panel error or a
  * malformed answer is `null`, and the caller lets the password through: a breach
  * check that refuses saves whenever the network does is a lockout, not a control.
  * {@see self::last_failure()} says why, so a caller that remembers a clean answer
@@ -37,8 +47,20 @@ class CompromisedPasswordService {
 	 */
 	public const SIGN_IN_TIMEOUT_SECONDS = 3;
 
-	/** @var PlatformConnection */
+	/** Why the lookup is unknown: the key's registration has not been answered yet. */
+	public const FAILURE_KEY_PENDING = 'key_pending';
+
+	/** Why the lookup is unknown: the platform refused this site's key. */
+	public const FAILURE_KEY_REJECTED = 'key_rejected';
+
+	/** Why the lookup is unknown: no account, and "Breached password check" is not granted. */
+	public const FAILURE_NOT_CONSENTED = 'not_consented';
+
+	/** @var PwnedPasswordsConnection */
 	private $platform;
+
+	/** @var RestrictedKeyRegistration */
+	private $key;
 
 	/**
 	 * Buckets fetched in this request, by prefix: a profile save can reach the
@@ -55,8 +77,9 @@ class CompromisedPasswordService {
 	 */
 	private $last_failure;
 
-	public function __construct( PlatformConnection $platform ) {
+	public function __construct( PwnedPasswordsConnection $platform, RestrictedKeyRegistration $key ) {
 		$this->platform = $platform;
+		$this->key      = $key;
 	}
 
 	/**
@@ -92,7 +115,9 @@ class CompromisedPasswordService {
 	}
 
 	/**
-	 * Why the last {@see self::is_compromised()} answered null: `not_connected`,
+	 * Why the last {@see self::is_compromised()} answered null: `not_consented` (a site
+	 * without an account and without the consent), `key_pending` or
+	 * `key_rejected` (a site without an account whose key is not usable),
 	 * `upstream_unavailable`, `rate_limited` (a 429, with its `Retry-After` in
 	 * seconds when it carried one), `status_<n>` or `malformed`. Null when the last
 	 * lookup was answered, or was skipped for an empty password.
@@ -101,6 +126,15 @@ class CompromisedPasswordService {
 	 */
 	public function last_failure(): ?array {
 		return $this->last_failure;
+	}
+
+	/**
+	 * Whether the lookup may ask the platform at all: always on a connected site, and on
+	 * a site without an account only with "Breached password check" granted. Read on
+	 * every call, so a grant or a revocation applies to the next password.
+	 */
+	public static function lookup_permitted(): bool {
+		return AccessGate::connected() || ConsentService::granted( ConsentService::AGREEMENT_BREACHED_PASSWORDS );
 	}
 
 	/**
@@ -113,9 +147,10 @@ class CompromisedPasswordService {
 			return $this->buckets[ $prefix ];
 		}
 
-		if ( ! $this->platform->has_credentials() ) {
-			Logger::log_debug( 'Compromised password check skipped: the site is not connected.' );
-			$this->fail( 'not_connected' );
+		$unusable = $this->unusable_credential( $timeout );
+		if ( null !== $unusable ) {
+			Logger::log_debug( 'Compromised password check skipped: the site has no usable credential.', array( 'reason' => $unusable ) );
+			$this->fail( $unusable );
 			return null;
 		}
 
@@ -145,6 +180,32 @@ class CompromisedPasswordService {
 		$this->buckets[ $prefix ] = $bucket;
 
 		return $bucket;
+	}
+
+	/**
+	 * The failure reason when no credential can be presented, null when one can. A
+	 * connected site has its token; one without an account and without the consent
+	 * registers nothing and sends nothing; one with the consent registers its restricted
+	 * key now when it has no answered registration ({@see RestrictedKeyRegistration::ensure()},
+	 * at most one attempt a minute). The registration and the lookup are each held to
+	 * the timeout, so the first check on a site without an account can take up to
+	 * twice as long; once the key is registered, a check is one request again.
+	 */
+	private function unusable_credential( int $timeout ): ?string {
+		if ( AccessGate::connected() ) {
+			return $this->platform->has_credentials() ? null : self::FAILURE_KEY_PENDING;
+		}
+
+		if ( ! ConsentService::granted( ConsentService::AGREEMENT_BREACHED_PASSWORDS ) ) {
+			return self::FAILURE_NOT_CONSENTED;
+		}
+
+		$state = $this->key->ensure( $timeout );
+		if ( RestrictedKeyRegistration::READY === $state ) {
+			return $this->platform->has_credentials() ? null : self::FAILURE_KEY_PENDING;
+		}
+
+		return RestrictedKeyRegistration::REJECTED === $state ? self::FAILURE_KEY_REJECTED : self::FAILURE_KEY_PENDING;
 	}
 
 	/**

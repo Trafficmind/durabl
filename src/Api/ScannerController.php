@@ -12,6 +12,7 @@ use Durabl\Plugin\Service\IncrementalFindingsService;
 use Durabl\Plugin\Service\ScanBlockAccessService;
 use Durabl\Plugin\Service\ScanFileBackupService;
 use Durabl\Plugin\Service\ScanFindingsIgnoreService;
+use Durabl\Plugin\Service\ScanHistoryService;
 use Durabl\Plugin\Service\ScanIgnoreRuleService;
 use Durabl\Plugin\Service\ScanInventoryService;
 use Durabl\Plugin\Service\ScanIssueFileService;
@@ -75,6 +76,8 @@ class ScannerController extends RestController {
 	private $backups;
 	/** @var ScanFindingsIgnoreService|null */
 	private $findings_ignore;
+	/** @var ScanHistoryService|null */
+	private $history;
 
 	public function __construct(
 		ScanRunService $run_service,
@@ -89,7 +92,8 @@ class ScannerController extends RestController {
 		?ScanBlockAccessService $block_access = null,
 		?ScanUserRenameService $user_rename = null,
 		?ScanFileBackupService $backups = null,
-		?ScanFindingsIgnoreService $findings_ignore = null
+		?ScanFindingsIgnoreService $findings_ignore = null,
+		?ScanHistoryService $history = null
 	) {
 		$this->run_service       = $run_service;
 		$this->results           = $results;
@@ -104,6 +108,7 @@ class ScannerController extends RestController {
 		$this->user_rename       = $user_rename;
 		$this->backups           = $backups;
 		$this->findings_ignore   = $findings_ignore;
+		$this->history           = $history;
 		parent::__construct();
 		$this->rest_base = 'scanner';
 	}
@@ -160,6 +165,19 @@ class ScannerController extends RestController {
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'get_status' ),
+					'permission_callback' => $network,
+				),
+			)
+		);
+
+		// What each complete run scanned over the last thirty days, for the Malware scan card.
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/history',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_history' ),
 					'permission_callback' => $network,
 				),
 			)
@@ -584,6 +602,19 @@ class ScannerController extends RestController {
 	 */
 	public function advance_scan( \WP_REST_Request $request ): \WP_REST_Response {
 		return new \WP_REST_Response( $this->run_service->advance_step( (int) $request->get_param( 'id' ) ), 200 );
+	}
+
+	/**
+	 * The files the last complete run of each day scanned, over the chart's thirty days.
+	 *
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function get_history( \WP_REST_Request $request ) {
+		if ( null === $this->history ) {
+			return ApiError::internal( 'scan_history_unavailable' );
+		}
+
+		return new \WP_REST_Response( $this->history->days(), 200 );
 	}
 
 	public function get_status( \WP_REST_Request $request ): \WP_REST_Response {

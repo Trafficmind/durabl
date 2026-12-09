@@ -18,7 +18,8 @@ defined( 'ABSPATH' ) || exit;
  * The lookup is {@see CompromisedPasswordService}: only a five-character SHA-1 prefix
  * leaves the site.
  *
- * **Fail-open.** An unconnected site, an unreachable panel or a malformed answer lets
+ * **Fail-open.** A site without an account and without the "Breached password check"
+ * consent, an unusable key, an unreachable panel or a malformed answer lets
  * the password through and logs one line: refusing every save while the network is
  * down would lock administrators out of their own profile screen.
  *
@@ -288,6 +289,12 @@ final class CompromisedPasswordGuard {
 		try {
 			$capability = self::MODE_CAPABILITIES[ LoginHardening::blocking_compromised_passwords() ] ?? null;
 			if ( null === $capability || ! PasswordScope::covers( $user_id, $roles, $capability ) ) {
+				return null;
+			}
+
+			// Without an account and without "Breached password check" nothing is sent,
+			// so nothing is counted against the account either.
+			if ( ! CompromisedPasswordService::lookup_permitted() ) {
 				return null;
 			}
 

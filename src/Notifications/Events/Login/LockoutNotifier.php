@@ -122,7 +122,7 @@ final class LockoutNotifier {
 			$data['attempts'] = $attempts;
 		}
 
-		DeferredDispatch::queue( new NotificationEvent( EventCatalogue::LOGIN_IP_LOCKED_OUT, $data ) );
+		DeferredDispatch::queue( ( new NotificationEvent( EventCatalogue::LOGIN_IP_LOCKED_OUT, $data ) )->with_addresses( array( '' => $ip ) ) );
 	}
 
 	/**

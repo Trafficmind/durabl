@@ -15,6 +15,10 @@ defined( 'ABSPATH' ) || exit;
  * receives `{event, data, test?}` and renders its own template from them — and with the
  * template author, so a producer fills exactly those fields: no secrets, no markup, no
  * finding detail.
+ *
+ * Beside the data an event may carry the full addresses its location is looked up for
+ * ({@see self::with_addresses()}, {@see EventLocations}). They never reach the wire or a template:
+ * the data may hold a masked address, or none at all for an active session.
  */
 final class NotificationEvent {
 
@@ -26,6 +30,9 @@ final class NotificationEvent {
 
 	/** @var bool */
 	private $test;
+
+	/** @var array<string,string> */
+	private $addresses = array();
 
 	/**
 	 * Build an event.
@@ -63,7 +70,7 @@ final class NotificationEvent {
 	 * @param array<string,mixed> $defaults
 	 */
 	public function with_defaults( array $defaults ): self {
-		return new self( $this->id, $this->data + $defaults, $this->test );
+		return $this->copy( $this->data + $defaults );
 	}
 
 	/**
@@ -72,7 +79,42 @@ final class NotificationEvent {
 	 * @param array<string,mixed> $data
 	 */
 	public function with_data( array $data ): self {
-		return new self( $this->id, $data, $this->test );
+		return $this->copy( $data );
+	}
+
+	/**
+	 * A copy carrying the addresses whose location the email shows.
+	 *
+	 * @param array<string,string> $addresses Full address by where its location goes: `''` for the
+	 *                                        event's own fields, `<list>.<index>` for an item of a list
+	 *                                        field (`attempts.0`, `sessions.2`).
+	 */
+	public function with_addresses( array $addresses ): self {
+		$copy            = $this->copy( $this->data );
+		$copy->addresses = $addresses;
+
+		return $copy;
+	}
+
+	/**
+	 * The addresses {@see self::with_addresses()} attached.
+	 *
+	 * @return array<string,string>
+	 */
+	public function addresses(): array {
+		return $this->addresses;
+	}
+
+	/**
+	 * A copy with other fields and the same addresses.
+	 *
+	 * @param array<string,mixed> $data
+	 */
+	private function copy( array $data ): self {
+		$copy            = new self( $this->id, $data, $this->test );
+		$copy->addresses = $this->addresses;
+
+		return $copy;
 	}
 
 	/**

@@ -2,6 +2,10 @@ import { __, sprintf } from 'lib/i18n';
 import { FeatureKeys } from 'lib/featureKeys';
 import { useFeatureGate } from 'hooks/useFeatureGate';
 import { useAddonFor } from 'hooks/useAddonCatalog';
+import {
+	useHeldByAnotherAccount,
+	useReconnectRequired,
+} from 'hooks/useLicense';
 
 import { Button } from 'components/Button';
 import { SetupBanner } from 'components/SetupBanner';
@@ -11,8 +15,15 @@ export const SslCertificateOffer = () => {
 	const { visible, steps, action } = useSslCertificateOffer();
 	// A plan with ssl_tls already includes the certificate and only the steps
 	// remain; without it the offer names the add-on granting it.
+	// While the panel rejects the token the licence reads free whatever the site
+	// holds, and a partner's plan is changed from that account: neither names an
+	// add-on to get. The rejected token wins, as everywhere else.
 	const { unlocked, loading } = useFeatureGate( FeatureKeys.SSL_TLS );
-	const addon = useAddonFor( unlocked ? null : FeatureKeys.SSL_TLS );
+	const reconnect = useReconnectRequired();
+	const elsewhere = useHeldByAnotherAccount();
+	const addon = useAddonFor(
+		unlocked || reconnect || elsewhere ? null : FeatureKeys.SSL_TLS
+	);
 
 	if ( ! visible || loading ) {
 		return null;
@@ -31,9 +42,19 @@ export const SslCertificateOffer = () => {
 	const generic = __(
 		'A paid Durabl plan is required for a free SSL certificate'
 	);
+	const rejected = __(
+		"Trafficmind rejected this installation's connection token. Reconnect the account to restore cloud features."
+	);
+	const partner = __(
+		'This site’s plan belongs to another Trafficmind account. Change it from that account.'
+	);
 	let title = generic;
-	if ( unlocked ) {
+	if ( reconnect ) {
+		title = rejected;
+	} else if ( unlocked ) {
 		title = included;
+	} else if ( elsewhere ) {
+		title = partner;
 	} else if ( named ) {
 		title = named;
 	}

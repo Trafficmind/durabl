@@ -50,8 +50,14 @@ class EmailGraphics {
 	public const MAP_WIDTH  = 548;
 	public const MAP_HEIGHT = 299;
 
+	/** Display height of a focus map in the same slot (the PNG is 1096×596). */
+	public const FOCUS_MAP_HEIGHT = 298;
+
 	/** Corner radius of the map card, in pixels, from the design. */
 	public const MAP_RADIUS = 16;
+
+	/** Corner radius of a focus map's card (the sign-in and passkey designs), in pixels. */
+	public const FOCUS_MAP_RADIUS = 12;
 
 	/** Display size of a sparkline; the PNG is 304×74. */
 	public const SPARKLINE_WIDTH  = 151;
@@ -78,9 +84,13 @@ class EmailGraphics {
 	/** @var SparklineRenderer */
 	private $sparklines;
 
-	public function __construct( MapRenderer $maps, SparklineRenderer $sparklines ) {
+	/** @var FocusMapRenderer|null */
+	private $focus;
+
+	public function __construct( MapRenderer $maps, SparklineRenderer $sparklines, ?FocusMapRenderer $focus = null ) {
 		$this->maps       = $maps;
 		$this->sparklines = $sparklines;
+		$this->focus      = $focus;
 	}
 
 	/**
@@ -116,6 +126,38 @@ class EmailGraphics {
 			}
 
 			return self::image( self::MAP_SLOT, $this->maps->highlight( $country ) );
+		} catch ( \Throwable $throwable ) {
+			self::log_failure( self::MAP_SLOT );
+			return null;
+		}
+	}
+
+	/**
+	 * The map zoomed to one country with a pin on the place, or on the country's default pin pixel
+	 * without a usable place (section 5.2). Null for no image, a place outside the view or off the
+	 * country as the map draws it included: the caller falls back to {@see self::highlight_map()}.
+	 *
+	 * The file comes from the image host ({@see FocusMapFiles}), so ask for it only where the email is
+	 * built after the response or in cron.
+	 *
+	 * @param mixed $country      An ISO 3166-1 alpha-2 code.
+	 * @param mixed $latitude_e4  The place's latitude in ten-thousandths of a degree.
+	 * @param mixed $longitude_e4 The place's longitude in ten-thousandths of a degree.
+	 * @return Image|null
+	 */
+	public function focus_map( $country, $latitude_e4 = null, $longitude_e4 = null ): ?array {
+		try {
+			if ( null === $this->focus || ! is_string( $country ) || 1 !== preg_match( self::COUNTRY_PATTERN, $country ) ) {
+				return null;
+			}
+			$placed = is_int( $latitude_e4 ) && is_int( $longitude_e4 );
+
+			$image = self::image( self::MAP_SLOT, $this->focus->render( $country, $placed ? $latitude_e4 : null, $placed ? $longitude_e4 : null ) );
+			if ( null !== $image ) {
+				$image['height'] = self::FOCUS_MAP_HEIGHT;
+			}
+
+			return $image;
 		} catch ( \Throwable $throwable ) {
 			self::log_failure( self::MAP_SLOT );
 			return null;
@@ -168,7 +210,7 @@ class EmailGraphics {
 		return self::is_attachment( $image )
 			&& $slot . '.png' === $image['filename']
 			&& $width === $image_width
-			&& $height === $image_height;
+			&& ( $height === $image_height || ( self::MAP_SLOT === $slot && self::FOCUS_MAP_HEIGHT === $image_height ) );
 	}
 
 	/**

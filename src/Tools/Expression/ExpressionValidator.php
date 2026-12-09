@@ -19,6 +19,11 @@ defined( 'ABSPATH' ) || exit;
  * wherever the listings call {@see self::is_valid()}, and keeps it from being enabled
  * until it is edited.
  *
+ * A field only the Trafficmind edge can read (the JA4 fingerprint,
+ * {@see ExpressionCompiler::accepts_for_edge()}) is accepted only when `$edge` is
+ * true: for a custom rule that may be written to the zone. {@see self::is_valid()}
+ * stays the local engine's answer, so such a rule is edge-only wherever it is read.
+ *
  * Intended for use anywhere a user-supplied expression enters the system:
  * REST controllers, form handlers, CLI commands. Validation is independent
  * of where the value came from, so a curl POST is checked the same way as
@@ -42,8 +47,10 @@ class ExpressionValidator {
 	/**
 	 * Returns null when the expression is valid, or a translatable human
 	 * message describing why it was rejected.
+	 *
+	 * @param bool $edge Whether a field only the Trafficmind edge can read is accepted.
 	 */
-	public function validation_error( string $expression ): ?string {
+	public function validation_error( string $expression, bool $edge = false ): ?string {
 		$trimmed = trim( $expression );
 
 		if ( '' === $trimmed ) {
@@ -56,7 +63,7 @@ class ExpressionValidator {
 				self::MAX_LENGTH
 			);
 		}
-		if ( null === $this->compiler->compile( $trimmed ) ) {
+		if ( null === $this->compiler->compile( $trimmed ) && ! ( $edge && $this->compiler->accepts_for_edge( $trimmed ) ) ) {
 			return __( 'Expression is invalid: could not parse or uses an unsupported field/operator/value', 'durabl' );
 		}
 		foreach ( $this->compiler->regex_patterns() as $pattern ) {
@@ -74,12 +81,24 @@ class ExpressionValidator {
 	}
 
 	/**
+	 * Whether the expression names a field only the Trafficmind edge can read. Ask
+	 * it of an expression {@see self::validation_error()} accepted with `$edge`.
+	 */
+	public function needs_edge( string $expression ): bool {
+		$this->compiler->accepts_for_edge( trim( $expression ) );
+
+		return array() !== $this->compiler->edge_only_fields();
+	}
+
+	/**
 	 * Convenience: returns a WP_Error (status 400) if the expression is
 	 * invalid, or null when it passes. Lets services and controllers
 	 * short-circuit with the same shape they use for other errors.
+	 *
+	 * @param bool $edge Whether a field only the Trafficmind edge can read is accepted.
 	 */
-	public function as_wp_error( string $expression ): ?\WP_Error {
-		$message = $this->validation_error( $expression );
+	public function as_wp_error( string $expression, bool $edge = false ): ?\WP_Error {
+		$message = $this->validation_error( $expression, $edge );
 		if ( null === $message ) {
 			return null;
 		}

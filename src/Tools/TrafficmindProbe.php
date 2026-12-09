@@ -183,7 +183,6 @@ class TrafficmindProbe {
 	 * behind it.
 	 */
 	private static function peer_address(): string {
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated
 		$raw = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
 
 		return IpUtil::normalize( $raw );

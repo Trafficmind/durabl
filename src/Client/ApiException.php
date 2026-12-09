@@ -17,6 +17,15 @@ class ApiException extends \RuntimeException {
 	 */
 	public const PERMISSION_DENIED_TYPE = 'permission_denied';
 
+	/**
+	 * The panel's `error.type` for a 409 on the notification recipient routes and on a
+	 * notification that names recipients, sent with the installation token: the
+	 * request carried no `restricted_key`, or one the panel does not accept as this
+	 * installation's (malformed, unknown, retired, or registered for another
+	 * installation). Wire contract with the panel (`errs.RestrictedKeyRequiredType`).
+	 */
+	public const RESTRICTED_KEY_REQUIRED_TYPE = 'restricted_key_required';
+
 	/** @var int */
 	public $status;
 
@@ -58,6 +67,14 @@ class ApiException extends \RuntimeException {
 	 */
 	public function is_permission_denied(): bool {
 		return 403 === $this->status && self::PERMISSION_DENIED_TYPE === $this->type;
+	}
+
+	/**
+	 * Whether the panel refused the restricted key sent as proof beside the
+	 * installation token (409 typed {@see self::RESTRICTED_KEY_REQUIRED_TYPE}).
+	 */
+	public function is_restricted_key_required(): bool {
+		return 409 === $this->status && self::RESTRICTED_KEY_REQUIRED_TYPE === $this->type;
 	}
 
 	/**

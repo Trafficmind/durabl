@@ -8,10 +8,12 @@ use Durabl\Plugin\Access\NetworkOptions;
 use Durabl\Plugin\Hardening\FolderProtection;
 use Durabl\Plugin\Hardening\HardeningSettings;
 use Durabl\Plugin\Logging\Logger;
+use Durabl\Plugin\Notifications\NotificationSettingsService;
 use Durabl\Plugin\Scanner\Settings\ScanAdvanced;
 use Durabl\Plugin\Migration\Migrator;
 use Durabl\Plugin\Repository\Query\BlogScope;
 use Durabl\Plugin\Service\DetectProxyService;
+use Durabl\Plugin\Service\LiveTrafficSettingsService;
 use Durabl\Plugin\Tools\BackgroundStep;
 use Durabl\Plugin\Tools\LoopbackDetector;
 use Durabl\Plugin\Service\PublicSuffixListUpdater;
@@ -22,6 +24,9 @@ defined( 'ABSPATH' ) || exit;
  * Orchestrates plugin activation. Resolved once through the container at the
  * activation boundary ({@see \Durabl\Plugin\Plugin::activate()}); its
  * dependencies arrive via constructor injection rather than a service locator.
+ *
+ * A fresh install also claims its first-run values before provisioning: background file
+ * monitoring and the administrator email as the first notification recipient.
  *
  * Three scopes, in order, and the split is the whole point of this class:
  *
@@ -35,6 +40,10 @@ defined( 'ABSPATH' ) || exit;
  *     ({@see Upgrader::OPTION_VERSION}), the "Protect system folders" rules that
  *     deactivation took out, the cached loopback strategy and the immediate
  *     trusted-proxy preset fetch, all network-scoped.
+ *
+ * Until the first-run setup screen is accepted, the preset fetch is the only download
+ * activation starts; the downloads that wait for the acceptance are listed on
+ * {@see SetupConsent}.
  */
 class Activator {
 
@@ -91,6 +100,13 @@ class Activator {
 		OriginLock::create_defaults();
 		FirewallOverride::create_defaults();
 
+		// The one-time raise of the Live Traffic entry limit settles here as well as in
+		// the update: this activation stamps the version, so the update's network half
+		// does not run for this build. After the copy-up, so it reads the network's value;
+		// before provisioning, so a fresh install claims the marker before the new
+		// default is seeded and a later choice of the old value survives every update.
+		LiveTrafficSettingsService::raise_legacy_max_rows();
+
 		// Background file monitoring is on for a fresh install and left off for one
 		// that already existed (no version stamp yet = never activated). A claim, so a
 		// value the operator already chose is never overwritten; before provisioning,
@@ -98,6 +114,10 @@ class Activator {
 		$fresh_install = false === NetworkOptions::get( Upgrader::OPTION_VERSION, false );
 		if ( $fresh_install ) {
 			NetworkOptions::claim( ScanAdvanced::OPTION_PREFIX . 'incremental_monitoring', (int) ScanAdvanced::FRESH_INSTALL_INCREMENTAL_MONITORING, false );
+			// The administrator email as the first notification recipient. Before provisioning:
+			// after a failed one the version is stamped by Upgrader::run(), and this block never
+			// runs again. Create-only, and the options need no schema.
+			NotificationSettingsService::seed_site_recipient();
 		}
 
 		$provisioned = $network_wide
@@ -112,10 +132,18 @@ class Activator {
 		// recording it as done.
 		if ( $provisioned ) {
 			NetworkOptions::update( Upgrader::OPTION_VERSION, DURABL_PLUGIN_VERSION, true );
-			if ( $fresh_install ) {
-				NetworkOptions::update( self::OPTION_SETUP_REDIRECT, true, true );
-				NetworkOptions::update( self::OPTION_SETUP_REQUIRED, true, true );
-			}
+		}
+
+		// A fresh install arms the setup screen whether or not its provisioning succeeded:
+		// the marker is also the consent the deferred downloads wait for (SetupConsent), and
+		// a fresh install without it would read as accepted. The screen and its acceptance
+		// need network options only, no schema. This is the one place it is armed: the
+		// retry in Upgrader::run() stamps the version and leaves the marker alone, and
+		// after that stamp this activation is no fresh install any more.
+		$setup_armed = $fresh_install;
+		if ( $setup_armed ) {
+			NetworkOptions::update( self::OPTION_SETUP_REDIRECT, true, true );
+			NetworkOptions::update( self::OPTION_SETUP_REQUIRED, true, true );
 		}
 
 		// Once per installation, outside the per-blog pass: the switch is a network
@@ -140,11 +168,15 @@ class Activator {
 		// there (see DetectProxyService::schedule_presets_refresh()).
 		DetectProxyService::schedule_presets_refresh_now();
 
-		// The passkey policy's Public Suffix List, the same way and for the same reason:
-		// fetched once in the background when none is stored yet, never on this request.
-		// Until then the built-in fallback answers. Disclosed in the readme beside the
-		// presets call.
-		PublicSuffixListUpdater::schedule_fetch();
+		// The passkey policy's Public Suffix List, the same way: fetched once in the
+		// background when none is stored yet, never on this request. Until then the
+		// built-in fallback answers. Unlike the presets it waits for the setup screen's
+		// acceptance, which books it then (SetupConsent): a fresh install has just armed
+		// the screen, and a reactivation after "Cancel installation" still has it armed.
+		// The presets download above is the only download activation starts before it.
+		if ( ! $setup_armed && ! SetupConsent::pending() ) {
+			PublicSuffixListUpdater::schedule_fetch();
+		}
 		spawn_cron();
 	}
 

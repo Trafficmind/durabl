@@ -20,13 +20,11 @@ final class SslExpiringReport {
 	 */
 	public static function facts( array $data ): array {
 		return array(
-			'domain'       => (string) ( $data['domain'] ?? '' ),
-			'issuer'       => (string) ( $data['issuer'] ?? '' ),
-			'expires_at'   => ReportFacts::from_mysql( $data['expires_at'] ?? '' ),
-			'days_left'    => (int) ( $data['days_left'] ?? 0 ),
-			// TODO(backend): the event must send `auto_renewal` (true when the certificate renews itself); until it does,
-			// the email says automatic renewal is disabled.
-			'auto_renewal' => true === ( $data['auto_renewal'] ?? null ),
+			'domain'     => (string) ( $data['domain'] ?? '' ),
+			'issuer'     => (string) ( $data['issuer'] ?? '' ),
+			'expires_at' => ReportFacts::from_mysql( $data['expires_at'] ?? '' ),
+			'days_left'  => (int) ( $data['days_left'] ?? 0 ),
+			'renewal'    => is_bool( $data['auto_renewal'] ?? null ) ? $data['auto_renewal'] : null,
 		);
 	}
 
@@ -58,7 +56,7 @@ final class SslExpiringReport {
 						ReportFormat::date( $expires )
 					)
 					: __( 'Your SSL certificate expires soon', 'durabl' ),
-				empty( $facts['auto_renewal'] ) ? __( 'Automatic renewal is disabled', 'durabl' ) : '',
+				false === ( $facts['renewal'] ?? null ) ? __( 'Automatic renewal is disabled', 'durabl' ) : '',
 				__( 'Renew your certificate before the expiration date to avoid service interruption', 'durabl' )
 			);
 			$left = sprintf(
@@ -90,6 +88,16 @@ final class SslExpiringReport {
 					/* translators: 1: the expiry date, 2: days left until it, such as "3 days left". */
 					'text' => sprintf( __( '%1$s · %2$s', 'durabl' ), ReportFormat::date( $expires ), $left ),
 					'tone' => $days <= 3 ? 'critical' : '',
+				),
+			);
+		}
+		if ( is_bool( $facts['renewal'] ?? null ) ) {
+			// The design draws "Off" red, as it draws an expiry within three days.
+			$details[] = array(
+				__( 'Automatic renewal', 'durabl' ),
+				array(
+					'text' => $facts['renewal'] ? __( 'On', 'durabl' ) : __( 'Off', 'durabl' ),
+					'tone' => $facts['renewal'] ? '' : 'critical',
 				),
 			);
 		}

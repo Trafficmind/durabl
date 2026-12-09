@@ -74,6 +74,5 @@ return array(
 		'attempts_title'  => __( 'Recent verification attempts', 'durabl' ),
 		'review_label'    => __( 'View account', 'durabl' ),
 		'terminate_label' => __( 'Terminate all sessions', 'durabl' ),
-		'terminate_url'   => (string) ( $data['terminate_url'] ?? '' ),
 	),
 );

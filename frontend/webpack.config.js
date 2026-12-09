@@ -9,6 +9,9 @@ const i18nDomainPlugin = require.resolve( './tools/babel-plugin-i18n-domain' );
 // Writes frontend/build/shared-chunks.php, which Admin::enqueue_shared_chunks()
 // reads so a page downloads only the shared chunks its own runtime requires.
 const SharedChunkManifestPlugin = require( './tools/shared-chunk-manifest-plugin' );
+// Puts `defined( 'ABSPATH' ) || exit;` into every PHP file the build emits
+// (`<entry>.asset.php`, `shared-chunks.php`), as in every other PHP file that ships.
+const PhpDirectAccessGuardPlugin = require( './tools/php-direct-access-guard-plugin' );
 
 /*
  * Cache buster for the i18n-domain plugin.
@@ -355,6 +358,7 @@ module.exports = {
 			requestToHandle: ( request ) => CORE_EXTERNALS[ request ]?.handle,
 		} ),
 		new SharedChunkManifestPlugin(),
+		new PhpDirectAccessGuardPlugin(),
 	],
 	/*
 	 * Pull the code every admin page shares out of the 13 per-page bundles.

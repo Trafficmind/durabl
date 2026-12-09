@@ -13,7 +13,7 @@ import {
 import { useInstallationStatusQuery } from 'hooks/useInstallationStatusQuery';
 import { useCurrentDomain } from 'hooks/useCurrentDomain';
 import { useDomainBinding } from 'hooks/useDomainBinding';
-import { useLicenseQuery } from 'hooks/useLicense';
+import { useHeldByAnotherAccount, useLicenseQuery } from 'hooks/useLicense';
 import { useAddonFor } from 'hooks/useAddonCatalog';
 import { useScrollToHash } from 'hooks/useScrollToHash';
 import { useLinkDomain } from '../../../hooks/useLinkDomain';
@@ -145,8 +145,11 @@ export const useActivationBanner = ( {
 			status.data?.domain_assignment_status,
 	} );
 	// A paid plan that lacks `edge`: the Subscription card cannot activate
-	// protection on it, so the step offers the add-on that grants it.
-	const needsEdgeAddon = ! edge && features.length > 0;
+	// protection on it, so the step offers the add-on that grants it — unless
+	// the plan is another account's, which changes it (the step then brings the
+	// Subscription card into view, as with no add-on to buy).
+	const elsewhere = useHeldByAnotherAccount();
+	const needsEdgeAddon = ! edge && features.length > 0 && ! elsewhere;
 	const edgeAddon = useAddonFor( needsEdgeAddon ? FeatureKeys.EDGE : null );
 	const domainQuery = useCurrentDomain( { enabled: connected } );
 	const email = status.data?.account_email ?? '';

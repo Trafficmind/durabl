@@ -3,7 +3,6 @@
 namespace Durabl\Plugin\Ajax;
 
 use Durabl\Plugin\Api\ApiError;
-use Durabl\Plugin\Compat\WpVersion;
 use WP_Error;
 use WP_REST_Request;
 
@@ -57,6 +56,10 @@ defined( 'ABSPATH' ) || exit;
  * - With both, the URL wins: a body `path` naming any other route (one with a
  *   query included) is refused as `invalid_route`, so the route the edge counted
  *   is always the route that runs.
+ * - A `body`, `query` or legacy `path` carrying a control character other than a
+ *   tab, a line feed or a carriage return is refused (`invalid_body`,
+ *   `invalid_query`, `invalid_route`), never stripped: stripping would join the
+ *   text around it after the WAF had inspected the bytes as sent.
  * Whichever source names it, the route goes through the same namespace, method
  * and site policy checks.
  */
@@ -85,6 +88,25 @@ class AjaxDispatcher {
 	public const LEGACY_PATH_FIELD = 'path';
 
 	/**
+	 * `filter_var()` options of the query and legacy path reads: a string with no
+	 * control character other than a tab, a line feed or a carriage return passes as
+	 * sent; any other, DEL included, fails the read.
+	 */
+	private const NO_CONTROL_CHARACTERS = array( 'options' => array( 'regexp' => '/\A[^\x00-\x08\x0B\x0C\x0E-\x1F\x7F]*\z/' ) );
+
+	/**
+	 * `filter_var()` options of the body read: a string with none of the characters
+	 * JSON does not allow unescaped (RFC 8259, section 7: U+0000 to U+001F) other than
+	 * its whitespace (a tab, a line feed or a carriage return) passes as sent; any other
+	 * fails the read. DEL (U+007F) passes: JSON allows it unescaped, and
+	 * `JSON.stringify()` in the admin transport leaves it raw.
+	 */
+	private const JSON_TEXT = array( 'options' => array( 'regexp' => '/\A[^\x00-\x08\x0B\x0C\x0E-\x1F]*\z/' ) );
+
+	/** `filter_var()` options of the URL route read: a path with no `?` or `#` passes as sent. */
+	private const PATH_ONLY = array( 'options' => array( 'regexp' => '/\A[^?#]*\z/' ) );
+
+	/**
 	 * The REST namespaces this transport dispatches into — the plugin's own, and
 	 * nothing else.
 	 *
@@ -100,13 +122,14 @@ class AjaxDispatcher {
 	 *
 	 * The list is what the admin UI calls, not what the plugin registers:
 	 * `frontend/src/api/http.js` builds every path from one `durabl/v1` base,
-	 * so that is the whole list. The plugin's seven other namespaces are reached by
+	 * so that is the whole list. The plugin's eight other namespaces are reached by
 	 * someone other than the admin UI and authenticate themselves on arrival, or need
 	 * no one — the challenge page (`altcha/v1`), the loopback probe (`detect-proxy/v1`),
 	 * the panel's own checks (`domain-verify/v1`, `connect-verify/v1`,
-	 * `performance-verify/v1`), its webhooks (`durabl-webhook/v1`) and the CSP learning
-	 * collector in visitors' browsers (`csp-learning/v1`) — so none of them needs an
-	 * entrance here.
+	 * `performance-verify/v1`), its webhooks (`durabl-webhook/v1`), the CSP learning
+	 * collector in visitors' browsers (`csp-learning/v1`) and the public unsubscribe
+	 * form of additional notification recipients (`durabl-unsubscribe/v1`) — so none of
+	 * them needs an entrance here.
 	 *
 	 * @var string[]
 	 */
@@ -175,7 +198,7 @@ class AjaxDispatcher {
 			$this->fail( self::session_expired() );
 		}
 
-		if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- compared strictly, never output.
+		if ( ! isset( $_SERVER['REQUEST_METHOD'] ) || 'POST' !== $_SERVER['REQUEST_METHOD'] ) {
 			$this->fail( ApiError::validation( 'invalid_method', __( 'This HTTP request method is not supported by Durabl', 'durabl' ) ) );
 		}
 
@@ -215,10 +238,16 @@ class AjaxDispatcher {
 		}
 
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- nonce verified via check_ajax_referer() above.
-		// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- body is raw JSON decoded below.
-		$method   = strtoupper( sanitize_text_field( wp_unslash( $_POST['method'] ?? 'GET' ) ) );
-		$raw_body = wp_unslash( $_POST['body'] ?? '' );
-		// phpcs:enable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$method = strtoupper( sanitize_text_field( wp_unslash( $_POST['method'] ?? 'GET' ) ) );
+		// The JSON text the route receives, every byte kept as sent, since the route's
+		// argument schema validates and sanitizes each decoded value. A body with a character
+		// JSON does not allow unescaped (U+0000 to U+001F other than its whitespace: tab,
+		// line feed, carriage return) is read as false and refused as invalid JSON, never
+		// repaired: valid JSON carries none, and the WAF inspected the bytes as sent. So is
+		// a value that is not a string. DEL is valid JSON text and passes.
+		$raw_body = isset( $_POST['body'] )
+			? ( is_string( $_POST['body'] ) ? filter_var( wp_unslash( $_POST['body'] ), FILTER_VALIDATE_REGEXP, self::JSON_TEXT ) : false )
+			: '';
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
 		$target = self::requested_route();
@@ -245,15 +274,7 @@ class AjaxDispatcher {
 		// security plugin registers from inside `rest_api_init` is not on the
 		// filter until this has run, and asking first would skip it entirely.
 		if ( 0 === did_action( 'rest_api_init' ) ) {
-			if ( WpVersion::at_least( '4.9' ) ) {
-				do_action( 'rest_api_init' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own hook.
-			} else {
-				// Before 4.9 `register_rest_route()` writes to the global `$wp_rest_server`
-				// without creating it, so the action fired by hand reached core's own routes
-				// with no server and the request died on a fatal. `rest_get_server()` creates
-				// the server first and then fires the action with it — core's own order.
-				rest_get_server();
-			}
+			do_action( 'rest_api_init' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own hook.
 		}
 
 		$policy = $this->site_policy_error( $route );
@@ -266,7 +287,7 @@ class AjaxDispatcher {
 
 		$body = array();
 		if ( '' !== $raw_body ) {
-			$decoded = json_decode( $raw_body, true );
+			$decoded = is_string( $raw_body ) ? json_decode( $raw_body, true ) : null;
 			if ( ! is_array( $decoded ) ) {
 				$this->fail( ApiError::validation( 'invalid_body', __( 'The request body must contain valid JSON data', 'durabl' ) ) );
 			}
@@ -457,24 +478,36 @@ class AjaxDispatcher {
 	 */
 	private static function requested_route() {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing -- nonce verified via check_ajax_referer() in handle() before this runs.
-		// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each value is type-checked here and sanitized in normalize_route() or parsed as a query string.
+		// The URL route is validated as sent (no `?` or `#`, see below) and sanitized
+		// afterwards, in normalize_route(). The legacy path and the query string are parsed
+		// below with every byte, percent-encoding included, kept for the route's argument
+		// schema; one with a control character other than a tab or a line break is read
+		// as false and refused, never repaired, since the WAF inspected the bytes as sent.
+		// A value that is not a string is read as false as well.
 		$has_url_route = isset( $_GET[ self::ROUTE_PARAM ] );
-		$url_route     = $has_url_route ? wp_unslash( $_GET[ self::ROUTE_PARAM ] ) : null;
-		$legacy_path   = isset( $_POST[ self::LEGACY_PATH_FIELD ] ) ? wp_unslash( $_POST[ self::LEGACY_PATH_FIELD ] ) : null;
-		$raw_query     = isset( $_POST[ self::QUERY_FIELD ] ) ? wp_unslash( $_POST[ self::QUERY_FIELD ] ) : '';
-		// phpcs:enable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$url_route     = $has_url_route && is_string( $_GET[ self::ROUTE_PARAM ] ) ? filter_var( wp_unslash( $_GET[ self::ROUTE_PARAM ] ), FILTER_VALIDATE_REGEXP, self::PATH_ONLY ) : false;
+		$legacy_path   = isset( $_POST[ self::LEGACY_PATH_FIELD ] )
+			? ( is_string( $_POST[ self::LEGACY_PATH_FIELD ] ) ? filter_var( wp_unslash( $_POST[ self::LEGACY_PATH_FIELD ] ), FILTER_VALIDATE_REGEXP, self::NO_CONTROL_CHARACTERS ) : false )
+			: null;
+		$raw_query     = isset( $_POST[ self::QUERY_FIELD ] )
+			? ( is_string( $_POST[ self::QUERY_FIELD ] ) ? filter_var( wp_unslash( $_POST[ self::QUERY_FIELD ] ), FILTER_VALIDATE_REGEXP, self::NO_CONTROL_CHARACTERS ) : false )
+			: '';
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing
 
 		if ( ! $has_url_route ) {
 			// Legacy: a page opened before the route moved into the URL. Remove one
 			// release after TM-3376, together with LEGACY_PATH_FIELD.
+			if ( false === $legacy_path ) {
+				return self::invalid_route();
+			}
+
 			return self::legacy_route( is_string( $legacy_path ) ? $legacy_path : '/' );
 		}
 
-		// A path only: a `?` or `#` here is refused rather than split, so the URL
-		// can never carry a per-request query that would give the edge a new
-		// counter per call.
-		if ( ! is_string( $url_route ) || false !== strpbrk( $url_route, '?#' ) ) {
+		// A path only: a `?` or `#` here (read as false above) is refused rather than
+		// split, so the URL can never carry a per-request query that would give the
+		// edge a new counter per call.
+		if ( ! is_string( $url_route ) ) {
 			return self::invalid_route();
 		}
 

@@ -4,6 +4,8 @@
 
 {{/if}}{{#if intro_more}}{{intro_more}}
 
+{{/if}}{{#if intro_last}}{{intro_last}}
+
 {{/if}}{{content:html}}
 
 {{#if footer_text}}{{footer_text}}

@@ -1060,10 +1060,12 @@ final class StaticAssetProxy {
 	private static function access_document_root( string $root ): ?string {
 		global $is_apache;
 
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Server-owned filesystem path, unslashed and verified as an ancestor below.
-		$server_root = $_SERVER['DOCUMENT_ROOT'] ?? '';
-		$path        = is_string( $server_root ) ? stripslashes( $server_root ) : '';
-		$absolute    = Str::starts_with( $path, '/' ) || ( DIRECTORY_SEPARATOR === '\\' && 1 === preg_match( '~\A(?:[a-z]:[/\\\\]|\\\\\\\\)~i', $path ) );
+		// A server-owned filesystem path, verified as an ancestor below: kept as it is when it
+		// holds no control character (a NUL included), else read as absent.
+		$path     = isset( $_SERVER['DOCUMENT_ROOT'] ) && is_string( $_SERVER['DOCUMENT_ROOT'] )
+			? (string) filter_var( wp_unslash( $_SERVER['DOCUMENT_ROOT'] ), FILTER_VALIDATE_REGEXP, array( 'options' => array( 'regexp' => '/\A[^\x00-\x1F\x7F]+\z/' ) ) )
+			: '';
+		$absolute = Str::starts_with( $path, '/' ) || ( DIRECTORY_SEPARATOR === '\\' && 1 === preg_match( '~\A(?:[a-z]:[/\\\\]|\\\\\\\\)~i', $path ) );
 		if ( $absolute && false === strpos( $path, "\0" ) ) {
 			$document_root = @realpath( $path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- An unavailable server mapping is handled below.
 			if ( is_string( $document_root ) && is_dir( $document_root )

@@ -90,7 +90,12 @@ class RestThrottle {
 	 * address-wide ceiling a {@see self::SHARED_NAME} rule applies beside its per-name
 	 * `max`, over the same window; without it the per-name bucket is the only limit.
 	 *
-	 * @var array<string, array{bucket: string, max: int, window: int, status: int, body: mixed, shared?: string, shared_max?: int}>
+	 * `network` is optional: `true` keeps the bucket once for the whole network
+	 * ({@see FixedWindowCounter::exceeded()} with `$network`), so a client has the same budget
+	 * on whichever blog it calls the route; absent means one bucket per blog. Only for a route
+	 * that acts for the whole installation, and never beside `shared`, whose buckets stay per blog.
+	 *
+	 * @var array<string, array{bucket: string, max: int, window: int, status: int, body: mixed, shared?: string, shared_max?: int, network?: bool}>
 	 */
 	private const RULES = array(
 		'/altcha/v1/challenge'                 => array(
@@ -182,6 +187,31 @@ class RestThrottle {
 			'status' => 204,
 			'body'   => null,
 		),
+		// The public unsubscribe form. A listed address reaches the panel, which limits these
+		// calls per recipient address (30/min, so a flood on one address refuses no other) and
+		// mails a code per call. Both routes share one bucket per client for the whole network:
+		// the form acts on the main site's list from every blog, so a bucket per blog would give
+		// a client ten calls a minute per blog. One client therefore reaches the panel at most 10
+		// times a minute, a third of one address's budget; a recipient needs about seven calls (a
+		// request, one resend after the one-minute cooldown, up to five code attempts). No
+		// installation-wide budget: any client could spend it and hold the form off for every
+		// recipient.
+		'/durabl-unsubscribe/v1/request'       => array(
+			'bucket'  => 'notification_unsubscribe',
+			'max'     => 10,
+			'window'  => 60,
+			'status'  => 429,
+			'body'    => array( 'ok' => false ),
+			'network' => true,
+		),
+		'/durabl-unsubscribe/v1/verify'        => array(
+			'bucket'  => 'notification_unsubscribe',
+			'max'     => 10,
+			'window'  => 60,
+			'status'  => 429,
+			'body'    => array( 'ok' => false ),
+			'network' => true,
+		),
 		// Panel→plugin webhook. Per-IP: the panel is a small fixed IP set, so this
 		// caps an abusive source without ever throttling the panel. Runs before the
 		// HMAC is computed, so a flood can't even cost the signature check.
@@ -254,7 +284,7 @@ class RestThrottle {
 			$name    = self::name_key( null !== $request ? $request->get_param( 'username' ) : '' );
 			$refused = self::throttle_shared_name( $rule, $key, $name );
 		} else {
-			$refused = FixedWindowCounter::exceeded( $rule['bucket'], $key, $rule['max'], $rule['window'] );
+			$refused = FixedWindowCounter::exceeded( $rule['bucket'], $key, $rule['max'], $rule['window'], ! empty( $rule['network'] ) );
 		}
 
 		return $refused ? new \WP_REST_Response( $rule['body'], $rule['status'] ) : null;

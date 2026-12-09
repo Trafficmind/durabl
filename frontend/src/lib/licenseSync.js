@@ -60,7 +60,10 @@ const run = () => {
 	stampSyncWindow( Date.now() );
 
 	// A write to the license query while the call is in flight (the checkout
-	// return, a lifecycle mutation) is newer than this pull — keep it.
+	// return, a lifecycle mutation, or a plain re-read such as the one after the
+	// account view) may be newer than this pull, or may have read the options
+	// before this pull wrote them — so it is neither overwritten nor trusted: the
+	// licence is read again, after both.
 	const countAtStart =
 		queryClient.getQueryState( queryKeys.license() )?.dataUpdateCount ?? 0;
 
@@ -70,6 +73,9 @@ const run = () => {
 				queryClient.getQueryState( queryKeys.license() )
 					?.dataUpdateCount ?? 0;
 			if ( count !== countAtStart ) {
+				queryClient.invalidateQueries( {
+					queryKey: queryKeys.license(),
+				} );
 				return;
 			}
 			queryClient.setQueryData( queryKeys.license(), data );

@@ -200,7 +200,7 @@
                 throw error;
             });
         }).then(function (result) {
-            window.location.assign(result && result.redirect ? result.redirect : '/wp-admin/');
+            window.location.assign(result && result.redirect ? result.redirect : config.admin);
         }).catch(function (error) {
             busy(button, false);
             if (null === error) return;

@@ -27,6 +27,10 @@ defined( 'ABSPATH' ) || exit;
  * ({@see self::without_credentials()}). That covers only the directive names and URL
  * shapes listed there: a secret in an unrecognized name or shape, such as a DSN without
  * a password component, can remain. The page and any PDF containing it are still sensitive.
+ *
+ * The page is printed through wp_kses() with the markup phpinfo() itself uses
+ * ({@see self::ALLOWED_HTML}), so a tag or attribute an extension adds to its section
+ * is removed and its text kept.
  */
 final class PhpInfoHandler {
 
@@ -57,6 +61,84 @@ final class PhpInfoHandler {
 	private const SECRET_VALUE = '/(?:^|[?&;>\s])(?:auth|password|pass|pwd|secret|token)(?:\[[^\]=&<]*\]|%5B[^=&<]*?%5D)?=|\/\/[^\/@\s<]*:[^\/@\s<]*@/i';
 
 	/**
+	 * The markup phpinfo() prints, PHP 7.1 to 8.5: the document, its stylesheet, the tables,
+	 * the logos (a `data:` image or an inline SVG), the inline colors of the highlighting
+	 * settings (`<font style>` up to PHP 8.3, `<span style>` from 8.4) and of Xdebug's
+	 * section. {@see self::printable()} keeps these and removes any other tag or attribute
+	 * an extension adds, leaving its text.
+	 */
+	private const ALLOWED_HTML = array(
+		'html'   => array( 'xmlns' => true ),
+		'head'   => array(),
+		'style'  => array( 'type' => true ),
+		'title'  => array(),
+		'meta'   => array(
+			'name'    => true,
+			'content' => true,
+		),
+		'body'   => array(),
+		'div'    => array( 'class' => true ),
+		'table'  => array(),
+		'tr'     => array( 'class' => true ),
+		'th'     => array( 'colspan' => true ),
+		'td'     => array(
+			'class'   => true,
+			'colspan' => true,
+			'style'   => true,
+		),
+		'h1'     => array( 'class' => true ),
+		'h2'     => array(),
+		'p'      => array(),
+		'a'      => array(
+			'href'  => true,
+			'name'  => true,
+			'style' => true,
+		),
+		'img'    => array(
+			'src'    => true,
+			'alt'    => true,
+			'border' => true,
+		),
+		'i'      => array(),
+		'br'     => array(),
+		'hr'     => array(),
+		'font'   => array( 'style' => true ),
+		'span'   => array( 'style' => true ),
+		'svg'    => array(
+			'xmlns'   => true,
+			'width'   => true,
+			'height'  => true,
+			'viewbox' => true,
+		),
+		'g'      => array(
+			'fill'         => true,
+			'fill-rule'    => true,
+			'stroke'       => true,
+			'stroke-width' => true,
+			'transform'    => true,
+		),
+		'path'   => array(
+			'd'               => true,
+			'fill'            => true,
+			'fill-rule'       => true,
+			'stroke-width'    => true,
+			'stroke-linecap'  => true,
+			'stroke-linejoin' => true,
+			'stroke-opacity'  => true,
+		),
+		'circle' => array(
+			'cx'             => true,
+			'cy'             => true,
+			'r'              => true,
+			'stroke-opacity' => true,
+			'stroke-width'   => true,
+		),
+	);
+
+	/** The URL schemes of phpinfo()'s links and logos. */
+	private const ALLOWED_PROTOCOLS = array( 'http', 'https', 'data' );
+
+	/**
 	 * Hooks `$handler` to this handler's admin-ajax action.
 	 *
 	 * @param callable(): void $handler
@@ -80,9 +162,28 @@ final class PhpInfoHandler {
 		header( 'Referrer-Policy: no-referrer' );
 
 		$page = self::sanitized_page();
-
-		echo $page; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- phpinfo()'s own document.
+		if ( '' !== $page ) {
+			// wp_kses() removes the document type declaration, so it is printed as phpinfo() prints it.
+			echo '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "DTD/xhtml1-transitional.dtd">';
+			echo wp_kses( self::printable( $page ), self::ALLOWED_HTML, self::ALLOWED_PROTOCOLS );
+		}
 		exit;
+	}
+
+	/**
+	 * The page as {@see self::handle()} filters it: the stylesheet's child combinators
+	 * (`h2 > a`) are written as descendant selectors (`h2 a`), which match the same
+	 * elements in phpinfo()'s markup, because wp_kses() encodes a `>` in text as `&gt;`
+	 * and the rule would no longer apply. The text outside `<style>` is left as it is.
+	 */
+	public static function printable( string $page ): string {
+		return (string) preg_replace_callback(
+			'#(<style\b[^>]*>)(.*?)(</style>)#s',
+			static function ( array $style ): string {
+				return $style[1] . (string) preg_replace( '/\s*>\s*/', ' ', $style[2] ) . $style[3];
+			},
+			$page
+		);
 	}
 
 	/**

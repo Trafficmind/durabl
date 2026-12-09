@@ -1,4 +1,4 @@
-import { __ } from 'lib/i18n';
+import { __, sprintf } from 'lib/i18n';
 
 import TagInput from 'components/TagInput';
 import { DisabledFieldset } from 'components/DisabledFieldset';
@@ -12,6 +12,9 @@ import { useEmailNotifications } from './hooks/useEmailNotifications';
 import { NotificationGroup } from './NotificationGroup';
 import { PageCard } from 'components/PageCard';
 import { PageContainer } from 'components/PageContainer';
+import { PageModal } from 'components/PageModal';
+import { PinInput } from '../../../../login-security/components/PinInput';
+import { DIALOG_CLASS, DialogClose } from '../../../components/DialogClose';
 import { SCAN_REPORTS_SECTION_ID } from '../../../sections';
 
 import s from './styles.module.css';
@@ -44,20 +47,19 @@ export const EmailNotifications = ( { scanReports } ) => {
 		draft,
 		groups,
 		recipientsRef,
-		deliveryFact,
 		owner,
-		showFallback,
+		recipientNote,
 		fieldErrors,
 		alertLimitError,
 		alertLimitStatus,
 		deliveryDirty,
 		setRecipients,
+		recipientVerification,
 		validateRecipient,
 		handleInvalidRecipient,
 		clearRecipientsError,
-		setSendThroughWordPress,
-		setAllowFallback,
 		setAlertLimit,
+		restoreEmptyAlertLimit,
 		testState,
 		testError,
 		lastEmails,
@@ -72,282 +74,329 @@ export const EmailNotifications = ( { scanReports } ) => {
 	// screen is not this installation's.
 
 	return (
-		<DisabledFieldset disabled={ ! ready }>
-			<PageContainer
-				ref={ formRef }
-				as="form"
-				direction="column"
-				onSubmit={ handleSave }
-				noValidate
-			>
-				{ /* Saving is the page's "Unsaved changes" bar's (the form
+		<>
+			<DisabledFieldset disabled={ ! ready }>
+				<PageContainer
+					ref={ formRef }
+					as="form"
+					direction="column"
+					onSubmit={ handleSave }
+					noValidate
+				>
+					{ /* Saving is the page's "Unsaved changes" bar's (the form
 				     registers with it); Enter in a field submits the same save.
 				     Save failures go to the shared mutation error toast, like
 				     every other write in the app. */ }
 
-				{ /* The form's default button, which Enter in a field presses:
+					{ /* The form's default button, which Enter in a field presses:
 				     a form with several fields and no submit button is never
 				     sent by Enter. Hidden, since the bar is the visible Save;
 				     disabled while nothing is left to save. */ }
-				<button
-					type="submit"
-					className={ s.enterSubmit }
-					tabIndex={ -1 }
-					aria-hidden="true"
-					disabled={ ! enterSaves }
-				>
-					{ __( 'Save' ) }
-				</button>
-
-				<div className={ s.topGrid }>
-					<PageCard
-						className={ s.card }
-						contentClassName={ s.cardBody }
-						title={ __( 'Recipients' ) }
-						subtitle={ __(
-							'Email addresses that receive alerts and reports'
-						) }
+					<button
+						type="submit"
+						className={ s.enterSubmit }
+						tabIndex={ -1 }
+						aria-hidden="true"
+						disabled={ ! enterSaves }
 					>
-						{ owner && (
-							<div
-								className={ s.ownerChip }
-								title={ owner.email || undefined }
-							>
-								<span className={ s.ownerChipLabel }>
-									{ __( 'Trafficmind account' ) }
-								</span>
-								{ owner.email && <span>{ owner.email }</span> }
-							</div>
-						) }
-						<div
-							className={ s.recipientsField }
-							ref={ recipientsRef }
+						{ __( 'Save' ) }
+					</button>
+
+					<div className={ s.topGrid }>
+						<PageCard
+							className={ s.card }
+							contentClassName={ s.cardBody }
+							title={ __( 'Recipients' ) }
+							subtitle={ __(
+								'Email addresses that receive alerts and reports'
+							) }
 						>
-							<TagInput
-								variant="silver"
-								value={ draft.recipients }
-								onChange={ setRecipients }
-								validate={ validateRecipient }
-								onInvalid={ handleInvalidRecipient }
-								onInputChange={ clearRecipientsError }
-								placeholder={ __( 'Enter an email address' ) }
-								ariaInvalid={ Boolean(
-									fieldErrors.recipients
-								) }
-								ariaDescribedBy={
-									fieldErrors.recipients
-										? RECIPIENTS_ERROR_ID
-										: undefined
-								}
-							/>
-							{ fieldErrors.recipients && (
-								// Under the field, floating over the card's
-								// footer: beside it is the Delivery card.
-								<FieldBubble id={ RECIPIENTS_ERROR_ID } stack>
-									{ fieldErrors.recipients }
-								</FieldBubble>
-							) }
-						</div>
-						<div className={ s.footer }>
-							<Button
-								variant="secondary"
-								size="lg"
-								icon={
-									<MailIcon size={ 20 } strokeWidth={ 1.5 } />
-								}
-								onClick={ handleSendTest }
-								disabled={
-									testState === 'sending' || deliveryDirty
-								}
-								title={
-									deliveryDirty
-										? __(
-												'Save changes first — the test is sent to the saved recipients'
-										  )
-										: undefined
-								}
-							>
-								{
-									SEND_TEST_LABEL[
-										'sending' === testState
-											? 'sending'
-											: 'idle'
-									]
-								}
-							</Button>
-							{ testState === 'sent' && (
-								<span className={ s.testOk }>
-									{ __( 'Test email sent' ) }
-								</span>
-							) }
-							{ testState === 'failed' && (
-								<span className={ s.testError }>
-									{ testError }
-								</span>
-							) }
-							{ testState !== 'sent' &&
-								testState !== 'failed' &&
-								lastEmails.map( ( line ) => (
-									<span
-										key={ line }
-										className={ s.lastEmail }
-									>
-										{ line }
+							{ owner && (
+								<div
+									className={ s.ownerChip }
+									title={ owner.email || undefined }
+								>
+									<span className={ s.ownerChipLabel }>
+										{ __( 'Trafficmind account' ) }
 									</span>
-								) ) }
-						</div>
-					</PageCard>
+									{ owner.email && (
+										<span>{ owner.email }</span>
+									) }
+								</div>
+							) }
+							<div
+								className={ s.recipientsField }
+								ref={ recipientsRef }
+							>
+								<TagInput
+									variant="silver"
+									value={ draft.recipients }
+									onChange={ setRecipients }
+									disabled={
+										recipientVerification.sending ||
+										recipientVerification.verifying
+									}
+									validate={ validateRecipient }
+									onInvalid={ handleInvalidRecipient }
+									onInputChange={ clearRecipientsError }
+									tagNote={ recipientNote }
+									placeholder={ __(
+										'Enter an email address'
+									) }
+									ariaInvalid={ Boolean(
+										fieldErrors.recipients
+									) }
+									ariaDescribedBy={
+										fieldErrors.recipients
+											? RECIPIENTS_ERROR_ID
+											: undefined
+									}
+								/>
+								{ fieldErrors.recipients && (
+									// Under the field, floating over the card's
+									// footer: beside it is the Delivery card.
+									<FieldBubble
+										id={ RECIPIENTS_ERROR_ID }
+										stack
+									>
+										{ fieldErrors.recipients }
+									</FieldBubble>
+								) }
+							</div>
+							<div className={ s.footer }>
+								<Button
+									variant="secondary"
+									size="lg"
+									icon={
+										<MailIcon
+											size={ 20 }
+											strokeWidth={ 1.5 }
+										/>
+									}
+									onClick={ handleSendTest }
+									disabled={
+										testState === 'sending' || deliveryDirty
+									}
+									title={
+										deliveryDirty
+											? __(
+													'Save changes first — the test is sent to the saved recipients'
+											  )
+											: undefined
+									}
+								>
+									{
+										SEND_TEST_LABEL[
+											'sending' === testState
+												? 'sending'
+												: 'idle'
+										]
+									}
+								</Button>
+								{ testState === 'sent' && (
+									<span className={ s.testOk }>
+										{ __( 'Test email sent' ) }
+									</span>
+								) }
+								{ testState === 'failed' && (
+									<span className={ s.testError }>
+										{ testError }
+									</span>
+								) }
+								{ testState !== 'sent' &&
+									testState !== 'failed' &&
+									lastEmails.map( ( line ) => (
+										<span
+											key={ line }
+											className={ s.lastEmail }
+										>
+											{ line }
+										</span>
+									) ) }
+							</div>
+						</PageCard>
 
-					<PageCard
-						className={ s.card }
-						contentClassName={ s.cardBody }
-						title={ __( 'Delivery' ) }
-						subtitle={ __( 'How Durabl sends email' ) }
-					>
-						<p className={ s.deliveryFact }>{ deliveryFact }</p>
-						{ owner && (
+						<PageCard
+							className={ s.card }
+							contentClassName={ s.cardBody }
+							title={ __( 'Delivery' ) }
+							subtitle={ __( 'How Durabl sends email' ) }
+						>
 							<div className={ s.deliveryRow }>
+								<div className={ s.field }>
+									{ /* Named by `ariaLabel`, not by a <label> linked
+									to an id: with the id and the linked label,
+									LastPass took the field for a username and
+									wrote the saved login into it. */ }
+									<span className={ s.fieldLabel }>
+										{ __( 'Alert limit' ) }
+									</span>
+									<div className={ s.limitField }>
+										<NumberInput
+											ariaLabel={ __( 'Alert limit' ) }
+											size="lg"
+											className={ s.limitInput }
+											value={ draft.alert_limit.per_hour }
+											min={ 1 }
+											onChange={ ( per_hour ) =>
+												setAlertLimit( { per_hour } )
+											}
+											onBlur={ restoreEmptyAlertLimit }
+											invalid={ Boolean(
+												alertLimitError
+											) }
+											ariaDescribedBy={
+												alertLimitError
+													? 'tm-en-alert-limit-error'
+													: undefined
+											}
+										/>
+										<span className={ s.limitUnit }>
+											{ __(
+												'per hour for each alert type'
+											) }
+										</span>
+									</div>
+									{ alertLimitError && (
+										<span
+											id="tm-en-alert-limit-error"
+											className={ s.fieldError }
+											role="alert"
+										>
+											{ alertLimitError }
+										</span>
+									) }
+									{ alertLimitStatus && (
+										<span className={ s.lastEmail }>
+											{ alertLimitStatus }
+										</span>
+									) }
+								</div>
 								<div
 									className={ s.toggleRow }
 									{ ...clickableRowProps(
 										ready &&
 											( () =>
-												setSendThroughWordPress(
-													! draft.send_through_wordpress
-												) )
+												setAlertLimit( {
+													enabled:
+														! draft.alert_limit
+															.enabled,
+												} ) )
 									) }
 								>
-									<span>
-										{ __( 'Send through WordPress' ) }
-									</span>
+									<span>{ __( 'Enable alert limit' ) }</span>
 									<Toggle
-										active={ draft.send_through_wordpress }
+										active={ draft.alert_limit.enabled }
 										onClick={ () =>
-											setSendThroughWordPress(
-												! draft.send_through_wordpress
-											)
-										}
-										label={ __( 'Send through WordPress' ) }
-									/>
-								</div>
-								{ showFallback && (
-									<div
-										className={ s.toggleRow }
-										{ ...clickableRowProps(
-											ready &&
-												( () =>
-													setAllowFallback(
-														! draft.allow_fallback
-													) )
-										) }
-									>
-										<span>
-											{ __(
-												'Allow fallback email delivery'
-											) }
-										</span>
-										<Toggle
-											active={ draft.allow_fallback }
-											onClick={ () =>
-												setAllowFallback(
-													! draft.allow_fallback
-												)
-											}
-											label={ __(
-												'Allow fallback email delivery'
-											) }
-										/>
-									</div>
-								) }
-							</div>
-						) }
-						<div className={ s.deliveryRow }>
-							<div className={ s.field }>
-								<label
-									className={ s.fieldLabel }
-									htmlFor="tm-en-alert-limit"
-								>
-									{ __( 'Alert limit' ) }
-								</label>
-								<div className={ s.limitField }>
-									<NumberInput
-										id="tm-en-alert-limit"
-										size="lg"
-										className={ s.limitInput }
-										value={ draft.alert_limit.per_hour }
-										min={ 1 }
-										onChange={ ( per_hour ) =>
-											setAlertLimit( { per_hour } )
-										}
-										invalid={ Boolean( alertLimitError ) }
-										ariaDescribedBy={
-											alertLimitError
-												? 'tm-en-alert-limit-error'
-												: undefined
-										}
-									/>
-									<span className={ s.limitUnit }>
-										{ __( 'per hour for each alert type' ) }
-									</span>
-								</div>
-								{ alertLimitError && (
-									<span
-										id="tm-en-alert-limit-error"
-										className={ s.fieldError }
-										role="alert"
-									>
-										{ alertLimitError }
-									</span>
-								) }
-								{ alertLimitStatus && (
-									<span className={ s.lastEmail }>
-										{ alertLimitStatus }
-									</span>
-								) }
-							</div>
-							<div
-								className={ s.toggleRow }
-								{ ...clickableRowProps(
-									ready &&
-										( () =>
 											setAlertLimit( {
 												enabled:
 													! draft.alert_limit.enabled,
-											} ) )
-								) }
-							>
-								<span>{ __( 'Enable alert limit' ) }</span>
-								<Toggle
-									active={ draft.alert_limit.enabled }
-									onClick={ () =>
-										setAlertLimit( {
-											enabled:
-												! draft.alert_limit.enabled,
-										} )
-									}
-									label={ __( 'Enable alert limit' ) }
-								/>
+											} )
+										}
+										label={ __( 'Enable alert limit' ) }
+									/>
+								</div>
 							</div>
-						</div>
-					</PageCard>
-				</div>
+						</PageCard>
+					</div>
 
-				{ groups.map( ( group ) => (
-					<NotificationGroup
-						key={ group.id }
-						group={ group }
-						ready={ ready }
-						anchor={
-							SCANNER_GROUP === group.id
-								? SCAN_REPORTS_SECTION_ID
-								: undefined
-						}
-						landing={
-							SCANNER_GROUP === group.id ? scanReports : undefined
+					{ groups.map( ( group ) => (
+						<NotificationGroup
+							key={ group.id }
+							group={ group }
+							ready={ ready }
+							anchor={
+								SCANNER_GROUP === group.id
+									? SCAN_REPORTS_SECTION_ID
+									: undefined
+							}
+							landing={
+								SCANNER_GROUP === group.id
+									? scanReports
+									: undefined
+							}
+						/>
+					) ) }
+				</PageContainer>
+			</DisabledFieldset>
+
+			<PageModal
+				open={ recipientVerification.open }
+				onClose={ recipientVerification.close }
+				width="min(532px, 92vw)"
+				className={ DIALOG_CLASS }
+				title={ __( 'Verify email address' ) }
+				asForm
+				onSubmit={ recipientVerification.verify }
+				footer={
+					<>
+						<Button
+							variant="secondary"
+							size="lg"
+							onClick={ recipientVerification.close }
+							disabled={
+								recipientVerification.sending ||
+								recipientVerification.verifying
+							}
+						>
+							{ __( 'Cancel' ) }
+						</Button>
+						<Button
+							size="lg"
+							type="submit"
+							loading={ recipientVerification.verifying }
+							disabled={ ! recipientVerification.canVerify }
+						>
+							{ __( 'Verify email' ) }
+						</Button>
+					</>
+				}
+			>
+				<DialogClose
+					onClose={ recipientVerification.close }
+					disabled={
+						recipientVerification.sending ||
+						recipientVerification.verifying
+					}
+				/>
+				<p className={ s.verificationText }>
+					{ sprintf(
+						/* translators: %s: the email address the code was sent to. */
+						__(
+							'We sent a 6-digit code to %s. Enter it to add this address to the recipients'
+						),
+						recipientVerification.email
+					) }
+				</p>
+				<div className={ s.verificationField }>
+					<PinInput
+						key={ recipientVerification.resetKey }
+						onChange={ recipientVerification.setCode }
+						error={ recipientVerification.codeError }
+						errorBubble="above"
+						label={ __( 'Verification code' ) }
+						disabled={
+							recipientVerification.sending ||
+							recipientVerification.verifying
 						}
 					/>
-				) ) }
-			</PageContainer>
-		</DisabledFieldset>
+					<div className={ s.verificationMeta }>
+						<span>{ recipientVerification.expiryText }</span>
+						<Button
+							variant="link"
+							size="sm"
+							loading={ recipientVerification.sending }
+							disabled={ ! recipientVerification.canResend }
+							onClick={ recipientVerification.resend }
+						>
+							{ recipientVerification.resendLabel }
+						</Button>
+					</div>
+					<span className={ s.verificationNote } aria-live="polite">
+						{ recipientVerification.resentNote }
+					</span>
+				</div>
+			</PageModal>
+		</>
 	);
 };

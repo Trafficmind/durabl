@@ -389,6 +389,26 @@ class ScannerConnection {
 	}
 
 	/**
+	 * Fetches what each catalogue signature detects
+	 * (GET /wordpress/signatures/descriptions → { version: string, descriptions: { id: text } }).
+	 *
+	 * Deep File Inspection's: the public catalogue carries a neutral text in their place, and
+	 * the platform answers this route only with the installation token of an installation
+	 * holding `file_inspection` (403 otherwise). Conditional like {@see self::fetch_signatures()}.
+	 *
+	 * @return array<string, mixed>|null Null when the server reports 304 Not Modified.
+	 */
+	public function fetch_signature_descriptions( ?string $known_version = null ): ?array {
+		$response = $this->client->get_conditional( '/wordpress/signatures/descriptions', $known_version, true );
+
+		if ( 304 === $response['status'] ) {
+			return null;
+		}
+
+		return $response['data'];
+	}
+
+	/**
 	 * Strip the v2 envelope and return the inner `resource` object.
 	 *
 	 * @param array<string, mixed> $response

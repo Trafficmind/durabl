@@ -1,9 +1,34 @@
 import classNames from 'classnames';
 
+import { __ } from 'lib/i18n';
+
 import { UpgradePremiumButton } from 'components/UpgradePremiumButton';
+import {
+	useHeldByAnotherAccount,
+	useReconnectRequired,
+} from 'hooks/useLicense';
 import { inert } from 'lib/inert';
 
 import styles from './styles.module.css';
+
+// Another account's key: the overlay says that account changes the plan, in
+// place of the feature's pitch, and offers no purchase.
+const ELSEWHERE_TEXT = __(
+	'This site’s plan belongs to another Trafficmind account. Change it from that account.'
+);
+// A rejected token: the button reconnects, so the line says why, as the upsell
+// card's subtitle does (the activation banner's sentence). It wins over the
+// partner key, as everywhere else.
+const RECONNECT_TEXT = __(
+	"Trafficmind rejected this installation's connection token. Reconnect the account to restore cloud features."
+);
+
+const leadFor = ( { reconnect, elsewhere, description } ) => {
+	if ( reconnect ) {
+		return RECONNECT_TEXT;
+	}
+	return elsewhere ? ELSEWHERE_TEXT : description;
+};
 
 /**
  * A row of cards that belongs to a feature this site is not subscribed to.
@@ -43,31 +68,36 @@ export const PremiumLockSection = ( {
 	description,
 	className,
 	children,
-} ) => (
-	<div
-		className={ classNames(
-			styles.section,
-			locked && styles.locked,
-			className
-		) }
-	>
-		{ /* `inert` takes a string on React 18 and a boolean on 19 (lib/inert). */ }
-		<div className={ styles.content } inert={ inert( locked ) }>
-			{ children }
-		</div>
-		{ locked && (
-			<div className={ styles.overlay }>
-				<div className={ styles.text }>
-					<span className={ styles.title }>{ title }</span>
-					<span className={ styles.description }>
-						{ description }
-					</span>
-				</div>
-				<UpgradePremiumButton
-					reason={ reason }
-					capability={ capability }
-				/>
+} ) => {
+	const elsewhere = useHeldByAnotherAccount();
+	const reconnect = useReconnectRequired();
+
+	return (
+		<div
+			className={ classNames(
+				styles.section,
+				locked && styles.locked,
+				className
+			) }
+		>
+			{ /* `inert` takes a string on React 18 and a boolean on 19 (lib/inert). */ }
+			<div className={ styles.content } inert={ inert( locked ) }>
+				{ children }
 			</div>
-		) }
-	</div>
-);
+			{ locked && (
+				<div className={ styles.overlay }>
+					<div className={ styles.text }>
+						<span className={ styles.title }>{ title }</span>
+						<span className={ styles.description }>
+							{ leadFor( { reconnect, elsewhere, description } ) }
+						</span>
+					</div>
+					<UpgradePremiumButton
+						reason={ reason }
+						capability={ capability }
+					/>
+				</div>
+			) }
+		</div>
+	);
+};

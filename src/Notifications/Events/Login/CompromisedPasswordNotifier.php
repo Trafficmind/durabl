@@ -96,11 +96,12 @@ final class CompromisedPasswordNotifier {
 		}
 
 		// Looked up on the real address; the anonymised one names no country reliably.
-		$country = GeoIpResolver::country_for( Request::instance()->get_ip() );
+		$address = Request::instance()->get_ip();
+		$country = GeoIpResolver::country_for( $address );
 		if ( '' !== $country ) {
 			$data['country'] = strtoupper( $country );
 		}
 
-		DeferredDispatch::queue( new NotificationEvent( EventCatalogue::LOGIN_PASSWORD_BREACH, $data ) );
+		DeferredDispatch::queue( ( new NotificationEvent( EventCatalogue::LOGIN_PASSWORD_BREACH, $data ) )->with_addresses( array( '' => $address ) ) );
 	}
 }

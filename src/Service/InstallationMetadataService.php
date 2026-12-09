@@ -168,7 +168,7 @@ class InstallationMetadataService {
 	 * anything unrecognised to `unknown`.
 	 */
 	private function site_environment(): string {
-		$wp_env = function_exists( 'wp_get_environment_type' ) ? (string) wp_get_environment_type() : '';
+		$wp_env = (string) wp_get_environment_type();
 
 		$map = array(
 			'production'  => 'production',

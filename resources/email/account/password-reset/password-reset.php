@@ -35,6 +35,7 @@ return array(
 	),
 	'heading'       => __( 'Set a new password', 'durabl' ),
 	'intro'         => $durabl_intro,
+	'intro_gap'     => 16,
 	'intro_more'    => $data['credentials_removed']
 		? \Durabl\Plugin\Tools\Sentences::join(
 			__( 'As a precaution, your passkeys, application passwords and API keys have been removed', 'durabl' ),

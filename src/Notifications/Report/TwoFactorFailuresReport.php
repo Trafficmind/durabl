@@ -23,7 +23,7 @@ final class TwoFactorFailuresReport {
 			'at'           => ReportFacts::from_mysql( $data['occurred_at'] ?? '' ),
 			'ip'           => (string) ( $data['ip'] ?? '' ),
 			'country'      => strtoupper( (string) ( $data['country'] ?? '' ) ),
-			'location'     => ReportFormat::country( (string) ( $data['country'] ?? '' ) ),
+			'location'     => ReportFormat::location( (string) ( $data['country'] ?? '' ), (string) ( $data['city'] ?? '' ), (string) ( $data['region'] ?? '' ) ),
 			'paused_until' => ReportFacts::from_mysql( $data['paused_until'] ?? '' ),
 			'attempts'     => ReportFacts::rows( $data, 'attempts' ),
 		);
@@ -54,7 +54,7 @@ final class TwoFactorFailuresReport {
 				'time'         => ReportFormat::short_datetime( $time ),
 				'ip'           => $ip,
 				'country_code' => $code,
-				'location'     => ReportFormat::country( $code ),
+				'location'     => ReportFormat::location( $code, (string) ( $row['city'] ?? '' ) ),
 			);
 		}
 
@@ -73,9 +73,9 @@ final class TwoFactorFailuresReport {
 			),
 			'attempts'      => $attempts,
 			'review_url'    => $user_id > 0 ? ReportLinks::admin( 'user-edit.php?user_id=' . $user_id ) : '',
-			// TODO(backend): "Terminate all sessions" needs an action that destroys the account's sessions (a signed, nonce-checked
-			// link or a screen of the plugin); until then it opens the user's edit screen, where the sessions can be ended by hand.
-			'terminate_url' => $user_id > 0 ? ReportLinks::admin( 'user-edit.php?user_id=' . $user_id ) : '',
+			// The account's profile, where "Log Out Everywhere" ends its sessions; without a
+			// known account, the sign-in activity, where the administrator finds it.
+			'terminate_url' => $user_id > 0 ? ReportLinks::admin( 'user-edit.php?user_id=' . $user_id ) : ReportLinks::page( ReportLinks::LOGIN_SECURITY, 'activity' ),
 			'manage_url'    => ReportLinks::notifications(),
 		);
 	}

@@ -110,6 +110,19 @@ export const connectionRecoveryUrl = () => {
 };
 
 /**
+ * Where a rejected token is fixed: Settings' account connection
+ * (`#connection`), which opens General and lands on the activation banner's
+ * Connect step. Every purchase offer leads here instead of to Plans while the
+ * panel rejects the token ({@link needsReconnect}).
+ *
+ * @return {string} Server-built Settings URL with the connection anchor.
+ */
+export const reconnectUrl = () =>
+	`${
+		window.durabl?.adminUrls?.settings ?? 'admin.php?page=durabl-settings'
+	}#connection`;
+
+/**
  * A disconnect the panel did not confirm, as the server reports it
  * (`pending_revoke`, `PendingRevoke::summary()`): the site is disconnected here
  * while the panel may still hold the installation token. `canRetry` while the

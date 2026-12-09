@@ -8,8 +8,9 @@ defined( 'ABSPATH' ) || exit;
  * Outcome of one delivery attempt by a {@see Mailer}. A small immutable value
  * object the dispatcher records as the last-delivery status — it carries only the
  * status, the transport that produced it, a short safe error description, an
- * optional report URL (returned by the connected service) and a flag marking the
- * attempt as a fallback.
+ * optional report URL (returned by the connected service), a flag marking the
+ * attempt as a fallback and, for a panel send, the addresses the panel reported as
+ * not verified under the site's restricted key.
  *
  * No secrets, tokens or auth headers ever go in `error` — the stored status and
  * the admin UI must stay free of them.
@@ -32,6 +33,8 @@ class MailerResult {
 	private $report_url;
 	/** @var bool */
 	private $attachments_dropped = false;
+	/** @var string[] */
+	private $unverified = array();
 
 	private function __construct(
 		string $status,
@@ -79,8 +82,33 @@ class MailerResult {
 	public function as_fallback(): self {
 		$copy                      = new self( $this->status, $this->transport, $this->error, true, $this->report_url );
 		$copy->attachments_dropped = $this->attachments_dropped;
+		$copy->unverified          = $this->unverified;
 
 		return $copy;
+	}
+
+	/**
+	 * The same outcome, carrying the addresses the panel reported as not verified under
+	 * the site's restricted key ({@see ConnectedMailer}). Returns a new instance.
+	 *
+	 * @param string[] $addresses
+	 */
+	public function with_unverified( array $addresses ): self {
+		$copy                      = new self( $this->status, $this->transport, $this->error, $this->fallback, $this->report_url );
+		$copy->attachments_dropped = $this->attachments_dropped;
+		$copy->unverified          = array_values( $addresses );
+
+		return $copy;
+	}
+
+	/**
+	 * The addresses the panel reported as not verified under the site's restricted key;
+	 * empty for every other result.
+	 *
+	 * @return string[]
+	 */
+	public function unverified(): array {
+		return $this->unverified;
 	}
 
 	/**
@@ -92,6 +120,7 @@ class MailerResult {
 	public function without_attachments(): self {
 		$copy                      = new self( $this->status, $this->transport, $this->error, $this->fallback, $this->report_url );
 		$copy->attachments_dropped = true;
+		$copy->unverified          = $this->unverified;
 
 		return $copy;
 	}

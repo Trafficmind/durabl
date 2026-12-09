@@ -17,8 +17,7 @@ defined( 'ABSPATH' ) || exit;
  * pre-rendered `$rendered` body and never touches `$event`, while the connected
  * transport forwards the structured `$event` (its service renders its own
  * template) and ignores `$rendered`. `$recipients` is the validated address list
- * for `wp_mail()`; the connected transport is handed none, since the platform
- * mails the account that owns the installation and accepts no address from the plugin.
+ * for `wp_mail()`, or the additional candidates a domain-linked service send may carry.
  *
  * `$rendered` is what a renderer returns: `body` is HTML when `is_html` is true and
  * plain text otherwise, `text` is the plain-text alternative of an HTML body, and
@@ -28,7 +27,7 @@ defined( 'ABSPATH' ) || exit;
  * images, which a transport sends only when it can embed every one of them. The static
  * images (header, flags, arrows, icons) are links to the image host in both. The others are
  * attached files. `test` marks a test send; the email looks the same as any other.
- * {@see ConnectedMailer} ignores `$rendered`, and with it `inline_body` and the images.
+ * The connected transport ignores `$rendered`, and with it `inline_body` and the images.
  *
  * @phpstan-type Attachment array{content: string, filename: string, type: string, cid?: string}
  * @phpstan-type Rendered array{subject: string, body: string, is_html: bool, text?: string, inline_body?: string, attachments?: list<Attachment>, test?: bool}

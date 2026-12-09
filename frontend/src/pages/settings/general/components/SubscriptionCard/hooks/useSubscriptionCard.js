@@ -4,10 +4,12 @@ import { ErrorKind, errorKind, vettedErrorMessage } from 'lib/apiError';
 import { Tones, syncAgeBucket, syncTone, syncView } from 'lib/statusStrip';
 import { ownsConnection } from 'lib/installationState';
 import {
+	canCancelNow,
 	canManageSubscriptionPlan,
 	canUpdateCard,
 } from 'lib/subscriptionStatus';
 import { useInstallationStatusQuery } from 'hooks/useInstallationStatusQuery';
+import { useHeldByAnotherAccount } from 'hooks/useLicense';
 import { useFocusFirstInvalid } from 'hooks/useFocusFirstInvalid';
 import { useSubscriptions } from './useSubscriptions';
 import { useUpdateCard } from './useUpdateCard';
@@ -133,6 +135,7 @@ export const useSubscriptionCard = () => {
 	// connection holds, so a possible copy, or a status not read yet, is
 	// offered none of them; the routes refuse a copy either way.
 	const owns = ownsConnection( { status: status.data } );
+	const heldElsewhere = useHeldByAnotherAccount();
 	// Assigning a plan while one is bound is a switch.
 	const mayAssign = owns || ! subs.currentLicenseBinding;
 	const [ selectedId, setSelectedId ] = useSelection(
@@ -293,6 +296,9 @@ export const useSubscriptionCard = () => {
 		// The date the plan in the Cancel subscription dialog stays on until:
 		// its trial end, else its paid period end; null when unknown.
 		cancelEndsAt: cancelRow?.trialEndsAt ?? cancelRow?.paidUntil ?? null,
+		// An overdue subscription ends at once instead (`canCancelNow()`): no
+		// date to stay on until, and nothing left to resume.
+		cancelEndsNow: canCancelNow( cancelRow ),
 		dialog,
 		licenseKey,
 		keyError,
@@ -317,6 +323,10 @@ export const useSubscriptionCard = () => {
 		activateKey,
 		deactivate,
 		buy: subs.buy,
+		// The plan is another account's (a partner's key): that account changes
+		// it, so the Switch dialog offers no "Select a plan", which would lead to a
+		// Plans page with every button disabled.
+		heldElsewhere,
 		// The bound plan's Manage entry, which opens the Plans page.
 		canManagePlan,
 		// The bound plan's switch to monthly billing, and its cancellation.

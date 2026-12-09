@@ -32,7 +32,7 @@ final class NewSignInReport {
 			'ip'         => (string) ( $data['ip'] ?? '' ),
 			'network'    => (string) ( $data['network'] ?? '' ),
 			'country'    => strtoupper( (string) ( $data['country'] ?? '' ) ),
-			'location'   => ReportFormat::country( (string) ( $data['country'] ?? '' ) ),
+			'location'   => ReportFormat::location( (string) ( $data['country'] ?? '' ), (string) ( $data['city'] ?? '' ), (string) ( $data['region'] ?? '' ) ),
 			'browser'    => (string) ( $data['browser'] ?? '' ),
 			'os'         => (string) ( $data['os'] ?? '' ),
 			'method'     => (string) ( $data['method'] ?? '' ),
@@ -82,7 +82,7 @@ final class NewSignInReport {
 					return array(
 						'signed_in'    => $signed_in > 0 ? ReportFormat::short_datetime( $signed_in ) : '',
 						'country_code' => $code,
-						'location'     => ReportFormat::country( $code ),
+						'location'     => ReportFormat::location( $code, (string) ( $row['city'] ?? '' ) ),
 						'device'       => self::device( (string) ( $row['browser'] ?? '' ), (string) ( $row['os'] ?? '' ) ),
 					);
 				},
@@ -97,7 +97,7 @@ final class NewSignInReport {
 						'time'         => $time > 0 ? ReportFormat::short_datetime( $time ) : '',
 						'ip'           => (string) ( $row['ip'] ?? '' ),
 						'country_code' => $code,
-						'location'     => ReportFormat::country( $code ),
+						'location'     => ReportFormat::location( $code, (string) ( $row['city'] ?? '' ) ),
 						'success'      => ! empty( $row['success'] ),
 					);
 				},
@@ -149,9 +149,9 @@ final class NewSignInReport {
 			if ( $time <= 0 ) {
 				return $none;
 			}
-			$location = ReportFormat::country( (string) ( $row['country'] ?? '' ) );
+			$location = ReportFormat::location( (string) ( $row['country'] ?? '' ), (string) ( $row['city'] ?? '' ) );
 			$strong   = '' !== $location
-				/* translators: 1: a date, such as "Nov 7, 2026", 2: country. */
+				/* translators: 1: a date, such as "Nov 7, 2026", 2: the place, such as "Chicago, United States" or "United States". */
 				? sprintf( __( '%1$s, from %2$s', 'durabl' ), ReportFormat::date( $time ), $location )
 				: ReportFormat::date( $time );
 			$parts = explode(

@@ -3,6 +3,7 @@
 namespace Durabl\Plugin\Admin;
 
 use Durabl\Plugin\Access\AccessGate;
+use Durabl\Plugin\Lifecycle\SetupConsent;
 use Durabl\Plugin\Waf\FirewallOverride;
 
 defined( 'ABSPATH' ) || exit;
@@ -73,6 +74,14 @@ class FirewallCoverageHealthCheck {
 			'has_rest'          => false,
 			'async_direct_test' => array( $this, 'run' ),
 		);
+
+		// Core's weekly scheduled check runs this test with nobody asking. Before the
+		// first-run setup is accepted it must skip it (SetupConsent), and only `skip_cron`
+		// does that: without `async_direct_test` core would post to admin-ajax instead. The
+		// Site Health screen ignores `skip_cron` and still runs the test.
+		if ( SetupConsent::pending() ) {
+			$tests['async'][ self::TEST ]['skip_cron'] = true;
+		}
 
 		return $tests;
 	}

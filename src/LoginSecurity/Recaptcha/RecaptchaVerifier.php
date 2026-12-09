@@ -2,6 +2,7 @@
 
 namespace Durabl\Plugin\LoginSecurity\Recaptcha;
 
+use Durabl\Plugin\Client\PluginBuild;
 use Durabl\Plugin\Logging\Logger;
 use Durabl\Plugin\Service\NetworkSitesInventory;
 
@@ -169,6 +170,8 @@ class RecaptchaVerifier {
 			array(
 				'timeout'     => self::TIMEOUT_SECONDS,
 				'redirection' => 0,
+				// Its own, so Google is not sent the site's address in WordPress's default.
+				'user-agent'  => PluginBuild::user_agent(),
 				'body'        => $fields,
 			)
 		);

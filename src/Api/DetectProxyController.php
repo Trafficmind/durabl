@@ -7,6 +7,7 @@ use Durabl\Plugin\Access\Scope;
 use Durabl\Plugin\Client\ApiException;
 use Durabl\Plugin\Cron\Heartbeat;
 use Durabl\Plugin\Service\DetectProxyService;
+use Durabl\Plugin\Tools\Ip\IpUtil;
 use Durabl\Plugin\Tools\OriginAuth;
 use Durabl\Plugin\Waf\LoginLimit\UndeclaredProxySignal;
 use Durabl\Plugin\Waf\OriginLock;
@@ -243,7 +244,25 @@ class DetectProxyController extends RestController {
 		return new \WP_REST_Response( $this->service->get_origin_protection(), 200 );
 	}
 
-	public function update_settings( \WP_REST_Request $request ): \WP_REST_Response {
+	/**
+	 * Store the IP detection settings the request carries.
+	 *
+	 * A trusted-proxy list with an entry that is not a valid IP or CIDR range is refused
+	 * with a 400 that names the refused entries (`data.invalid_entries`), before anything
+	 * is written: a list stored without them could be empty, which trusts every private
+	 * peer ({@see DetectProxyService::set_trusted_proxies()}).
+	 *
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function update_settings( \WP_REST_Request $request ) {
+		$trusted_proxies = $request->get_param( 'trusted_proxies' );
+		if ( null !== $trusted_proxies ) {
+			$invalid = IpUtil::invalid_proxy_entries( (string) $trusted_proxies );
+			if ( array() !== $invalid ) {
+				return self::invalid_trusted_proxies( $invalid );
+			}
+		}
+
 		if ( null !== $request->get_param( 'how_get_ips' ) ) {
 			if ( ! $this->service->set_how_get_ips( (string) $request->get_param( 'how_get_ips' ) ) ) {
 				return new \WP_REST_Response(
@@ -262,8 +281,8 @@ class DetectProxyController extends RestController {
 			}
 		}
 
-		if ( null !== $request->get_param( 'trusted_proxies' ) ) {
-			$this->service->set_trusted_proxies( (string) $request->get_param( 'trusted_proxies' ) );
+		if ( null !== $trusted_proxies ) {
+			$this->service->set_trusted_proxies( (string) $trusted_proxies );
 		}
 
 		// The operator has answered the undeclared-proxy notices, whichever way: every
@@ -272,6 +291,29 @@ class DetectProxyController extends RestController {
 		UndeclaredProxySignal::forget();
 
 		return new \WP_REST_Response( $this->service->get_settings( true ), 200 );
+	}
+
+	/**
+	 * The refusal of a trusted-proxy list, naming the entries that are not a valid IP or
+	 * CIDR range. They are the administrator's own input, so the message may quote them.
+	 *
+	 * @param string[] $invalid The refused entries, as entered.
+	 */
+	private static function invalid_trusted_proxies( array $invalid ): \WP_Error {
+		return ApiError::validation(
+			'trusted_proxies_invalid',
+			sprintf(
+				/* translators: %s: the refused entries, separated by commas. */
+				_n(
+					'This trusted proxy is not a valid IP address or CIDR range: %s',
+					'These trusted proxies are not valid IP addresses or CIDR ranges: %s',
+					count( $invalid ),
+					'durabl'
+				),
+				implode( ', ', $invalid )
+			),
+			array( 'invalid_entries' => $invalid )
+		);
 	}
 
 	public function callback( \WP_REST_Request $request ): \WP_REST_Response {

@@ -1,5 +1,10 @@
 import { __ } from 'lib/i18n';
 import { canManageNetwork } from 'lib/networkScope';
+import { reconnectUrl } from 'lib/installationState';
+import {
+	useHeldByAnotherAccount,
+	useReconnectRequired,
+} from 'hooks/useLicense';
 import { useScanReputation } from '../../../../hooks/useScanApi';
 import {
 	hasDomainRunRows,
@@ -28,9 +33,13 @@ const plansUrl = adminUrls.plans ?? 'admin.php?page=durabl-plans';
  * `upsell` names the note under locked rows: `upgrade` without the
  * `domain_reputation` capability (the button only for someone who can buy it),
  * `rescan` once it is held while the snapshot still predates it, `null` with no
- * locked row. The upgrade note and button stay generic, which reads right with
- * or without a paid plan, and the button leads to the Plans page, where every
- * paywall leads.
+ * locked row. The upgrade note, the padlock and the button keep the texts
+ * approved for the Free plan; a paid plan without `domain_reputation` (CDN,
+ * Edge protection) sees the same ones. The button leads to the Plans page,
+ * where every paywall leads — except while the panel rejects the token: the
+ * plan may hold every check already, so the note says why and the button
+ * reconnects; and while the plan is another account's, where the note says that
+ * account changes it and no button is offered.
  * Without a result of the current run the card still lists the providers —
  * the panel's current list (the backend's `catalogue`), else the prior
  * snapshot's — with no verdict: an empty circle, a padlock for one the plan
@@ -84,12 +93,35 @@ export const useDomainStatusCard = ( {
 		upsell = 'note';
 	}
 
-	const upgradeText = __(
+	const reconnect = useReconnectRequired();
+	// Another account's key: that account changes the plan, so the note says
+	// so and offers nothing to buy.
+	const elsewhere = useHeldByAnotherAccount();
+	if ( elsewhere && 'upgrade' === upsell ) {
+		upsell = 'note';
+	}
+	const elsewhereText = __(
+		'This site’s plan belongs to another Trafficmind account. Change it from that account.'
+	);
+	// Each translated unconditionally; only the value is chosen.
+	const sellText = __(
 		'Choose a paid plan to see how other providers classify your domain'
 	);
-	const unlockLabel = __( 'Unlock all checks' );
+	const reconnectText = __(
+		"Trafficmind rejected this installation's connection token. Reconnect the account to restore cloud features."
+	);
+	const sellLabel = __( 'Unlock all checks' );
+	const reconnectLabel = __( 'Reconnect account' );
+	let upgradeText = sellText;
+	if ( reconnect ) {
+		upgradeText = reconnectText;
+	} else if ( elsewhere ) {
+		upgradeText = elsewhereText;
+	}
+	const unlockLabel = reconnect ? reconnectLabel : sellLabel;
 
-	const handleUnlock = () => window.location.assign( plansUrl );
+	const handleUnlock = () =>
+		window.location.assign( reconnect ? reconnectUrl() : plansUrl );
 
 	return {
 		...card,

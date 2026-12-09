@@ -1,6 +1,6 @@
 <?php
 /**
- * SQL injection detection: a byte-level port of libinjection-go v0.3.5.
+ * SQL injection detection: a byte-level port of libinjection-go v0.3.7.
  *
  * The library libinjection-go (https://github.com/corazawaf/libinjection-go) is what the edge's Coraza
  * calls for `@detectSQLi`; it is a Go port of libinjection by Nick Galbreath. This file follows its
@@ -262,16 +262,22 @@ final class Sqli {
 
 	/**
 	 * Length of the run of bytes from `$start` that are all in `$accept`.
+	 *
+	 * A NUL byte belongs to every accept set, as in C, where `strchr( accept, ch )` also matches the
+	 * NUL that terminates `accept`: "0x<NUL>1" stays one hex number (libinjection-go v0.3.6).
 	 */
 	private function span( string $accept, int $start ): int {
-		return $start >= $this->n ? 0 : strspn( $this->in, $accept, $start );
+		return $start >= $this->n ? 0 : strspn( $this->in, $accept . "\0", $start );
 	}
 
 	/**
 	 * Length of the run of bytes from `$start` before the first one in `$stop`.
+	 *
+	 * The same C semantics from the rejecting side: a NUL byte ends every span, whether `$stop`
+	 * names it or not (libinjection-go v0.3.6).
 	 */
 	private function cspan( string $stop, int $start ): int {
-		return $start >= $this->n ? 0 : strcspn( $this->in, $stop, $start );
+		return $start >= $this->n ? 0 : strcspn( $this->in, $stop . "\0", $start );
 	}
 
 	/**
@@ -977,6 +983,19 @@ final class Sqli {
 	}
 
 	/**
+	 * Whether the committed token before position `$left` is an operand: a number, a string, a
+	 * bare word, a variable or a closing parenthesis. The tokens below `$left` are folded output
+	 * already, so `$left - 1` is the real predecessor.
+	 */
+	private function is_operand_before( int $left ): bool {
+		if ( 0 === $left ) {
+			return false;
+		}
+		$cat = $this->tv[ $left - 1 ]['cat'];
+		return '' !== $cat && false !== strpos( '1snv)', $cat );
+	}
+
+	/**
 	 * Whether the token is an arithmetic operator.
 	 *
 	 * @param array<string, mixed> $t
@@ -1143,8 +1162,9 @@ final class Sqli {
 				$this->tv[ $left ]['cat'] = '(' === $b['cat'] ? 'o' : 'n';
 				continue;
 			} elseif ( 'o' === $a['cat'] && ( self::upper_cmp( 'LIKE', $a['val'] ) || self::upper_cmp( 'NOT LIKE', $a['val'] ) ) ) {
-				if ( '(' === $b['cat'] ) {
-					// SELECT LIKE(...) is a function.
+				if ( '(' === $b['cat'] && ! $this->is_operand_before( $left ) ) {
+					// SELECT LIKE(...) is a function. After an operand ("1 LIKE (SELECT 1)") it can only
+					// be the binary operator, so it is left alone (libinjection-go v0.3.6).
 					$this->tv[ $left ]['cat'] = 'f';
 				}
 			} elseif ( 't' === $a['cat'] && false !== strpos( 'n1t(fvs', $b['cat'] ) && '' !== $b['cat'] ) {

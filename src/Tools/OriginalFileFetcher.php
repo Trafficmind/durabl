@@ -2,6 +2,7 @@
 
 namespace Durabl\Plugin\Tools;
 
+use Durabl\Plugin\Client\PluginBuild;
 use Durabl\Plugin\Compat\Str;
 use Durabl\Plugin\Logging\Logger;
 
@@ -101,7 +102,8 @@ class OriginalFileFetcher {
 			$url,
 			array(
 				'timeout'    => self::REQUEST_TIMEOUT,
-				'user-agent' => 'WordPress/' . get_bloginfo( 'version' ) . '; ' . get_bloginfo( 'url' ),
+				// The plugin's own, never the site's address.
+				'user-agent' => PluginBuild::user_agent(),
 			)
 		);
 

@@ -7,7 +7,7 @@ import { invalidateBindingQueries } from 'lib/bindingQueries';
 import { useToast } from 'components/Toast';
 import { useInstallationStatusQuery } from 'hooks/useInstallationStatusQuery';
 import { useFocusFirstInvalid } from 'hooks/useFocusFirstInvalid';
-import { useLicenseQuery } from 'hooks/useLicense';
+import { useLicenseQuery, useSubscriptionsQuery } from 'hooks/useLicense';
 import {
 	connectionRecoveryUrl,
 	isConnected,
@@ -54,6 +54,31 @@ const CONNECT_STEP = {
  * otherwise the block opens Connect, since connecting again is the fix
  * (`openAccount`).
  */
+/**
+ * Whether the Disconnect dialog says that disconnecting does not cancel the
+ * subscription and to cancel it from the Subscription card first: only while
+ * the subscription is live, renews (no scheduled end in the account view), is
+ * the account's own and the connection is usable — otherwise the sentence is
+ * false, or points to a card with no Cancel.
+ *
+ * @param {Object}   root0
+ * @param {Object}   [root0.license]        the licence state.
+ * @param {Object}   [root0.status]         `installationStatus`.
+ * @param {Object[]} [root0.activeLicenses] the account view's bindings, as read.
+ * @return {boolean} Whether the cancel note is shown.
+ */
+export const cancelNoteApplies = ( { license, status, activeLicenses } ) => {
+	const current = ( activeLicenses ?? [] ).find(
+		( entry ) => true === entry?.is_current_site
+	);
+	return (
+		true === license?.subscription?.is_live &&
+		true !== license?.held_by_another_account &&
+		! needsReconnect( { status, license } ) &&
+		true !== current?.cancel_at_period_end
+	);
+};
+
 export const useConnectAccount = () => {
 	// A refused email or code focuses its field.
 	const { ref: formRef, focusInvalid } = useFocusFirstInvalid();
@@ -62,6 +87,9 @@ export const useConnectAccount = () => {
 	// Passive: the page's own reads keep these keys current.
 	const status = useInstallationStatusQuery( PASSIVE );
 	const license = useLicenseQuery( PASSIVE );
+	// The account view the Subscription card already read, from the cache only:
+	// whether this site's subscription is set to end (`cancel_at_period_end`).
+	const accountView = useSubscriptionsQuery( { enabled: false } );
 	const [ open, setOpen ] = useState( false );
 	const [ confirmingDisconnect, setConfirmingDisconnect ] = useState( false );
 	const revokeMutation = useRevokeConnectionMutation();
@@ -250,9 +278,21 @@ export const useConnectAccount = () => {
 		open,
 		confirmingDisconnect,
 		disconnecting: revokeMutation.isPending,
+		// "Disconnecting does not cancel a subscription…" only while it is true and
+		// the Subscription card can act on it: a live subscription that renews,
+		// is the account's own (a partner pays for a key's) and a usable
+		// connection (a rejected token or a domain conflict leaves the card
+		// without Cancel).
+		disconnectCancelNote: cancelNoteApplies( {
+			license: license.data,
+			status: status.data,
+			activeLicenses: accountView.data?.activeLicenses,
+		} ),
 		disconnectReportNote: reportsAfterDisconnect( {
 			enabled: eventEnabled( delivery.data, 'scan.new_issues' ),
 			recipients: delivery.data?.recipients,
+			unverified: delivery.data?.unverified_recipients,
+			siteRecipient: delivery.data?.site_recipient,
 		} ),
 		// The header's account block: the Disconnect confirmation while the
 		// connection is healthy or in a domain conflict (reconnecting changes

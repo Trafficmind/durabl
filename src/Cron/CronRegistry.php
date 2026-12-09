@@ -26,6 +26,7 @@ use Durabl\Plugin\RequestLog\StaticProxyCalibration;
 use Durabl\Plugin\Scanner\Notifications\ScanNotificationDispatcher;
 use Durabl\Plugin\Scanner\ScanScheduler;
 use Durabl\Plugin\Scanner\IncrementalScanCron;
+use Durabl\Plugin\Scanner\SignatureDescriptions;
 use Durabl\Plugin\Tools\Analytics\Rollup\TrafficRollupCron;
 use Durabl\Plugin\Tools\Ip\IpResolver;
 use Durabl\Plugin\Service\CacheInvalidationService;
@@ -44,6 +45,7 @@ use Durabl\Plugin\Logging\LogsPurger;
 use Durabl\Plugin\Logging\LogShipper;
 use Durabl\Plugin\Service\PublicSuffixListUpdater;
 use Durabl\Plugin\Notifications\MessageSender;
+use Durabl\Plugin\Notifications\RecipientKeyRegistration;
 use Durabl\Plugin\Service\RobotsSnapshotService;
 
 defined( 'ABSPATH' ) || exit;
@@ -381,6 +383,7 @@ class CronRegistry {
 		TrafficRollupCron::unschedule();
 		RobotsSnapshotService::unschedule();
 		PerformanceHostVerification::unschedule();
+		SignatureDescriptions::unschedule();
 		IpBlacklistInstaller::unschedule();
 		DomainBlocklistInstaller::unschedule();
 		ScanNotificationDispatcher::unschedule();
@@ -399,6 +402,7 @@ class CronRegistry {
 		SslExpiryWatch::unschedule();
 		ReportSender::unschedule();
 		AlertDigest::unschedule();
+		RecipientKeyRegistration::unschedule();
 		ActivationSweep::unschedule();
 
 		// Scan events carry a run_id argument, so clear by hook name to catch

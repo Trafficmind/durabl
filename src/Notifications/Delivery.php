@@ -6,9 +6,9 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * The outcome of one notification on each channel it went out on (spec D1): `service` is the
- * account owner's copy through the Trafficmind panel (a `wp_mail()` fallback rescue flagged
- * `as_fallback()`), `wordpress` the copy for the other addresses. A channel with nobody to send
- * to is absent. Immutable.
+ * copy through the Trafficmind panel (a `wp_mail()` fallback rescue flagged `as_fallback()`),
+ * `wordpress` the copy for the remaining addresses. A channel with nobody to send to is absent.
+ * Immutable.
  */
 final class Delivery {
 

@@ -204,27 +204,34 @@ export const filterPingRows = ( rows, search ) => {
 /** Why no round trip can be shown (`latencyUnavailableReason()`). */
 export const LatencyReasons = {
 	NOT_MEASURED: 'not_measured',
+	NOT_CONSENTED: 'not_consented',
+	KEY_PENDING: 'key_pending',
+	KEY_REJECTED: 'key_rejected',
+	HOST_NOT_VERIFIED: 'host_not_verified',
+	HOST_NOT_MEASURABLE: 'host_not_measurable',
 };
 
 /**
- * Why the round trips cannot be shown, or null while nothing says they cannot
- * or something else already says so: without a connected account the Control
- * tab's "account not connected" card stands above this one (`CdnControlIntro`,
- * the same `connected === false`), so the card adds no second note. Otherwise
- * the read failed or answered them unavailable.
+ * Why the round trips cannot be shown, or null while nothing says they cannot.
+ * The measurement needs no account: a site without one is measured under its
+ * own key once Response time measurement is on, the key is registered and its
+ * address verified, and the answer names the reason when it is not (`reason`).
  *
  * @param {Object}  facts
- * @param {?Object} facts.status  `installationStatus` payload
  * @param {boolean} facts.failed  the latency read failed
  * @param {?Object} facts.latency `GET /site-latency` answer
  * @return {?string} one of `LatencyReasons`, or null
  */
-export const latencyUnavailableReason = ( { status, failed, latency } ) => {
-	if ( false === status?.connected ) {
-		return null;
-	}
-	if ( failed || false === latency?.available ) {
+export const latencyUnavailableReason = ( { failed, latency } ) => {
+	if ( failed ) {
 		return LatencyReasons.NOT_MEASURED;
+	}
+	if ( false === latency?.available ) {
+		return (
+			Object.values( LatencyReasons ).find(
+				( reason ) => reason === latency.reason
+			) ?? LatencyReasons.NOT_MEASURED
+		);
 	}
 	return null;
 };

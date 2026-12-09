@@ -7,6 +7,8 @@ use Durabl\Plugin\Http\Request;
 use Durabl\Plugin\Logging\Logger;
 use Durabl\Plugin\Notifications\AccountMail;
 use Durabl\Plugin\Notifications\Report\ReportFormat;
+use Durabl\Plugin\Service\IpLocationService;
+use Durabl\Plugin\Tools\Ip\IpUtil;
 use Durabl\Plugin\Tools\OriginAuth;
 use Durabl\Plugin\Tools\UserAgent\UserAgentFamilies;
 
@@ -57,6 +59,9 @@ class NewDeviceAlert {
 	 */
 	private $finish_response;
 
+	/** @var IpLocationService|null */
+	private $locations;
+
 	/**
 	 * The email queued in this request, `null` when none is.
 	 *
@@ -69,10 +74,17 @@ class NewDeviceAlert {
 	 *
 	 * @param (callable(): void)|null $finish_response Defaults to the server's own finish call: PHP-FPM's or LiteSpeed's.
 	 * @param DeviceRecognition|null  $devices         The container hands every consumer the same instance.
+	 * @param IpLocationService|null  $locations       The city lookup; without it the email names the country only.
 	 */
-	public function __construct( AccountMail $mail, ?callable $finish_response = null, ?DeviceRecognition $devices = null ) {
+	public function __construct(
+		AccountMail $mail,
+		?callable $finish_response = null,
+		?DeviceRecognition $devices = null,
+		?IpLocationService $locations = null
+	) {
 		$this->mail            = $mail;
 		$this->devices         = $devices ?? new DeviceRecognition();
+		$this->locations       = $locations;
 		$this->finish_response = $finish_response ?? static function (): void {
 			if ( function_exists( 'fastcgi_finish_request' ) ) {
 				fastcgi_finish_request();
@@ -167,6 +179,8 @@ class NewDeviceAlert {
 			return;
 		}
 
+		$payload += $this->place( (string) ( $payload['country'] ?? '' ), (string) ( $payload['ip'] ?? '' ) );
+
 		$this->mail->send_template(
 			$user,
 			$email,
@@ -246,12 +260,44 @@ class NewDeviceAlert {
 			'time'        => ReportFormat::datetime( (int) ( $payload['at'] ?? time() ) ),
 			'ip'          => '' !== $ip ? $ip : $unknown,
 			'country'     => 1 === preg_match( '/^[A-Z]{2}$/', $country ) ? $country : '',
+			'city'        => (string) ( $payload['city'] ?? '' ),
+			'region'      => (string) ( $payload['region'] ?? '' ),
 			'browser'     => '' !== $browser ? $browser : $unknown,
 			'os'          => '' !== $os ? $os : $unknown,
 			'site_url'    => OriginAuth::saved_host_url( home_url( '/' ) ),
 			// The blog signed in to when the account is a member of it, its primary blog
 			// otherwise: profile.php needs only `read`, which a member always has.
 			'profile_url' => self::profile_url( $user ),
+		);
+	}
+
+	/**
+	 * The city and region of the sign-in's address, empty when the lookup is not available or found
+	 * no city in the request's country.
+	 *
+	 * @return array{city: string, region: string}
+	 */
+	private function place( string $country, string $ip ): array {
+		$none = array(
+			'city'   => '',
+			'region' => '',
+		);
+		if ( null === $this->locations || '' === $country || '' === $ip ) {
+			return $none;
+		}
+
+		try {
+			$location = $this->locations->locate( array( $ip ) )[ IpUtil::normalize( $ip ) ] ?? null;
+		} catch ( \Throwable $throwable ) {
+			return $none;
+		}
+		if ( null === $location || strtoupper( $country ) !== $location['country'] ) {
+			return $none;
+		}
+
+		return array(
+			'city'   => $location['city'],
+			'region' => $location['region'],
 		);
 	}
 

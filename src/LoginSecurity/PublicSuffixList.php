@@ -25,8 +25,7 @@ defined( 'ABSPATH' ) || exit;
  * **Stored and matched in ASCII.** Browsers serialise an internationalised host as
  * punycode, and that is what `WebOrigin` parses, while the list writes those rules in
  * Unicode. Rules are converted once, when the text is normalised, through WordPress's
- * own encoder (`WpOrg\Requests\IdnaEncoder`, `Requests_IDNAEncoder` before 6.2), so
- * nothing here needs `ext-intl`.
+ * own encoder (`WpOrg\Requests\IdnaEncoder`), so nothing here needs `ext-intl`.
  */
 final class PublicSuffixList {
 
@@ -377,20 +376,11 @@ co.hu
 
 	/**
 	 * One label to its ASCII form through WordPress's IDNA encoder, or null when it cannot
-	 * be encoded (or the encoder is not loaded, which leaves that rule out rather than
-	 * matching it as Unicode against a punycode host).
+	 * be encoded.
 	 */
 	public static function ascii_label( string $label ): ?string {
-		// WordPress before 6.2 bundles Requests 1.x, whose encoder has the PSR-0 name. It is
-		// asked only when the 2.x one is absent: from 6.2 on, loading the old name raises a
-		// deprecation.
-		$encoder = class_exists( '\WpOrg\Requests\IdnaEncoder' ) ? '\WpOrg\Requests\IdnaEncoder' : '\Requests_IDNAEncoder';
-		if ( '\Requests_IDNAEncoder' === $encoder && ! class_exists( $encoder ) ) {
-			return null;
-		}
-
 		try {
-			return $encoder::encode( $label );
+			return \WpOrg\Requests\IdnaEncoder::encode( $label );
 		} catch ( \Throwable $e ) {
 			return null;
 		}

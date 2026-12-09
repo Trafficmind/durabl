@@ -3,7 +3,6 @@
 namespace Durabl\Plugin\MetricLog;
 
 use Durabl\Plugin\Compat\Cron;
-use Durabl\Plugin\Compat\WpVersion;
 use Durabl\Plugin\Cron\NetworkJobGuard;
 use Durabl\Plugin\Logging\Logger;
 use Durabl\Plugin\Service\MetricLogsRetentionService;
@@ -43,15 +42,7 @@ class MetricLogsPurger {
 		}
 
 		$at = time() + 15 * MINUTE_IN_SECONDS;
-		if ( WpVersion::at_least( '5.7' ) ) {
-			$booked = true === wp_schedule_event( $at, 'hourly', self::CRON_HOOK, array(), true );
-		} else {
-			// WordPress < 5.7 has no `$wp_error`: a refusal is `false`, a booking `true` from
-			// 5.1 and nothing at all before it.
-			$booked = false !== wp_schedule_event( $at, 'hourly', self::CRON_HOOK );
-		}
-
-		if ( ! $booked ) {
+		if ( true !== wp_schedule_event( $at, 'hourly', self::CRON_HOOK, array(), true ) ) {
 			Logger::log_warning( '[metric_logs] Hourly retention event could not be booked.', array( 'at' => $at ) );
 		}
 	}

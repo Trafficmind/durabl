@@ -38,18 +38,6 @@
       ),
       'dev_requirement' => false,
     ),
-    'paragonie/sodium_compat' => 
-    array (
-      'pretty_version' => 'v1.24.2',
-      'version' => '1.24.2.0',
-      'reference' => '4524c98a826776c9a32d6ce06932563cb10f3995',
-      'type' => 'library',
-      'install_path' => __DIR__ . '/../paragonie/sodium_compat',
-      'aliases' => 
-      array (
-      ),
-      'dev_requirement' => false,
-    ),
     'phpseclib/phpseclib' => 
     array (
       'pretty_version' => '3.0.59',

@@ -11,8 +11,6 @@ defined( 'ABSPATH' ) || exit;
  * Multisite events: sites created, deleted, moved to another address and their status
  * changed (archived, spam, deleted, public, mature), and accounts added to and removed
  * from a site. Registered on a network only.
- *
- * The site events are WordPress 5.1's; below it they are not recorded.
  */
 final class MultisiteEvents {
 

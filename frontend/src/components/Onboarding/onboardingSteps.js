@@ -48,6 +48,7 @@ export const StepActions = {
 // The additional protection rows, in the design's order.
 export const AdditionalKeys = {
 	CONNECT: 'connect',
+	RECONNECT: 'reconnect',
 	EDGE: 'edge',
 	CDN: 'cdn',
 	FILE_SECURITY: 'file_security',
@@ -66,6 +67,7 @@ const ANCHORS = {
 	twoFactorSettings: 'two-factor',
 	twoFactorSetup: 'two-factor-setup',
 	[ AdditionalKeys.CONNECT ]: 'connection',
+	[ AdditionalKeys.RECONNECT ]: 'connection',
 	[ AdditionalKeys.EDGE ]: 'edge-protection',
 	[ AdditionalKeys.CDN ]: 'cdn',
 	[ AdditionalKeys.FILE_SECURITY ]: 'file-security',
@@ -276,15 +278,31 @@ export const applicableSteps = ( steps ) =>
 /**
  * The additional protection rows: connecting the account until it is
  * connected, then each plan the licence does not grant yet, linking to its card
- * on the Plans page. None while the licence is unread.
+ * on the Plans page. None while the licence is unread. While the panel rejects
+ * the token, reconnecting alone: the licence then reads free whatever the site
+ * holds, so a plan row would offer what may be bought already. No plan row while
+ * the plan is another account's (a partner's key): that account changes it.
  *
- * @param {Object} sources
- * @param {Array}  [sources.onboarding] `GET /onboarding`'s `steps`
- * @param {?Array} [sources.features]   the licence's capabilities, `null` unread
- * @param {Object} urls                 `settings` and `plans`
+ * @param {Object}  sources
+ * @param {Array}   [sources.onboarding] `GET /onboarding`'s `steps`
+ * @param {?Array}  [sources.features]   the licence's capabilities, `null` unread
+ * @param {boolean} [sources.reconnect]  the panel rejects the token
+ * @param {boolean} [sources.elsewhere]  the plan is another account's
+ * @param {Object}  urls                 `settings` and `plans`
  * @return {Array<{key: string, href: string}>} the rows
  */
-export const buildAdditional = ( { onboarding, features }, urls ) => {
+export const buildAdditional = (
+	{ onboarding, features, reconnect = false, elsewhere = false },
+	urls
+) => {
+	if ( reconnect ) {
+		return [
+			{
+				key: AdditionalKeys.RECONNECT,
+				href: withHash( urls.settings, ANCHORS.reconnect ),
+			},
+		];
+	}
 	const rows = [];
 	const connect = onboardingStep( onboarding, OnboardingStepKeys.CONNECT );
 	if ( connect && ! connect.done ) {
@@ -293,7 +311,7 @@ export const buildAdditional = ( { onboarding, features }, urls ) => {
 			href: withHash( urls.settings, ANCHORS.connect ),
 		} );
 	}
-	if ( ! Array.isArray( features ) ) {
+	if ( ! Array.isArray( features ) || elsewhere ) {
 		return rows;
 	}
 	// The capability each plan grants (`FeatureKeys`); Edge protection

@@ -246,6 +246,7 @@ export const queryKeys = {
 	// ── Scanner ───────────────────────────────────────────────────────────
 	scanStatus: () => [ 'scanStatus' ],
 	scanReputation: () => [ 'scanReputation' ],
+	scanHistory: () => [ 'scanHistory' ],
 	scanRun: ( id ) => [ 'scanRun', id ],
 	scanRunAll: () => [ 'scanRun' ],
 	scanInventory: ( runId ) => [ 'scanInventory', runId ],

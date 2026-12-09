@@ -90,7 +90,7 @@ class ConfigFileRestoreHandler {
 		if ( ! Scope::permitted( Scope::NETWORK ) ) {
 			$this->refuse( 403, ConfigFileExportPolicy::FORBIDDEN );
 		}
-		if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Only the exact method is accepted.
+		if ( ! isset( $_SERVER['REQUEST_METHOD'] ) || 'POST' !== $_SERVER['REQUEST_METHOD'] ) {
 			if ( ! headers_sent() ) {
 				header( 'Allow: POST' );
 			}
@@ -116,49 +116,84 @@ class ConfigFileRestoreHandler {
 			$this->fail( $kind, 500, 'config_file_failed' );
 		}
 
-		// Hold whatever is printed from here on (a notice, a filesystem warning): Live Traffic's
-		// size counter passes each byte straight to the client. Dropped unsent before the answer.
+		// Hold whatever is printed while the file is checked or restored (a notice, a
+		// filesystem warning): Live Traffic's size counter passes each byte straight to the
+		// client. The buffer is dropped unsent here, with any buffer opened inside it,
+		// whatever the service does, and only then is the answer sent.
+		$level = ob_get_level();
 		ob_start();
-
-		$user = get_current_user_id();
-		if ( $restoring ) {
-			$result = $this->restore->restore( $kind, $bytes, $fields['token'], $user );
-			if ( is_wp_error( $result ) ) {
-				$this->refuse_service_error( $kind, $result );
+		try {
+			$answer = $restoring
+				? $this->restore_answer( $kind, $bytes, $fields['token'] )
+				: $this->check_answer( $kind, $bytes );
+		} finally {
+			while ( ob_get_level() > $level ) {
+				ob_end_clean();
 			}
-			$this->journal->config_file_restore( $kind, 'restored' );
-			$this->journal->settle();
-			$this->respond( array( 'result' => 'restored' ), 200 );
 		}
 
-		// A successful check is not recorded: nothing was changed.
-		$result = $this->restore->check( $kind, $bytes, $user );
+		$this->respond( $answer['body'], $answer['status'] );
+	}
+
+	/**
+	 * Restore the file and journal the outcome. Sends nothing.
+	 *
+	 * @return array{body: array<string, mixed>, status: int} The answer to send.
+	 */
+	private function restore_answer( string $kind, string $bytes, string $token ): array {
+		$result = $this->restore->restore( $kind, $bytes, $token, get_current_user_id() );
 		if ( is_wp_error( $result ) ) {
-			$this->refuse_service_error( $kind, $result );
+			return $this->service_error_answer( $kind, $result );
 		}
-		$this->respond(
-			array(
-				'token'  => $result['token'],
-				'size'   => $result['size'],
-				'exists' => $result['exists'],
-			),
-			200
+		$this->journal->config_file_restore( $kind, 'restored' );
+		$this->journal->settle();
+
+		return array(
+			'body'   => array( 'result' => 'restored' ),
+			'status' => 200,
 		);
 	}
 
 	/**
-	 * Answer a service error with its own status (one of {@see self::STATUSES}, else 500) and
-	 * its own message for its own codes. A foreign code becomes a fixed generic one.
+	 * Check the upload. A successful check is not recorded: nothing was changed. Sends nothing.
 	 *
-	 * @return never
+	 * @return array{body: array<string, mixed>, status: int} The answer to send.
 	 */
-	private function refuse_service_error( string $kind, \WP_Error $error ): void {
+	private function check_answer( string $kind, string $bytes ): array {
+		$result = $this->restore->check( $kind, $bytes, get_current_user_id() );
+		if ( is_wp_error( $result ) ) {
+			return $this->service_error_answer( $kind, $result );
+		}
+
+		return array(
+			'body'   => array(
+				'token'  => $result['token'],
+				'size'   => $result['size'],
+				'exists' => $result['exists'],
+			),
+			'status' => 200,
+		);
+	}
+
+	/**
+	 * Journal a service error and build its answer: its own status (one of
+	 * {@see self::STATUSES}, else 500) and its own message for its own codes. A foreign
+	 * code becomes a fixed generic one. Sends nothing.
+	 *
+	 * @return array{body: array<string, mixed>, status: int} The answer to send.
+	 */
+	private function service_error_answer( string $kind, \WP_Error $error ): array {
 		$data   = $error->get_error_data();
 		$status = is_array( $data ) && in_array( $data['status'] ?? null, self::STATUSES, true ) ? $data['status'] : 500;
 		$code   = $error->get_error_code();
 		$own    = is_string( $code ) && 0 === strpos( $code, 'config_file_' );
 		$code   = $own ? $code : 'config_file_failed';
-		$this->fail( $kind, $status, $code, $own ? $error->get_error_message() : null );
+		$this->record_failure( $kind, $status, $code );
+
+		return array(
+			'body'   => self::error_body( $status, $code, $own ? $error->get_error_message() : null ),
+			'status' => $status,
+		);
 	}
 
 	/**
@@ -169,7 +204,7 @@ class ConfigFileRestoreHandler {
 		if ( array() !== $_POST || array() !== $_FILES ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only emptiness is read.
 			return false;
 		}
-		$length = isset( $_SERVER['CONTENT_LENGTH'] ) ? (int) $_SERVER['CONTENT_LENGTH'] : 0; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Cast to int.
+		$length = isset( $_SERVER['CONTENT_LENGTH'] ) ? absint( $_SERVER['CONTENT_LENGTH'] ) : 0;
 		$limit  = (int) wp_convert_hr_to_bytes( (string) ini_get( 'post_max_size' ) );
 
 		return $limit > 0 && $length > $limit;
@@ -194,7 +229,7 @@ class ConfigFileRestoreHandler {
 	 * @return array{kind: string, token: string}
 	 */
 	private function fields( bool $restoring ): array {
-		// phpcs:disable WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput -- The nonce was verified above; the shape is compared exactly.
+		// phpcs:disable WordPress.Security.NonceVerification -- The nonce was verified above.
 		$get  = array_keys( $_GET );
 		$post = array_keys( $_POST );
 		sort( $post );
@@ -202,21 +237,23 @@ class ConfigFileRestoreHandler {
 		if ( array( 'action' ) !== $get || $expected !== $post ) {
 			$this->invalid_request();
 		}
-		foreach ( $_POST as $value ) {
-			if ( ! is_string( $value ) ) {
+		foreach ( $expected as $name ) {
+			if ( ! isset( $_POST[ $name ] ) || ! is_string( $_POST[ $name ] ) ) {
 				$this->invalid_request();
 			}
 		}
-		$kind  = wp_unslash( $_POST['kind'] );
-		$token = $restoring ? wp_unslash( $_POST['token'] ) : '';
+		// The kind is validated against the identifiers as sent, not normalised into
+		// validity: what is kept is the matching identifier, never the request's string.
+		$index = isset( $_POST['kind'] ) ? array_search( wp_unslash( $_POST['kind'] ), ConfigFileKind::ALL, true ) : false;
+		$token = $restoring && isset( $_POST['token'] ) ? sanitize_text_field( wp_unslash( $_POST['token'] ) ) : '';
 		// phpcs:enable
 
-		if ( ! ConfigFileKind::is_valid( $kind ) || strlen( $token ) > self::TOKEN_MAX ) {
+		if ( false === $index || strlen( $token ) > self::TOKEN_MAX ) {
 			$this->invalid_request();
 		}
 
 		return array(
-			'kind'  => $kind,
+			'kind'  => ConfigFileKind::ALL[ $index ],
 			'token' => $token,
 		);
 	}
@@ -228,32 +265,38 @@ class ConfigFileRestoreHandler {
 	 * @return array{tmp_name: string, size: int}
 	 */
 	private function upload(): array {
-		// phpcs:disable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput -- The nonce was verified above; every field is type-checked.
-		if ( array( 'file' ) !== array_keys( $_FILES ) || ! is_array( $_FILES['file'] ) ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- The nonce was verified above.
+		if ( array( 'file' ) !== array_keys( $_FILES ) || ! isset( $_FILES['file'] ) || ! is_array( $_FILES['file'] ) ) {
 			$this->invalid_request();
 		}
-		$file = $_FILES['file'];
-		// phpcs:enable
 		foreach ( array( 'name', 'tmp_name', 'error', 'size' ) as $field ) {
-			if ( ! isset( $file[ $field ] ) || ! is_scalar( $file[ $field ] ) ) {
+			if ( ! isset( $_FILES['file'][ $field ] ) || ! is_scalar( $_FILES['file'][ $field ] ) ) {
 				$this->invalid_request();
 			}
 		}
 
-		$error = (int) $file['error'];
+		$error = isset( $_FILES['file']['error'] ) ? absint( $_FILES['file']['error'] ) : UPLOAD_ERR_NO_FILE;
+		$size  = isset( $_FILES['file']['size'] ) ? absint( $_FILES['file']['size'] ) : 0;
+		// PHP's own temporary file, never the client's name: kept as it is when it holds no
+		// control character, else read as absent. is_uploaded_file() then proves PHP received it.
+		$tmp_name = isset( $_FILES['file']['tmp_name'] ) && is_string( $_FILES['file']['tmp_name'] )
+			? (string) filter_var( $_FILES['file']['tmp_name'], FILTER_VALIDATE_REGEXP, array( 'options' => array( 'regexp' => '/\A[^\x00-\x1F\x7F]+\z/' ) ) )
+			: '';
+		// phpcs:enable
+
 		if ( UPLOAD_ERR_INI_SIZE === $error || UPLOAD_ERR_FORM_SIZE === $error ) {
 			$this->refuse( 413, 'config_file_too_large' );
 		}
-		if ( UPLOAD_ERR_OK !== $error || ! is_string( $file['tmp_name'] ) || ! $this->is_upload( $file['tmp_name'] ) ) {
+		if ( UPLOAD_ERR_OK !== $error || '' === $tmp_name || ! $this->is_upload( $tmp_name ) ) {
 			$this->invalid_request();
 		}
-		if ( (int) $file['size'] > ConfigFiles::MAX_BYTES ) {
+		if ( $size > ConfigFiles::MAX_BYTES ) {
 			$this->refuse( 413, 'config_file_too_large' );
 		}
 
 		return array(
-			'tmp_name' => $file['tmp_name'],
-			'size'     => (int) $file['size'],
+			'tmp_name' => $tmp_name,
+			'size'     => $size,
 		);
 	}
 
@@ -295,11 +338,16 @@ class ConfigFileRestoreHandler {
 	 * @return never
 	 */
 	private function fail( string $kind, int $status, string $code, ?string $message = null ): void {
+		$this->record_failure( $kind, $status, $code );
+		$this->refuse( $status, $code, $message );
+	}
+
+	/** Journal a refusal of an authorized attempt by its code. */
+	private function record_failure( string $kind, int $status, string $code ): void {
 		$this->journal->config_file_restore( $kind, $code );
 		// The record takes the response status as it stands when it is written: set it first.
 		status_header( $status );
 		$this->journal->settle();
-		$this->refuse( $status, $code, $message );
 	}
 
 	/**
@@ -346,7 +394,8 @@ class ConfigFileRestoreHandler {
 	}
 
 	/**
-	 * Drop every output buffer unsent, then send the JSON answer and end the request.
+	 * Drop every output buffer still open unsent — one opened before this handler ran holds
+	 * bytes that would precede the JSON — then send the answer and end the request.
 	 *
 	 * @param array<string, mixed> $body
 	 * @return never

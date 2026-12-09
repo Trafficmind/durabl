@@ -133,6 +133,8 @@ export const CUSTOM_WAF_RULE_TYPES = {
 	USER_AGENT: 'http.user_agent',
 	X_FORWARDED_FOR: 'http.x_forwarded_for',
 	MIME_TYPE: 'http.request.mime_type',
+	// Read at the Trafficmind edge only: offered while the rules live in the zone.
+	JA4: 'tls.ja4',
 };
 
 export const CUSTOM_WAF_RULE_TYPES_LABELS = {
@@ -148,6 +150,7 @@ export const CUSTOM_WAF_RULE_TYPES_LABELS = {
 	[ CUSTOM_WAF_RULE_TYPES.USER_AGENT ]: __( 'User Agent' ),
 	[ CUSTOM_WAF_RULE_TYPES.X_FORWARDED_FOR ]: __( 'X-Forwarded-For' ),
 	[ CUSTOM_WAF_RULE_TYPES.MIME_TYPE ]: __( 'MIME Type' ),
+	[ CUSTOM_WAF_RULE_TYPES.JA4 ]: __( 'JA4 Fingerprint' ),
 };
 
 export const RATE_LIMIT_WAF_TYPES = {
@@ -167,6 +170,7 @@ export const EXPRESSION_OPERATORS = {
 	NEQ: 'ne',
 	CONTAINS: 'contains',
 	STARTS_WITH: 'starts_with',
+	NOT_STARTS_WITH: 'not starts_with',
 	ENDS_WITH: 'ends_with',
 	MATCHES: 'matches',
 	IN: 'in',
@@ -178,6 +182,7 @@ export const EXPRESSION_OPERATOR_LABELS = {
 	[ EXPRESSION_OPERATORS.NEQ ]: __( 'does not equal' ),
 	[ EXPRESSION_OPERATORS.CONTAINS ]: __( 'contains' ),
 	[ EXPRESSION_OPERATORS.STARTS_WITH ]: __( 'starts with' ),
+	[ EXPRESSION_OPERATORS.NOT_STARTS_WITH ]: __( 'does not start with' ),
 	[ EXPRESSION_OPERATORS.ENDS_WITH ]: __( 'ends with' ),
 	[ EXPRESSION_OPERATORS.MATCHES ]: __( 'matches regex' ),
 	[ EXPRESSION_OPERATORS.IN ]: __( 'is in' ),
@@ -265,6 +270,24 @@ export const CUSTOM_RULES_FIELD_OPERATORS = {
 		EXPRESSION_OPERATORS.IN,
 		EXPRESSION_OPERATORS.NOT_IN,
 	],
+	// A prefix of the first two parts matches a client whatever its extension
+	// hash. `not starts_with` is offered for this field only: the server
+	// compiles it for no other field.
+	[ CUSTOM_WAF_RULE_TYPES.JA4 ]: [
+		EXPRESSION_OPERATORS.EQ,
+		EXPRESSION_OPERATORS.NEQ,
+		EXPRESSION_OPERATORS.STARTS_WITH,
+		EXPRESSION_OPERATORS.NOT_STARTS_WITH,
+		EXPRESSION_OPERATORS.IN,
+		EXPRESSION_OPERATORS.NOT_IN,
+	],
+};
+
+// Operators the server compiles for the listed fields only. A condition
+// pairing one with another field is not parsed into the builder and stays in
+// the raw editor.
+export const FIELD_BOUND_OPERATORS = {
+	[ EXPRESSION_OPERATORS.NOT_STARTS_WITH ]: [ CUSTOM_WAF_RULE_TYPES.JA4 ],
 };
 
 export const RATE_LIMIT_FIELD_OPERATORS = {
@@ -363,6 +386,14 @@ export const FIELD_EXAMPLES = {
 		[ EXPRESSION_OPERATORS.EQ ]: 'application/json',
 		[ EXPRESSION_OPERATORS.NEQ ]: 'text/html',
 		[ EXPRESSION_OPERATORS.CONTAINS ]: 'application/',
+	},
+	[ CUSTOM_WAF_RULE_TYPES.JA4 ]: {
+		[ EXPRESSION_OPERATORS.EQ ]: 't13d1516h2_8daaf6152771_02713d6af862',
+		[ EXPRESSION_OPERATORS.NEQ ]: 't13d1516h2_8daaf6152771_02713d6af862',
+		[ EXPRESSION_OPERATORS.STARTS_WITH ]: 't13d1516h2_8daaf6152771',
+		[ EXPRESSION_OPERATORS.NOT_STARTS_WITH ]: 't13d1516h2_8daaf6152771',
+		[ EXPRESSION_OPERATORS.IN ]: 't13d1516h2_8daaf6152771_02713d6af862',
+		[ EXPRESSION_OPERATORS.NOT_IN ]: 't13d1516h2_8daaf6152771_02713d6af862',
 	},
 };
 

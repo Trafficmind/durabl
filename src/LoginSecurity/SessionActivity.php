@@ -52,9 +52,6 @@ final class SessionActivity {
 	 * resolved client address. The session is created before its cookies, so it is live
 	 * here — unless a gate has already ended it, which leaves nothing to record.
 	 *
-	 * Before 4.9 the hook passes no token. The cookie it does pass was generated around
-	 * that token (`login|expiration|token|hmac`), so the token is read back from it.
-	 *
 	 * @param string $logged_in_cookie The cookie `wp_set_auth_cookie()` has just generated.
 	 * @param int    $expire
 	 * @param int    $expiration
@@ -69,10 +66,6 @@ final class SessionActivity {
 		}
 
 		$token = (string) $token;
-		if ( '' === $token ) {
-			$cookie = wp_parse_auth_cookie( (string) $logged_in_cookie, 'logged_in' );
-			$token  = is_array( $cookie ) ? (string) ( $cookie['token'] ?? '' ) : '';
-		}
 		if ( '' === $token ) {
 			return;
 		}
@@ -113,14 +106,13 @@ final class SessionActivity {
 	 * The `wp_logout` callback: the session that signed out takes its entry with it.
 	 *
 	 * Core has ended the session and expired the cookies by now, but the request still
-	 * carries the cookie it came with, so the token is read from it. Since 5.5 the hook
-	 * passes the account and the current user is already reset; before it the hook passes
-	 * nothing and the current user is still the one signing out.
+	 * carries the cookie it came with, so the token is read from it. The hook passes the
+	 * account; the current user is already reset.
 	 *
 	 * @param int $user_id
 	 */
 	public static function forget_current( $user_id = 0 ): void {
-		$user_id = (int) $user_id > 0 ? (int) $user_id : get_current_user_id();
+		$user_id = (int) $user_id;
 		$token   = $user_id > 0 ? (string) wp_get_session_token() : '';
 		if ( '' === $token || ! SessionStore::supported() ) {
 			return;

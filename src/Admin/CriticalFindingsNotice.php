@@ -139,7 +139,8 @@ class CriticalFindingsNotice {
 
 		ActionLinkNonce::verify( self::DISMISS_INCREMENTAL_ARG );
 
-		$watermark = sanitize_text_field( wp_unslash( (string) $_GET[ self::DISMISS_INCREMENTAL_ARG ] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated,WordPress.Security.NonceVerification.Recommended -- isset() checked by the caller; nonce verified by ActionLinkNonce::verify() above.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce verified by ActionLinkNonce::verify() above.
+		$watermark = isset( $_GET[ self::DISMISS_INCREMENTAL_ARG ] ) && is_string( $_GET[ self::DISMISS_INCREMENTAL_ARG ] ) ? sanitize_text_field( wp_unslash( $_GET[ self::DISMISS_INCREMENTAL_ARG ] ) ) : '';
 		if ( 1 === preg_match( IncrementalFindingsService::WATERMARK_PATTERN, $watermark ) ) {
 			update_user_meta( get_current_user_id(), self::META_DISMISSED_INCREMENTAL, $watermark );
 		}

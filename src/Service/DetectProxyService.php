@@ -197,8 +197,7 @@ class DetectProxyService {
 			return false;
 		}
 
-		// Before WordPress 5.1 a booked event returns null, not true; without
-		// `$wp_error` a refusal is `false` on every version.
+		// Without `$wp_error` a booked event answers `true` and a refusal `false`.
 		return false !== wp_schedule_single_event( time() + max( 0, $delay ), self::PRESETS_REFRESH_HOOK, self::PRESETS_ONE_SHOT_ARGS );
 	}
 
@@ -566,12 +565,23 @@ class DetectProxyService {
 	}
 
 	/**
-	 * Persist the manual trusted-proxy list. Re-serializes only the entries
-	 * that parse as a valid IP or CIDR, so a garbage line can never widen trust.
+	 * Persist the manual trusted-proxy list, one valid IP or CIDR range per line.
+	 *
+	 * The whole list is refused, and the stored one kept, when any entry is not a valid
+	 * IP or CIDR range ({@see IpUtil::invalid_proxy_entries()}). Dropping such entries
+	 * instead would store a list of only invalid entries as an empty one, and an empty
+	 * list means "no trusted proxy entered", which trusts every private peer
+	 * ({@see IpResolver::peer_is_declared()}): the widest trust there is. An empty value
+	 * is a valid list and clears it.
+	 *
+	 * @return bool False when the list was refused and nothing was stored.
 	 */
 	public function set_trusted_proxies( string $value ): bool {
-		$clean = IpUtil::parse_proxy_list( $value );
-		NetworkOptions::update( IpResolver::OPTION_TRUSTED, implode( "\n", $clean ), true );
+		if ( array() !== IpUtil::invalid_proxy_entries( $value ) ) {
+			return false;
+		}
+
+		NetworkOptions::update( IpResolver::OPTION_TRUSTED, implode( "\n", IpUtil::parse_proxy_list( $value ) ), true );
 
 		return true;
 	}

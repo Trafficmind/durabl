@@ -25,17 +25,47 @@ final class IpAddressBlockedReport {
 			'ip'       => $ip,
 			'network'  => (string) ( $data['network'] ?? '' ),
 			'country'  => strtoupper( (string) ( $data['country'] ?? '' ) ),
-			'location' => ReportFormat::country( (string) ( $data['country'] ?? '' ) ),
+			'location' => ReportFormat::location( (string) ( $data['country'] ?? '' ), (string) ( $data['city'] ?? '' ), (string) ( $data['region'] ?? '' ) ),
 			'layer'    => (string) ( $data['layer'] ?? '' ),
 			'rule'     => (string) ( $data['rule'] ?? '' ),
 			'duration' => max( 0, (int) ( $data['duration'] ?? 0 ) ),
-			// The event names the request that got the address blocked (path only, D8), as the panel's copy does.
-			'requests' => '' !== (string) ( $data['path'] ?? '' ) ? array(
-				array(
-					'at'   => (string) ( $data['occurred_at'] ?? '' ),
-					'path' => (string) $data['path'],
-				),
-			) : array(),
+			'browser'  => (string) ( $data['browser'] ?? '' ),
+			'os'       => (string) ( $data['os'] ?? '' ),
+			'requests' => self::requests_of( $data ),
+		);
+	}
+
+	/**
+	 * The latest requests of the address (`requests`, paths only, D8); without them the request
+	 * that got the address blocked, as the event names it.
+	 *
+	 * @param array<string,mixed> $data
+	 * @return array<int,array<string,mixed>>
+	 */
+	private static function requests_of( array $data ): array {
+		$requests = array();
+		foreach ( is_array( $data['requests'] ?? null ) ? $data['requests'] : array() as $row ) {
+			if ( ! is_array( $row ) || '' === (string) ( $row['path'] ?? '' ) ) {
+				continue;
+			}
+			$requests[] = array(
+				'at'     => (string) ( $row['at'] ?? '' ),
+				'method' => (string) ( $row['method'] ?? '' ),
+				'path'   => (string) $row['path'],
+				'status' => is_int( $row['status'] ?? null ) ? $row['status'] : 0,
+			);
+		}
+		if ( array() !== $requests || '' === (string) ( $data['path'] ?? '' ) ) {
+			return $requests;
+		}
+
+		return array(
+			array(
+				'at'     => (string) ( $data['occurred_at'] ?? '' ),
+				'method' => '',
+				'path'   => (string) $data['path'],
+				'status' => 0,
+			),
 		);
 	}
 
@@ -64,7 +94,19 @@ final class IpAddressBlockedReport {
 				),
 			);
 		}
+		$requests = ReportFacts::rows( $facts, 'requests' );
+		$status   = array() !== array_filter(
+			$requests,
+			static function ( array $row ): bool {
+				return (int) ( $row['status'] ?? 0 ) > 0;
+			}
+		);
+
 		$summary[] = array( __( 'Rule', 'durabl' ), self::rule( (string) ( $facts['rule'] ?? '' ), (string) ( $facts['layer'] ?? '' ) ) );
+		$device    = ReportFormat::device( (string) ( $facts['browser'] ?? '' ), (string) ( $facts['os'] ?? '' ) );
+		if ( '' !== $device ) {
+			$summary[] = array( __( 'User agent', 'durabl' ), $device );
+		}
 		if ( $duration > 0 ) {
 			$summary[] = array( __( 'Duration', 'durabl' ), ReportFormat::duration( $duration ) );
 		}
@@ -81,16 +123,14 @@ final class IpAddressBlockedReport {
 			'footer_reason'   => ReportLinks::footer(),
 			'summary'         => $summary,
 			'requests'        => array_map(
-				static function ( array $row ): array {
-					return self::request_row( $row );
+				static function ( array $row ) use ( $status ): array {
+					return self::request_row( $row, $status );
 				},
-				ReportFacts::rows( $facts, 'requests' )
+				$requests
 			),
+			'requests_status' => $status,
 			'requests_url'    => ReportLinks::page( ReportLinks::TOOLS, 'live-traffic' ),
 			'blocked_ips_url' => ReportLinks::page( ReportLinks::WAF, 'advanced' ),
-			// TODO(backend): "Unblock IP address" needs an action that removes this address's block (a signed, nonce-checked
-			// link or a deep link to the rule); until then it opens the same screen, where the block is removed by hand.
-			'unblock_url'     => ReportLinks::page( ReportLinks::WAF, 'advanced' ),
 			'manage_url'      => ReportLinks::notifications(),
 		);
 	}
@@ -103,17 +143,27 @@ final class IpAddressBlockedReport {
 	}
 
 	/**
-	 * One row of the recent requests table: time and path.
+	 * One row of the recent requests table: time, "GET /path" (the path alone without a method)
+	 * and, when the table has the column, the status ('' when not known).
 	 *
-	 * @param array<string,mixed> $row A request of the facts.
+	 * @param array<string,mixed> $row    A request of the facts.
+	 * @param bool                $status Whether the table has the Status column.
 	 * @return string[]
 	 */
-	private static function request_row( array $row ): array {
+	private static function request_row( array $row, bool $status ): array {
 		$timestamp = ReportFacts::timestamp( $row['at'] ?? null );
+		$method    = (string) ( $row['method'] ?? '' );
+		$path      = (string) ( $row['path'] ?? '' );
 
-		return array(
+		$cells = array(
 			$timestamp > 0 ? ReportFormat::short_datetime( $timestamp ) : '',
-			(string) ( $row['path'] ?? '' ),
+			'' !== $method ? $method . ' ' . $path : $path,
 		);
+		if ( $status ) {
+			$code    = (int) ( $row['status'] ?? 0 );
+			$cells[] = $code > 0 ? (string) $code : '';
+		}
+
+		return $cells;
 	}
 }

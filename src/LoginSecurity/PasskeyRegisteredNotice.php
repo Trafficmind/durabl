@@ -6,11 +6,14 @@ use Durabl\Plugin\Http\Request;
 use Durabl\Plugin\Logging\Logger;
 use Durabl\Plugin\Model\Passkey;
 use Durabl\Plugin\Notifications\AccountMail;
+use Durabl\Plugin\Notifications\Events\DeferredDispatch;
 use Durabl\Plugin\Notifications\Events\Login\LoginEventFacts;
 use Durabl\Plugin\Notifications\Graphics\EmailGraphics;
 use Durabl\Plugin\Notifications\Report\ReportFormat;
 use Durabl\Plugin\Repository\PasskeyRepository;
+use Durabl\Plugin\Service\IpLocationService;
 use Durabl\Plugin\TwoFactor\TwoFactorService;
+use Durabl\Plugin\Tools\Ip\IpUtil;
 use Durabl\Plugin\Tools\OriginAuth;
 
 defined( 'ABSPATH' ) || exit;
@@ -25,15 +28,15 @@ defined( 'ABSPATH' ) || exit;
  * **It goes through the `wp_mail()` transport but not through `DeliveryResolver`,** and
  * both halves of that are deliberate. The transport is reused because it sends as the
  * site (WordPress's own sender, or the SMTP plugin's), which is what keeps this mail out
- * of a spam folder. The resolver is not, because both of its decisions are wrong here: its
- * recipients are the *installation's* configured addresses, while this is addressed to
- * one account holder, and its connected transport carries no address at all — the
- * platform mails the Trafficmind account that owns the installation, which is not the
- * person this message is for.
+ * of a spam folder. The resolver is not, because its recipients are the *installation's*:
+ * it mails the Trafficmind account owner and the installation's recipient list, while this
+ * message is for the one account holder who registered the passkey.
  *
- * The email shows the registration's country on a world map and names the client address
- * only when that address is vouched for. The map is a palette swap of the shipped base
- * map: no sparkline is drawn in this request.
+ * The email names the registration's place and the client address only when that address is
+ * vouched for. With the city lookup available ({@see IpLocationService}) the email is built and
+ * sent after the response ({@see DeferredDispatch::after_response()}), never while the account
+ * holder waits: the place gains its city and the map is zoomed to the country with a pin on it.
+ * Otherwise the map is the world map with the country highlighted. No sparkline is drawn.
  *
  * Failure is logged and swallowed. The credential is registered either way, and a mail
  * server that is down must not turn a successful registration into an error.
@@ -51,22 +54,27 @@ class PasskeyRegisteredNotice {
 	private $passkeys;
 	/** @var callable(): EmailGraphics */
 	private $graphics;
+	/** @var IpLocationService|null */
+	private $locations;
 
 	/**
 	 * The graphics engine comes through a provider, so registering the hook builds none.
 	 *
-	 * @param callable(): EmailGraphics $graphics Answers the graphics engine. Called only when a map is drawn.
+	 * @param callable(): EmailGraphics $graphics  Answers the graphics engine. Called only when a map is drawn.
+	 * @param IpLocationService|null    $locations The city lookup; without it the email is sent at once, with the country only.
 	 */
 	public function __construct(
 		AccountMail $mail,
 		TwoFactorService $two_factor,
 		PasskeyRepository $passkeys,
-		callable $graphics
+		callable $graphics,
+		?IpLocationService $locations = null
 	) {
 		$this->mail       = $mail;
 		$this->two_factor = $two_factor;
 		$this->passkeys   = $passkeys;
 		$this->graphics   = $graphics;
+		$this->locations  = $locations;
 	}
 
 	public function register(): void {
@@ -86,13 +94,33 @@ class PasskeyRegisteredNotice {
 		$families = LoginEventFacts::device_families();
 		$count    = $this->passkeys->count_for_user( $user->ID );
 
+		if ( null === $this->locations ) {
+			$this->send( $user, $passkey, $recipients, $country, $ip, $families, $count, null );
+			return;
+		}
+
+		DeferredDispatch::after_response(
+			function () use ( $user, $passkey, $recipients, $country, $ip, $families, $count ): void {
+				$this->send( $user, $passkey, $recipients, $country, $ip, $families, $count, $this->place( $country, $ip ) );
+			}
+		);
+	}
+
+	/**
+	 * Send the email to each recipient.
+	 *
+	 * @param string[]                                                                                    $recipients
+	 * @param array{browser?: string, os?: string}                                                         $families
+	 * @param array{city: string, region: string, latitude_e4: ?int, longitude_e4: ?int}|null              $place The city of the address, when the lookup found one in the same country.
+	 */
+	private function send( \WP_User $user, Passkey $passkey, array $recipients, string $country, string $ip, array $families, int $count, ?array $place ): void {
 		foreach ( $recipients as $address ) {
 			$sent = $this->mail->send_template(
 				$user,
 				$address,
 				'passkey-added',
 				// Built after the switch to the account's locale, which names the country and the device.
-				function () use ( $user, $passkey, $country, $ip, $families, $count ): array {
+				function () use ( $user, $passkey, $country, $ip, $families, $count, $place ): array {
 					return array(
 						'site'          => wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES ),
 						'account'       => LoginEventFacts::login( $user ),
@@ -100,13 +128,18 @@ class PasskeyRegisteredNotice {
 						'added'         => self::added_at( $passkey ),
 						'ip'            => $ip,
 						'country_code'  => strtolower( $country ),
-						'location'      => self::country_name( $country ),
+						'location'      => self::location( $country, $place ),
 						'device'        => self::device( $families ),
 						'passkey_count' => $count,
 						'passkeys_url'  => OriginAuth::saved_host_url( CustomerSurface::manage_url( $user, CustomerSurface::SECTION_PASSKEYS ) ),
 						// Each message draws its own map, so each carries its own content id.
-						'graphics'      => function () use ( $country ): array {
-							$map = '' !== $country ? ( $this->graphics )()->highlight_map( $country ) : null;
+						'graphics'      => function () use ( $country, $place ): array {
+							$map = null;
+							if ( '' !== $country ) {
+								$graphics = ( $this->graphics )();
+								$map      = null !== $this->locations ? $graphics->focus_map( $country, $place['latitude_e4'] ?? null, $place['longitude_e4'] ?? null ) : null;
+								$map      = $map ?? $graphics->highlight_map( $country );
+							}
 
 							return null !== $map ? array( EmailGraphics::MAP_SLOT => $map ) : array();
 						},
@@ -154,6 +187,49 @@ class PasskeyRegisteredNotice {
 		}
 
 		return '' !== $browser ? $browser : $os;
+	}
+
+	/**
+	 * The city of the registering address, or null without one: the lookup is not available, the
+	 * address is not vouched for, or the lookup found no city in the request's country.
+	 *
+	 * @return array{city: string, region: string, latitude_e4: ?int, longitude_e4: ?int}|null
+	 */
+	private function place( string $country, string $ip ): ?array {
+		if ( null === $this->locations || '' === $country || '' === $ip ) {
+			return null;
+		}
+
+		try {
+			$location = $this->locations->locate( array( $ip ) )[ IpUtil::normalize( $ip ) ] ?? null;
+		} catch ( \Throwable $throwable ) {
+			return null;
+		}
+		if ( null === $location || $location['country'] !== $country ) {
+			return null;
+		}
+
+		return array(
+			'city'         => $location['city'],
+			'region'       => $location['region'],
+			'latitude_e4'  => $location['latitude_e4'],
+			'longitude_e4' => $location['longitude_e4'],
+		);
+	}
+
+	/**
+	 * The place as the email names it: the city, the region and the country's name in the current
+	 * locale, joined with ", "; '' when only the country's code is known.
+	 *
+	 * @param array{city: string, region: string, latitude_e4: ?int, longitude_e4: ?int}|null $place
+	 */
+	private static function location( string $country, ?array $place ): string {
+		$name = self::country_name( $country );
+		if ( '' === $name || null === $place ) {
+			return $name;
+		}
+
+		return ReportFormat::place( $name, $place['city'], $place['region'] );
 	}
 
 	/**

@@ -3,6 +3,10 @@ import { FeatureKeys } from 'lib/featureKeys';
 import { feature } from 'lib/requirements';
 import { useGate } from 'hooks/useFeatureGate';
 import { useAddonFor } from 'hooks/useAddonCatalog';
+import {
+	useHeldByAnotherAccount,
+	useReconnectRequired,
+} from 'hooks/useLicense';
 import { CircleAlertIcon } from 'assets/icons';
 import { UpgradePremiumButton } from 'components/UpgradePremiumButton';
 
@@ -26,7 +30,14 @@ export const ZoneReadOnlyNotice = ( { domainName = '' } ) => {
 	const { reason, capability } = useGate( [ feature( FeatureKeys.EDGE ) ], {
 		passive: true,
 	} );
-	const addon = useAddonFor( FeatureKeys.EDGE );
+	// While the panel rejects the token the licence reads free whatever the site
+	// holds (the button reconnects), and a partner's plan is changed from that
+	// account (the button renders nothing): neither names an add-on.
+	const reconnect = useReconnectRequired();
+	const elsewhere = useHeldByAnotherAccount();
+	const addon = useAddonFor(
+		reconnect || elsewhere ? null : FeatureKeys.EDGE
+	);
 	// Both sentences are translated unconditionally and only the result is
 	// chosen, so the minifier cannot fold the two calls into one.
 	const forDomain = sprintf(
@@ -49,6 +60,18 @@ export const ZoneReadOnlyNotice = ( { domainName = '' } ) => {
 	const generic = __(
 		'Editing the records needs a plan that includes the edge network'
 	);
+	const rejected = __(
+		"Trafficmind rejected this installation's connection token. Reconnect the account to restore cloud features."
+	);
+	const partner = __(
+		'This site’s plan belongs to another Trafficmind account. Change it from that account.'
+	);
+	let offer = named || generic;
+	if ( reconnect ) {
+		offer = rejected;
+	} else if ( elsewhere ) {
+		offer = partner;
+	}
 
 	return (
 		<section
@@ -61,7 +84,7 @@ export const ZoneReadOnlyNotice = ( { domainName = '' } ) => {
 					{ __( 'Read-only DNS records' ) }
 				</p>
 				<p className={ styles.body }>
-					{ domainName ? forDomain : forSite } { named || generic }
+					{ domainName ? forDomain : forSite } { offer }
 				</p>
 			</div>
 			<div className={ styles.action }>

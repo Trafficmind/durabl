@@ -64,7 +64,11 @@ class LiveTrafficSettingsService {
 	// Bounds
 	public const MAX_ROWS_MIN     = 1;
 	public const MAX_ROWS_MAX     = 1000000;
-	public const MAX_ROWS_DEFAULT = 2000;
+	public const MAX_ROWS_DEFAULT = 20000;
+	// The default before it was raised: the admin screens alone filled it within a working day.
+	private const MAX_ROWS_LEGACY_DEFAULT = 2000;
+	// Marks the one-time raise of the legacy default as done, so a later choice of that value stays.
+	private const OPTION_MAX_ROWS_RAISED = 'durabl_live_traffic_max_rows_raised';
 
 	public const MAX_AGE_DAYS_MIN     = 1;
 	public const MAX_AGE_DAYS_MAX     = 30;
@@ -93,6 +97,35 @@ class LiveTrafficSettingsService {
 		// The static-asset proxy is one switch on this screen, but the option is
 		// owned by the class that reads it on the request path.
 		StaticAssetProxy::create_defaults();
+	}
+
+	/**
+	 * Raise the entry limit, once, for an install that still holds the old default (the
+	 * default changed from 2000 to 20000).
+	 *
+	 * The model: the first call on a network claims the marker and decides. A stored
+	 * value of exactly 2000 at that moment is the old default and becomes 20000; any
+	 * other value, or no value, stays as it is. Every later call finds the marker and
+	 * changes nothing, so a value of 2000 chosen after it is the administrator's and is
+	 * kept. Called from both places where this build first runs on a network:
+	 * {@see \Durabl\Plugin\Lifecycle\Activator::run()} before provisioning, and
+	 * {@see \Durabl\Plugin\Lifecycle\Upgrader}'s network half on every release. On a fresh
+	 * install the activation therefore claims the marker before the new default is
+	 * seeded, and an install reactivated on this build is raised on that activation,
+	 * which stamps the version and so skips the update's network half.
+	 *
+	 * The marker goes through {@see NetworkOptions::claim()}: activation is not
+	 * serialised, and a bare insert would let two first requests both decide.
+	 */
+	public static function raise_legacy_max_rows(): void {
+		if ( ! NetworkOptions::claim( self::OPTION_MAX_ROWS_RAISED, 1, false )['claimed'] ) {
+			return;
+		}
+
+		NetworkOptions::unprime( self::OPTION_MAX_ROWS );
+		if ( self::MAX_ROWS_LEGACY_DEFAULT === (int) NetworkOptions::get( self::OPTION_MAX_ROWS, 0 ) ) {
+			NetworkOptions::update( self::OPTION_MAX_ROWS, self::MAX_ROWS_DEFAULT, true );
+		}
 	}
 
 	/**

@@ -20,9 +20,9 @@ class AccessRulesFirewall {
 	private const ACTION_BLOCK     = 'block';
 	private const ACTION_CHALLENGE = 'challenge';
 
-	public const CONFIG_IPS        = 'ips';
-	public const CONFIG_SUBNETS    = 'subnets';
-	private const CONFIG_COUNTRIES = 'countries';
+	public const CONFIG_IPS       = 'ips';
+	public const CONFIG_SUBNETS   = 'subnets';
+	public const CONFIG_COUNTRIES = 'countries';
 
 	/** @var Request */
 	private $request;

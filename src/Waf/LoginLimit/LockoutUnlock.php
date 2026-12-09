@@ -12,7 +12,9 @@ use Durabl\Plugin\Notifications\MessageQueue;
 use Durabl\Plugin\Notifications\QueuedMessage;
 use Durabl\Plugin\Notifications\Report\ReportFormat;
 use Durabl\Plugin\Notifications\Report\ReportLinks;
+use Durabl\Plugin\Service\IpLocationService;
 use Durabl\Plugin\Service\LoginLockoutsService;
+use Durabl\Plugin\Tools\Ip\IpUtil;
 use Durabl\Plugin\Tools\NamedLock;
 use Durabl\Plugin\Tools\OriginAuth;
 
@@ -146,12 +148,13 @@ class LockoutUnlock {
 
 	/**
 	 * Mail the link a queued request asked for, from the background sender. The token is
-	 * minted only now, so no queued row ever holds a link.
+	 * minted only now, so no queued row ever holds a link. The city of the requesting address is
+	 * looked up here too, never in the request that asked.
 	 *
 	 * @param array<string, mixed> $payload
 	 * @return string One of the {@see QueuedMessage} results.
 	 */
-	public static function deliver( int $user_id, array $payload, AccountMail $mail ): string {
+	public static function deliver( int $user_id, array $payload, AccountMail $mail, ?IpLocationService $locations = null ): string {
 		$request = self::queued_request( $payload );
 		$user    = get_userdata( $user_id );
 		if ( null === $request || ! $user instanceof \WP_User ) {
@@ -194,12 +197,13 @@ class LockoutUnlock {
 			$login_url
 		);
 
-		$sent = $mail->send_template(
+		$place = self::place( $request, $locations );
+		$sent  = $mail->send_template(
 			$user,
 			$email,
 			'unlock-access',
-			static function () use ( $request, $link, $site_host ): array {
-				return self::message( $request, $link, $site_host );
+			static function () use ( $request, $link, $site_host, $place ): array {
+				return self::message( $request, $link, $site_host, $place );
 			},
 			'lockout_unlock'
 		);
@@ -572,14 +576,46 @@ class LockoutUnlock {
 	}
 
 	/**
+	 * The city and region of the requesting address when the lookup found them in the request's
+	 * country, else null.
+	 *
+	 * @param array{subject: string, reason: string, until: int, ip: string, country: string, at: int} $request
+	 * @return array{city: string, region: string}|null
+	 */
+	private static function place( array $request, ?IpLocationService $locations ): ?array {
+		$country = strtoupper( $request['country'] );
+		if ( null === $locations || '' === $request['ip'] || 1 !== preg_match( '/^[A-Z]{2}$/', $country ) ) {
+			return null;
+		}
+
+		try {
+			$location = $locations->locate( array( $request['ip'] ) )[ IpUtil::normalize( $request['ip'] ) ] ?? null;
+		} catch ( \Throwable $throwable ) {
+			return null;
+		}
+
+		return null !== $location && $location['country'] === $country
+			? array(
+				'city'   => $location['city'],
+				'region' => $location['region'],
+			)
+			: null;
+	}
+
+	/**
 	 * Data for the unlock-access template, built in the account's locale.
 	 *
 	 * @param array{subject: string, reason: string, until: int, ip: string, country: string, at: int} $payload
+	 * @param array{city: string, region: string}|null                                                 $place
 	 * @return array<string,string|int>
 	 */
-	private static function message( array $payload, string $link, string $site_host ): array {
-		$country = strtoupper( $payload['country'] );
-		$country = 1 === preg_match( '/^[A-Z]{2}$/', $country ) ? $country : '';
+	private static function message( array $payload, string $link, string $site_host, ?array $place = null ): array {
+		$country  = strtoupper( $payload['country'] );
+		$country  = 1 === preg_match( '/^[A-Z]{2}$/', $country ) ? $country : '';
+		$location = ReportFormat::country( $country, get_locale() );
+		if ( null !== $place ) {
+			$location = ReportFormat::place( $location, $place['city'], $place['region'] );
+		}
 
 		return array(
 			'site'            => wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES ),
@@ -587,7 +623,7 @@ class LockoutUnlock {
 			'requested_at'    => ReportFormat::datetime( $payload['at'] ),
 			'ip'              => '' !== $payload['ip'] ? $payload['ip'] : __( 'unknown', 'durabl' ),
 			'country_code'    => $country,
-			'location'        => ReportFormat::country( $country, get_locale() ),
+			'location'        => $location,
 			'reason'          => self::reason_label( $payload['reason'] ),
 			'locked_until'    => ReportFormat::datetime( $payload['until'] ),
 			'expires_minutes' => intdiv( self::LINK_TTL, MINUTE_IN_SECONDS ),

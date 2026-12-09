@@ -7,6 +7,7 @@ use Durabl\Plugin\Compat\RequestFormat;
 use Durabl\Plugin\Compat\Str;
 use Durabl\Plugin\RequestLog\StaticAssetProxy;
 use Durabl\Plugin\Service\DomainSettingsService;
+use Durabl\Plugin\Tools\ResponseBuffer;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -73,6 +74,11 @@ class StaticProxyUrlRewriter extends AbstractUrlRewriter {
 	 *
 	 * @var bool */
 	private $output_pass_started = false;
+
+	/** The buffer {@see self::start_output_pass()} opened; {@see self::end_output_pass()} closes it.
+	 *
+	 * @var ResponseBuffer|null */
+	private $output_buffer;
 
 	/** Set once PHP has flushed a chunk, which takes the whole response out of scope.
 	 *
@@ -170,6 +176,11 @@ class StaticProxyUrlRewriter extends AbstractUrlRewriter {
 	 * `is_robots()` to be answerable; anything that is not a page is left unbuffered
 	 * rather than buffered-and-skipped, because buffering is itself what would hold a
 	 * streamed download in memory.
+	 *
+	 * {@see self::end_output_pass()} closes the buffer on `shutdown`, before the response
+	 * size counter's, which it sits inside ({@see ResponseBuffer::CLOSE_INNER}), and before
+	 * core's `wp_ob_end_flush_all()`; that is when {@see self::filter_output()} rewrites
+	 * the page.
 	 */
 	public function start_output_pass(): void {
 		if ( $this->output_pass_started || ! $this->output_is_a_page() ) {
@@ -177,10 +188,23 @@ class StaticProxyUrlRewriter extends AbstractUrlRewriter {
 		}
 
 		$this->output_pass_started = true;
+		$this->output_buffer       = new ResponseBuffer();
 
 		// The chunk size is a memory bound, not an invitation to rewrite in pieces — the
 		// callback gives up on a document that gets chunked at all.
-		ob_start( array( $this, 'filter_output' ), self::MAX_OUTPUT_BYTES );
+		if ( $this->output_buffer->open( array( $this, 'filter_output' ), self::MAX_OUTPUT_BYTES ) ) {
+			add_action( 'shutdown', array( $this, 'end_output_pass' ), ResponseBuffer::CLOSE_INNER );
+		}
+	}
+
+	/**
+	 * Flush and close the output pass's buffer, rewriting the page; the `shutdown`
+	 * callback {@see self::start_output_pass()} books. See {@see ResponseBuffer::close()}.
+	 */
+	public function end_output_pass(): void {
+		if ( null !== $this->output_buffer ) {
+			$this->output_buffer->close();
+		}
 	}
 
 	/**

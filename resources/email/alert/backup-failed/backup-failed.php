@@ -22,15 +22,16 @@ return array(
 					'width' => 150,
 					'tone'  => 'label',
 				),
-				array(
-					'label'    => '',
-					'truncate' => true,
-				),
+				array( 'label' => '' ),
 			),
 			'rows'    => array(
 				array( __( 'Failed', 'durabl' ), $data['failed_at'] ),
 				array(
-					__( 'Reason', 'durabl' ),
+					// The design wraps a long reason and keeps its label on the first line.
+					array(
+						'text'   => __( 'Reason', 'durabl' ),
+						'valign' => 'top',
+					),
 					array(
 						'text' => $data['reason'],
 						'tone' => 'critical',
@@ -46,6 +47,5 @@ return array(
 	),
 	'data'          => array(
 		'settings_label' => __( 'Backup settings', 'durabl' ),
-		'backup_label'   => __( 'Run backup', 'durabl' ),
 	),
 );

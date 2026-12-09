@@ -13,7 +13,7 @@ const DEFAULTS = {
 	ignore_publishers: false,
 	// Ships on, like LiveTrafficSettingsService::ignore_local_cron().
 	ignore_local_cron: true,
-	max_rows: 2000,
+	max_rows: 20000,
 	max_age_days: 30,
 	// Mirrors StaticAssetProxy::OPTION_ENABLED (durabl_static_proxy_enabled).
 	static_proxy_enabled: false,
@@ -71,7 +71,7 @@ export const useOptions = () => {
 	// The form never edits what it has not read: until the query resolves there is no
 	// snapshot, only the defaults the disabled controls render. A failed read stays on
 	// `ready === false`, so a PUT can never carry the defaults over the network's real
-	// settings — `max_rows` alone would trim `request_logs` down to 2000 rows.
+	// settings — `max_rows` alone would trim `request_logs` down to 20000 rows.
 	const ready = query.data !== undefined;
 	// What the server last told us, and the only thing the query cache ever holds.
 	const saved = query.data ?? DEFAULTS;

@@ -285,7 +285,7 @@ class WordPressMailer implements Mailer {
 	 * The body of the action of {@see parts_action()}, run once per send.
 	 *
 	 * @param \ArrayObject<string, mixed>               $parts
-	 * @param \PHPMailer\PHPMailer\PHPMailer|\PHPMailer $phpmailer The message `wp_mail()` built; the global `PHPMailer` class before WordPress 5.5.
+	 * @param \PHPMailer\PHPMailer\PHPMailer $phpmailer The message `wp_mail()` built.
 	 */
 	private function apply_parts( \ArrayObject $parts, $phpmailer ): void {
 		// phpcs:disable WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHPMailer properties.
@@ -445,7 +445,7 @@ class WordPressMailer implements Mailer {
 	 * `wp_mail()` from `wp-includes/pluggable.php` (a replacement may build the MIME
 	 * differently), an HTML content type, and a transport that sends PHPMailer's own MIME.
 	 *
-	 * @param \PHPMailer\PHPMailer\PHPMailer|\PHPMailer $phpmailer
+	 * @param \PHPMailer\PHPMailer\PHPMailer $phpmailer
 	 */
 	private function inline_refusal( $phpmailer ): string {
 		// phpcs:disable WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHPMailer properties.
@@ -490,7 +490,7 @@ class WordPressMailer implements Mailer {
 	/**
 	 * Add the in-memory files of a send.
 	 *
-	 * @param \PHPMailer\PHPMailer\PHPMailer|\PHPMailer             $phpmailer
+	 * @param \PHPMailer\PHPMailer\PHPMailer                                     $phpmailer
 	 * @param array<int, array{content: string, filename: string, type: string}> $files
 	 */
 	private static function attach_files( $phpmailer, array $files ): void {

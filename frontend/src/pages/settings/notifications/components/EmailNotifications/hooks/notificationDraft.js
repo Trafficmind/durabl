@@ -6,7 +6,7 @@ import { __, sprintf } from 'lib/i18n';
  * what the draft is made of, whether it differs from what is saved, what is wrong
  * with it, and the partial `PUT /notification-settings` a save sends.
  *
- * The draft mirrors the answer: delivery fields as they are, and the catalogue as
+ * The draft mirrors the answer: the recipients and the alert limit as they are, and the catalogue as
  * `groups: { id: bool }` and `events: { id: { enabled, params } }`. Parameter
  * bounds and options come from the answer's `schema` (`EventCatalogue::param_schema()`),
  * never from this file, so the screen follows the backend's closed list.
@@ -70,9 +70,8 @@ export const normalizeParams = ( params, schema ) => {
  */
 export const toDraft = ( settings ) => {
 	const draft = {
+		// The whole saved list: the unverified addresses stay on it, marked.
 		recipients: settings?.recipients ?? [],
-		send_through_wordpress: Boolean( settings?.send_through_wordpress ),
-		allow_fallback: Boolean( settings?.allow_fallback ),
 		alert_limit: {
 			enabled: Boolean( settings?.alert_limit?.enabled ),
 			per_hour: settings?.alert_limit?.per_hour ?? 10,
@@ -94,14 +93,56 @@ export const toDraft = ( settings ) => {
 	return draft;
 };
 
-const sameDelivery = ( a, b ) =>
-	JSON.stringify( a.recipients ) === JSON.stringify( b.recipients ) &&
-	a.send_through_wordpress === b.send_through_wordpress &&
-	a.allow_fallback === b.allow_fallback;
+const emailKeys = ( list ) =>
+	new Set( list.map( ( email ) => String( email ).toLowerCase() ) );
 
 /**
- * Whether the recipients or the delivery switches differ from what is saved — what
- * a test send reads, since it is sent through the saved settings.
+ * The draft's recipients moved onto a newer saved list, compared without letter
+ * case. The result is the newer list in its order and spelling, without the
+ * addresses the draft removed from the list it was edited against, followed by
+ * the addresses only the draft holds, in the draft's order. An address counts
+ * as the draft's own only when the earlier saved list did not hold it, so an
+ * address another administrator removed meanwhile does not come back.
+ *
+ * @param {Array<string>} fresh       The newer saved list.
+ * @param {Array<string>} savedBefore The saved list the draft was edited against.
+ * @param {Array<string>} draft       The draft's recipients.
+ * @return {Array<string>} The rebased recipients; `fresh` itself when the draft adds or removes nothing.
+ */
+export const rebaseRecipients = ( fresh, savedBefore, draft ) => {
+	const freshList = fresh ?? [];
+	const draftList = draft ?? [];
+	const before = emailKeys( savedBefore ?? [] );
+	const inDraft = emailKeys( draftList );
+	const inFresh = emailKeys( freshList );
+
+	const kept = freshList.filter( ( email ) => {
+		const key = String( email ).toLowerCase();
+		return ! before.has( key ) || inDraft.has( key );
+	} );
+
+	const seen = new Set();
+	const added = draftList.filter( ( email ) => {
+		const key = String( email ).toLowerCase();
+		if ( before.has( key ) || inFresh.has( key ) || seen.has( key ) ) {
+			return false;
+		}
+		seen.add( key );
+		return true;
+	} );
+
+	if ( kept.length === freshList.length && ! added.length ) {
+		return freshList;
+	}
+	return [ ...kept, ...added ];
+};
+
+const sameDelivery = ( a, b ) =>
+	JSON.stringify( a.recipients ) === JSON.stringify( b.recipients );
+
+/**
+ * Whether the recipients differ from what is saved — what a test send reads,
+ * since it is sent to the saved recipients.
  *
  * @param {Object} draft The draft.
  * @param {Object} saved The snapshot's draft ({@see toDraft}).
@@ -229,12 +270,6 @@ export const toPayload = ( draft, saved, schema ) => {
 		JSON.stringify( saved.recipients )
 	) {
 		payload.recipients = draft.recipients;
-	}
-	if ( draft.send_through_wordpress !== saved.send_through_wordpress ) {
-		payload.send_through_wordpress = draft.send_through_wordpress;
-	}
-	if ( draft.allow_fallback !== saved.allow_fallback ) {
-		payload.allow_fallback = draft.allow_fallback;
 	}
 	if ( ! sameAlertLimit( draft, saved ) ) {
 		payload.alert_limit = {

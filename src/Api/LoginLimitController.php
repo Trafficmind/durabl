@@ -6,6 +6,7 @@ use Durabl\Plugin\Access\Scope;
 use Durabl\Plugin\Service\LoginLimitSettingsService;
 use Durabl\Plugin\Service\LoginLockoutsService;
 use Durabl\Plugin\Waf\BlockMessage;
+use Durabl\Plugin\Waf\BlockPageBranding;
 use Durabl\Plugin\Waf\LoginLimit\LoginHardening;
 use Durabl\Plugin\Waf\LoginLimit\LoginLimiter;
 
@@ -148,6 +149,9 @@ class LoginLimitController extends RestController {
 					: self::text( $request, 'check_compromised_on_login' ),
 				'share_login_failures'          => self::flag( $request, 'share_login_failures' ),
 				'block_message'                 => self::text( $request, 'block_message' ),
+				'block_page_branding'           => null === $request->get_param( 'block_page_branding' )
+					? BlockPageBranding::enabled()
+					: self::flag( $request, 'block_page_branding' ),
 				'always_show_login_security'    => self::flag( $request, 'always_show_login_security' ),
 			)
 		);
@@ -243,6 +247,13 @@ class LoginLimitController extends RestController {
 				'type'      => 'string',
 				'required'  => true,
 				'maxLength' => BlockMessage::MAX_CHARS,
+			),
+			// Optional, like `check_compromised_on_login`: a client that predates the field
+			// keeps the stored value. Not gated by `enabled`: it decides what every block
+			// page the plugin serves shows.
+			'block_page_branding'           => array(
+				'type'     => 'boolean',
+				'required' => false,
 			),
 			// Not gated by `enabled` either: it decides the subsite menu entry.
 			'always_show_login_security'    => $flag,

@@ -27,8 +27,4 @@ class HeaderOutput {
 	public function add( string $line, bool $replace ): void {
 		header( $line, $replace );
 	}
-
-	public function remove( string $name ): void {
-		header_remove( $name );
-	}
 }

@@ -1,5 +1,6 @@
 import { __ } from 'lib/i18n';
-import { PageModal } from 'components/PageModal';
+import { Button } from 'components/Button';
+import { Drawer } from 'components/Drawer';
 import { Select } from 'components/Select';
 import { TextInput } from 'components/TextInput';
 import { SearchableSelect } from 'components/SearchableSelect';
@@ -9,7 +10,11 @@ import { getCountryOptions } from 'lib/countries';
 import { RULE_TYPES } from '../../../constants';
 import { CountryRulesNotice } from '../../../common/CountryRulesNotice';
 import { useCreateAccessRuleForm } from './hooks/useCreateAccessRuleForm';
+import editorStyles from '../../../common/ruleEditor.module.css';
 import styles from './create-access-rule-form.module.css';
+
+// The width of the other rule drawers (Custom Rules, Rate Limiting).
+const EDITOR_WIDTH = 680;
 
 // Country picker options with flag icons — same shape as the Custom Rules
 // ConditionBuilder so the searchable country dropdown is consistent.
@@ -20,12 +25,12 @@ const COUNTRY_OPTIONS = getCountryOptions().map( ( c ) => ( {
 } ) );
 
 /**
- * Create Rule modal (Figma 10595:230072) — Type / Value / Action / Notes in a
- * `PageModal`, which owns the title and the Cancel + Create Rule footer. Pure
- * render; all state/validation/submit live in useCreateAccessRuleForm.
+ * Create Rule drawer — Type / Value / Action / Notes in the shared right-side
+ * `Drawer`, laid out as the other rule drawers (Custom Rules, Rate Limiting:
+ * `ruleEditor.module.css`). Pure render; all state/validation/submit live in
+ * useCreateAccessRuleForm.
  *
- * `asForm` keeps the native submit, so Enter in the Value field still creates
- * the rule.
+ * A native `<form>`, so Enter in the Value field still creates the rule.
  *
  * @param {Object}   props
  * @param {boolean}  props.open
@@ -56,6 +61,7 @@ const CreateAccessRuleForm = ( { open, onRuleCreated, onClose } ) => {
 		valueError,
 		valuePlaceholder,
 		isPending,
+		close,
 		handleSubmit,
 		ruleTypeOptions,
 		ruleActionOptions,
@@ -64,25 +70,25 @@ const CreateAccessRuleForm = ( { open, onRuleCreated, onClose } ) => {
 	const isCountry = configurationType === RULE_TYPES.COUNTRY;
 
 	return (
-		<PageModal
+		<Drawer
 			open={ open }
-			onClose={ onClose }
+			onClose={ close }
 			title={ __( 'Create rule' ) }
-			submitLabel={ SUBMIT_LABEL[ isPending ? 'pending' : 'idle' ] }
-			onSubmit={ handleSubmit }
-			busy={ isPending }
-			submitClassName={ styles.submit }
-			footerAlign="stretch"
-			buttonSize="lg"
-			closeButton
-			divided
-			asForm
-			width="100%"
-			maxWidth={ 420 }
+			spacious
+			className={ editorStyles.drawer }
+			minWidth={ EDITOR_WIDTH }
+			maxWidth={ EDITOR_WIDTH }
 		>
-			<div ref={ formRef } className={ styles.fields }>
-				<div className={ styles.field }>
-					<span className={ styles.label }>{ __( 'Type' ) }</span>
+			<form
+				ref={ formRef }
+				className={ editorStyles.form }
+				noValidate
+				onSubmit={ handleSubmit }
+			>
+				<div className={ editorStyles.field }>
+					<span className={ editorStyles.fieldLabel }>
+						{ __( 'Type' ) }
+					</span>
 					<Select
 						size="lg"
 						options={ ruleTypeOptions }
@@ -94,8 +100,10 @@ const CreateAccessRuleForm = ( { open, onRuleCreated, onClose } ) => {
 					/>
 				</div>
 
-				<div className={ styles.field }>
-					<span className={ styles.label }>{ __( 'Value' ) }</span>
+				<div className={ editorStyles.field }>
+					<span className={ editorStyles.fieldLabel }>
+						{ __( 'Value' ) }
+					</span>
 					{ isCountry ? (
 						<SearchableSelect
 							size="lg"
@@ -106,9 +114,9 @@ const CreateAccessRuleForm = ( { open, onRuleCreated, onClose } ) => {
 							error={ valueError ?? valueInvalid }
 						/>
 					) : (
-						<div className={ styles.inputBox }>
+						<>
 							<TextInput
-								size="lg"
+								size="xl"
 								ariaLabel={ __( 'Value' ) }
 								value={ configurationValue }
 								onChange={ setConfigurationValue }
@@ -123,14 +131,16 @@ const CreateAccessRuleForm = ( { open, onRuleCreated, onClose } ) => {
 									{ valueError }
 								</FieldBubble>
 							) }
-						</div>
+						</>
 					) }
 				</div>
 
 				{ isCountry && <CountryRulesNotice /> }
 
-				<div className={ styles.field }>
-					<span className={ styles.label }>{ __( 'Action' ) }</span>
+				<div className={ editorStyles.field }>
+					<span className={ editorStyles.fieldLabel }>
+						{ __( 'Action' ) }
+					</span>
 					<Select
 						size="lg"
 						options={ ruleActionOptions }
@@ -139,18 +149,38 @@ const CreateAccessRuleForm = ( { open, onRuleCreated, onClose } ) => {
 					/>
 				</div>
 
-				<div className={ styles.field }>
-					<span className={ styles.label }>{ __( 'Notes' ) }</span>
+				<div className={ editorStyles.field }>
+					<span className={ editorStyles.fieldLabel }>
+						{ __( 'Notes' ) }
+					</span>
 					<TextInput
-						size="lg"
+						size="xl"
 						ariaLabel={ __( 'Notes' ) }
 						value={ notes }
 						onChange={ setNotes }
 						placeholder={ __( 'Optional notes' ) }
 					/>
 				</div>
-			</div>
-		</PageModal>
+				<div className={ editorStyles.footer }>
+					<Button
+						variant="secondary"
+						size="lg"
+						onClick={ onClose }
+						disabled={ isPending }
+					>
+						{ __( 'Cancel' ) }
+					</Button>
+					<Button
+						size="lg"
+						type="submit"
+						disabled={ isPending }
+						className={ styles.submit }
+					>
+						{ SUBMIT_LABEL[ isPending ? 'pending' : 'idle' ] }
+					</Button>
+				</div>
+			</form>
+		</Drawer>
 	);
 };
 

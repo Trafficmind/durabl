@@ -129,9 +129,6 @@ final class IpBlocklistedReport {
 			'summary'        => $summary,
 			'checks'         => $checks,
 			'reputation_url' => ReportLinks::page( ReportLinks::SCAN ),
-			// TODO(backend): "Removal instructions" needs the URL of the removal guide for the listed blocklist (or a help
-			// article of Durabl); until then it opens the scan screen, as "View IP reputation" does.
-			'removal_url'    => ReportLinks::page( ReportLinks::SCAN ),
 			'manage_url'     => ReportLinks::notifications(),
 		);
 	}

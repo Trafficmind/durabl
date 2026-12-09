@@ -1,5 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { updateNotificationSettings, sendNotificationTest } from '@api';
+import {
+	updateNotificationSettings,
+	sendNotificationTest,
+	requestNotificationRecipient,
+	verifyNotificationRecipient,
+	cancelNotificationRecipient,
+} from '@api';
 import { queryKeys } from 'lib/queryKeys';
 import { __ } from 'lib/i18n';
 import { useNotificationSettingsQuery } from '../../hooks/useNotificationSettingsQuery';
@@ -39,5 +45,36 @@ export const useNotificationSettingsApi = () => {
 			} ),
 	} );
 
-	return { query, updateMutation, testMutation };
+	const requestRecipientMutation = useMutation( {
+		mutationFn: requestNotificationRecipient,
+		meta: { skipErrorToast: true },
+	} );
+
+	const verifyRecipientMutation = useMutation( {
+		mutationFn: verifyNotificationRecipient,
+		meta: { skipErrorToast: true },
+		onSuccess: ( fresh ) => {
+			if ( Array.isArray( fresh?.recipients ) ) {
+				queryClient.setQueryData(
+					queryKeys.notificationSettings(),
+					fresh
+				);
+			}
+		},
+	} );
+
+	// Best effort: the form ignores a failed withdrawal, so it shows no toast.
+	const cancelRecipientMutation = useMutation( {
+		mutationFn: cancelNotificationRecipient,
+		meta: { skipErrorToast: true },
+	} );
+
+	return {
+		query,
+		updateMutation,
+		testMutation,
+		requestRecipientMutation,
+		verifyRecipientMutation,
+		cancelRecipientMutation,
+	};
 };

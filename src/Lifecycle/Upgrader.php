@@ -4,6 +4,8 @@ namespace Durabl\Plugin\Lifecycle;
 
 use Durabl\Plugin\Waf\FirewallOverride;
 use Durabl\Plugin\Waf\OriginLock;
+use Durabl\Plugin\Access\AccessGate;
+use Durabl\Plugin\Access\FeaturesState;
 use Durabl\Plugin\Access\NetworkOptions;
 use Durabl\Plugin\CacheHeaders\CacheHeaderSettings;
 use Durabl\Plugin\Cron\CronRegistry;
@@ -16,6 +18,10 @@ use Durabl\Plugin\Logging\Logger;
 use Durabl\Plugin\Logging\LogsDirectory;
 use Durabl\Plugin\LoginSecurity\Recaptcha\RecaptchaPolicy;
 use Durabl\Plugin\Repository\Query\BlogDataPurger;
+use Durabl\Plugin\Repository\ScanIncrementalFindingsRepository;
+use Durabl\Plugin\Repository\ScanIssuesRepository;
+use Durabl\Plugin\Scanner\MalwareSignaturesProvider;
+use Durabl\Plugin\Scanner\SignatureDescriptions;
 use Durabl\Plugin\Scanner\Settings\ScanGeneral;
 use Durabl\Plugin\Tools\LoopbackDetector;
 use Durabl\Plugin\Service\BlockedCrawlersService;
@@ -25,6 +31,7 @@ use Durabl\Plugin\Service\LiveTrafficSettingsService;
 use Durabl\Plugin\Service\WafHandoverService;
 use Durabl\Plugin\Tools\NamedLock;
 use Durabl\Plugin\Waf\BlockMessage;
+use Durabl\Plugin\Waf\BlockPageBranding;
 use Durabl\Plugin\Service\CrawlerBlockResponse;
 use Durabl\Plugin\Waf\Challenge\ChallengeService;
 use Durabl\Plugin\Waf\LoginLimit\LoginHardening;
@@ -111,6 +118,13 @@ class Upgrader {
 	public const OPTION_UNOWNED_PURGED = DURABL_PREFIX . 'unowned_rows_purged';
 
 	/**
+	 * Marks the one-time removal of the signature descriptions an earlier build stored, in the
+	 * catalogue cache and in the findings, as done. Network-scoped and claimed only once both
+	 * writes held, like {@see self::OPTION_UNOWNED_PURGED}.
+	 */
+	public const OPTION_SIGNATURE_DESCRIPTIONS_PURGED = DURABL_PREFIX . 'signature_descriptions_purged';
+
+	/**
 	 * Serialises {@see self::upgrade_network()} network-wide. Taken fail-fast: every request
 	 * arriving between the file swap and the version stamp reaches it on `init`, and making
 	 * each of them wait on a holder that is sweeping six tables would stall the site instead.
@@ -121,13 +135,21 @@ class Upgrader {
 	private $cron;
 	/** @var SiteProvisioner */
 	private $provisioner;
+	/** @var ScanIssuesRepository */
+	private $issues;
+	/** @var ScanIncrementalFindingsRepository */
+	private $incremental_findings;
 
 	public function __construct(
 		CronRegistry $cron,
-		SiteProvisioner $provisioner
+		SiteProvisioner $provisioner,
+		ScanIssuesRepository $issues,
+		ScanIncrementalFindingsRepository $incremental_findings
 	) {
-		$this->cron        = $cron;
-		$this->provisioner = $provisioner;
+		$this->cron                 = $cron;
+		$this->provisioner          = $provisioner;
+		$this->issues               = $issues;
+		$this->incremental_findings = $incremental_findings;
 	}
 
 	public function run(): void {
@@ -233,6 +255,7 @@ class Upgrader {
 
 		$this->rotate_loopback_secret_once();
 		$this->purge_unowned_rows_once();
+		$this->purge_signature_descriptions_once();
 
 		// The log tree is one directory under `wp-content`, shared by the network. A build
 		// that wrote it at the guessable `logs/` left files there; idempotent, so every
@@ -261,6 +284,7 @@ class Upgrader {
 		ScanGeneral::seed_hardening_options();
 		CdnSettingsService::seed_content_scope();
 		CdnSettingsService::seed_auto_sync();
+		LiveTrafficSettingsService::raise_legacy_max_rows();
 
 		// A release may change the folder protection rules or the folders they cover;
 		// the scanner accepts `wp-includes/.htaccess` only while it holds the current
@@ -320,9 +344,10 @@ class Upgrader {
 
 		// The same shape for the application-password switch, which core's
 		// `determine_current_user` path asks about on nearly every request, and
-		// for the block message every block page reads.
+		// for the block message and the branding switch every block page reads.
 		LoginHardening::create_defaults();
 		BlockMessage::create_defaults();
+		BlockPageBranding::create_defaults();
 		CrawlerBlockResponse::create_defaults();
 
 		// And for the two reCAPTCHA keys a protected form reads on render, the Cache
@@ -377,6 +402,39 @@ class Upgrader {
 
 		if ( array() === BlogDataPurger::purge_unowned()['failed'] ) {
 			NetworkOptions::update( self::OPTION_UNOWNED_PURGED, 1, false );
+		}
+	}
+
+	/**
+	 * Remove the signature descriptions an earlier build stored, once per installation.
+	 *
+	 * They are part of Deep File Inspection and are no longer stored: the catalogue cache
+	 * keeps none and a finding's text is rebuilt on output
+	 * ({@see \Durabl\Plugin\Scanner\SignatureDetailsGate}), so a site without the
+	 * capability must not keep the copies that build wrote. Stamped after the fact, like
+	 * {@see self::purge_unowned_rows_once()}, so a failed write is retried on the next update.
+	 *
+	 * A site that holds the capability gets its descriptions from their own route
+	 * ({@see SignatureDescriptions}), which nothing has downloaded yet on this update. The
+	 * refresh is booked, never run here, so the findings show their descriptions again with the
+	 * next cron run instead of the next hourly heartbeat, and the update makes no panel request.
+	 */
+	private function purge_signature_descriptions_once(): void {
+		NetworkOptions::unprime( self::OPTION_SIGNATURE_DESCRIPTIONS_PURGED );
+		if ( '' !== (string) NetworkOptions::get( self::OPTION_SIGNATURE_DESCRIPTIONS_PURGED, '' ) ) {
+			return;
+		}
+
+		MalwareSignaturesProvider::forget_cached_descriptions();
+
+		$issues     = $this->issues->clear_catalogue_signature_messages();
+		$monitoring = $this->incremental_findings->clear_catalogue_signature_messages();
+		if ( $issues && $monitoring ) {
+			NetworkOptions::update( self::OPTION_SIGNATURE_DESCRIPTIONS_PURGED, 1, false );
+		}
+
+		if ( AccessGate::feature( FeaturesState::FILE_INSPECTION ) ) {
+			SignatureDescriptions::schedule_refresh();
 		}
 	}
 }

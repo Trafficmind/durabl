@@ -127,6 +127,7 @@ export const Settings = () => {
 					open={ connection.confirmingDisconnect }
 					busy={ connection.disconnecting }
 					reportNote={ connection.disconnectReportNote }
+					cancelNote={ connection.disconnectCancelNote }
 					onConfirm={ connection.disconnect }
 					onCancel={ connection.cancelDisconnect }
 				/>

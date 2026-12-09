@@ -1,7 +1,12 @@
 import { FeatureKeys } from 'lib/featureKeys';
 import { domainLinkHref } from 'components/DomainLinkNotice';
 import { useFirewallStatusQuery } from 'hooks/useFirewallStatus';
-import { useLicenseQuery } from 'hooks/useLicense';
+import {
+	useHeldByAnotherAccount,
+	useLicenseQuery,
+	useReconnectRequired,
+} from 'hooks/useLicense';
+import { reconnectUrl } from 'lib/installationState';
 
 const { adminUrls = {} } = window.durabl ?? {};
 
@@ -24,9 +29,11 @@ const { adminUrls = {} } = window.durabl ?? {};
  * target as `UpgradePremiumButton`. The URL is server-built
  * (`adminUrls.plans`), never assembled here; the literal is only the fallback
  * for a missing bootstrap. The page is network-admin only, which is what the
- * route requires.
+ * route requires. While the panel rejects the token the licence reads free
+ * whatever the plan, so neither is offered: the header leads to the reconnect
+ * (`reconnectHref`). Nor is the purchase while the plan is another account's.
  *
- * @return {{ enableUrl: string, active: boolean, offer: boolean, finishUrl: ?string }} Header state.
+ * @return {{ enableUrl: string, active: boolean, offer: boolean, finishUrl: ?string, reconnectHref: ?string }} Header state.
  */
 export const useDdosProtection = () => {
 	const { data, isError } = useFirewallStatusQuery();
@@ -35,14 +42,18 @@ export const useDdosProtection = () => {
 	const known = undefined !== data?.protection;
 	const pending = ! active && ( known || isError ) && ! license.isLoading;
 	const edge = ( license.data?.features ?? [] ).includes( FeatureKeys.EDGE );
+	const reconnect = useReconnectRequired();
+	// Another account's key: that account changes the plan, so no purchase.
+	const elsewhere = useHeldByAnotherAccount();
 
 	return {
 		enableUrl: adminUrls.plans ?? 'admin.php?page=durabl-plans',
 		active,
-		offer: pending && ! edge,
+		offer: pending && ! edge && ! reconnect && ! elsewhere,
 		finishUrl:
 			pending && edge && 'local' === data?.protection
 				? domainLinkHref()
 				: null,
+		reconnectHref: pending && reconnect ? reconnectUrl() : null,
 	};
 };

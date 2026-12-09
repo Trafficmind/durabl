@@ -21,10 +21,9 @@ return array(
 		__( 'An administrator has re-enabled password authentication for your account', 'durabl' ),
 		__( 'All active sessions have been terminated', 'durabl' )
 	),
-	'intro_more'    => \Durabl\Plugin\Tools\Sentences::join(
-		__( 'You can manage your sign-in methods from your profile', 'durabl' ),
-		__( 'If you did not expect this change, contact your site administrator', 'durabl' )
-	),
+	'intro_more'    => __( 'You can manage your sign-in methods from your profile', 'durabl' ),
+	'intro_last'    => __( 'If you did not expect this change, contact your site administrator', 'durabl' ),
+	'intro_gap'     => 16,
 	'footer_reason' => sprintf(
 		/* translators: %s: the site's host name. */
 		__( 'You are receiving this email because your account security settings on %s have changed', 'durabl' ),

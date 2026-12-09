@@ -28,6 +28,7 @@ use Durabl\Plugin\Service\UploadValidationService;
 use Durabl\Plugin\TwoFactor\TwoFactorPolicy;
 use Durabl\Plugin\VisitorLockout\LockoutSettings;
 use Durabl\Plugin\Waf\BlockMessage;
+use Durabl\Plugin\Waf\BlockPageBranding;
 use Durabl\Plugin\Waf\Challenge\ChallengeService;
 use Durabl\Plugin\Waf\LoginLimit\LoginHardening;
 use Durabl\Plugin\Waf\LoginLimit\LoginLimiter;
@@ -67,6 +68,7 @@ final class Defaults {
 		CdnSettingsService::create_defaults();
 		LoginHardening::create_defaults();
 		BlockMessage::create_defaults();
+		BlockPageBranding::create_defaults();
 		CrawlerBlockResponse::create_defaults();
 		RecaptchaPolicy::create_defaults();
 		CacheHeaderSettings::create_defaults();
@@ -124,6 +126,7 @@ final class Defaults {
 			GeneralPolicy::OPTION_LAST_LOGIN_COLUMN       => GeneralPolicy::DEFAULT_LAST_LOGIN_COLUMN,
 			GeneralPolicy::OPTION_NEW_DEVICE_ALERT        => GeneralPolicy::DEFAULT_NEW_DEVICE_ALERT,
 			LoginSecurityMenu::OPTION_ALWAYS_SHOW         => LoginSecurityMenu::DEFAULT_ALWAYS_SHOW,
+			BlockPageBranding::OPTION                     => BlockPageBranding::DEFAULT_ENABLED,
 			// The paths and the redirect target are kept, like the other texts: the move
 			// goes off, so the sign-in page is back at its default address.
 			CustomLoginSettings::OPTION_ENABLED           => CustomLoginSettings::DEFAULT_ENABLED,
@@ -155,8 +158,6 @@ final class Defaults {
 	 */
 	public static function blog_settings(): array {
 		return array(
-			NotificationSettingsService::OPTION_SEND_THROUGH_WP => NotificationSettingsService::DEFAULT_SEND_THROUGH_WP,
-			NotificationSettingsService::OPTION_ALLOW_FALLBACK => NotificationSettingsService::DEFAULT_ALLOW_FALLBACK,
 			NotificationSettingsService::OPTION_ALERT_LIMIT_ENABLED => NotificationSettingsService::DEFAULT_ALERT_LIMIT_ENABLED,
 			NotificationSettingsService::OPTION_ALERT_LIMIT_PER_HOUR => NotificationSettingsService::DEFAULT_ALERT_LIMIT_PER_HOUR,
 		);

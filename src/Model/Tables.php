@@ -39,6 +39,7 @@ final class Tables {
 	public const BLACKLIST_CACHE        = 'blacklist_cache';
 	public const MALWARE_ANALYSIS_CACHE = 'malware_analysis_cache';
 	public const SCAN_RUNS              = 'scan_runs';
+	public const SCAN_HISTORY           = 'scan_history';
 	public const SCAN_FILE_ENTRIES      = 'scan_file_entries';
 	public const SCAN_LOGS              = 'scan_logs';
 	public const SCAN_ISSUES            = 'scan_issues';
@@ -127,6 +128,8 @@ final class Tables {
 		// subset of it. A finding that *came* from one blog's own data names the site
 		// in its `context`, which is display detail, not an access boundary.
 		self::SCAN_RUNS                 => self::SCOPE_NETWORK,
+		// What each complete run scanned, kept after retention removes the run itself.
+		self::SCAN_HISTORY              => self::SCOPE_NETWORK,
 		self::SCAN_FILE_ENTRIES         => self::SCOPE_NETWORK,
 		self::SCAN_LOGS                 => self::SCOPE_NETWORK,
 		self::SCAN_ISSUES               => self::SCOPE_NETWORK,
@@ -202,6 +205,7 @@ final class Tables {
 		self::BLACKLIST_CACHE,
 		self::MALWARE_ANALYSIS_CACHE,
 		self::SCAN_LOGS,
+		self::SCAN_HISTORY,
 		self::RATE_LIMIT_HITS,
 		self::CUSTOM_RULES_LOGS,
 		self::IGNORE_RULE_HITS,

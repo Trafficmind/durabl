@@ -6,6 +6,8 @@
 // grants a capability comes from the panel's catalog (hooks/useAddonCatalog).
 export const FeatureKeys = {
 	AI_BOT_DETECTION: 'ai_bot_detection',
+	// The audit log copy the platform keeps (ActionLogsShipper); no screen gates on it.
+	AUDIT_LOG_HISTORY: 'audit_log_history',
 	CACHING: 'caching',
 	CDN: 'cdn',
 	DOMAIN_BLOCKLIST: 'domain_blocklist',

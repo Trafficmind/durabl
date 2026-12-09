@@ -19,19 +19,13 @@ class RestRouter {
 		RestThrottle::register();
 		ApiClient::register();
 
-		// Below WordPress 5.6 the routes registered here are validated by the ported schema
-		// validator instead of core's, which ignores most of what they declare.
-		RestSchemaFallback::register(
-			function (): void {
-				foreach ( self::controllers() as $class_name ) {
-					try {
-						$this->container->make( $class_name )->register_routes();
-					} catch ( \RuntimeException $e ) {
-						_doing_it_wrong( __CLASS__ . '::register', esc_html( $e->getMessage() ), '1.0.0' );
-					}
-				}
+		foreach ( self::controllers() as $class_name ) {
+			try {
+				$this->container->make( $class_name )->register_routes();
+			} catch ( \RuntimeException $e ) {
+				_doing_it_wrong( __CLASS__ . '::register', esc_html( $e->getMessage() ), '1.0.0' );
 			}
-		);
+		}
 	}
 
 	/**
@@ -79,6 +73,7 @@ class RestRouter {
 			LiveTrafficSettingsController::class,
 			ActionLogController::class,
 			NotificationSettingsController::class,
+			NotificationUnsubscribeController::class,
 			ConsentController::class,
 			DetectProxyController::class,
 			SslController::class,

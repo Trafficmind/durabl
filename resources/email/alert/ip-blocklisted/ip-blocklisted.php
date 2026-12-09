@@ -19,7 +19,7 @@ return array(
 			'columns' => array(
 				array(
 					'label' => '',
-					'width' => 159,
+					'width' => 112,
 					'tone'  => 'label',
 				),
 				array( 'label' => '' ),
@@ -68,12 +68,13 @@ return array(
 			),
 		),
 	),
+	'button'        => array(
+		'url'   => (string) ( $data['reputation_url'] ?? '' ),
+		'label' => __( 'View IP reputation', 'durabl' ),
+		'width' => 'full',
+	),
 	'data'          => array(
-		'checks_title'     => __( 'IP address reputation', 'durabl' ),
-		'reputation_url'   => (string) ( $data['reputation_url'] ?? '' ),
-		'reputation_label' => __( 'View IP reputation', 'durabl' ),
-		'removal_url'      => (string) ( $data['removal_url'] ?? '' ),
-		'removal_label'    => __( 'Removal instructions', 'durabl' ),
-		'manage_url'       => (string) ( $data['manage_url'] ?? '' ),
+		'checks_title' => __( 'IP address reputation', 'durabl' ),
+		'manage_url'   => (string) ( $data['manage_url'] ?? '' ),
 	),
 );

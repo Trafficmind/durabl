@@ -5,12 +5,17 @@ namespace Durabl\Plugin\Api;
 use Durabl\Plugin\Access\AccessGate;
 use Durabl\Plugin\Access\InstallationState;
 use Durabl\Plugin\Access\Scope;
+use Durabl\Plugin\Client\ApiException;
+use Durabl\Plugin\Http\Request;
+use Durabl\Plugin\Logging\Logger;
+use Durabl\Plugin\Notifications\DeliveryResolver;
 use Durabl\Plugin\Notifications\DeliveryStatus;
 use Durabl\Plugin\Notifications\Events\AlertLimiter;
 use Durabl\Plugin\Notifications\Events\EventAvailability;
 use Durabl\Plugin\Notifications\Events\EdgeNotificationSettings;
 use Durabl\Plugin\Notifications\Events\EventCatalogue;
 use Durabl\Plugin\Notifications\Events\EventSettings;
+use Durabl\Plugin\Notifications\NotificationRecipientVerification;
 use Durabl\Plugin\Notifications\NotificationSettingsService;
 use Durabl\Plugin\Service\FirewallStatusService;
 use Durabl\Plugin\Service\NotificationTestService;
@@ -18,20 +23,40 @@ use Durabl\Plugin\Service\NotificationTestService;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Email-notification settings, shared by every notifying feature: the recipients and how the
- * account owner's copy goes (spec D1/D6), the hourly alert limit per event type (and what it held back in the last hour), and the event catalogue — a master switch per
- * group, a switch and parameters per event. `POST …/test` sends a test email through the
- * configured path.
+ * Email-notification settings, shared by every notifying feature: the recipients (spec D1/D6), the
+ * hourly alert limit per event type (and what it held back in the last hour), and the event catalogue —
+ * a master switch per group, a switch and parameters per event. `POST …/test` sends a test email
+ * through the path a real notification takes.
  *
- * `GET` also reports `has_connected_account` (the owner's copy goes through the panel, the same
- * gate as {@see \Durabl\Plugin\Notifications\DeliveryResolver::plan()}: the stored installation
- * token), `owner_email` (the owner's address, `''` when unknown) and `last_delivery` per channel. `schema` carries what the UI cannot know: each event's group and parameter bounds, and
- * `roles` the site's roles (slug and translated name) a role-list parameter offers.
+ * `GET` reports `recipients` as the whole saved list and `unverified_recipients` as the saved
+ * addresses that receive nothing until verified ({@see DeliveryResolver::unreached_recipients()}:
+ * never the site's own address, which receives email in every state), and `site_recipient`, the
+ * site's own address while it is saved and not verified by the platform (`''` otherwise). It also reports
+ * `has_connected_account` (the stored installation token), `owner_delivery` (the panel mails the account
+ * owner) and `service_delivery` (every verified address goes through the panel) — both from
+ * {@see DeliveryResolver::service_state()}, so a possible copy of the site reports neither —
+ * `owner_email` (the owner's address, `''` when unknown or not mailed) and `last_delivery` per channel. `schema`
+ * carries what the UI cannot know: each event's group and parameter bounds, and `roles` the site's
+ * roles (slug and translated name) a role-list parameter offers.
  *
  * Every field of the update is optional — only what the request names changes — so a settings
- * import and a single toggle use the same route.
+ * import and a single toggle use the same route. Removing the site's own address before it was
+ * ever sent to the platform stays local: the panel does not know it.
+ *
+ * A code request or a code check for an address that is not saved is refused before the panel
+ * call while the saved list is full: the address could not be added. `POST …/recipients/cancel`
+ * withdraws an address that was never saved after its code dialog was closed.
  */
 class NotificationSettingsController extends RestController {
+
+	use MapsApiException;
+
+	/**
+	 * The panel's `error.type` for a 400 on the recipient code request: the site's
+	 * restricted key already holds the most addresses the panel keeps, counting
+	 * those waiting for a code.
+	 */
+	private const PANEL_RECIPIENT_LIMIT_TYPE = 'recipient_limit_reached';
 
 	/** @var NotificationSettingsService */
 	private $service;
@@ -51,7 +76,13 @@ class NotificationSettingsController extends RestController {
 	/** @var EventAvailability */
 	private $availability;
 
-	public function __construct( NotificationSettingsService $service, NotificationTestService $tester, FirewallStatusService $firewall, EdgeNotificationSettings $edge, AlertLimiter $limiter, EventAvailability $availability ) {
+	/** @var NotificationRecipientVerification */
+	private $verification;
+
+	/** @var DeliveryResolver */
+	private $delivery;
+
+	public function __construct( NotificationSettingsService $service, NotificationTestService $tester, FirewallStatusService $firewall, EdgeNotificationSettings $edge, AlertLimiter $limiter, EventAvailability $availability, NotificationRecipientVerification $verification, DeliveryResolver $delivery ) {
 		parent::__construct();
 		$this->availability = $availability;
 		$this->limiter      = $limiter;
@@ -60,6 +91,8 @@ class NotificationSettingsController extends RestController {
 		$this->service      = $service;
 		$this->tester       = $tester;
 		$this->edge         = $edge;
+		$this->verification = $verification;
+		$this->delivery     = $delivery;
 	}
 
 	public function register_routes(): void {
@@ -99,17 +132,96 @@ class NotificationSettingsController extends RestController {
 				),
 			)
 		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/recipients',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'request_recipient' ),
+					'permission_callback' => $network,
+					'args'                => array(
+						'email' => $this->email_arg(),
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/recipients/cancel',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'cancel_recipient' ),
+					'permission_callback' => $network,
+					'args'                => array(
+						'email' => $this->email_arg(),
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/recipients/verify',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'verify_recipient' ),
+					'permission_callback' => $network,
+					'args'                => array(
+						'email' => $this->email_arg(),
+						'code'  => array(
+							'type'              => 'string',
+							'required'          => true,
+							'sanitize_callback' => 'sanitize_text_field',
+							'validate_callback' => array( $this, 'validate_code' ),
+						),
+					),
+				),
+			)
+		);
 	}
 
 	public function get_item( $request ): \WP_REST_Response { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found
 		return new \WP_REST_Response( $this->payload(), 200 );
 	}
 
-	public function update_item( $request ): \WP_REST_Response {
-		$params = $request->get_params();
+	public function update_item( $request ) {
+		$params          = $request->get_params();
+		$deletion_failed = null;
+
+		if ( array_key_exists( 'recipients', $params ) ) {
+			$current  = $this->service->saved_recipients();
+			$proposed = (array) $params['recipients'];
+			// A saved address may stay while it waits for verification; only a new one must be verified.
+			$unverified = $this->verification->removed( $this->verification->unverified_new( $proposed ), $current );
+			if ( array() !== $unverified ) {
+				return ApiError::precondition(
+					'notification_recipient_unverified',
+					__( 'Verify each new email address before saving it', 'durabl' ),
+					array( 'params' => array( 'recipients' => __( 'Verify each new email address before saving it', 'durabl' ) ) )
+				);
+			}
+			foreach ( $this->verification->removed( $current, $proposed ) as $email ) {
+				if ( NotificationSettingsService::is_unshared_site_recipient( $email ) ) {
+					continue;
+				}
+				try {
+					$deleted = $this->verification->delete( $email );
+				} catch ( ApiException $exception ) {
+					$deleted = $this->api_error( $exception, 'notification_recipient_delete_failed', 'Notification recipient deletion' );
+				}
+				if ( is_wp_error( $deleted ) && null === $deletion_failed ) {
+					$deletion_failed = $deleted;
+				}
+			}
+		}
 
 		$delivery = array();
-		foreach ( array( 'recipients', 'send_through_wordpress', 'allow_fallback', 'alert_limit' ) as $key ) {
+		foreach ( array( 'recipients', 'alert_limit' ) as $key ) {
 			if ( array_key_exists( $key, $params ) ) {
 				$delivery[ $key ] = $params[ $key ];
 			}
@@ -144,6 +256,18 @@ class NotificationSettingsController extends RestController {
 			$this->edge->push();
 		}
 
+		if ( $deletion_failed instanceof \WP_Error ) {
+			return ApiError::partial(
+				'notification_recipient_delete_incomplete',
+				sprintf(
+					/* translators: %s: why the first recipient could not be deleted on the platform. */
+					__( 'The recipients were removed, but platform cleanup did not complete. %s', 'durabl' ),
+					$deletion_failed->get_error_message()
+				),
+				$deletion_failed
+			);
+		}
+
 		return new \WP_REST_Response( $this->payload(), 200 );
 	}
 
@@ -158,6 +282,289 @@ class NotificationSettingsController extends RestController {
 		// { ok: false } — a delivery failure on the configured transport is a valid request with a
 		// negative diagnostic outcome, not a malformed one.
 		return is_wp_error( $result ) ? $result : new \WP_REST_Response( $result, 200 );
+	}
+
+	/**
+	 * Request or resend a recipient verification code.
+	 *
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function request_recipient( \WP_REST_Request $request ) {
+		$email = (string) $request->get_param( 'email' );
+		if ( $this->recipient_limit_reached( $email ) ) {
+			return $this->recipient_limit_error();
+		}
+
+		try {
+			// The administrator's own address, as the unsubscribe form sends the visitor's:
+			// the code email shows it instead of the server's.
+			$result = $this->verification->request( $email, Request::instance()->get_ip() );
+		} catch ( ApiException $exception ) {
+			if ( 429 === $exception->status && 'code_cooldown' === $exception->type ) {
+				// A code for this address went out moments ago, or the panel is
+				// sending one now. The form opens the code dialog for it.
+				return ApiError::rate_limited(
+					'notification_recipient_cooldown',
+					__( 'Wait a minute before requesting another code', 'durabl' ),
+					null !== $exception->retry_after ? array( 'retry_after' => $exception->retry_after ) : array()
+				);
+			}
+			if ( 400 === $exception->status && self::PANEL_RECIPIENT_LIMIT_TYPE === $exception->type ) {
+				return $this->panel_recipient_limit_error();
+			}
+			$data = 429 === $exception->status ? array( 'retry_after' => $exception->retry_after ) : array();
+
+			return $this->api_error( $exception, 'notification_recipient_request_failed', 'Notification recipient request', $data );
+		}
+
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+		$persisted = $this->persist_verified_recipient( $result, $email );
+		if ( is_wp_error( $persisted ) ) {
+			return $persisted;
+		}
+
+		return new \WP_REST_Response( $result, 200 );
+	}
+
+	/**
+	 * Withdraw an address whose code was requested but which was never saved: the administrator
+	 * closed the code dialog. Its record is deleted on the panel, so it no longer counts toward
+	 * the panel's recipient limit while its code lives, and its local verification is forgotten
+	 * ({@see NotificationRecipientVerification::delete()}: a 404 is already deleted, a possible
+	 * copy deletes nothing upstream). A saved address is refused with 409
+	 * `notification_recipient_saved`: it leaves the list through a settings update, which keeps
+	 * the list and the panel in step. The form calls it best effort and ignores the answer.
+	 *
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function cancel_recipient( \WP_REST_Request $request ) {
+		$email = (string) $request->get_param( 'email' );
+		if ( self::lists( $this->service->saved_recipients(), $email ) ) {
+			return ApiError::precondition(
+				'notification_recipient_saved',
+				__( 'This address is on the saved list. Remove it from the list and save the settings', 'durabl' )
+			);
+		}
+
+		try {
+			$result = $this->verification->delete( $email );
+		} catch ( ApiException $exception ) {
+			return $this->api_error( $exception, 'notification_recipient_cancel_failed', 'Notification recipient cancellation' );
+		}
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
+		return new \WP_REST_Response( array( 'deleted' => true ), 200 );
+	}
+
+	/**
+	 * Verify a recipient with the code it received.
+	 *
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function verify_recipient( \WP_REST_Request $request ) {
+		$email = (string) $request->get_param( 'email' );
+		if ( $this->recipient_limit_reached( $email ) ) {
+			return $this->recipient_limit_error();
+		}
+
+		try {
+			$result = $this->verification->verify( $email, (string) $request->get_param( 'code' ) );
+		} catch ( ApiException $exception ) {
+			if ( 403 === $exception->status ) {
+				return ApiError::validation(
+					'invalid_code',
+					__( 'The verification code is invalid or has expired', 'durabl' )
+				);
+			}
+
+			return $this->api_error( $exception, 'notification_recipient_verify_failed', 'Notification recipient verification' );
+		}
+
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+		$persisted = $this->persist_verified_recipient( $result, $email );
+		if ( is_wp_error( $persisted ) ) {
+			return $persisted;
+		}
+		if ( $persisted ) {
+			return new \WP_REST_Response( $this->payload(), 200 );
+		}
+
+		return new \WP_REST_Response( $result, 200 );
+	}
+
+	/**
+	 * Add an address the panel confirms to the saved list, leaving every other
+	 * saved recipient in place, the unverified ones included. An address already
+	 * saved keeps its saved spelling: the list stays as it is.
+	 *
+	 * The list can fill up between the check before the panel call and this write
+	 * (another save). The address then does not land: it is deleted on the panel
+	 * again, best effort, and the answer is the limit error.
+	 *
+	 * @param array<string,mixed> $result
+	 * @return bool|\WP_Error
+	 */
+	private function persist_verified_recipient( array $result, string $email ) {
+		if ( empty( $result['verified'] ) ) {
+			return false;
+		}
+
+		if ( self::lists( $this->service->saved_recipients(), $email ) ) {
+			return true;
+		}
+
+		$this->service->update(
+			array(
+				'recipients' => array_merge( $this->service->saved_recipients(), array( $email ) ),
+			)
+		);
+
+		if ( ! self::lists( $this->service->saved_recipients(), $email ) ) {
+			try {
+				// A returned error is ignored too: the answer is the limit either way.
+				$this->verification->delete( $email );
+			} catch ( ApiException $exception ) {
+				Logger::log_error(
+					'Notification recipient cleanup after a full list failed.',
+					array(
+						'exception' => get_class( $exception ),
+						'status'    => $exception->status,
+						'message'   => $exception->getMessage(),
+					)
+				);
+			}
+
+			return $this->recipient_limit_error();
+		}
+
+		$this->edge->push();
+
+		return true;
+	}
+
+	/**
+	 * Whether the saved list is full and does not hold `$email`: the address
+	 * could not be added. A saved address (the "Verify" action on its chip) passes.
+	 */
+	private function recipient_limit_reached( string $email ): bool {
+		$saved = $this->service->saved_recipients();
+
+		return count( $saved ) >= NotificationSettingsService::MAX_RECIPIENTS && ! self::lists( $saved, $email );
+	}
+
+	/**
+	 * The refusal of an address the full saved list cannot take.
+	 *
+	 * @return \WP_Error
+	 */
+	private function recipient_limit_error() {
+		return ApiError::validation(
+			'notification_recipient_limit',
+			__( 'The recipient list is full. Remove an address and save the changes before you add another one', 'durabl' ),
+			array( 'params' => array( 'recipients' => __( 'The recipient list is full. Remove an address and save the changes before you add another one', 'durabl' ) ) )
+		);
+	}
+
+	/**
+	 * The refusal of a code request the panel's recipient limit stopped. The
+	 * panel counts the site's verified addresses and the addresses with a live
+	 * code (15 minutes), so it can be full while the saved list is not. Same code
+	 * and `params` shape as {@see self::recipient_limit_error()}, so the form shows
+	 * it on the recipients field.
+	 *
+	 * @return \WP_Error
+	 */
+	private function panel_recipient_limit_error() {
+		return ApiError::validation(
+			'notification_recipient_limit',
+			sprintf(
+				/* translators: %d: the maximum number of notification recipients. */
+				__( 'The verification service already holds %d addresses for this site, including addresses waiting for a code. Try again in 15 minutes or remove an address and save the changes', 'durabl' ),
+				NotificationSettingsService::MAX_RECIPIENTS
+			),
+			array(
+				'params' => array(
+					'recipients' => sprintf(
+						/* translators: %d: the maximum number of notification recipients. */
+						__( 'The verification service already holds %d addresses for this site, including addresses waiting for a code. Try again in 15 minutes or remove an address and save the changes', 'durabl' ),
+						NotificationSettingsService::MAX_RECIPIENTS
+					),
+				),
+			)
+		);
+	}
+
+	/**
+	 * Whether `$addresses` holds `$email`, compared without letter case.
+	 *
+	 * @param string[] $addresses
+	 */
+	private static function lists( array $addresses, string $email ): bool {
+		$key = strtolower( $email );
+		foreach ( $addresses as $saved ) {
+			if ( strtolower( $saved ) === $key ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Validate one recipient address.
+	 *
+	 * @param mixed            $value
+	 * @param \WP_REST_Request $request
+	 * @return bool|\WP_Error
+	 */
+	public function validate_email( $value, $request, string $param ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found
+		$email = sanitize_email( (string) $value );
+		if ( '' === $email || ! (bool) is_email( $email ) ) {
+			return ApiError::validation(
+				'rest_invalid_param',
+				__( 'Enter a valid email address', 'durabl' )
+			);
+		}
+
+		return true;
+	}
+
+	/**
+	 * Validate a six-digit verification code.
+	 *
+	 * @param mixed            $value
+	 * @param \WP_REST_Request $request
+	 * @return bool|\WP_Error
+	 */
+	public function validate_code( $value, $request, string $param ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found
+		if ( 1 !== preg_match( '/^\d{6}$/', (string) $value ) ) {
+			return ApiError::validation(
+				'invalid_code',
+				__( 'The verification code is invalid or has expired', 'durabl' )
+			);
+		}
+
+		return true;
+	}
+
+	/**
+	 * The recipient email argument shared by both verification routes.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function email_arg(): array {
+		return array(
+			'type'              => 'string',
+			'required'          => true,
+			'sanitize_callback' => 'sanitize_email',
+			'validate_callback' => array( $this, 'validate_email' ),
+		);
 	}
 
 	/**
@@ -336,10 +743,16 @@ class NotificationSettingsController extends RestController {
 		}
 
 		$connected = AccessGate::connected();
+		$delivery  = DeliveryResolver::service_state();
 
 		return array_merge(
 			$this->service->get(),
 			array(
+				'unverified_recipients' => $this->delivery->unreached_recipients(),
+				// Receives email again once the linked domain is gone, the account disconnected included.
+				'site_recipient'        => $this->service->site_recipient(),
+				// Every verified address goes through the panel.
+				'service_delivery'      => $delivery['remote'],
 				'groups'                => $groups,
 				'events'                => $events,
 				'schema'                => $schema,
@@ -350,8 +763,10 @@ class NotificationSettingsController extends RestController {
 				// Where the firewall runs: `local`, `edge` or `mixed` (a network with blogs on both sides).
 				'protection'            => $this->firewall->protection()['protection'],
 				'has_connected_account' => $connected,
+				// The panel mails the account owner: not on a possible copy, which mails the verified addresses alone.
+				'owner_delivery'        => $delivery['service'],
 				// The non-removable "Trafficmind account" chip; not counted in the recipient cap.
-				'owner_email'           => $connected ? InstallationState::account_email() : '',
+				'owner_email'           => $delivery['service'] ? InstallationState::account_email() : '',
 			)
 		);
 	}
@@ -363,34 +778,24 @@ class NotificationSettingsController extends RestController {
 	 */
 	private function update_args(): array {
 		return array(
-			'recipients'             => array(
+			'recipients'  => array(
 				'type'              => 'array',
 				'required'          => false,
 				'maxItems'          => NotificationSettingsService::MAX_RECIPIENTS,
 				'items'             => array( 'type' => 'string' ),
 				'validate_callback' => array( $this, 'validate_recipients' ),
 			),
-			'send_through_wordpress' => array(
-				'type'              => 'boolean',
-				'required'          => false,
-				'sanitize_callback' => 'rest_sanitize_boolean',
-			),
-			'allow_fallback'         => array(
-				'type'              => 'boolean',
-				'required'          => false,
-				'sanitize_callback' => 'rest_sanitize_boolean',
-			),
-			'alert_limit'            => array(
+			'alert_limit' => array(
 				'type'              => 'object',
 				'required'          => false,
 				'validate_callback' => array( $this, 'validate_alert_limit' ),
 			),
-			'groups'                 => array(
+			'groups'      => array(
 				'type'              => 'array',
 				'required'          => false,
 				'validate_callback' => array( $this, 'validate_groups' ),
 			),
-			'events'                 => array(
+			'events'      => array(
 				'type'              => 'array',
 				'required'          => false,
 				'validate_callback' => array( $this, 'validate_events' ),

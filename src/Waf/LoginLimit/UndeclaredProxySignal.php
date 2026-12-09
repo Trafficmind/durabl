@@ -77,12 +77,10 @@ class UndeclaredProxySignal {
 	 * attempt. A dismissed preset never arrives here — {@see Request::is_ip_shared()} no
 	 * longer reads its ranges as shared.
 	 *
-	 * @param mixed $username The hook's first argument; names the attempt for {@see LoginFailureError}.
-	 * @param mixed $error    The `WP_Error` the attempt failed with (WP 5.4+; before it,
-	 *                        {@see LoginFailureError} supplies it).
+	 * @param mixed $username The hook's first argument.
+	 * @param mixed $error    The `WP_Error` the attempt failed with.
 	 */
-	public static function record_failure( $username = '', $error = null ): void {
-		$error = LoginFailureError::resolve( $username, $error );
+	public static function record_failure( $username = '', $error = null ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundBeforeLastUsed -- the hook passes the error second.
 		if ( $error instanceof \WP_Error && LoginLimiter::ERROR_CODE === $error->get_error_code() ) {
 			return;
 		}

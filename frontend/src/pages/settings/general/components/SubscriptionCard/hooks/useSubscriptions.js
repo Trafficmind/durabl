@@ -1,5 +1,6 @@
 import { __ } from 'lib/i18n';
 import {
+	canCancelNow,
 	hasUsableConnection,
 	subscriptionLifecycle,
 } from 'lib/subscriptionStatus';
@@ -86,6 +87,10 @@ export const useSubscriptions = () => {
 	} );
 	const deactivateMutation = useDeactivateLicenseMutation();
 	const cancelMutation = useCancelSubscriptionMutation();
+	// An overdue subscription ends at once (`canCancelNow()`).
+	const cancelNowMutation = useCancelSubscriptionMutation( {
+		endsNow: true,
+	} );
 	const resumeMutation = useResumeSubscriptionMutation();
 	const cancelSwitchMutation = useCancelScheduledChangeMutation();
 
@@ -95,6 +100,7 @@ export const useSubscriptions = () => {
 		activateKeyMutation.isPending ||
 		deactivateMutation.isPending ||
 		cancelMutation.isPending ||
+		cancelNowMutation.isPending ||
 		resumeMutation.isPending ||
 		cancelSwitchMutation.isPending;
 
@@ -177,8 +183,17 @@ export const useSubscriptions = () => {
 		if ( busy || ! subscriptionUuid ) {
 			return false;
 		}
+		const endsNow =
+			cancel &&
+			canCancelNow(
+				subscriptions.find( ( sub ) => sub.id === subscriptionUuid )
+			);
+		let mutation = resumeMutation;
+		if ( cancel ) {
+			mutation = endsNow ? cancelNowMutation : cancelMutation;
+		}
 		try {
-			await ( cancel ? cancelMutation : resumeMutation ).mutateAsync( {
+			await mutation.mutateAsync( {
 				subscription_uuid: subscriptionUuid,
 			} );
 			return true;
@@ -217,7 +232,7 @@ export const useSubscriptions = () => {
 		assigning: activateSubMutation.isPending || switchSubMutation.isPending,
 		activatingKey: activateKeyMutation.isPending,
 		deactivating: deactivateMutation.isPending,
-		cancelling: cancelMutation.isPending,
+		cancelling: cancelMutation.isPending || cancelNowMutation.isPending,
 		assign,
 		activateKey,
 		deactivate,

@@ -143,6 +143,12 @@ export const ADDITIONAL_COPY = {
 		title: __( 'Connect your account' ),
 		description: __( 'Enable account-based features and synchronization' ),
 	},
+	[ AdditionalKeys.RECONNECT ]: {
+		title: __( 'Reconnect your account' ),
+		description: __(
+			'Trafficmind rejected the connection token. Reconnect to restore cloud features'
+		),
+	},
 	[ AdditionalKeys.EDGE ]: {
 		title: __( 'Enable edge protection' ),
 		description: __(

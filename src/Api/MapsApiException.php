@@ -30,11 +30,12 @@ trait MapsApiException {
 	/**
 	 * Map one caught `ApiException` onto a `WP_Error`.
 	 *
-	 * @param string $code    WP_Error code — kept per-call-site for callers that
-	 *                        still branch on it, unrelated to the shared flag.
-	 * @param string $context Log label identifying which call failed.
+	 * @param string               $code    WP_Error code — kept per-call-site for callers that
+	 *                                      still branch on it, unrelated to the shared flag.
+	 * @param string               $context Log label identifying which call failed.
+	 * @param array<string, mixed> $data    Additional response data.
 	 */
-	private function api_error( ApiException $e, string $code, string $context ): \WP_Error {
+	private function api_error( ApiException $e, string $code, string $context, array $data = array() ): \WP_Error {
 		Logger::log_error(
 			$context . ' request failed.',
 			array(
@@ -47,6 +48,6 @@ trait MapsApiException {
 		// The split this trait used to spell out by hand now lives in one place:
 		// a panel 4xx keeps its own status and message, anything else is a 502
 		// with our sentence and the flag the connection banner reads.
-		return ApiError::from_upstream( $e, $code );
+		return ApiError::from_upstream( $e, $code, null, $data );
 	}
 }

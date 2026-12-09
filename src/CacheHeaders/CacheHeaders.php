@@ -3,7 +3,6 @@
 namespace Durabl\Plugin\CacheHeaders;
 
 use Durabl\Plugin\Access\AccessGate;
-use Durabl\Plugin\Compat\WpVersion;
 use Durabl\Plugin\Repository\Query\CommentActivity;
 use Durabl\Plugin\Service\CacheInvalidationService;
 
@@ -17,9 +16,7 @@ defined( 'ABSPATH' ) || exit;
  * - Sent through the `wp_headers` filter, before core calls `header()`: the value and
  *   the removal of `Expires` land in one array, so nothing is sent twice, and every
  *   later `nocache_headers()` (WooCommerce's cart, `wp_die()`, `session_start()`)
- *   still overrides it — the safe direction. WordPress before 6.1 sends headers before
- *   the main query runs, so the page type is unknown there; that range sends on `wp`
- *   at priority 0 instead, which is still ahead of those overrides.
+ *   still overrides it — the safe direction.
  * - Never on a personalised response ({@see self::allows()}); never over a
  *   `Cache-Control` someone else set, except core's own no-cache value on an anonymous
  *   404, which this replaces ({@see self::plan()}).
@@ -75,11 +72,7 @@ final class CacheHeaders {
 		// off: an older shared entry may still be retained by the edge for its stale
 		// windows.
 		if ( AccessGate::domain_linked() ) {
-			if ( WpVersion::at_least( '6.1' ) ) {
-				add_filter( 'wp_headers', array( self::class, 'filter_response_scope' ), 20, 1 );
-			} else {
-				add_action( 'wp', array( self::class, 'send_response_scope' ), 0 );
-			}
+			add_filter( 'wp_headers', array( self::class, 'filter_response_scope' ), 20, 1 );
 		}
 
 		if ( ! CacheHeaderSettings::enabled() || ! CacheInvalidationService::is_active() ) {
@@ -88,11 +81,7 @@ final class CacheHeaders {
 
 		self::$sent = null;
 
-		if ( WpVersion::at_least( '6.1' ) ) {
-			add_filter( 'wp_headers', array( self::class, 'filter_wp_headers' ), 20, 1 );
-		} else {
-			add_action( 'wp', array( self::class, 'send_on_wp' ), 0 );
-		}
+		add_filter( 'wp_headers', array( self::class, 'filter_wp_headers' ), 20, 1 );
 
 		add_filter( 'wp_redirect_status', array( self::class, 'filter_redirect_status' ), 20, 1 );
 	}
@@ -118,13 +107,6 @@ final class CacheHeaders {
 		$headers[ self::RESPONSE_SCOPE_HEADER ] = self::RESPONSE_SCOPE_REQUEST;
 
 		return $headers;
-	}
-
-	/** WordPress before 6.1 sends its header array before the main query runs. */
-	public static function send_response_scope(): void {
-		if ( ! headers_sent() && is_user_logged_in() ) {
-			header( self::RESPONSE_SCOPE_HEADER . ': ' . self::RESPONSE_SCOPE_REQUEST, true );
-		}
 	}
 
 	/**
@@ -174,21 +156,6 @@ final class CacheHeaders {
 		self::$sent = $value;
 
 		return $headers;
-	}
-
-	/** `wp` at 0, WordPress before 6.1 only: the page's value, once the main query ran. */
-	public static function send_on_wp(): void {
-		if ( headers_sent() ) {
-			return;
-		}
-
-		$value = self::page_value( self::sent_header( self::HEADER ) );
-		if ( null === $value ) {
-			return;
-		}
-
-		self::send( $value );
-		self::$sent = $value;
 	}
 
 	/**

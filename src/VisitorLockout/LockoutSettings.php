@@ -35,7 +35,8 @@ final class LockoutSettings {
 	 */
 	private const ALLOWED_TAGS = array( 'p', 'h2', 'h3', 'b', 'strong', 'i', 'em', 'u', 'ul', 'ol', 'li', 'blockquote', 'a', 'img', 'br', 'div', 'span' );
 
-	private const ALLOWED_PROTOCOLS = array( 'http', 'https', 'mailto' );
+	/** The URL schemes a link or an image of the message may use. */
+	public const ALLOWED_PROTOCOLS = array( 'http', 'https', 'mailto' );
 
 	public static function enabled(): bool {
 		return ! empty( NetworkOptions::get( self::OPTION_ENABLED, self::DEFAULT_ENABLED ) );
@@ -87,6 +88,28 @@ final class LockoutSettings {
 	public static function clean( string $message ): string {
 		$message = (string) preg_replace( '@<(script|style)[^>]*?>.*?</\\1>@si', '', $message );
 
+		$clean = wp_kses( $message, self::allowed_html(), self::ALLOWED_PROTOCOLS );
+
+		// Of the inline styles kses allows, only an alignment is the editor's.
+		return (string) preg_replace_callback(
+			'/\sstyle="([^"]*)"/i',
+			static function ( array $found ): string {
+				return 1 === preg_match( '/text-align:\s*(left|center|right|justify)/i', $found[1], $align )
+					? ' style="text-align: ' . strtolower( $align[1] ) . ';"'
+					: '';
+			},
+			$clean
+		);
+	}
+
+	/**
+	 * The editor's tags and the attributes each keeps, in the shape `wp_kses()` takes:
+	 * an inline style everywhere (reduced to an alignment by {@see self::clean()}), a
+	 * link's `href` and an image's `src` and `alt`.
+	 *
+	 * @return array<string, array<string, bool>>
+	 */
+	public static function allowed_html(): array {
 		$allowed = array();
 		foreach ( self::ALLOWED_TAGS as $tag ) {
 			$allowed[ $tag ] = array( 'style' => true );
@@ -100,18 +123,7 @@ final class LockoutSettings {
 			'alt' => true,
 		);
 
-		$clean = wp_kses( $message, $allowed, self::ALLOWED_PROTOCOLS );
-
-		// Of the inline styles kses allows, only an alignment is the editor's.
-		return (string) preg_replace_callback(
-			'/\sstyle="([^"]*)"/i',
-			static function ( array $found ): string {
-				return 1 === preg_match( '/text-align:\s*(left|center|right|justify)/i', $found[1], $align )
-					? ' style="text-align: ' . strtolower( $align[1] ) . ';"'
-					: '';
-			},
-			$clean
-		);
+		return $allowed;
 	}
 
 	/**

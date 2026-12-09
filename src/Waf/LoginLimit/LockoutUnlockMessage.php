@@ -5,6 +5,7 @@ namespace Durabl\Plugin\Waf\LoginLimit;
 use Durabl\Plugin\Model\PendingMessage;
 use Durabl\Plugin\Notifications\AccountMail;
 use Durabl\Plugin\Notifications\QueuedMessage;
+use Durabl\Plugin\Service\IpLocationService;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -20,8 +21,12 @@ class LockoutUnlockMessage implements QueuedMessage {
 	/** @var AccountMail */
 	private $mail;
 
-	public function __construct( AccountMail $mail ) {
-		$this->mail = $mail;
+	/** @var IpLocationService|null */
+	private $locations;
+
+	public function __construct( AccountMail $mail, ?IpLocationService $locations = null ) {
+		$this->mail      = $mail;
+		$this->locations = $locations;
 	}
 
 	public function kind(): string {
@@ -29,6 +34,6 @@ class LockoutUnlockMessage implements QueuedMessage {
 	}
 
 	public function send( PendingMessage $message ): string {
-		return LockoutUnlock::deliver( $message->user_id, $message->payload, $this->mail );
+		return LockoutUnlock::deliver( $message->user_id, $message->payload, $this->mail, $this->locations );
 	}
 }

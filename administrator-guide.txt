@@ -1,0 +1,162 @@
+Durabl — Administrator Guide
+Applicable version: 1.0.2
+Companion to readme.txt and external-services.pdf.
+
+This guide explains configuration, privacy controls, operational limitations and recovery. External service numbering follows Appendix A of external-services.pdf and readme.txt.
+Service operator: TMN SA, Lausanne, Switzerland.
+Related documentation:
+Terms of Service: https://durabl.net/terms-of-service/
+Privacy Policy: https://durabl.net/privacy-policy/
+Data Processing Agreement: https://durabl.net/data-processing-agreement/
+List of Sub-Processors: https://durabl.net/list-of-sub-processors/
+
+Does Durabl contact a remote server when I activate it?
+
+Yes, one background download. Activating the plugin schedules an immediate request to https://api.durabl.net/plugin/v1/trusted-proxy-presets, which returns the IP ranges of known reverse proxies and CDNs. The firewall needs them to tell a real visitor IP from a proxy's address, so the list has to be present before the first request is filtered: the firewall runs from activation, and without the list every visitor who reaches the site through a CDN or reverse proxy carries the proxy's address, so locking out that address after failed sign-ins would lock out everyone who signs in through the proxy. The call is unauthenticated, requires no Trafficmind account, sends only standard request metadata (including the server IP address), and repeats once a day. It is described in full under External services, item (a). Installing the plugin without activating it makes no request at all.
+
+Everything else waits until an administrator accepts the setup screen (“Agree & Install Durabl”); after “Cancel installation” none of it starts:
+
+* the Public Suffix List, downloaded once from https://publicsuffix.org/list/public_suffix_list.dat if no copy has been downloaded yet, to choose the domain passkeys are registered to; it sends no data about your site (External services, section 4);
+* the IP ranges search engines and AI crawlers publish for their bots, downloaded from https://api.durabl.net/plugin/v1/crawler-ips/database and /crawler-ips/codes and checked once a day, so Crawl Control can tell a real crawler from one that only borrows its name; the download is unauthenticated and sends no data about your site (External services, item (p));
+* the local Crawl Control check of your own public robots.txt, while local collection is enabled and the hostname is not proxied (External services, section 6);
+* scheduled scans, which download malware signatures and obtain applicable checksums; the first one runs at the first scheduled time after the acceptance, unless an administrator starts a scan sooner;
+* the downloads and checks gated by the agreements under Settings → Privacy and data, which the acceptance turns on (External services, section 1).
+
+Do I have to connect a Trafficmind account to use the plugin?
+
+No. Without an account:
+
+* the local firewall layers other than the IP blacklist, the proxy detection you start under Tools → IP Detection, the malware signatures and the trusted-proxy ranges all work;
+* two features work while their agreements are on under Settings → Privacy and data, since they send your site's address to the service; the setup screen turns both on (External services, items (b) and (h)). “Automatic proxy detection” lets scans and the firewall run the proxy detection on their own, and “Site reputation checks” runs the scanner's domain and server IP reputation checks, with lower hourly and daily limits than on a connected site;
+* the IP blacklist layer needs only its own agreement, “IP reputation protection”. With it on, the site registers its own key with the service (item (r)), downloads the list in the background and refreshes it every 30 days (daily when the subscription includes daily threat intelligence), and confirms a matching visitor IP address with the service before blocking it (items (e) and (g));
+* four more features present the site's own key (item (r)): the compromised-password check, once “Breached password check” is on (item (m)); the official checksums of plugins updated from outside WordPress.org, once “Vulnerability database lookup” is on (item (h)), which also lets a scan request the other plugin and theme checksums from the platform; the response times on the Dashboard and the CDN page, once “Response time measurement” is on, measured only for a hostname the site has proven it controls (item (q)); and the Performance tests, which need no opt-in beyond using the feature (item (i)).
+An account with a subscription adds the services listed under “What is free, and what does a subscription add?”.
+
+What is free, and what does a subscription add?
+
+The features that protect and monitor the site from your own server are free, with no time or usage limit, and need no Trafficmind account: the web application firewall (OWASP rules, custom rules, access rules and rate limiting), Login Security (brute force protection, passkeys and two-factor authentication), the malware and vulnerability scanner with its signature checks, Site Hardening and the security headers, Crawl Control, and the local traffic reports and audit log.
+
+Subscription entitlements provide additional hosted services delivered through the Trafficmind platform: the Trafficmind edge for your domain (edge firewall, DDoS protection and DNS), SSL/TLS settings and certificates, edge page caching and the site-wide Cache-Control settings it uses (Caching → Configuration → Page caching), the CDN file storage, AI Bot Detection, the Deep File Inspection add-on (per-file results of the AI malware analysis and what each malware signature detects), daily threat-intelligence updates and the domain blocklist, the full set of domain reputation providers, daily performance tests of tracked pages, and hosted audit log history retained for two years. Durabl → Plans shows what each plan includes.
+
+What happens when I delete the plugin?
+
+Deactivating the plugin stops it — the firewall layers, the scanner and the scheduled jobs all stand down — and leaves every setting, log and finding in place, so reactivating picks up where you left off.
+
+Deleting the plugin removes it, and that reaches the Trafficmind platform as well as this site. It cannot be undone, and WordPress shows only its own generic confirmation, so what happens is listed here:
+
+* On this site: the plugin's database tables (request logs, traffic statistics, firewall rules, scan findings), all of its settings, its scheduled jobs, the last sign-in time it stored against each account, and the private wp-content/durabl directory holding the diagnostic logs, the downloaded GeoIP, ASN and malware-signature files and the database backups taken under Tools → Database. Backups kept in a directory named by DURABL_BACKUP_DIR are deleted too; the directory itself stays. Download any backup you want to keep before deleting the plugin.
+* On the Trafficmind platform: the CDN storage created for this installation is released, and the platform deletes it, with the files uploaded to it, at the end of its retention period; and this installation is disconnected from your account — which frees the subscription seat it held, so another site can use it.
+* Kept: the domain registered in your account, its DNS records and its certificates. They belong to the account, not to this installation. The subscription is not canceled either: it keeps renewing and charging until it is canceled. To stop it, cancel it from the Subscription card in Durabl → Settings → General before you delete the plugin. While the subscription keeps renewing, Durabl's row on the Plugins screen says so and its Deactivate link asks first; WordPress offers Delete only once the plugin is deactivated, when Durabl can no longer show anything, so cancel before you deactivate.
+Reinstalling therefore starts from an empty state: the site has to be connected to your account again, and a new, empty CDN storage is created — the files have to be uploaded to it once more.
+
+A copy of the site, or a site that moved. The plugin records the address of the site at the moment it is connected. When the plugin is deleted from a site that runs under a different address, for example a staging copy of the database, nothing on the Trafficmind platform is touched: the CDN storage stays and the installation stays connected, because they belong to the original site, which would otherwise go offline. Only the local cleanup above runs. A site that really moved to a new address keeps its CDN storage and seat the same way until its new address is recorded. Until then, and on any connected site whose address is not on record, Durabl does not offer Disconnect account, Unlink domain or the subscription's switch, cancel and deactivate actions, and refuses them if they are requested: on a copy they would act on the original site. Durabl → Settings shows a "Confirm the connection address" form for this, on every supported WordPress version; Tools → Site Health links to it too. Confirm only on the original site or a site that really moved. On a copy, deactivate Durabl instead.
+
+On a multisite network the plugin is activated network-wide, so deleting it does all of the above for every site of the network at once.
+
+What can I turn off?
+
+Ten agreements can be turned off at any time under Settings → Privacy and data. They are “Country detection”, “Remote malware analysis”, “Diagnostic logs”, “Vulnerability database lookup”, “Site reputation checks”, “Automatic proxy detection”, “IP reputation protection”, “Breached password check”, “Response time measurement” and “Data collection”. Accepting the setup screen of a new installation turns all ten on. “Breached password check” and “Response time measurement” are listed only while the site has no account, the only case in which they are used. All but “Data collection” gate their own network traffic. “Data collection” gates the page-performance measurement — page-load timing and Core Web Vitals measured by the visitor's browser, which no browser reports until it is turned on. With it on, the browser reports those measurements to the site's own REST API, not to Trafficmind; only a site whose hostname is served at the Trafficmind edge is measured there instead, and once the site is bound to a Trafficmind zone the setting itself is stored by Trafficmind. The summarized visit counts behind the visitor-statistics reports (visits and page views, broken down by browser, operating system and device) are built from the requests the site itself receives and are kept either way. The breakdown by country is not: without “Country detection” no visitor country is resolved, so the local country reports stay empty and the local firewall's country rules — country access rules, country conditions in custom rules and country filters in rate limits — never match. Without the Deep File Inspection add-on “Remote malware analysis” provides aggregate results from hosted analysis at most once every seven days during a full scan, as described in (h). reCAPTCHA (Login Security → Settings) is off by default, and with it off no browser contacts Google. The daily scan can be set to manual on Vulnerability Scanner → Schedule. Background file monitoring and its separate background remote-analysis opt-in are both on Vulnerability Scanner → Settings → Advanced: monitoring is on for a new installation and works locally, the remote setting is off by default and requires “Remote malware analysis” and the Deep File Inspection entitlement. It is automatically enabled when an installation holding the agreement gains Deep File Inspection, or grants the agreement while holding that entitlement. An administrator can switch it off again at any time. See external-services.pdf, Appendix A.1(h).
+
+Brute force protection (Login Security → Settings → Brute Force Protection) has a master switch; turning it off stops counting failed sign-ins and password reset requests. To let one locked-out client in again without turning the protection off, open Login Security → Activity → Blocked users and choose Unlock next to its IP address. A locked-out administrator can also unlock their own address: the sign-in error links to a form that emails the account a one-time link, valid for 30 minutes and only from the address that asked for it. Unlocking every address or pausing the protection is only possible in the admin screens. If the site is behind a CDN or reverse proxy, declare it under Tools → IP Detection: otherwise every visitor shares the proxy's address, and a lockout there applies to the username that was tried rather than to the address.
+
+Where are the database backups stored, and who can download them?
+
+On this server, in wp-content/durabl/backups-<random>: the backup files, a manifest and a log for each. Only an administrator who manages the whole network can list, download, restore or delete them, from Tools → Database. The directory and every file in it carry a random name, and on Apache and LiteSpeed the directory is closed to the web by its .htaccess; nginx does not read .htaccess, so add a rule denying /wp-content/durabl/ (Site Health's “Durabl private files” test shows it). To keep backups outside the web root altogether, define DURABL_BACKUP_DIR in wp-config.php as an absolute path the web server can write to. A backup on this server cannot restore the site if the server fails, so download copies regularly and keep them elsewhere.
+
+A backup reads the tables with plain SQL through the WordPress database connection and is restored the same way. Both run in short background steps, so neither needs mysqldump or a long time limit. It is not a snapshot: on a busy site rows written while a backup runs may or may not be in it, and the backup's log names any table that changed while it was copied. Views, triggers and stored procedures are not included, so a restore removes the triggers of the tables it replaces, and its log names those tables. A restore loads the backup into temporary tables and swaps them in at once, after taking a safety backup of the tables it replaces; it keeps this site's Trafficmind connection, its backup settings and Durabl active, and it may sign you out, since sessions live in the database.
+
+Does Durabl help me write my privacy policy?
+
+Yes. The plugin adds suggested text to Settings → Privacy (the “Policy Guide”), covering the request log's contents and retention window, the visitor statistics it keeps, the visitor IP address the firewall confirms with the service, the scan report emails that go through the service, the last sign-in time stored against accounts, the IP address and last-active time of each signed-in session, the passkeys an account has registered, an account's two-factor settings and the time, IP address and country of its latest wrong sign-in codes, the history of sign-in attempts, which is kept for 30 days, the list of active sign-in lockouts, the unlock link a locked-out administrator can request by email, the audit log and, while it is sent, its copy kept on the service for two years, the reports visitors' browsers send while the site reviews its Content Security Policy, which are deleted within 30 days after the review ends — and, while reCAPTCHA is enabled, what the visitor's browser and your server send to Google, the daily score counts kept for the chart and the verification email. Read it and edit it to match the settings you actually run — the retention figures and the logging mode shown there are read from your own configuration, but the wording is a starting point, not legal advice.
+
+It also answers core's Tools → Export Personal Data and Tools → Erase Personal Data requests: for an account, the plugin exports and erases its request-log entries, its stored last sign-in time, the IP address and last-active time of its signed-in sessions and its registered passkeys, and it exports its successful sign-ins from the login history and its two-factor settings. Two-factor settings are kept on erasure, and the response says so: an erasure request arrives by email, and acting on it would turn off the account's second factor. The time, IP address and country of the latest wrong sign-in codes are erased but not exported: a wrong code is as often entered by a stranger who holds the password as by the account holder. The erasure removes every login-history entry under the account's username or email address, failed attempts included; those are not exported, since a failed attempt under someone's name — and the IP address it came from — is as often a stranger's as the account holder's. Log entries from signed-out visitors are keyed to an IP address rather than to an account, so they cannot be matched to a personal-data request and are removed by the retention window instead.
+
+When an account is deleted, the plugin deletes its request-log entries, its login-history entries under the account's username or email address, and the emails still queued for it, along with its passkeys.
+
+The audit log (Tools → Audit log) keeps its records on this site for the retention period set in the audit log settings (30 days to two years, 30 days by default), then deletes them automatically. With Edge Protection or Durabl Premium and the “Diagnostic logs” agreement, a copy cleaned as described in (l) of External services is also kept on the Trafficmind service for two years. Until they are deleted, an account deleted later keeps its records as the site's history. An administrator can export the records; while the copy on the service is kept, a period reaching back further than the last day is exported from that copy, cleaned as it was sent, apart from the records not sent yet. Core's Tools → Erase Personal Data removes the details that identify a person from an account's records on this site; it does not reach the copy on the service.
+
+I enabled reCAPTCHA and now nobody can sign in. How do I switch it off?
+
+When reCAPTCHA cannot confirm a sign-in — Google unreachable, a revoked secret key, a script blocked by the browser — the sign-in is not refused outright: when the username and password are correct, the account's own email address is sent a one-time link that lets it sign in. If email delivery is broken at the same time, switch reCAPTCHA off from the command line:
+
+* on a multisite network: wp site option update durabl_recaptcha_enabled 0
+* on a single site: wp option update durabl_recaptcha_enabled 0
+A visitor allowed by an allow rule under Web Firewall → Access Rules, whether it matches the IP address or the country, is never asked for reCAPTCHA either, and neither is one whose address is on the Trusted IP addresses list under Login Security → Settings → General.
+
+I moved the sign-in page and lost its address. How do I get back in?
+
+Login Security → Settings → Custom login URL serves the sign-in page at a path you choose and answers /wp-login.php and /wp-admin with a 404 page or a redirect for anyone not signed in. /wp-signup.php is answered the same way on a single site, and on a multisite network once you also choose a registration path. The password-reset and new-account emails already carry the new address. To serve the sign-in page at /wp-login.php again, add this line to wp-config.php:
+
+define( 'DURABL_DISABLE_CUSTOM_LOGIN_URL', true );
+
+Remove the line once you have signed in and checked the setting. From the command line, wp site option update durabl_custom_login_enabled 0 (multisite) or wp option update durabl_custom_login_enabled 0 (single site) switches the setting off for good.
+
+The firewall blocks me from my own site. How do I switch it off?
+
+Signed in as an administrator, you pass every firewall layer. If the firewall keeps you from reaching the sign-in page, switch it off from the server in one of two ways:
+
+* add define( 'DURABL_FIREWALL_DISABLED', true ); to wp-config.php, above the line that says to stop editing; remove it to switch the firewall on again
+* run wp durabl firewall disable; wp durabl firewall enable switches it on again, and wp durabl firewall status shows whether it is on and what switched it off
+Either way every firewall layer stops checking requests: the OWASP rules, IP and country rules, rate limits, custom rules, the challenge, the missing header check and AI crawler blocking. Your rules are kept, and requests are still logged. On a multisite network the switch covers every site. While the site is served through the Trafficmind edge, the edge applies the firewall rules before a request reaches your server, and this switch does not change that. The origin lock has its own switch: define( 'DURABL_ORIGIN_LOCK_DISABLED', true );.
+
+Does the firewall check pages served from a page cache?
+
+No. A page cache answers a request before WordPress loads Durabl: a caching plugin (WP Super Cache, W3 Total Cache, WP Rocket, LiteSpeed Cache and others) does it from the very start of WordPress, and a server cache (nginx, Varnish, LiteSpeed) or a CDN does it without running WordPress at all. A page served that way is not checked by the firewall — IP and country rules, rate limits, custom rules, the OWASP rules and the challenge do not apply to it — and it does not appear in Live Traffic. Sign-in, the admin area, forms, comments and every other request the cache passes to WordPress are checked as usual.
+
+To check every request, serve the site through the Trafficmind edge, which applies the firewall before any cache, or exclude the pages that must be protected from your page cache. Tools → Site Health shows whether Durabl found a page cache on the site.
+
+Does Durabl send cache headers to my visitors?
+
+Not until you switch them on. Caching → Configuration → Page caching is available with the Caching add-on while the site is linked to a Trafficmind zone. Its main switch is off on a new installation. While it is on, an anonymous GET or HEAD request for a front-end page — search results and 404 pages included — a feed or a permanent redirect is answered with Cache-Control: max-age=0, s-maxage=<lifetime>. You set one lifetime for the whole site, from 1 second up to 14 days. max-age=0 gives the browser no freshness lifetime; s-maxage tells the Trafficmind edge how long to keep the page. Serve pages when site is down is on by default and adds stale-if-error=86400. Refresh feeds and redirects in background is on by default and adds stale-while-revalidate=300 to feeds and permanent redirects only, never to HTML pages: the edge serves the stored response while fetching an update. That directive also reaches browsers, so they may reuse the previous feed or redirect target for up to five minutes while revalidating it; switch this option off if that is not acceptable. Signed-in users, previews, the cart, checkout and account pages, password-protected posts, responses that set a cookie and requests carrying a commenter's or a shop session's cookie never get the header, and a Cache-Control the theme or another plugin already set is left alone. Switch Page caching off and Durabl stops sending Cache-Control; a page the edge already stored stays there until its lifetime ends or the cache is purged.
+
+While the site is linked to a Trafficmind zone, a page answered to a signed-in user also carries Tm-Cache-Response-Scope: request, which tells the edge the answer is that user's own. A site not linked to a zone never gets it.
+
+I lost my authenticator and my backup codes. How do I get back in?
+
+Another administrator can reset two-factor authentication for your account: on a single site any administrator, on a multisite network a super administrator. They open Users, edit your account, tick Reset two-factor authentication for this account and click Update User. If nobody else can sign in, someone with shell access to the server can run wp durabl two-factor reset <user>, where <user> is the user ID, login or email address; add --skip-email to skip the notification. Either way the account's authenticator app or email codes and its backup codes are removed, the account is signed out of every session, the account holder is emailed and the reset is recorded in the plugin log. Sign in with your password and set up two-factor authentication again. Nobody can reset their own account this way: if you can still sign in, turn it off under Login Security → My 2FA.
+
+Does Durabl load the Durabl logo from a remote CDN?
+
+No. The logo is bundled with the plugin and served from its assets directory. The firewall's block and challenge pages show the Durabl logo and name only while “Show Durabl branding on block pages” (Login Security → Settings → Brute Force) is on; it is off by default.
+
+Does Durabl send every visitor request to a GeoIP service?
+
+No. The DB-IP country and ASN databases are downloaded periodically (delivered by the Trafficmind platform) and then used locally by the plugin. Visitor requests are not sent to DB-IP or any other GeoIP service. One exception concerns emails: while Country detection is on and the site is connected, the IP addresses an email is about (for example the address of a sign-in or of a banned visitor) are sent to Trafficmind to find their city, and each answer is kept for a day. See External services, item (k).
+
+Does Durabl load fonts from Google Fonts or a remote CDN?
+
+No. The Inter font used by the admin UI and the firewall error pages, and the Roboto Mono font used for two-factor recovery codes, are bundled with the plugin and served from the plugin assets directory. The visitor's browser never contacts Google for fonts — the optional Google reCAPTCHA integration is used only while you enable it (see External services, item 3). The bundled fonts are licensed under the SIL Open Font License 1.1 (see assets/fonts/OFL.txt for Inter and assets/fonts/RobotoMono-OFL.txt for Roboto Mono).
+
+Where is the source code of the admin interface?
+
+The admin interface is a React application, shipped compiled and minified in frontend/build. Its human-readable source code, together with the build configuration, is published for every version at https://github.com/Trafficmind/durabl, in the frontend directory of the version's tag (vX.Y.Z, for example v1.0.1). To rebuild it, run npm ci and npm run build in that directory.
+
+Requirements and licensing
+
+Database requirements
+
+Durabl requires MySQL 5.7+ or MariaDB 10.3+, above WordPress core's minimum (MySQL 5.5.5): updates pushed from the Trafficmind platform hold several named locks (GET_LOCK()) on one connection, and older MySQL silently releases the previous one when a second is taken.
+
+WordPress requirements
+
+Durabl runs on WordPress 6.2 and later; its admin screens use the React WordPress provides. The WooCommerce integration works with WooCommerce 3.6.7 and later.
+
+GeoIP databases: DB-IP attribution and licensing
+
+Durabl resolves visitor IP addresses to countries and autonomous systems locally, with the free DB-IP Lite databases. The plugin never contacts DB-IP: the Trafficmind platform delivers the files (see External services).
+
+The GeoIP data is provided by DB-IP under the Creative Commons Attribution 4.0 International License (CC BY 4.0): DB-IP Country Lite for country lookups and DB-IP ASN Lite for the traffic reports' network breakdown.
+
+DB-IP: https://db-ip.com
+
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Third-party credits
+
+Durabl is licensed GPLv2 or later; the full license text ships as license.txt in the plugin directory. The bundled third-party work — PHP packages, the JavaScript compiled into the admin interface, fonts, icons and flags — is listed with its copyright and permission notices in CREDITS.txt beside it.
+
+The firewall's OWASP rules are derived from the OWASP CRS (Core Rule Set) 4.25.2 — Copyright (c) 2006-2020 Trustwave and contributors, Copyright (c) 2021-2025 CRS project — and are redistributed under the Apache License 2.0; the license text ships as src/Waf/OWASP/LICENSE.
+
+Four of those rules (941100, 941101, 942100, 942101) detect SQL injection and cross-site scripting with a PHP port of libinjection-go 0.3.7 — Copyright (c) 2022-Present, Coraza, a port of libinjection by Nick Galbreath — redistributed under the BSD 3-Clause License; the license text ships as src/Waf/OWASP/Libinjection/LICENSE.
+
+The world map in the email reports and alerts is drawn from world-atlas 2.0.2 — Copyright 2013-2019 Michael Bostock, ISC license — the TopoJSON form of the 1:110m countries of Natural Earth, whose data is in the public domain; it ships as resources/email-graphics/world.png and resources/email-graphics/meta.php, and its notice is in CREDITS.txt.

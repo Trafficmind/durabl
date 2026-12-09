@@ -53,6 +53,7 @@ use Durabl\Plugin\Scanner\AdminUserMonitor;
 use Durabl\Plugin\Scanner\MalwareSignaturesProvider;
 use Durabl\Plugin\Scanner\Reputation\ReputationStore;
 use Durabl\Plugin\Scanner\ScanStatus;
+use Durabl\Plugin\Scanner\SignatureDescriptions;
 use Durabl\Plugin\Scanner\Settings\ScanSettings;
 use Durabl\Plugin\Service\ConsentService;
 use Durabl\Plugin\Service\DbMaintenanceService;
@@ -69,6 +70,7 @@ use Durabl\Plugin\Tools\TrafficmindProbe;
 use Durabl\Plugin\TwoFactor\TwoFactorPolicy;
 use Durabl\Plugin\VisitorLockout\LockoutSettings;
 use Durabl\Plugin\Waf\BlockMessage;
+use Durabl\Plugin\Waf\BlockPageBranding;
 use Durabl\Plugin\Service\CrawlerBlockResponse;
 use Durabl\Plugin\Waf\Challenge\ChallengeService;
 use Durabl\Plugin\Waf\LoginLimit\LoginHardening;
@@ -322,8 +324,10 @@ final class NetworkOptionsMigrator {
 				// neither a User-Agent nor a Referer, the request a flood repeats.
 				LoginHardening::OPTION_BLOCK_MISSING_HEADERS,
 				// Born network-scoped too, listed for the prime: read on every block page the
-				// WAF serves, which is exactly the path that runs at flood rate.
+				// WAF serves, which is exactly the path that runs at flood rate. The branding
+				// switch beside it is read on the same pages.
 				BlockMessage::OPTION,
+				BlockPageBranding::OPTION,
 				CrawlerBlockResponse::OPTION,
 				// The whole Live Traffic settings screen. One shared `request_logs` table, so
 				// one row budget, one age limit, one answer to what is written into it — and the
@@ -457,6 +461,7 @@ final class NetworkOptionsMigrator {
 				AlertDigest::OPTION,
 				ScanStatus::OPTION_KEY,
 				MalwareSignaturesProvider::OPTION_CACHE,
+				SignatureDescriptions::OPTION,
 				AdminUserMonitor::OPTION_ADMIN_USER_LIST,
 				AdminUserMonitor::OPTION_MONITOR_SINCE,
 				// The domain engine's two: they describe the one shared snapshot file, and the
@@ -564,6 +569,7 @@ final class NetworkOptionsMigrator {
 			LoginHardening::OPTION_BLOCK_MISSING_HEADERS,
 			// Every block page; a flood of blocked requests must not cost a SELECT each.
 			BlockMessage::OPTION,
+			BlockPageBranding::OPTION,
 			CrawlerBlockResponse::OPTION,
 			// What the recorder writes, and what the static proxy rewrites.
 			LiveTrafficSettingsService::OPTION_LOGGING_MODE,

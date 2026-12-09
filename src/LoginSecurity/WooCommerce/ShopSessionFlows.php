@@ -191,12 +191,12 @@ final class ShopSessionFlows {
 			}
 		}
 
-		// Compared with the account's login, never stored or printed.
-		$login = is_string( $_POST['reset_login'] ) ? wp_unslash( $_POST['reset_login'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		// Compared exactly with the account's login, never stored or printed.
+		$login_matches = is_string( $_POST['reset_login'] ) && '' !== $_POST['reset_login']
+			&& hash_equals( $user->user_login, wp_unslash( $_POST['reset_login'] ) );
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
-		return '' !== $nonce && '' !== $login
-			&& false !== wp_verify_nonce( $nonce, 'reset_password' )
-			&& $login === $user->user_login;
+		return '' !== $nonce && $login_matches
+			&& false !== wp_verify_nonce( $nonce, 'reset_password' );
 	}
 }

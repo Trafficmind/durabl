@@ -2,7 +2,6 @@
 namespace Durabl\Plugin\Api;
 
 use Durabl\Plugin\Access\Scope;
-use Durabl\Plugin\Http\Request;
 use Durabl\Plugin\Service\AccessRulesService;
 use Durabl\Plugin\Tools\Ip\IpUtil;
 use Durabl\Plugin\Waf\AccessRules\AccessRulesFirewall;
@@ -96,8 +95,8 @@ class AccessRulesController extends RestController {
 
 	/**
 	 * Block an IP from the Live Traffic UI. Rejects the request when the
-	 * caller is trying to block their own IP — that would lock them out of
-	 * the admin.
+	 * address is one the caller may be seen from — that would lock them out
+	 * of the admin once they sign out.
 	 *
 	 * @param \WP_REST_Request $request
 	 * @return \WP_REST_Response|\WP_Error
@@ -112,13 +111,11 @@ class AccessRulesController extends RestController {
 			);
 		}
 
-		$own_ip = Request::instance()->get_ip();
-
-		if ( $ip === $own_ip ) {
-			return ApiError::unprocessable(
-				'self_block_forbidden',
-				__( "You can't block your own IP address", 'durabl' )
-			);
+		// Ahead of the allow-list answer: an administrator who allow-listed their own
+		// address is told the real reason. create() asks again for the other routes.
+		$own_access = $this->service->refuse_own_access( 'block', AccessRulesFirewall::CONFIG_IPS, $ip );
+		if ( null !== $own_access ) {
+			return $own_access;
 		}
 
 		if ( $this->service->is_ip_whitelisted( $ip ) ) {

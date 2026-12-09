@@ -26,7 +26,7 @@ final class SignInLockoutReport {
 			'ip'           => $ip,
 			'network'      => (string) ( $data['network'] ?? '' ),
 			'country_code' => strtoupper( (string) ( $data['country'] ?? '' ) ),
-			'location'     => ReportFormat::country( (string) ( $data['country'] ?? '' ) ),
+			'location'     => ReportFormat::location( (string) ( $data['country'] ?? '' ), (string) ( $data['city'] ?? '' ), (string) ( $data['region'] ?? '' ) ),
 			'reason'       => (string) ( $data['reason'] ?? '' ),
 			'limit'        => max( 0, (int) ( $data['limit'] ?? 0 ) ),
 			'window'       => max( 0, (int) ( $data['window_seconds'] ?? 0 ) ),
@@ -91,7 +91,6 @@ final class SignInLockoutReport {
 				},
 				ReportFacts::rows( $facts, 'attempts' )
 			),
-			'release_url'   => ReportLinks::page( ReportLinks::LOGIN_SECURITY, 'activity' ),
 			'lockouts_url'  => ReportLinks::page( ReportLinks::LOGIN_SECURITY, 'activity' ),
 			'sign_ins_url'  => ReportLinks::page( ReportLinks::LOGIN_SECURITY, 'activity' ),
 			'manage_url'    => ReportLinks::notifications(),

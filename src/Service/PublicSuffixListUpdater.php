@@ -5,6 +5,7 @@ namespace Durabl\Plugin\Service;
 use Durabl\Plugin\Api\ApiError;
 use Durabl\Plugin\Compat\Cron;
 use Durabl\Plugin\Compat\Str;
+use Durabl\Plugin\Lifecycle\SetupConsent;
 use Durabl\Plugin\Logging\Logger;
 use Durabl\Plugin\LoginSecurity\PasskeyPolicy;
 use Durabl\Plugin\LoginSecurity\PublicSuffixList;
@@ -18,15 +19,21 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Downloads the Public Suffix List and decides whether it may replace the one in use.
  *
- * **Three triggers, as in the reference implementation (Wordfence):** after activation,
- * when no list is stored ({@see self::FETCH_HOOK}, a background event — activation never
- * waits on the network); at the start of a passkey registration while no passkey exists
+ * **Three triggers:** after activation
+ * (after the setup screen's acceptance on a new installation), when no list is stored
+ * ({@see self::FETCH_HOOK}, a background event — activation never waits on the
+ * network); at the start of a passkey registration while no passkey exists
  * on the installation ({@see self::refresh_before_registration()}, conditional, at most
  * once a day, 5 s); and the administrator's Update button ({@see self::update()},
- * unconditional, unthrottled, as in the reference). publicsuffix.org asks for no more
+ * unconditional, unthrottled). publicsuffix.org asks for no more
  * than one download a day; the automatic paths keep to that, and the button is a
  * person's — the screen holds it while a request is in flight, and the lock below makes
  * two administrators' clicks wait on each other rather than write twice.
+ *
+ * **The two automatic paths wait for the first-run setup screen's acceptance**
+ * ({@see SetupConsent}): before it they download nothing, and the acceptance books the
+ * fetch that activation would otherwise have booked. The button is not gated: the
+ * administrator reaches it only after the setup screen.
  *
  * **A list never moves the relying party of a host that has passkeys on its own.** Every
  * download is weighed by {@see self::impact()} before it is stored: a change for a host
@@ -43,7 +50,7 @@ class PublicSuffixListUpdater {
 
 	public const SOURCE_URL = 'https://publicsuffix.org/list/public_suffix_list.dat';
 
-	/** One-shot background fetch booked by activation. */
+	/** One-shot background fetch booked by activation or by the setup screen's acceptance. */
 	public const FETCH_HOOK = DURABL_PREFIX . 'passkeys_psl_fetch';
 
 	/** Pre-registration refresh throttle. */
@@ -212,8 +219,15 @@ class PublicSuffixListUpdater {
 		return $outcome ?? self::busy();
 	}
 
-	/** The activation event: fetch a full list when none is stored yet. */
+	/**
+	 * The background fetch booked after activation, or by the setup screen's acceptance:
+	 * fetch a full list when none is stored yet.
+	 */
 	public function refresh_if_missing(): void {
+		if ( SetupConsent::pending() ) {
+			return;
+		}
+
 		if ( null === $this->suffixes->stored() ) {
 			$this->refresh_automatically( self::TIMEOUT );
 		}
@@ -226,7 +240,7 @@ class PublicSuffixListUpdater {
 	 * registration goes on with the list it has.
 	 */
 	public function refresh_before_registration(): void {
-		if ( $this->passkeys->has_any() || false !== get_site_transient( self::AUTO_TRANSIENT ) ) {
+		if ( SetupConsent::pending() || $this->passkeys->has_any() || false !== get_site_transient( self::AUTO_TRANSIENT ) ) {
 			return;
 		}
 
@@ -235,7 +249,10 @@ class PublicSuffixListUpdater {
 		$this->refresh_automatically( self::TIMEOUT_REGISTER );
 	}
 
-	/** Book the activation fetch, once per network (Activator runs that step once). */
+	/**
+	 * Book the background fetch, once per network: from activation once the setup screen
+	 * has been accepted, or from the acceptance itself ({@see SetupConsent}).
+	 */
 	public static function schedule_fetch(): void {
 		if ( false === wp_next_scheduled( self::FETCH_HOOK ) ) {
 			wp_schedule_single_event( time(), self::FETCH_HOOK );

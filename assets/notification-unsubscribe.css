@@ -1,0 +1,42 @@
+/* The public unsubscribe form (src/Notifications/NotificationUnsubscribePage.php),
+   a standalone document printed without theme hooks. The page links this file and
+   fonts.css by hand, so it holds no <style> element and works under a strict
+   Content Security Policy (style-src 'self'). */
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: #f8f9fb; color: #242528; font-family: Inter, Arial, Helvetica, sans-serif; }
+main { width: 100%; max-width: 595px; margin: 0 auto; padding: 86px 20px 40px; }
+.logo { display: block; width: 140px; height: auto; margin: 0 auto 40px; }
+.card { padding: 28px; background: #fff; border: 1px solid #f0f0f2; border-radius: 16px; box-shadow: 0 12px 32px rgba(36, 37, 40, .12); text-align: center; }
+h1 { margin: 0 0 12px; font-size: 28px; line-height: 36px; font-weight: 600; }
+p { margin: 0; font-size: 16px; line-height: 24px; color: #6a6b6d; }
+form { margin-top: 28px; }
+label { display: block; margin: 0 0 8px; text-align: left; font-size: 14px; line-height: 20px; }
+input { width: 100%; height: 50px; padding: 0 14px; border: 1px solid #d8d9dc; border-radius: 8px; background: #fff; color: #242528; font: inherit; font-size: 16px; }
+input:focus { outline: 2px solid #1b5fff; outline-offset: 1px; border-color: #1b5fff; }
+button { min-height: 50px; padding: 11px 17px; border: 1px solid #1b5fff; border-radius: 8px; background: #1b5fff; color: #fff; cursor: pointer; font: inherit; font-size: 16px; font-weight: 500; }
+button:disabled { cursor: wait; opacity: .65; }
+.submit { width: 100%; margin-top: 24px; }
+.code-intro strong { color: #242528; font-weight: 500; }
+.code-inputs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 28px; }
+.code-inputs input { height: 60px; padding: 0; text-align: center; font-size: 28px; line-height: 36px; }
+.resend { margin: 16px 0 24px; color: #6a6b6d; font-size: 14px; line-height: 20px; }
+.resend button { min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: #1b5fff; font-size: inherit; line-height: inherit; text-decoration: none; }
+.resend button:hover { text-decoration: underline; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.actions .back { border-color: #d8d9dc; background: #fff; color: #242528; }
+.success-icon { display: flex; align-items: center; justify-content: center; width: 54px; height: 54px; margin: 0 auto 16px; border-radius: 50%; background: #edf8f2; color: #14845b; }
+.success-icon svg { width: 28px; height: 28px; }
+.success-text { margin-top: 12px; }
+.error { min-height: 20px; margin: 12px 0 0; color: #b42318; font-size: 14px; line-height: 20px; }
+.error:empty { display: none; }
+footer { margin-top: 36px; color: #6a6b6d; font-size: 13px; line-height: 20px; text-align: center; }
+[hidden] { display: none !important; }
+@media (max-width: 600px) {
+	main { padding: 48px 16px 24px; }
+	.logo { margin-bottom: 28px; }
+	.card { padding: 24px 18px; }
+	h1 { font-size: 24px; line-height: 30px; }
+	.code-inputs { gap: 6px; }
+	.code-inputs input { height: 52px; font-size: 24px; }
+	.actions { gap: 10px; }
+}

@@ -156,6 +156,8 @@ class LogSanitizer {
 		'event',
 		// Which notification transport failed (`wordpress`, `service`) — a fixed vocabulary.
 		'transport',
+		// Which copy of a split email was lost (`owner`, `site`, `recipients`) — a fixed vocabulary.
+		'copy',
 		'source',
 		'origin',
 		'class',

@@ -10,6 +10,7 @@ import {
 // Each sentence translated on its own (frontend CLAUDE.md → i18n).
 const LOAD_FAILED = __( 'The proxy detection settings could not be loaded' );
 const DETECT_FAILED = __( 'The callback test failed to reach this site' );
+const SAVE_FAILED = __( 'The IP detection settings could not be saved' );
 
 // What the fields show while the settings read resolves: their defaults, with
 // every control disabled — no swap, so the page doesn't jump on reload.
@@ -42,6 +43,21 @@ export const proxiesFromText = ( text ) =>
 		.map( ( line ) => line.trim() )
 		.filter( Boolean );
 
+/**
+ * The trusted proxies a refused save named: the server refuses the whole list
+ * when an entry is not a valid IP address or CIDR range, and lists those
+ * entries in `data.invalid_entries`.
+ *
+ * @param {any} error the error the save failed with
+ * @return {string[]} the refused entries, none for any other error
+ */
+export const refusedProxiesOf = ( error ) => {
+	const entries = error?.data?.invalid_entries;
+	return Array.isArray( entries )
+		? entries.filter( ( entry ) => 'string' === typeof entry )
+		: [];
+};
+
 const draftOf = ( view ) => ( {
 	how_get_ips: view.how_get_ips ?? '',
 	trusted_proxy_preset: view.trusted_proxy_preset ?? '',
@@ -69,6 +85,9 @@ export const useIpDetection = () => {
 	// An undelivered round-trip keeps the last verified header and answers
 	// 200, so it is no error — but the card alone would not show it failed.
 	const [ detectFailed, setDetectFailed ] = useState( false );
+	// The last save's refusal, shown until the next save or a discard. A
+	// refused list stays in the draft, so the administrator can correct it.
+	const [ saveError, setSaveError ] = useState( null );
 
 	const saved = useMemo( () => draftOf( view ), [ view ] );
 	const savedKey = JSON.stringify( saved );
@@ -92,18 +111,25 @@ export const useIpDetection = () => {
 	let error = null;
 	if ( query.isError ) {
 		error = errorMessage( query.error, LOAD_FAILED );
+	} else if ( saveError ) {
+		error = errorMessage( saveError, SAVE_FAILED );
 	} else if ( detectFailed ) {
 		error = DETECT_FAILED;
 	}
 
 	const recommendation = view.recommendation;
+	const proxies = proxiesFromText( draft.trusted_proxies );
+	const refused = refusedProxiesOf( saveError );
 
 	return {
 		settings,
 		ready,
 		view,
 		draft,
-		proxies: proxiesFromText( draft.trusted_proxies ),
+		proxies,
+		// Whether a trusted proxy in the draft is one the last save refused.
+		isProxyRefused: ( entry ) => refused.includes( entry ),
+		proxiesRefused: proxies.some( ( entry ) => refused.includes( entry ) ),
 		recommendation,
 		loading: query.isLoading,
 		error,
@@ -121,15 +147,25 @@ export const useIpDetection = () => {
 					return;
 				}
 				setDetectFailed( false );
+				setSaveError( null );
 				const patch = Object.fromEntries(
 					changed.map( ( key ) => [ key, draft[ key ] ] )
 				);
 				update.mutate(
 					{ patch },
-					{ onSuccess: resolve, onError: reject }
+					{
+						onSuccess: resolve,
+						onError: ( err ) => {
+							setSaveError( err );
+							reject( err );
+						},
+					}
 				);
 			} ),
-		discard: () => setDraft( saved ),
+		discard: () => {
+			setSaveError( null );
+			setDraft( saved );
+		},
 		handleDetect: () => {
 			setDetectFailed( false );
 			run.mutate( undefined, {

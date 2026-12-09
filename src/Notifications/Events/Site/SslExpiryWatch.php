@@ -24,9 +24,10 @@ defined( 'ABSPATH' ) || exit;
  * A daily job, booked on every blog and taking the network's turn in its body
  * ({@see \Durabl\Plugin\Cron\NetworkJobGuard::JOB_SSL_CHECK}): the address is the network's, so one check serves
  * the installation. The plugin cannot read its own certificate (it is served by the web server or the edge in
- * front of it), so it asks the platform's **public** `POST /plugin/v1/ssl/certificate` — no account needed, which
- * is why the check also runs on a site that is not connected. **The plugin decides**: the panel only reports the
- * expiry date.
+ * front of it), so it asks the platform's `POST /plugin/v1/ssl/certificate`, with the installation token where
+ * {@see PlatformConnection::ssl_certificate()} trusts it (not a possible copy, no reconnect pending) and anonymously
+ * otherwise. **The plugin decides**: the panel only reports the expiry date and, for the installation's own connected
+ * domain, whether it renews the certificate.
  *
  * - **Each reminder once per certificate.** The memory is {@see self::OPTION}: the expiry date and the reminders sent
  *   for it. A renewed certificate has a new date, which starts over. A reminder is remembered only after its send went
@@ -130,17 +131,18 @@ final class SslExpiryWatch {
 			return true;
 		}
 
-		$result = $this->notifications->dispatch(
-			new NotificationEvent(
-				EventCatalogue::SITE_SSL_EXPIRING,
-				array(
-					'domain'     => $host,
-					'expires_at' => $expires_at,
-					'days_left'  => $days_left,
-					'issuer'     => is_string( $certificate['issuer'] ?? null ) ? $certificate['issuer'] : '',
-				)
-			)
+		$data = array(
+			'domain'     => $host,
+			'expires_at' => $expires_at,
+			'days_left'  => $days_left,
+			'issuer'     => is_string( $certificate['issuer'] ?? null ) ? $certificate['issuer'] : '',
 		);
+		// The panel says whether it renews the certificate only for a domain it serves.
+		if ( is_bool( $certificate['auto_renewal'] ?? null ) ) {
+			$data['auto_renewal'] = $certificate['auto_renewal'];
+		}
+
+		$result = $this->notifications->dispatch( new NotificationEvent( EventCatalogue::SITE_SSL_EXPIRING, $data ) );
 
 		// Remembered only once the mail went out: a failed or dropped send is tried again at the next run.
 		if ( null !== $result && $result->is_sent() ) {

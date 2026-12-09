@@ -99,6 +99,8 @@ class LoginPage {
 			array(
 				'begin'    => rest_url( ltrim( PasskeyLoginController::ROUTE_BEGIN, '/' ) ),
 				'complete' => rest_url( ltrim( PasskeyLoginController::ROUTE_COMPLETE, '/' ) ),
+				// Where a sign-in goes if the answer names no address: the admin wherever it lives.
+				'admin'    => admin_url(),
 				'i18n'     => array(
 					// Every sentence the script can show, resolved here: the login page
 					// loads no translation catalogue for a plain script.

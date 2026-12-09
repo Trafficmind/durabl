@@ -193,7 +193,6 @@ export const useScanOverview = () => {
 
 	return {
 		// The malware card's progress chart draws the status payload.
-		statusUnavailable: statusQuery.isError,
 		scanStatus,
 		currentRun,
 		currentRunId,

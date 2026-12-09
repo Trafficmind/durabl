@@ -314,15 +314,10 @@ class CacheInvalidationService {
 	 * loses nothing — `publish → trash` already purged; what's left for this hook is a
 	 * force-delete straight from `publish`, which never transitions.
 	 *
-	 * @param int           $post_id Read back when no post object comes with it.
-	 * @param \WP_Post|null $post    Absent below WordPress 5.5, which passes the ID alone.
+	 * @param int           $post_id As core passes it.
+	 * @param \WP_Post|null $post    The post being deleted.
 	 */
-	public function on_before_delete_post( $post_id, $post = null ): void {
-		// WordPress < 5.5 passes the ID alone; the row is still in the table here.
-		if ( ! $post instanceof \WP_Post ) {
-			$post = get_post( (int) $post_id );
-		}
-
+	public function on_before_delete_post( $post_id, $post = null ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundBeforeLastUsed -- the hook passes the post second.
 		if ( ! $post instanceof \WP_Post || (bool) wp_is_post_revision( $post ) ) {
 			return;
 		}

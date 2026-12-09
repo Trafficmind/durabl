@@ -50,7 +50,7 @@ changing a dependency; `php bin/credits.php --check` fails if it is stale.
     in: resources/owasp-crs/rules.php, resources/owasp-crs/meta.php, resources/owasp-crs/tx.php, resources/owasp-crs/helpers.php, src/Waf/OWASP/Exclusions/WordPressRuleExclusions.php, src/Migration/data/owasp-rules.php, src/Migration/data/owasp-groups.php, src/Migration/data/owasp-rules-crs-4.25.0.php
     Rules converted into PHP data for the plugin's engine; rule IDs, messages, groups, paranoia levels and severities follow the CRS, the WordPress exclusions its WordPress Rule Exclusions Plugin. Full text: src/Waf/OWASP/LICENSE
 
-  libinjection-go 0.3.5  [BSD-3-Clause]
+  libinjection-go 0.3.7  [BSD-3-Clause]
     Copyright (c) 2022-Present, Coraza. A port of libinjection, Copyright (c) 2012-2016 Nick Galbreath.
     https://github.com/corazawaf/libinjection-go
     in: src/Waf/OWASP/Libinjection/*.php, resources/libinjection/*.php
@@ -98,10 +98,6 @@ changing a dependency; `php bin/credits.php --check` fails if it is stale.
   paragonie/constant_time_encoding v2.8.2  [MIT]
     Copyright (c) 2016 - 2022 Paragon Initiative Enterprises; Copyright (c) 2014 Steve Thomas
     https://github.com/paragonie/constant_time_encoding.git
-
-  paragonie/sodium_compat v1.24.2  [ISC]
-    Copyright (c) 2016-2023, Paragon Initiative Enterprises <security at paragonie dot com>; Copyright (c) 2013-2019, Frank Denis <j at pureftpd dot org>
-    https://github.com/paragonie/sodium_compat.git
 
   phpseclib/phpseclib 3.0.59  [MIT]
     Copyright (c) 2011-2026 TerraFrost and other contributors

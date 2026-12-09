@@ -1,6 +1,7 @@
 import { __, getLocale, sprintf } from 'lib/i18n';
 import {
 	SubscriptionStatusKeys,
+	canCancelNow,
 	canToggleAutoRenew,
 	subscriptionLifecycle,
 } from 'lib/subscriptionStatus';
@@ -337,7 +338,10 @@ export const rowActions = ( row, currentId ) => {
 	const canToggle = canToggleAutoRenew( row );
 
 	return {
-		canCancel: canToggle && ! row.cancelAtPeriodEnd,
+		// An overdue subscription is cancelled at once (`canCancelNow()`);
+		// Resume is for a scheduled end only.
+		canCancel:
+			( canToggle && ! row.cancelAtPeriodEnd ) || canCancelNow( row ),
 		canResume: canToggle && Boolean( row.cancelAtPeriodEnd ),
 		canActivate: Boolean( row.canActivateHere ) && row.id !== currentId,
 	};

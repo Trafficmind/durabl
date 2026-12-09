@@ -7,6 +7,10 @@ import {
 } from 'components/TopCountries';
 import { useCountryReportsConsent } from 'hooks/useCountryReportsConsent';
 import { useGate } from 'hooks/useFeatureGate';
+import {
+	useHeldByAnotherAccount,
+	useReconnectRequired,
+} from 'hooks/useLicense';
 import { PAGE_GATES } from 'lib/pageGates';
 import {
 	useRequestsSeriesQuery,
@@ -43,7 +47,7 @@ const TARGET_TICKS = 6;
 const tickIntervalFor = ( count ) =>
 	Math.max( 0, Math.ceil( count / TARGET_TICKS ) - 1 );
 
-// With no figures to show (not connected, or the read failed) the card keeps
+// With no figures to show (the read is unavailable or failed) the card keeps
 // the same table, with the sessions column alone.
 const SESSIONS_ONLY = {
 	byCountry: {},
@@ -98,12 +102,17 @@ export const useTrafficOverview = ( { period } ) => {
 	);
 
 	// The CDN offer and the highlighted With CDN column are shown only once the
-	// CDN gate has settled as locked.
+	// CDN gate has settled as locked — and never while the panel rejects the token
+	// (the licence then reads free whatever the site holds) or while the plan is
+	// another account's (that account changes it): neither has a CDN to sell.
 	const { unlocked: cdnUnlocked, loading: cdnGateLoading } = useGate(
 		PAGE_GATES.cdn.requires,
 		{ passive: true }
 	);
-	const showCdnOffer = ! cdnGateLoading && ! cdnUnlocked;
+	const reconnect = useReconnectRequired();
+	const elsewhere = useHeldByAnotherAccount();
+	const showCdnOffer =
+		! cdnGateLoading && ! cdnUnlocked && ! reconnect && ! elsewhere;
 
 	// The ping columns follow the countries on the card, busiest first.
 	const latencyCodes = useMemo(

@@ -36,14 +36,7 @@
     direction: ltr;
 }
 
-.durabl-ip-rule-blocked-action-gap {
-    width: 12px;
-    font-size: 0;
-    line-height: 0;
-}
-
-.durabl-ip-rule-blocked-button,
-.durabl-ip-rule-blocked-button-secondary {
+.durabl-ip-rule-blocked-button {
     display: block;
     padding: 11px 17px;
     border-radius: 8px;
@@ -53,18 +46,9 @@
     font-weight: 500;
     text-decoration: none;
     text-align: center;
-}
-
-.durabl-ip-rule-blocked-button {
     border: 1px solid #1B5FFF;
     background-color: #1B5FFF;
     color: #FFFFFF;
-}
-
-.durabl-ip-rule-blocked-button-secondary {
-    border: 1px solid #F0F0F0;
-    background-color: #FFFFFF;
-    color: #242528;
 }
 </style>
 <div class="durabl-ip-rule-blocked-section">
@@ -83,6 +67,6 @@
 {{/if}}
 <table role="presentation" align="right" cellpadding="0" cellspacing="0" border="0" dir="rtl" class="durabl-ip-rule-blocked-actions durabl-email-actions">
     <tr>
-        {{#if blocked_ips_url}}<td align="center" class="durabl-ip-rule-blocked-action durabl-email-action"><a href="{{blocked_ips_url:url}}" class="durabl-ip-rule-blocked-button">{{blocked_ips_label}}</a></td>{{/if}}{{#if unblock_url}}<td class="durabl-ip-rule-blocked-action-gap durabl-email-action-gap">&nbsp;</td><td align="center" class="durabl-ip-rule-blocked-action durabl-email-action"><a href="{{unblock_url:url}}" class="durabl-ip-rule-blocked-button-secondary">{{unblock_label}}</a></td>{{/if}}
+        {{#if blocked_ips_url}}<td align="center" class="durabl-ip-rule-blocked-action durabl-email-action"><a href="{{blocked_ips_url:url}}" class="durabl-ip-rule-blocked-button">{{blocked_ips_label}}</a></td>{{/if}}
     </tr>
 </table>

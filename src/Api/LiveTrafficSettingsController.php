@@ -294,7 +294,7 @@ class LiveTrafficSettingsController extends RestController {
 			);
 		}
 
-		return RestSchemaFallback::validate_request_arg( $value, $request, $param );
+		return rest_validate_request_arg( $value, $request, $param );
 	}
 
 	/**
@@ -313,7 +313,7 @@ class LiveTrafficSettingsController extends RestController {
 			);
 		}
 
-		return RestSchemaFallback::validate_request_arg( $value, $request, $param );
+		return rest_validate_request_arg( $value, $request, $param );
 	}
 
 	/**
@@ -334,7 +334,7 @@ class LiveTrafficSettingsController extends RestController {
 			);
 		}
 
-		return RestSchemaFallback::validate_request_arg( $value, $request, $param );
+		return rest_validate_request_arg( $value, $request, $param );
 	}
 
 	/**
@@ -354,7 +354,7 @@ class LiveTrafficSettingsController extends RestController {
 			);
 		}
 
-		return RestSchemaFallback::validate_request_arg( $value, $request, $param );
+		return rest_validate_request_arg( $value, $request, $param );
 	}
 
 	/**
@@ -374,7 +374,7 @@ class LiveTrafficSettingsController extends RestController {
 			);
 		}
 
-		return RestSchemaFallback::validate_request_arg( $value, $request, $param );
+		return rest_validate_request_arg( $value, $request, $param );
 	}
 
 	/**

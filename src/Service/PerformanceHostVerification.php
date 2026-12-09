@@ -467,6 +467,10 @@ class PerformanceHostVerification {
 	 * Whether an exception is the panel's answer that this blog's host could not be
 	 * verified, or still has no verification after one: the two answers the screen
 	 * explains the same way.
+	 *
+	 * This is how the Performance screen words a failure, not the decision to stop
+	 * asking: the response time read without an account remembers a wider set of
+	 * answers as a refusal of the host ({@see SiteLatencyService::refuses_host()}).
 	 */
 	public static function is_host_refusal( ApiException $e ): bool {
 		return in_array( $e->type, array( self::TYPE_NOT_VERIFIED, self::TYPE_VERIFICATION_FAILED ), true );

@@ -98,8 +98,8 @@ class IpBlacklistFirewall {
 
 	/**
 	 * How long a 429 suppresses the next call when the panel asks for longer than
-	 * {@see self::PANEL_BACKOFF_SECONDS} — a free installation's spent daily check
-	 * budget, refused until midnight UTC. A quarter of an hour caps such a day at
+	 * {@see self::PANEL_BACKOFF_SECONDS} — the spent daily check budget of an
+	 * installation without `threat_intel_daily`, refused until midnight UTC. A quarter of an hour caps such a day at
 	 * ~96 calls and warnings instead of one a minute. The per-minute route limiter
 	 * asks for a minute at most and keeps the ordinary window, so a visitor who
 	 * trips it by rotating addresses holds the check off for a minute, not this long.
@@ -152,9 +152,9 @@ class IpBlacklistFirewall {
 		}
 
 		// No snapshot pair on disk yet (a connected site before its first download,
-		// or a free one whose first download was refused): stage 1 cannot list
-		// anything, so the cache probe and the `clean` upsert per new visitor would
-		// be spent for nothing. The condition FirewallStatusService::readiness()
+		// or one without `threat_intel_daily` whose first download was refused):
+		// stage 1 cannot list anything, so the cache probe and the `clean` upsert
+		// per new visitor would be spent for nothing. The condition FirewallStatusService::readiness()
 		// reports the layer by. Nothing is reported either way — this layer never
 		// sets a verdict; AccessRulesFirewall still enforces rows already written.
 		if ( ! IpBlacklistInstaller::is_installed() ) {
@@ -233,7 +233,7 @@ class IpBlacklistFirewall {
 		if ( ! $item['blacklisted'] ) {
 			// A delisted address: drop the block row an earlier verdict wrote, or it
 			// stays enforced until the next snapshot publish purges the source — a
-			// 30-day quota window away without a subscription. The verdict is
+			// 30-day quota window away without `threat_intel_daily`. The verdict is
 			// memoised only once the row is gone, for the reason the block row goes
 			// in before its verdict below: a `clean` hit consults no rule, so it
 			// would keep a failed delete in place for CACHE_TTL_SECONDS.
@@ -436,9 +436,10 @@ class IpBlacklistFirewall {
 	 * account — the installation's restricted key the panel registered
 	 * ({@see RestrictedKey::usable()}) and these routes have not refused for good
 	 * ({@see IpBlacklistKeyRefusal}). Either way the plan only
-	 * decides how fresh the snapshot is — daily with a subscription, every 30 days
-	 * without ({@see \Durabl\Plugin\Installer\IpBlacklistInstaller}) — with a
-	 * daily check budget upstream for a free installation. A key still being
+	 * decides how fresh the snapshot is — daily with the `threat_intel_daily`
+	 * capability, every 30 days without it
+	 * ({@see \Durabl\Plugin\Installer\IpBlacklistInstaller}) — with a
+	 * daily check budget upstream for an installation without it. A key still being
 	 * registered, or one the panel refused, runs nothing.
 	 */
 	public static function is_enabled(): bool {

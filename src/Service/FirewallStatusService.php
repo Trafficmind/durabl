@@ -97,8 +97,8 @@ class FirewallStatusService {
 	 * its consent and a connected installation), never re-derived here, **and** a snapshot pair on
 	 * disk ({@see IpBlacklistInstaller::is_installed()}): without one every lookup
 	 * answers "not listed", so the layer runs and checks nothing. A connected site
-	 * can be in that state for a whole quota window — a free installation whose
-	 * account ceiling is spent, or whose first download was refused — and the score
+	 * can be in that state for a whole quota window — an installation without
+	 * `threat_intel_daily` whose account ceiling is spent, or whose first download was refused — and the score
 	 * must not credit it there. The plan only changes how fresh the snapshot is.
 	 *
 	 * `firewall_disabled_by` is the emergency switch ({@see FirewallOverride::disabled_by()}):
@@ -400,8 +400,8 @@ class FirewallStatusService {
 
 	/**
 	 * The IP-blacklist row's status text, one per state. A ready row says how fresh
-	 * the list is, which is what the plan buys: daily with a subscription, every 30
-	 * days without one.
+	 * the list is, which is what the plan buys: daily with the `threat_intel_daily`
+	 * capability, every 30 days without it.
 	 */
 	private function ip_blacklist_status( string $state ): string {
 		$texts = array(

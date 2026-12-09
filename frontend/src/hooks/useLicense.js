@@ -17,6 +17,7 @@ import {
 import { queryKeys } from 'lib/queryKeys';
 // Relative, not the alias: tests that load this module for real resolve no alias.
 import { invalidateBindingQueries } from '../lib/bindingQueries';
+import { needsReconnect } from '../lib/installationState';
 import { __ } from 'lib/i18n';
 
 // `undefined`, not `null`, when the bridge is absent: react-query treats any
@@ -53,6 +54,42 @@ export const useLicenseQuery = ( options = {} ) =>
 	} );
 
 /**
+ * Whether the panel rejects this installation's token (`reconnect_required` on a
+ * connected installation). The server then reads every paid feature as absent
+ * (`FeaturesState::granted_features()`), so the licence looks free while the
+ * subscription may well be paid: every purchase offer becomes a reconnect.
+ * Read passively off the bootstrap seed, like the header's account block — no
+ * request of its own.
+ *
+ * @return {boolean} Reconnect required.
+ */
+export const useReconnectRequired = () => {
+	const { data } = useLicenseQuery( { enabled: false } );
+	return needsReconnect( { license: data } );
+};
+
+/**
+ * Whether the site's plan belongs to another Trafficmind account — it came with
+ * that account's licence key (a partner's) — as the account view last said
+ * (`held_by_another_account`, `Access\SubscriptionStanding`). That account changes
+ * it; a purchase here would be refused, so every purchase offer gives way to the
+ * sentence saying so. False until the account view has been read once (Settings →
+ * General): unknown is never taken for another account's. False while the panel
+ * rejects the token (`useReconnectRequired()`): the rejected token wins, and every
+ * offer is a reconnect then. Read passively off the bootstrap seed, like
+ * `useReconnectRequired()`.
+ *
+ * @return {boolean} The plan is another account's.
+ */
+export const useHeldByAnotherAccount = () => {
+	const { data } = useLicenseQuery( { enabled: false } );
+	return (
+		true === data?.held_by_another_account &&
+		! needsReconnect( { license: data } )
+	);
+};
+
+/**
  * The account inventory: `subscriptions` the caller owns and `activeLicenses`
  * they hold across sites. Normalises the wire envelope to camelCase arrays so
  * consumers never touch `active_licenses`. Gated by `enabled`.
@@ -65,13 +102,23 @@ export const useLicenseQuery = ( options = {} ) =>
  * than overriding it, so navigating the Settings tabs doesn't re-issue the
  * round-trip; mutations invalidate the key, which refetches regardless.
  *
+ * Each answer also re-reads the local licence: the server stores this site's entry
+ * of the account view while answering (its lifecycle, and whether the plan is
+ * another account's — `held_by_another_account`), so the licence the page holds is
+ * older than the answer.
+ *
  * @param {Object}  [opts]         Options.
  * @param {boolean} [opts.enabled] Whether to run the query (default `true`).
  */
-export const useSubscriptionsQuery = ( { enabled = true } = {} ) =>
-	useQuery( {
+export const useSubscriptionsQuery = ( { enabled = true } = {} ) => {
+	const qc = useQueryClient();
+	return useQuery( {
 		queryKey: queryKeys.subscriptions(),
-		queryFn: getSubscriptions,
+		queryFn: async () => {
+			const data = await getSubscriptions();
+			qc.invalidateQueries( { queryKey: queryKeys.license() } );
+			return data;
+		},
 		select: ( data ) => ( {
 			subscriptions: data?.subscriptions ?? [],
 			activeLicenses: data?.active_licenses ?? [],
@@ -84,6 +131,7 @@ export const useSubscriptionsQuery = ( { enabled = true } = {} ) =>
 		meta: { skipErrorBanner: true },
 		enabled,
 	} );
+};
 
 /**
  * Activate a subscription from a license key. The endpoint returns the
@@ -169,18 +217,44 @@ export const useSwitchSubscriptionMutation = () => {
  * stay active until then, so local entitlements don't change — only the
  * subscriptions list is refetched so the row shows the pending cancellation.
  * The license query is deliberately left untouched.
+ *
+ * `endsNow` is the cancellation of an overdue subscription (`past_due`,
+ * `unpaid` — `lib/subscriptionStatus` → `canCancelNow()`), which ends at once:
+ * its toast says so, the licence is pulled from the panel (`POST /license/sync`,
+ * as `useSyncLicenseMutation()` does) and the binding reads are re-read. A pull,
+ * not a re-read of the local licence: that one changes only once the panel's
+ * webhook or the next heartbeat has arrived, after the re-read.
+ *
+ * @param {Object}  [opts]         Options.
+ * @param {boolean} [opts.endsNow] The subscription ends at once.
  */
-export const useCancelSubscriptionMutation = () => {
+export const useCancelSubscriptionMutation = ( { endsNow = false } = {} ) => {
 	const qc = useQueryClient();
+	// Each translated unconditionally; only the value is chosen.
+	const toast = {
+		later: __( 'Subscription will cancel at the end of the period' ),
+		now: __( 'Subscription canceled' ),
+	};
 	return useMutation( {
 		mutationFn: ( payload ) => cancelSubscription( payload ),
-		meta: {
-			successToast: __(
-				'Subscription will cancel at the end of the period'
-			),
+		meta: { successToast: toast[ endsNow ? 'now' : 'later' ] },
+		onSuccess: () => {
+			qc.invalidateQueries( { queryKey: queryKeys.subscriptions() } );
+			if ( ! endsNow ) {
+				return undefined;
+			}
+			// An overdue subscription ends at once (`canCancelNow()`), and its
+			// features with it. Returned, so the mutation settles with the
+			// licence it leaves; a failed pull falls back to the local read.
+			invalidateBindingQueries( qc );
+			return syncLicense()
+				.then( ( data ) =>
+					qc.setQueryData( queryKeys.license(), data )
+				)
+				.catch( () =>
+					qc.invalidateQueries( { queryKey: queryKeys.license() } )
+				);
 		},
-		onSuccess: () =>
-			qc.invalidateQueries( { queryKey: queryKeys.subscriptions() } ),
 	} );
 };
 

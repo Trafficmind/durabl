@@ -13,6 +13,9 @@ import { useDowngrade } from './hooks/useDowngrade';
 import { usePlanCatalog } from './hooks/usePlanCatalog';
 import styles from './styles.module.css';
 
+const settingsUrl =
+	window.durabl?.adminUrls?.settings || 'admin.php?page=durabl-settings';
+
 // The design's 1.3px line on a 20px icon, in lucide's 24px grid.
 const ICON_STROKE = 1.56;
 
@@ -28,11 +31,19 @@ const ICON_STROKE = 1.56;
  */
 export const PlanCatalog = ( { interval, onSelect } ) => {
 	const downgrade = useDowngrade();
-	const { plans, ready, empty, isError, comparing, toggleCompare } =
-		usePlanCatalog( interval, {
-			canDowngrade: downgrade.available,
-			heldInterval: downgrade.interval,
-		} );
+	const {
+		plans,
+		ready,
+		reconnect,
+		reconnectHref,
+		empty,
+		isError,
+		comparing,
+		toggleCompare,
+	} = usePlanCatalog( interval, {
+		canDowngrade: downgrade.available,
+		heldInterval: downgrade.interval,
+	} );
 	// "Switch to …" replaces the site's plans; "Get …" buys, "Add …" adds.
 	const select = ( key ) => {
 		const plan = plans.find( ( p ) => p.key === key );
@@ -41,19 +52,32 @@ export const PlanCatalog = ( { interval, onSelect } ) => {
 
 	return (
 		<div className={ styles.catalog }>
+			{ reconnect && (
+				<Note fill>
+					<span>
+						{ __(
+							"Trafficmind rejected this installation's connection token. Reconnect the account to restore cloud features."
+						) }{ ' ' }
+						<a className={ styles.link } href={ reconnectHref }>
+							{ __( 'Reconnect account' ) }
+						</a>
+					</span>
+				</Note>
+			) }
+			{ downgrade.elsewhere && (
+				<Note fill>
+					{ __(
+						'This site’s plan belongs to another Trafficmind account. Change it from that account.'
+					) }
+				</Note>
+			) }
 			{ downgrade.overdue && (
 				<Note fill>
 					<span>
 						{ __(
 							'Your last payment failed, so your plan cannot be changed.'
 						) }{ ' ' }
-						<a
-							className={ styles.link }
-							href={
-								window.durabl?.adminUrls?.settings ||
-								'admin.php?page=durabl-settings'
-							}
-						>
+						<a className={ styles.link } href={ settingsUrl }>
 							{ __( 'Update your card in Settings' ) }
 						</a>
 					</span>
@@ -202,7 +226,7 @@ export const PlanCatalog = ( { interval, onSelect } ) => {
 
 			{ /* A catalog selling nothing has no plans to compare: the table's
 			     columns would be empty and its labels fall out of place. */ }
-			{ ! empty && (
+			{ ! empty && ! reconnect && (
 				<button
 					type="button"
 					className={ styles.compareLink }
@@ -228,7 +252,7 @@ export const PlanCatalog = ( { interval, onSelect } ) => {
 				</button>
 			) }
 
-			{ comparing && ! empty && (
+			{ comparing && ! empty && ! reconnect && (
 				<ComparePlans
 					id="durabl-compare-plans"
 					plans={ plans }

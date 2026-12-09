@@ -3,7 +3,6 @@
 namespace Durabl\Plugin\TwoFactor;
 
 use Durabl\Plugin\Compat\Str;
-use Durabl\Plugin\Compat\WpVersion;
 use Durabl\Plugin\LoginSecurity\GeneralPolicy;
 use Durabl\Plugin\LoginSecurity\MethodRequirement;
 use Durabl\Plugin\LoginSecurity\PasskeyPolicy;
@@ -167,15 +166,6 @@ class LoginChallenge {
 	private static $precheck;
 
 	/**
-	 * Set by {@see self::discard_session_before_send()} on WordPress before 6.2 between
-	 * `set_auth_cookie` and the `send_auth_cookies` filter of the same
-	 * `wp_set_auth_cookie()` call, which {@see self::withhold_discarded_cookies()} spends.
-	 *
-	 * @var bool
-	 */
-	private static $withhold_cookies = false;
-
-	/**
 	 * Users whose session, just created by a password change or a WooCommerce flow
 	 * ({@see self::withhold_shop_session()}), is dropped before its cookie is sent:
 	 * user id → true.
@@ -221,18 +211,7 @@ class LoginChallenge {
 		add_action( 'login_form_' . self::ACTION, array( $this, 'handle' ) );
 		add_action( 'login_form_' . self::ACTION_SETUP, array( $this, 'handle_setup' ) );
 		add_filter( 'attach_session_information', array( $this, 'gate_session' ), PHP_INT_MAX, 2 );
-		if ( WpVersion::at_least( '6.2' ) ) {
-			add_filter( 'send_auth_cookies', array( $this, 'discard_session' ), PHP_INT_MAX, 6 );
-		} else {
-			// WordPress < 6.2 passes `send_auth_cookies` one argument, so the filter cannot
-			// tell whose cookie it is. `set_auth_cookie` fires just before it inside the same
-			// `wp_set_auth_cookie()` call with the user and the token (the token since 4.9,
-			// read back out of the cookie before it): the session is destroyed there and the
-			// filter right after it refuses the send. Before 4.7.4 that filter does not exist,
-			// so the cookie still goes out, carrying a session that no longer validates.
-			add_action( 'set_auth_cookie', array( $this, 'discard_session_before_send' ), PHP_INT_MAX, 6 );
-			add_filter( 'send_auth_cookies', array( $this, 'withhold_discarded_cookies' ), PHP_INT_MAX, 1 );
-		}
+		add_filter( 'send_auth_cookies', array( $this, 'discard_session' ), PHP_INT_MAX, 6 );
 
 		// The shop's enrolment, only where the integration applies: its POST before
 		// WooCommerce's own form handlers (`wp_loaded` 20), its display before output.
@@ -1265,58 +1244,6 @@ class LoginChallenge {
 		return false;
 	}
 
-	/**
-	 * {@see self::discard_session()} on WordPress before 6.2, from `set_auth_cookie`.
-	 *
-	 * Below 6.2 `send_auth_cookies` carries no user and no token, so the filter alone would
-	 * read every cookie as user 0 and let the withheld session reach the browser — the one
-	 * protection for a password change with no cookie to re-issue and for WooCommerce's
-	 * withheld flows. `set_auth_cookie` fires inside the same `wp_set_auth_cookie()` call,
-	 * after the session is created and right before that filter, with the same user and
-	 * token `send_auth_cookies` gets from 6.2: the session is destroyed here, by the same
-	 * method, and {@see self::withhold_discarded_cookies()} refuses the send that follows.
-	 * Nothing runs between the two but `set_logged_in_cookie`, so the answer cannot reach
-	 * another call; it is spent by the first filter run whatever it answers.
-	 *
-	 * Before 4.9 the hook passes no token. The cookie it does pass was generated around
-	 * that token a moment earlier (`login|expiration|token|hmac`), so the token is read
-	 * back from it: the same session is destroyed.
-	 *
-	 * @param string $auth_cookie The cookie `wp_set_auth_cookie()` has just generated.
-	 * @param int    $expire
-	 * @param int    $expiration
-	 * @param int    $user_id
-	 * @param string $scheme
-	 * @param string $token
-	 */
-	public function discard_session_before_send( $auth_cookie, $expire = 0, $expiration = 0, $user_id = 0, $scheme = '', $token = '' ): void {
-		if ( '' === $token && ! WpVersion::at_least( '4.9' ) ) {
-			$cookie = wp_parse_auth_cookie( (string) $auth_cookie, 'secure_auth' === $scheme ? 'secure_auth' : 'auth' );
-			$token  = is_array( $cookie ) ? (string) $cookie['token'] : '';
-		}
-
-		if ( false === $this->discard_session( true, $expire, $expiration, $user_id, $scheme, $token ) ) {
-			self::$withhold_cookies = true;
-		}
-	}
-
-	/**
-	 * `send_auth_cookies` on WordPress before 6.2: refuse the send
-	 * {@see self::discard_session_before_send()} just asked to withhold.
-	 *
-	 * @param bool $send
-	 * @return bool
-	 */
-	public function withhold_discarded_cookies( $send ) {
-		if ( ! self::$withhold_cookies ) {
-			return $send;
-		}
-
-		self::$withhold_cookies = false;
-
-		return false;
-	}
-
 	public function handle(): void {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- the single-use token is the request's proof.
 		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '';
@@ -1621,10 +1548,7 @@ class LoginChallenge {
 		}
 		$redirect_to = apply_filters( 'login_redirect', $redirect_to, $requested, $user ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own filter.
 
-		// The admin email check arrived in 5.3. Below it wp-login.php has no such action and
-		// shows the login form, and `admin_email_lifespan` is never written, so every
-		// administrator would land there after a correct code.
-		if ( WpVersion::at_least( '5.3' ) && $user->has_cap( 'manage_options' ) ) {
+		if ( $user->has_cap( 'manage_options' ) ) {
 			$interval = (int) apply_filters( 'admin_email_check_interval', 6 * MONTH_IN_SECONDS ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own filter.
 
 			if ( $interval > 0 && time() > (int) get_option( 'admin_email_lifespan' ) ) {

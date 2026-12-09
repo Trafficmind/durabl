@@ -1,16 +1,17 @@
 import { useState } from '@wordpress/element';
+import { useWafEnforcementQuery } from 'hooks/useWafEnforcement';
 import { __ } from 'lib/i18n';
 import { useFocusFirstInvalid } from 'hooks/useFocusFirstInvalid';
 import {
 	buildExpression,
 	parseExpression,
 	expressionHasUnknownFields,
+	extractExpressionFields,
 } from '../../../../common/utils';
 import { useConditionGroups } from '../../../../common/hooks/useConditionGroups';
 import { useDraftChanged } from '../../../../common/hooks/useDraftChanged';
 import { useExpressionEditMode } from '../../../../common/hooks/useExpressionEditMode';
 import {
-	CUSTOM_RULES_FIELD_OPERATORS,
 	CUSTOM_RULE_ACTIONS,
 	CUSTOM_WAF_RULE_TYPES,
 } from '../../../../constants';
@@ -18,6 +19,7 @@ import {
 	useCreateCustomRuleMutation,
 	useUpdateCustomRuleMutation,
 } from '../../../hooks/useCustomRulesApi';
+import { customRuleFieldOperators } from './customRuleFields';
 
 // Fields the builder can model. A rule referencing anything else (e.g. a
 // panel-authored rule using hostname/full URI/AS number) is shown read-only.
@@ -31,6 +33,28 @@ const REQUIRED = {
 	conditions: __( 'Add conditions to build your rule expression' ),
 };
 
+/**
+ * State and handlers of the Create/Edit Custom Rule drawer.
+ *
+ * The builder offers the fields of `customRuleFieldOperators()`: every field
+ * with the operators listed for it, the JA4 fingerprint only under
+ * `configured: remote` or for a rule that already names it. An expression typed
+ * in the raw editor switches to the builder only when the builder offers every
+ * field it uses and that field's operator; otherwise the editor stays in raw
+ * mode and opens the parse-error confirm (`builderRefused`), where the
+ * expression can still be saved for the server to judge. A stored rule naming
+ * a field the builder does not model opens read-only in the raw editor. A
+ * stored rule is not checked against the offered operators when it opens, so
+ * one with an operator the builder does not offer for its field (written in
+ * the raw editor or in the panel) loads with a blank Operator select and keeps
+ * its operator when saved.
+ *
+ * @param {Object}   props
+ * @param {Object}   [props.rule]     The rule being edited, absent on Create.
+ * @param {boolean}  props.isCreating Whether the drawer creates a rule.
+ * @param {Function} props.onClose    Closes the drawer after a save.
+ * @return {Object} The drawer's state and handlers.
+ */
 export const useEditCustomRule = ( { rule, isCreating, onClose } ) => {
 	// A refused Create or Save puts the focus on the first field it marked.
 	const { ref: formRef, focusInvalid } = useFocusFirstInvalid();
@@ -45,6 +69,12 @@ export const useEditCustomRule = ( { rule, isCreating, onClose } ) => {
 		! isCreating &&
 		expressionHasUnknownFields( rule?.expression || '', KNOWN_FIELDS );
 
+	const { data: enforcement } = useWafEnforcementQuery();
+	const fieldOperators = customRuleFieldOperators(
+		enforcement?.configured,
+		extractExpressionFields( rule?.expression || '' )
+	);
+
 	const [ name, setName ] = useState( rule?.name || '' );
 	const [ action, setAction ] = useState(
 		rule?.action || CUSTOM_RULE_ACTIONS.CHALLENGE
@@ -58,7 +88,7 @@ export const useEditCustomRule = ( { rule, isCreating, onClose } ) => {
 		handleConditionChange,
 	} = useConditionGroups( {
 		initialGroups: initialParsed,
-		fieldOperators: CUSTOM_RULES_FIELD_OPERATORS,
+		fieldOperators,
 	} );
 
 	const {
@@ -66,12 +96,14 @@ export const useEditCustomRule = ( { rule, isCreating, onClose } ) => {
 		expressionEditMode,
 		parseErrorVisible,
 		setParseErrorVisible,
+		builderRefused,
 		handleToggleExpressionEdit,
 		handleExpressionChange,
 		handleDiscard,
 	} = useExpressionEditMode( {
 		groups,
 		setGroups,
+		fieldOperators,
 		initialExpression: rule?.expression || '',
 		initialEditMode:
 			isReadOnly || ( !! rule?.expression && ! initialParsed.length ),
@@ -185,6 +217,7 @@ export const useEditCustomRule = ( { rule, isCreating, onClose } ) => {
 	return {
 		formRef,
 		isReadOnly,
+		fieldOperators,
 		name,
 		setName: changeName,
 		nameError: errors.name || null,
@@ -195,6 +228,7 @@ export const useEditCustomRule = ( { rule, isCreating, onClose } ) => {
 		expressionEditMode,
 		parseErrorVisible,
 		setParseErrorVisible,
+		builderRefused,
 		expressionInvalid,
 		// The client's sentence; a refusal from the server is said by the toast.
 		expressionError:

@@ -271,16 +271,14 @@ class RobotsSnapshotFetcher {
 
 	/**
 	 * Requests picks its cURL transport whenever this holds, so no unpinned socket is opened.
-	 * The test is Requests' own: `WpOrg\Requests` from WordPress 6.2, `Requests` before it.
+	 * The test is Requests' own (`WpOrg\Requests`, bundled from WordPress 6.2).
 	 */
 	protected function curl_available( string $url ): bool {
 		if ( ! defined( 'CURLOPT_RESOLVE' ) ) {
 			return false;
 		}
-		$class = class_exists( 'WpOrg\Requests\Transport\Curl' ) ? 'WpOrg\Requests\Transport\Curl' : 'Requests_Transport_cURL';
-		$test  = array( $class, 'test' );
-		return class_exists( $class ) && is_callable( $test )
-			&& (bool) call_user_func( $test, array( 'ssl' => 'https' === wp_parse_url( $url, PHP_URL_SCHEME ) ) );
+		return class_exists( \WpOrg\Requests\Transport\Curl::class )
+			&& (bool) \WpOrg\Requests\Transport\Curl::test( array( 'ssl' => 'https' === wp_parse_url( $url, PHP_URL_SCHEME ) ) );
 	}
 
 	/**

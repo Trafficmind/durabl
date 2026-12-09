@@ -12,6 +12,7 @@ import { FieldBubble } from 'components/FieldBubble';
 import { Button } from 'components/Button';
 import { RowActionsMenu } from 'components/RowActionsMenu';
 import { Flag } from 'components/Flag';
+import { Note } from 'components/Note';
 import {
 	ListPlusIcon,
 	SquareSplitVerticalIcon,
@@ -368,6 +369,13 @@ const ConditionBuilder = ( {
 								{ cond.field ===
 									CUSTOM_WAF_RULE_TYPES.COUNTRY && (
 									<CountryRulesNotice />
+								) }
+								{ cond.field === CUSTOM_WAF_RULE_TYPES.JA4 && (
+									<Note tone="neutral" fill>
+										{ __(
+											"The JA4 fingerprint identifies the TLS (Transport Layer Security) client that connects to the Trafficmind edge. When traffic reaches the edge through another proxy, such as Cloudflare, it is the proxy's fingerprint, not the visitor's. A request without TLS (plain HTTP) has no fingerprint. A condition with “does not equal”, “is not in” or “does not start with” therefore also matches every request without TLS and every request through a proxy whose fingerprint the condition does not list. Only the Trafficmind edge can read the fingerprint, so a rule with this condition works only at the edge: this server skips the whole rule, its other conditions included. To keep those conditions working on this server, put them in a separate rule."
+										) }
+									</Note>
 								) }
 							</Fragment>
 						) ) }

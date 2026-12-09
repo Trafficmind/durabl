@@ -2,6 +2,7 @@
 
 namespace Durabl\Plugin\Notifications\Events;
 
+use Durabl\Plugin\Access\InstallationTokenState;
 use Durabl\Plugin\Compat\Locales;
 use Durabl\Plugin\Logging\Logger;
 use Durabl\Plugin\Notifications\Delivery;
@@ -32,7 +33,9 @@ defined( 'ABSPATH' ) || exit;
  * counter, the sign-in role filter, a scan's severity threshold — the event's parameters are
  * {@see EventSettings::params()}) and the `data` fields {@see EventCatalogue::data_contract()}
  * lists. The dispatcher fills `site_name`, `site_url` and the contract's `report_url` when the producer leaves them out,
- * then cuts the free-text fields to the contract's byte limits ({@see EventDataCut}).
+ * then cuts the free-text fields to the contract's byte limits ({@see EventDataCut}). The city of an
+ * event's addresses ({@see EventLocations}) is looked up only once the alert limit lets the event
+ * through, so a held-back or summarised alert costs no lookup.
  *
  * The images of a scheduled report or sign-in alert ({@see ReportGraphics}) are built here,
  * beside the event, and handed to the renderer apart from its data: no event data ever carries
@@ -59,18 +62,23 @@ class NotificationDispatcher {
 	/** @var ReportGraphics */
 	private $graphics;
 
+	/** @var EventLocations|null */
+	private $locations;
+
 	public function __construct(
 		DeliveryResolver $delivery,
 		EmailTemplateRenderer $templates,
 		AlertLimiter $limiter,
 		EventAvailability $availability,
-		ReportGraphics $graphics
+		ReportGraphics $graphics,
+		?EventLocations $locations = null
 	) {
 		$this->delivery     = $delivery;
 		$this->templates    = $templates;
 		$this->limiter      = $limiter;
 		$this->availability = $availability;
 		$this->graphics     = $graphics;
+		$this->locations    = $locations;
 	}
 
 	/**
@@ -124,6 +132,22 @@ class NotificationDispatcher {
 					}
 				}
 
+				if ( null !== $this->locations && array() !== $event->addresses() ) {
+					try {
+						$event = $this->locations->fill( $event );
+						$event = $event->with_data( EventDataCut::apply( $event->is_test() ? EventDataCut::TEST_LIMITS : EventCatalogue::cut_limits( $id ), $event->data() ) );
+					} catch ( \Throwable $throwable ) {
+						Logger::log_warning(
+							'[messages] The city of a notification\'s addresses could not be added; the email shows the country only.',
+							array(
+								'event'     => $id,
+								'exception' => get_class( $throwable ),
+							)
+						);
+					}
+				}
+
+				$recipient_rendered = null;
 				if ( null === $rendered ) {
 					// The installation's language (D16) — the main site's on a network — not that of the administrator whose request raised it.
 					$switched = false;
@@ -131,6 +155,9 @@ class NotificationDispatcher {
 						$switched = Locales::switch_to( InstallationLocale::locale() );
 						$graphics = $this->graphics->for_event( $id, $event->data() );
 						$rendered = $this->templates->render_event( $id, $event->data(), $event->is_test(), $graphics );
+						if ( ! InstallationTokenState::ownership_unproven() ) {
+							$recipient_rendered = $this->templates->render_event( $id, $event->data(), $event->is_test(), $graphics, true );
+						}
 					} catch ( \Throwable $throwable ) {
 						Logger::log_warning(
 							'[messages] A notification email could not be rendered.',
@@ -152,7 +179,7 @@ class NotificationDispatcher {
 				}
 
 				// Each transport's throw is its channel's error inside the resolver.
-				$delivery = $this->delivery->deliver( $event, $rendered );
+				$delivery = $this->delivery->deliver( $event, $rendered, $recipient_rendered );
 				DeliveryStatus::record( $delivery, $id );
 
 				return $delivery->summary();

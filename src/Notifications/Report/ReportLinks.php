@@ -104,6 +104,16 @@ final class ReportLinks {
 		return self::page( self::SETTINGS, 'notifications' );
 	}
 
+	/** The shared public unsubscribe form, with no recipient data in its URL. */
+	public static function unsubscribe(): string {
+		$url = add_query_arg(
+			\Durabl\Plugin\Notifications\NotificationUnsubscribePage::QUERY_ARG,
+			'1',
+			(string) network_home_url( '/' )
+		);
+		return self::saved_host_url( $url );
+	}
+
 	/**
 	 * WordPress → Updates.
 	 */
@@ -141,6 +151,7 @@ final class ReportLinks {
 	/**
 	 * The footer of every alert: "You are receiving this alert because you are an administrator of {host}". The
 	 * renderer adds the closing period ({@see EmailTemplateRenderer::footer_text()}).
+	 * Additional recipients get no footer sentence: their public Unsubscribe link takes its place.
 	 */
 	public static function footer(): string {
 		return sprintf(

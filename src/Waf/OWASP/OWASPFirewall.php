@@ -15,6 +15,11 @@ use Durabl\Plugin\Waf\OWASP\Engine\RequestVariables;
 use Durabl\Plugin\Waf\OWASP\Engine\RuleEvaluator;
 use Durabl\Plugin\Waf\OWASP\Exclusions\ChallengePayloadExclusion;
 use Durabl\Plugin\Waf\OWASP\Exclusions\CspLearningReportExclusion;
+use Durabl\Plugin\Waf\OWASP\Exclusions\PasswordFieldExclusion;
+use Durabl\Plugin\Waf\OWASP\Exclusions\PublicFormExclusion;
+use Durabl\Plugin\Waf\OWASP\Exclusions\RuleExclusionSet;
+use Durabl\Plugin\Waf\OWASP\Exclusions\SignedInFieldExclusion;
+use Durabl\Plugin\Waf\OWASP\Exclusions\UserSettingsCookieExclusion;
 use Durabl\Plugin\Waf\OWASP\Exclusions\WordPressRuleExclusions;
 use Durabl\Plugin\Waf\OWASP\Transform\TransformPipeline;
 use Durabl\Plugin\Waf\WafErrorPage;
@@ -30,9 +35,6 @@ defined( 'ABSPATH' ) || exit;
  * @phpstan-import-type Link from RuleEvaluator
  */
 class OWASPFirewall {
-
-	/** The rule exclusion token for WordPress editor content ({@see WordPressRuleExclusions}). */
-	const WP_EXCLUSION_EDITOR_CONTENT = 'wordpress_editor_content';
 
 	/** The generated rule data, relative to the plugin directory. */
 	const RULES_FILE = 'resources/owasp-crs/rules.php';
@@ -96,18 +98,24 @@ class OWASPFirewall {
 
 	/** @var CspLearningReportExclusion */
 	private $csp_report_exclusion;
+
+	/** @var PasswordFieldExclusion */
+	private $password_exclusion;
+
+	/** @var PublicFormExclusion */
+	private $public_form_exclusion;
+
+	/** @var SignedInFieldExclusion */
+	private $signed_in_exclusion;
+
+	/** @var UserSettingsCookieExclusion */
+	private $user_settings_exclusion;
 	/**
 	 * Whether the request is in the trusted body-limit tier ({@see InspectionLimits}).
 	 *
 	 * @var bool
 	 */
 	private $trusted = false;
-	/**
-	 * The editor arguments the WordPress exclusion leaves out, resolved on first use.
-	 *
-	 * @var list<string>|null
-	 */
-	private $editor_args;
 
 	public static function inspect(): void {
 		( new self( Request::instance() ) )->run();
@@ -120,6 +128,12 @@ class OWASPFirewall {
 		$this->challenge_exclusion = new ChallengePayloadExclusion( $request );
 
 		$this->csp_report_exclusion = new CspLearningReportExclusion( $request );
+		$this->password_exclusion   = new PasswordFieldExclusion( $request );
+
+		$this->public_form_exclusion = new PublicFormExclusion( $request );
+		$this->signed_in_exclusion   = new SignedInFieldExclusion( $request );
+
+		$this->user_settings_exclusion = new UserSettingsCookieExclusion( $request );
 	}
 
 	/**
@@ -195,6 +209,7 @@ class OWASPFirewall {
 		}
 
 		$variables = new RequestVariables( $this->request );
+		$variables->leave_out_body_fields( $this->password_exclusion->excluded_args() );
 		$evaluator = new RuleEvaluator( $variables, $this->transform_pipeline, require dirname( __DIR__, 3 ) . '/' . self::TX_FILE );
 		$time_ms   = InspectionLimits::get()['time_ms'];
 		$started   = microtime( true );
@@ -212,7 +227,8 @@ class OWASPFirewall {
 
 		foreach ( $this->in_rule_order( $this->get_active_rules() ) as $rule ) {
 			$id     = (int) $rule->id;
-			$result = $evaluator->evaluate( $config[ $id ], $this->excluded_args( $id ), $this->wp_exclusions->excluded_headers( $id ) );
+			$exact  = $this->excluded_exactly( $id );
+			$result = $evaluator->evaluate( $config[ $id ], $this->excluded_args( $id ), $this->wp_exclusions->excluded_headers( $id ), $exact['names'], $exact['fields'], $exact['members'] );
 
 			if ( $evaluator->timed_out() ) {
 				// The rest of the rule set was never evaluated: uninspectable, like a body
@@ -326,23 +342,46 @@ class OWASPFirewall {
 	}
 
 	/**
-	 * The argument names whose values a rule leaves out: under its WordPress exclusion,
-	 * and on the Altcha requests and the CSP learning reports under their own.
+	 * The argument names whose values a rule leaves out: the editor's content for the rules
+	 * ordinary content sets off ({@see WordPressRuleExclusions::editor_content_excluded_args()}),
+	 * and on the Altcha requests and the CSP learning reports what their own exclusions leave
+	 * out. The password fields of WordPress's forms are left out of every rule by their exact
+	 * names, not through this list ({@see PasswordFieldExclusion}).
 	 *
 	 * @return list<string>
 	 */
 	private function excluded_args( int $id ): array {
-		$route_args = array_merge( $this->challenge_exclusion->excluded_args( $id ), $this->csp_report_exclusion->excluded_args( $id ) );
+		return array_values(
+			array_merge(
+				$this->wp_exclusions->editor_content_excluded_args( $id ),
+				$this->challenge_exclusion->excluded_args( $id ),
+				$this->csp_report_exclusion->excluded_args( $id )
+			)
+		);
+	}
 
-		if ( ! in_array( self::WP_EXCLUSION_EDITOR_CONTENT, $this->rules_config()[ $id ]['exclusions'] ?? array(), true ) ) {
-			return $route_args;
-		}
-
-		if ( null === $this->editor_args ) {
-			$this->editor_args = array_values( $this->wp_exclusions->editor_content_excluded_args() );
-		}
-
-		return array_merge( $this->editor_args, $route_args );
+	/**
+	 * What a rule leaves out by exact name as sent: the password fields of WordPress's forms for
+	 * every rule ({@see PasswordFieldExclusion}), the fields of its anonymous forms for the rules
+	 * listed for each ({@see PublicFormExclusion}), what it sends for a signed-in user
+	 * ({@see SignedInFieldExclusion}), its interface settings cookies
+	 * ({@see UserSettingsCookieExclusion}), and the editor's helper fields
+	 * ({@see WordPressRuleExclusions::for_rule()}).
+	 *
+	 * @return array{fields: list<string>, names: list<string>, members: array<string, list<array{0: string, 1: string|null}>>}
+	 */
+	private function excluded_exactly( int $id ): array {
+		return RuleExclusionSet::merge(
+			array(
+				'fields'  => $this->password_exclusion->excluded_args(),
+				'names'   => $this->password_exclusion->excluded_names(),
+				'members' => array(),
+			),
+			$this->public_form_exclusion->for_rule( $id ),
+			$this->signed_in_exclusion->for_rule( $id ),
+			$this->user_settings_exclusion->for_rule( $id ),
+			$this->wp_exclusions->for_rule( $id )
+		);
 	}
 
 	/**

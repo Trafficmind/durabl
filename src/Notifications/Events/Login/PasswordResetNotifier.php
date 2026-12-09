@@ -9,7 +9,6 @@ use Durabl\Plugin\Notifications\Events\EventSettings;
 use Durabl\Plugin\Notifications\Events\NotificationEvent;
 use Durabl\Plugin\Notifications\Report\ReportFacts;
 use Durabl\Plugin\Tools\Ip\GeoIpResolver;
-use Durabl\Plugin\Waf\LoginLimit\ResetRequestAccount;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -46,16 +45,15 @@ final class PasswordResetNotifier {
 	 * `lostpassword_post`: a reset request names this account.
 	 *
 	 * @param mixed $errors    The request's errors so far; a refused request generates no key anyway.
-	 * @param mixed $user_data The account (WordPress 5.4+; resolved from the form below it).
+	 * @param mixed $user_data The account the request names, `false` when none does.
 	 */
 	public static function arm( $errors = null, $user_data = false ): void {
 		if ( ( $errors instanceof \WP_Error && array() !== $errors->get_error_codes() ) || current_user_can( 'edit_users' ) ) {
 			return;
 		}
 
-		$user = ResetRequestAccount::resolve( $user_data );
-		if ( $user instanceof \WP_User ) {
-			self::$armed[ (string) $user->user_login ] = true;
+		if ( $user_data instanceof \WP_User ) {
+			self::$armed[ (string) $user_data->user_login ] = true;
 		}
 	}
 
@@ -89,13 +87,14 @@ final class PasswordResetNotifier {
 		if ( is_string( $role ) && '' !== $role ) {
 			$data['role'] = ReportFacts::role_slug( $role );
 		}
-		$country = GeoIpResolver::country_for( Request::instance()->get_ip() );
+		$address = Request::instance()->get_ip();
+		$country = GeoIpResolver::country_for( $address );
 		if ( '' !== $country ) {
 			$data['country'] = strtoupper( $country );
 		}
 		$data['occurred_at'] = LoginEventFacts::now();
 
-		DeferredDispatch::queue( new NotificationEvent( EventCatalogue::LOGIN_PASSWORD_RESET, $data ) );
+		DeferredDispatch::queue( ( new NotificationEvent( EventCatalogue::LOGIN_PASSWORD_RESET, $data ) )->with_addresses( array( '' => $address ) ) );
 	}
 
 	/** Forget what this request armed. For tests. */

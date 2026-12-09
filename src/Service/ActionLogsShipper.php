@@ -3,6 +3,7 @@
 namespace Durabl\Plugin\Service;
 
 use Durabl\Plugin\Access\AccessGate;
+use Durabl\Plugin\Access\FeaturesState;
 use Durabl\Plugin\Access\InstallationTokenState;
 use Durabl\Plugin\Access\NetworkOptions;
 use Durabl\Plugin\Access\SubscriptionState;
@@ -22,8 +23,8 @@ use Durabl\Plugin\Tools\Utf8;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Sends the audit log to the platform while the installation has a subscription and the
- * "Diagnostic logs" agreement ({@see ConsentService::AGREEMENT_LOG_SHARING}): the
+ * Sends the audit log to the platform while the installation has a live subscription
+ * granting {@see FeaturesState::AUDIT_LOG_HISTORY} and the "Diagnostic logs" agreement ({@see ConsentService::AGREEMENT_LOG_SHARING}): the
  * platform keeps two years of what this site keeps for {@see ActionLogsService::retention_days()}
  * days. Both halves of the list go, each behind its own cursor: the records of
  * `action_logs` and the sign-ins of `login_attempts`, and a failure of one half does
@@ -91,18 +92,23 @@ class ActionLogsShipper {
 		$this->connection = $connection;
 	}
 
-	/** The platform keeps the audit log: a subscription and the agreement. */
+	/** The platform keeps the audit log: the audit log history capability and the agreement. */
 	public const STATE_ACTIVE = 'active';
 
-	/** A subscription without the "Diagnostic logs" agreement: nothing is sent. */
+	/** The capability without the "Diagnostic logs" agreement: nothing is sent. */
 	public const STATE_NEEDS_CONSENT = 'needs_consent';
 
-	/** No live subscription: the site keeps its records alone, for {@see ActionLogsService::retention_days()}. */
+	/**
+	 * No live subscription granting {@see FeaturesState::AUDIT_LOG_HISTORY} (none, or one
+	 * whose add-ons do not grant it): the site keeps its records alone, for
+	 * {@see ActionLogsService::retention_days()}.
+	 */
 	public const STATE_NEEDS_SUBSCRIPTION = 'needs_subscription';
 
 	/**
-	 * Whether the platform keeps this installation's audit log: a live subscription and
-	 * the "Diagnostic logs" agreement, which covers every log the plugin sends.
+	 * Whether the platform keeps this installation's audit log: a live subscription granting
+	 * {@see FeaturesState::AUDIT_LOG_HISTORY} and the "Diagnostic logs" agreement, which
+	 * covers every log the plugin sends.
 	 */
 	public static function enabled(): bool {
 		return self::STATE_ACTIVE === self::state();
@@ -110,7 +116,7 @@ class ActionLogsShipper {
 
 	/** Which of the three states the audit log history is in. */
 	public static function state(): string {
-		if ( ! self::subscribed() ) {
+		if ( ! self::granted() ) {
 			return self::STATE_NEEDS_SUBSCRIPTION;
 		}
 
@@ -118,20 +124,22 @@ class ActionLogsShipper {
 	}
 
 	/**
-	 * A live subscription, whatever add-ons it carries — the panel's own check (an
-	 * activated seat that is live). Not {@see AccessGate::subscribed()}, which needs a
-	 * paid capability. Never on a copy of the site ({@see InstallationTokenState::may_be_copy()}):
+	 * A live subscription whose add-ons grant {@see FeaturesState::AUDIT_LOG_HISTORY} — the
+	 * panel's own check (an activated, live seat holding the capability), so the site
+	 * neither sends nor reads what the panel refuses. Which add-ons grant it is the
+	 * panel's to decide. Never on a copy of the site ({@see InstallationTokenState::may_be_copy()}):
 	 * it holds the original's token and cursors, and would send its records into the
 	 * original's history and read that history back.
 	 */
-	private static function subscribed(): bool {
+	private static function granted(): bool {
 		if ( ! AccessGate::connected() || InstallationTokenState::reconnect_required() || InstallationTokenState::may_be_copy() ) {
 			return false;
 		}
 
 		$subscription = SubscriptionState::subscription();
 
-		return null !== $subscription && true === $subscription['is_live'];
+		return null !== $subscription && true === $subscription['is_live']
+			&& FeaturesState::has_feature_current( FeaturesState::AUDIT_LOG_HISTORY );
 	}
 
 	public static function schedule(): void {
@@ -398,14 +406,16 @@ class ActionLogsShipper {
 	}
 
 	/**
-	 * Read past this request's cache: the subscription or the connection may have
-	 * ended in another request since the last batch.
+	 * Read past this request's cache: the subscription, its capabilities or the
+	 * connection may have changed in another request since the last batch.
 	 */
 	private static function still_enabled(): bool {
 		NetworkOptions::flush_cache( InstallationTokenState::OPTION_TOKEN );
 		NetworkOptions::flush_cache( SubscriptionState::OPTION_SUBSCRIPTION );
+		NetworkOptions::flush_cache( FeaturesState::OPTION_FEATURES );
 		NetworkOptions::flush_cache( ConsentService::OPTION_CONSENTS );
 		SubscriptionState::reset_cache();
+		FeaturesState::reset_cache();
 
 		return self::enabled();
 	}

@@ -3,8 +3,7 @@
 namespace Durabl\Plugin\QuickActions;
 
 use Durabl\Plugin\Api\ApiError;
-use Durabl\Plugin\Http\Request;
-use Durabl\Plugin\Tools\Ip\IpUtil;
+use Durabl\Plugin\Waf\AccessRules\OwnAccess;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -19,7 +18,8 @@ defined( 'ABSPATH' ) || exit;
  * What is not a rule someone wrote is never exported: automatic blocks (rate limits, the
  * IP blacklist), rules with an expiry, and rules the local engine refused. Allow rules
  * travel only when asked for — an allow outranks every other layer. An access rule that
- * would block the importing administrator's own address or country is skipped; a custom
+ * would block or challenge the importing administrator's own address or country is
+ * skipped ({@see OwnAccess}), as the access rules route itself would refuse it; a custom
  * rule or rate limit is not evaluated against them.
  *
  * Reads and writes go through the WAF routes ({@see RestRoutes}), so on a site bound to a
@@ -170,19 +170,9 @@ class WafTransfer {
 		);
 	}
 
-	/**
-	 * The address of the administrator importing the file, '' when unknown: behind a
-	 * proxy not declared here the resolved address is the proxy's.
-	 */
-	protected function own_ip(): string {
-		$request = Request::instance();
-
-		return $request->is_ip_forwarding_peer() ? '' : $request->get_ip();
-	}
-
-	/** The country of the administrator importing the file, '' when unknown. */
-	protected function own_country(): string {
-		return Request::instance()->get_country();
+	/** The administrator importing the file, whom an imported access rule must not reach. */
+	protected function own_access(): OwnAccess {
+		return OwnAccess::of_current_request();
 	}
 
 	protected function out_of_time( float $started ): bool {
@@ -258,8 +248,7 @@ class WafTransfer {
 
 		$add      = array();
 		$existing = 0;
-		$own_ip   = $this->own_ip();
-		$country  = $this->own_country();
+		$own      = 'access_rules' === $section ? $this->own_access() : null;
 
 		foreach ( $items as $item ) {
 			if ( ! $this->valid( $spec, $item ) ) {
@@ -275,7 +264,7 @@ class WafTransfer {
 			}
 			$have[ $key ] = true;
 
-			if ( 'access_rules' === $section && 'allow' !== $item['action'] && $this->covers_own( $item, $own_ip, $country ) ) {
+			if ( null !== $own && 'allow' !== $item['action'] && $this->covers_own( $item, $own ) ) {
 				$plan['skipped'][] = $this->skip( $section, $label, 'own_address' );
 				continue;
 			}
@@ -302,17 +291,16 @@ class WafTransfer {
 
 	/**
 	 * Whether an access rule matches the importing administrator, as the firewall would.
-	 * An address or country that cannot be told counts as matching.
+	 * Stricter than adding one rule by hand ({@see \Durabl\Plugin\Service\AccessRulesService::refuse_own_access()}):
+	 * an address or country that cannot be told counts as matching, since nobody looks at
+	 * each rule of a file before it lands.
 	 *
 	 * @param array<string, mixed> $rule The file's access rule.
 	 */
-	private function covers_own( array $rule, string $own_ip, string $country ): bool {
-		$value = (string) $rule['configuration_value'];
-		if ( 'countries' === $rule['configuration_type'] ) {
-			return '' === $country || 0 === strcasecmp( $value, $country );
-		}
+	private function covers_own( array $rule, OwnAccess $own ): bool {
+		$config_type = (string) $rule['configuration_type'];
 
-		return '' === $own_ip || IpUtil::in_ranges( $own_ip, array( $value ) );
+		return ! $own->knows( $config_type ) || $own->covers( $config_type, (string) $rule['configuration_value'] );
 	}
 
 	/**

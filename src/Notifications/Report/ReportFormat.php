@@ -218,6 +218,16 @@ final class ReportFormat {
 		return sprintf( _n( '%d minute', '%d minutes', $minutes, 'durabl' ), $minutes );
 	}
 
+	/** "Chrome on Windows" from the parsed families, either alone when the other is unknown, '' with neither. */
+	public static function device( string $browser, string $os ): string {
+		if ( '' !== $browser && '' !== $os ) {
+			/* translators: 1: browser, 2: operating system. */
+			return sprintf( __( '%1$s on %2$s', 'durabl' ), $browser, $os );
+		}
+
+		return '' !== $browser ? $browser : $os;
+	}
+
 	/**
 	 * A size: "3.4 GB".
 	 */
@@ -241,6 +251,34 @@ final class ReportFormat {
 		}
 
 		return in_array( $name, $names, true ) ? $code : '';
+	}
+
+	/**
+	 * Where an address is, as both copies of an email write it (`contract/plugin-notification/`,
+	 * "Location of an address"): the city, the region and the country's English name joined with
+	 * ", ", each left out when empty, and '' without a country. A table cell passes no region.
+	 */
+	public static function location( string $country, string $city = '', string $region = '' ): string {
+		return self::place( self::country( $country ), $city, $region );
+	}
+
+	/**
+	 * A country's name with the city and region before it, joined with ", " and each left out when
+	 * empty; '' without the name. For a name in another locale than {@see self::location()}'s.
+	 */
+	public static function place( string $country_name, string $city = '', string $region = '' ): string {
+		if ( '' === $country_name ) {
+			return '';
+		}
+
+		$parts = array();
+		foreach ( array( $city, $region, $country_name ) as $part ) {
+			if ( '' !== trim( $part ) ) {
+				$parts[] = trim( $part );
+			}
+		}
+
+		return implode( ', ', $parts );
 	}
 
 	/**

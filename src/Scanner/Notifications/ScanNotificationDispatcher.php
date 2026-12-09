@@ -17,6 +17,8 @@ use Durabl\Plugin\Scanner\Checks\CheckFinding;
 use Durabl\Plugin\Scanner\ScanSites;
 use Durabl\Plugin\Scanner\ScanStatus;
 use Durabl\Plugin\Scanner\Settings\ScanNotify;
+use Durabl\Plugin\Service\OWASPSettingsService;
+use Durabl\Plugin\Service\WafEnforcementService;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -66,6 +68,9 @@ class ScanNotificationDispatcher {
 
 	/** The most issues one report lists. */
 	private const ISSUE_ROWS = 25;
+
+	/** The security headers a `security_header` row may name. */
+	private const HEADERS = array( 'x-content-type-options', 'x-frame-options', 'referrer-policy', 'x-xss-protection', 'strict-transport-security' );
 
 	/**
 	 * The recurring digest tick this class used to book. It no longer exists; the name stays
@@ -310,12 +315,13 @@ class ScanNotificationDispatcher {
 				$issue['component'] = $kind;
 			}
 			foreach ( array(
-				'name'    => 'c_name',
-				'version' => 'c_version',
-				'path'    => 'file',
+				'name'      => 'c_name',
+				'version'   => 'c_version',
+				'available' => 'available',
+				'path'      => 'file',
 			) as $field => $key ) {
 				$value = is_scalar( $context[ $key ] ?? null ) ? trim( (string) $context[ $key ] ) : '';
-				if ( 'version' === $field ) {
+				if ( 'version' === $field || 'available' === $field ) {
 					$value = ReportFacts::version( $value );
 				}
 				if ( '' !== $value ) {
@@ -325,9 +331,40 @@ class ScanNotificationDispatcher {
 			if ( CheckFinding::TYPE_VULNERABILITY === $row['type'] && isset( $context['vulnerability_count'] ) ) {
 				$issue['count'] = max( 0, (int) $context['vulnerability_count'] );
 			}
+			$header = (string) ( $context['header'] ?? '' );
+			if ( CheckFinding::TYPE_SECURITY_HEADER === $row['type'] && in_array( $header, self::HEADERS, true ) ) {
+				$issue['header'] = $header;
+			}
+			if ( CheckFinding::TYPE_WAF_STATUS === $row['type'] ) {
+				$firewall = self::firewall_state( $context );
+				if ( null !== $firewall ) {
+					$issue['firewall'] = $firewall;
+				}
+			}
 			$issues[] = $issue;
 		}
 
 		return $issues;
+	}
+
+	/**
+	 * What a `waf_status` finding says, from its context: the firewall switched off, no layer
+	 * inspecting requests, the OWASP firewall only logging, or the edge's OWASP firewall off.
+	 *
+	 * @param array<string,mixed> $context
+	 */
+	private static function firewall_state( array $context ): ?string {
+		if ( isset( $context['disabled_by'] ) ) {
+			return 'off';
+		}
+		$mode = (string) ( $context['owasp_mode'] ?? '' );
+		if ( OWASPSettingsService::OWASP_MODE_LOG === $mode ) {
+			return 'log_only';
+		}
+		if ( OWASPSettingsService::OWASP_MODE_OFF === $mode ) {
+			return WafEnforcementService::SOURCE_REMOTE === ( $context['enforced'] ?? null ) ? 'edge_off' : 'inactive';
+		}
+
+		return null;
 	}
 }

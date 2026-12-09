@@ -25,10 +25,7 @@ return array(
 					'label' => '',
 					'tone'  => 'label',
 				),
-				array(
-					'label' => '',
-					'align' => 'right',
-				),
+				array( 'label' => '' ),
 			),
 			'rows'    => (array) ( $data['summary'] ?? array() ),
 		),

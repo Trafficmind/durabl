@@ -355,7 +355,8 @@
 	--tmc-color-bg-scan-gauge-track: #e7e8e9;
 	--tmc-color-bg-scan-tabs-track: #f7f8fa;
 	--tmc-color-bg-scan-severity-critical: #ee0a47;
-	--tmc-color-bg-scan-severity-high: #ff6a2d;
+	--tmc-color-bg-scan-severity-high: #ffa500;
+	--tmc-color-text-on-scan-severity-high: #262626; /* the text on that High fill */
 
 	/* ── Surface — Figma "Surface/*" (the newer iteration) ─────── */
 	/* The collection the VPN Security mockups are drawn in. It renames

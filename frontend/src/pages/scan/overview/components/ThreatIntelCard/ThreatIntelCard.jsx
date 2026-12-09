@@ -7,6 +7,11 @@ import styles from '../../../scan.module.css';
 // Each translated on its own and chosen by key, never between two `__()` calls
 // (frontend/CLAUDE.md → i18n).
 const TEXTS = {
+	// The token is rejected: the licence reads free whatever the plan, so the
+	// card claims no plan and says what to do instead.
+	reconnect: __(
+		"Trafficmind rejected this installation's connection token. Reconnect the account to restore cloud features."
+	),
 	off: __(
 		'IP reputation protection is off, so the firewall does not check visitors against the IP reputation list. Turn it on under Settings → Privacy and data.'
 	),

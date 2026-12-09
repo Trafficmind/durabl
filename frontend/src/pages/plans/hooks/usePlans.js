@@ -1,6 +1,7 @@
 import { useEffect, useState } from '@wordpress/element';
 import { __ } from 'lib/i18n';
 import { useInstallationStatusQuery } from 'hooks/useInstallationStatusQuery';
+import { useReconnectRequired } from 'hooks/useLicense';
 import { isConnected } from 'lib/installationState';
 import { Interval, catalogFrom, intervalsSold } from '../lib/pricing';
 import { usePlanCatalogQuery } from './usePlansApi';
@@ -45,6 +46,7 @@ export const usePlans = () => {
 	const [ receipt, setReceipt ] = useState( null );
 	const [ licenseOpen, setLicenseOpen ] = useState( false );
 
+	const reconnect = useReconnectRequired();
 	const { data } = usePlanCatalogQuery();
 	const catalog = catalogFrom( data );
 	const sold = catalog ? intervalsSold( catalog ) : [];
@@ -72,7 +74,11 @@ export const usePlans = () => {
 		interval,
 		setInterval,
 		// Both while the catalog loads, so the switch does not flicker away.
-		intervalTabs: ! catalog || sold.length > 1 ? INTERVAL_TABS : [],
+		// Nothing is priced while the token is rejected: no interval to pick.
+		intervalTabs:
+			! reconnect && ( ! catalog || sold.length > 1 )
+				? INTERVAL_TABS
+				: [],
 		cart,
 		setCart,
 		replacing,

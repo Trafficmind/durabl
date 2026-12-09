@@ -15,7 +15,6 @@ import styles from '../../scan.module.css';
 
 export const ScanOverview = () => {
 	const {
-		statusUnavailable,
 		scanStatus,
 		currentRun,
 		currentRunId,
@@ -62,7 +61,6 @@ export const ScanOverview = () => {
 				/>
 				<div className={ styles.scanGridCell }>
 					<MalwareScanCard
-						unavailable={ statusUnavailable }
 						scanStatus={ scanStatus }
 						preset={ preset }
 						scanActive={ scanActive }

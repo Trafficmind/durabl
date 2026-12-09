@@ -2,6 +2,8 @@
 
 namespace Durabl\Plugin\RequestLog;
 
+use Durabl\Plugin\Tools\ResponseBuffer;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -9,6 +11,9 @@ defined( 'ABSPATH' ) || exit;
  *
  * The one-byte flush threshold keeps streaming responses transparent. Only the
  * byte count is retained; response content is never copied into object state.
+ *
+ * The buffer is the plugin's outermost one; {@see self::close()} closes it on `shutdown`
+ * ({@see ResponseBuffer::CLOSE_OUTER}), before the request log row reads the count.
  */
 final class ResponseSizeCounter {
 
@@ -17,37 +22,28 @@ final class ResponseSizeCounter {
 	/** @var int */
 	private $body_bytes = 0;
 
-	/** Zero-based output-buffer level, matching ob_get_status(true).
-	 *
-	 * @var int|null */
-	private $level;
+	/** @var ResponseBuffer */
+	private $buffer;
 
-	/** Handler name reported by PHP for the buffer opened by this instance.
-	 *
-	 * @var string */
-	private $handler_name = '';
+	public function __construct() {
+		$this->buffer = new ResponseBuffer();
+	}
 
 	/**
 	 * Open the counter buffer once.
 	 */
 	public function start(): void {
-		if ( null !== $this->level ) {
-			return;
+		if ( $this->buffer->open( array( $this, 'handle' ), self::CHUNK_BYTES ) ) {
+			add_action( 'shutdown', array( $this, 'close' ), ResponseBuffer::CLOSE_OUTER );
 		}
+	}
 
-		if ( ! ob_start( array( $this, 'handle' ), self::CHUNK_BYTES ) ) {
-			return;
-		}
-
-		$this->level = ob_get_level() - 1;
-		$layers      = ob_get_status( true );
-
-		foreach ( $layers as $layer ) {
-			if ( (int) ( $layer['level'] ?? -1 ) === $this->level ) {
-				$this->handler_name = (string) ( $layer['name'] ?? '' );
-				break;
-			}
-		}
+	/**
+	 * Flush and close the counter buffer, counting what it still held. The `shutdown`
+	 * callback {@see self::start()} books; see {@see ResponseBuffer::close()}.
+	 */
+	public function close(): void {
+		$this->buffer->close();
 	}
 
 	/**
@@ -80,30 +76,14 @@ final class ResponseSizeCounter {
 	 * buffer may reuse the same numeric level and must not be included.
 	 */
 	private function pending_bytes(): int {
-		if ( null === $this->level || '' === $this->handler_name ) {
-			return 0;
-		}
-
-		$layers     = ob_get_status( true );
-		$own_active = false;
-
-		foreach ( $layers as $layer ) {
-			if (
-				(int) ( $layer['level'] ?? -1 ) === $this->level
-				&& (string) ( $layer['name'] ?? '' ) === $this->handler_name
-			) {
-				$own_active = true;
-				break;
-			}
-		}
-
-		if ( ! $own_active ) {
+		$level = $this->buffer->level();
+		if ( null === $level || ! $this->buffer->is_open() ) {
 			return 0;
 		}
 
 		$pending = 0;
-		foreach ( $layers as $layer ) {
-			if ( (int) ( $layer['level'] ?? -1 ) >= $this->level ) {
+		foreach ( ob_get_status( true ) as $layer ) {
+			if ( (int) ( $layer['level'] ?? -1 ) >= $level ) {
 				$pending += max( 0, (int) ( $layer['buffer_used'] ?? 0 ) );
 			}
 		}

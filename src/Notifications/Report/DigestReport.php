@@ -50,9 +50,7 @@ final class DigestReport {
 			'start'  => ReportFacts::from_mysql( $data['period_start'] ?? '' ),
 			'end'    => ReportFacts::from_mysql( $data['period_end'] ?? '' ),
 			'total'  => max( 0, (int) ( $data['total'] ?? 0 ) ),
-			// The limit that held the alerts back, when the event carries it; 0 when it does not. TODO(backend): the
-			// `digest.batched` contract (shared with the panel, closed schema) has no such field yet. Add `alert_limit`
-			// there and to `AlertDigest::data()` together, so a limit changed within the hour does not change the sentence.
+			// The limit that held the alerts back, as the event carries it; 0 when it does not.
 			'limit'  => max( 0, (int) ( $data['alert_limit'] ?? 0 ) ),
 			'counts' => $counts,
 			'items'  => $items,

@@ -44,6 +44,9 @@ const REPORT_NOTE = {
  * @param root0.open       whether the dialog is shown.
  * @param root0.busy       true while the disconnect request is in flight.
  * @param root0.reportNote what happens to scan reports (`reportDelivery.js`), or null.
+ * @param root0.cancelNote whether to say that disconnecting does not cancel the
+ *                         subscription (`cancelNoteApplies()`): only while it is
+ *                         live, renews, is the account's own and the card can act.
  * @param root0.onConfirm  runs the disconnect.
  * @param root0.onCancel   closes the dialog.
  */
@@ -51,6 +54,7 @@ export const DisconnectAccountModal = ( {
 	open,
 	busy,
 	reportNote = null,
+	cancelNote = false,
 	onConfirm,
 	onCancel,
 } ) => (
@@ -91,11 +95,13 @@ export const DisconnectAccountModal = ( {
 				'The CDN storage created for this installation stays in your Trafficmind account with the files uploaded to it. Deleting the plugin while connected deletes that storage; after a disconnect it no longer does.'
 			) }
 		</span>
-		<span>
-			{ __(
-				'Disconnecting does not cancel a subscription: it keeps renewing until you cancel it from the Subscription card in Settings → General.'
-			) }
-		</span>
+		{ cancelNote && (
+			<span>
+				{ __(
+					'Disconnecting does not cancel a subscription: it keeps renewing. To stop the charges, cancel it from the Subscription card in Settings → General before you disconnect. Afterwards it can be canceled only from your Trafficmind account. An account created in Durabl has no password: set one first through Forgot password on the Trafficmind sign-in page.'
+				) }
+			</span>
+		) }
 		<span>
 			{ __( 'The local Durabl firewall keeps protecting this site.' ) }
 		</span>

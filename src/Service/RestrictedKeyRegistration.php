@@ -4,6 +4,7 @@ namespace Durabl\Plugin\Service;
 
 use Durabl\Plugin\Access\NetworkOptions;
 use Durabl\Plugin\Access\RestrictedKey;
+use Durabl\Plugin\Client\ApiClient;
 use Durabl\Plugin\Client\ApiException;
 use Durabl\Plugin\Client\RestrictedKeyApiClient;
 use Durabl\Plugin\Client\RestrictedKeyConnection;
@@ -117,9 +118,12 @@ class RestrictedKeyRegistration {
 	 * registration and neither a pause nor an attempt in the last minute holds the
 	 * request back. Waits briefly for a registration running elsewhere.
 	 *
+	 * @param int $timeout Seconds the registration request may take, and at most the
+	 *                     lock wait; a caller inside a sign-in or a password save
+	 *                     passes its own short budget.
 	 * @return string {@see self::READY}, {@see self::PENDING} or {@see self::REJECTED}.
 	 */
-	public function ensure(): string {
+	public function ensure( int $timeout = ApiClient::TIMEOUT_SECONDS ): string {
 		$state = $this->state();
 		if ( self::PENDING !== $state ) {
 			return $state;
@@ -130,14 +134,14 @@ class RestrictedKeyRegistration {
 
 		$ran = NamedLock::with_network(
 			self::LOCK_NAME,
-			self::LOCK_WAIT_SECONDS,
-			static function (): bool {
+			min( self::LOCK_WAIT_SECONDS, $timeout ),
+			static function () use ( $timeout ): bool {
 				// Another request may have attempted while this one waited for the lock.
 				NetworkOptions::forget_site_transient( self::ATTEMPT_TRANSIENT );
 				if ( false !== get_site_transient( self::ATTEMPT_TRANSIENT ) ) {
 					return true;
 				}
-				self::register_locked( true );
+				self::register_locked( true, $timeout );
 				return true;
 			}
 		);
@@ -179,7 +183,7 @@ class RestrictedKeyRegistration {
 	 *
 	 * @return array{outcome: string, pause: int}
 	 */
-	private static function register_locked( bool $throttled = false ): array {
+	private static function register_locked( bool $throttled = false, int $timeout = ApiClient::TIMEOUT_SECONDS ): array {
 		NetworkOptions::flush_cache( RestrictedKey::OPTION_REGISTRATION );
 		NetworkOptions::forget_site_transient( self::PAUSE_TRANSIENT );
 		if ( '' !== RestrictedKey::state() || self::paused() ) {
@@ -198,7 +202,7 @@ class RestrictedKeyRegistration {
 
 		try {
 			$result = ( new RestrictedKeyConnection( new RestrictedKeyApiClient( RestrictedKeyApiClient::CONSUMER_REGISTRATION ) ) )
-				->register( TrafficmindService::plugin_instance_id() );
+				->register( TrafficmindService::plugin_instance_id(), $timeout );
 		} catch ( \Throwable $e ) {
 			return self::handle_failure( $e );
 		}

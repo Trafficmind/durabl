@@ -60,49 +60,6 @@ final class ResponseHeaders {
 	}
 
 	/**
-	 * Exchange one value this plugin sent for another ('' to remove it), keeping every
-	 * other value of that header as it is. Whether it was exchanged: false when the value
-	 * is no longer on the response (another component replaced it), which is then left
-	 * alone.
-	 */
-	public static function swap( string $name, string $old, string $replacement ): bool {
-		$values = self::swapped( self::present()[ strtolower( $name ) ] ?? array(), $old, $replacement );
-		if ( null === $values ) {
-			return false;
-		}
-
-		// `header()` can replace every value of a name or add one, not remove one.
-		self::output()->remove( $name );
-		foreach ( $values as $value ) {
-			self::send( $name, $value, false );
-		}
-
-		return true;
-	}
-
-	/**
-	 * The values a header carries once one of them is exchanged ({@see self::swap()}),
-	 * in their order; null when `$old` is not among them.
-	 *
-	 * @param string[] $values
-	 * @return string[]|null
-	 */
-	public static function swapped( array $values, string $old, string $replacement ): ?array {
-		$index = array_search( $old, $values, true );
-		if ( false === $index ) {
-			return null;
-		}
-
-		if ( '' === $replacement ) {
-			unset( $values[ $index ] );
-		} else {
-			$values[ $index ] = $replacement;
-		}
-
-		return array_values( $values );
-	}
-
-	/**
 	 * Test seam: replaces PHP's header functions; null restores them. Production code
 	 * never calls this.
 	 */

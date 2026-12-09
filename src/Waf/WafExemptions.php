@@ -241,7 +241,16 @@ class WafExemptions {
 			return false;
 		}
 
-		$host = self::url_host( $initiator );
+		return self::names_own_host( $request, $initiator );
+	}
+
+	/**
+	 * Whether `$url` names one of the hosts this site's own pages are served from
+	 * ({@see self::own_hosts()}). Shared with the OWASP rule exclusions, which hold a
+	 * referer field to the same hosts.
+	 */
+	public static function names_own_host( Request $request, string $url ): bool {
+		$host = self::url_host( $url );
 
 		return '' !== $host && in_array( $host, self::own_hosts( $request ), true );
 	}
@@ -848,7 +857,7 @@ class WafExemptions {
 	 * PHP run as CGI (the interpreter's path). The admin guard stays as a backstop
 	 * for a header-loading script inside `wp-admin/`.
 	 */
-	private static function is_front_controller(): bool {
+	public static function is_front_controller(): bool {
 		return ! is_admin() && ! empty( $GLOBALS['wp_did_header'] );
 	}
 }

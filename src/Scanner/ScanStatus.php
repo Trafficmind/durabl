@@ -71,7 +71,6 @@ class ScanStatus {
 
 	const STALE_LOCK_SECONDS               = 600;
 	const PROGRESS_REPORT_INTERVAL_SECONDS = 1;
-	const MALWARE_MAX_SAMPLES              = 120;
 
 	/** @var int */
 	private $pending_done_delta = 0;
@@ -244,7 +243,6 @@ class ScanStatus {
 		$malware['started_at']        = $now;
 		$malware['completed_at']      = null;
 		$malware['updated_at']        = $now;
-		$malware['samples']           = array();
 		$malware['_planned_phases']   = array(
 			self::MALWARE_PHASE_LOCAL  => $local_planned,
 			self::MALWARE_PHASE_REMOTE => $remote_planned,
@@ -254,7 +252,6 @@ class ScanStatus {
 			self::MALWARE_PHASE_REMOTE => false,
 		);
 		$malware['_content_rulesets'] = $content_rulesets;
-		$malware                      = $this->append_malware_sample( $malware, $baseline, $now );
 
 		if ( ! $local_planned && ! $remote_planned ) {
 			$malware = $this->complete_malware_files( $malware, self::MALWARE_STATE_COMPLETED, $now );
@@ -285,7 +282,6 @@ class ScanStatus {
 		$now                      = $this->timestamp();
 		$malware['scanned_files'] = max( 0, (int) $malware['scanned_files'] ) + $delta;
 		$malware['updated_at']    = $now;
-		$malware                  = $this->append_malware_sample( $malware, (int) $malware['scanned_files'], $now );
 		$data['malware_files']    = $malware;
 		$this->save( $data );
 
@@ -316,7 +312,6 @@ class ScanStatus {
 		$now                      = $this->timestamp();
 		$malware['scanned_files'] = $scanned;
 		$malware['updated_at']    = $now;
-		$malware                  = $this->append_malware_sample( $malware, (int) $malware['scanned_files'], $now );
 		$data['malware_files']    = $malware;
 		$this->save( $data );
 
@@ -350,22 +345,16 @@ class ScanStatus {
 
 		$total                    = max( 0, (int) $malware['total_files'] );
 		$malware['scanned_files'] = $total > 0 ? min( $scanned, $total ) : 0;
-		$sample_at                = self::MALWARE_STATE_RUNNING === $malware['state']
+		$malware['updated_at']    = self::MALWARE_STATE_RUNNING === $malware['state']
 			? $this->timestamp()
 			: max( 0, (int) ( $malware['completed_at'] ?? $malware['updated_at'] ?? $this->timestamp() ) );
-		$malware['updated_at']    = $sample_at;
-		$malware['samples']       = $this->append_malware_sample(
-			$malware,
-			(int) $malware['scanned_files'],
-			$sample_at
-		)['samples'];
 
 		return $this->public_malware_snapshot( $malware );
 	}
 
 	/**
-	 * Marks one malware engine phase complete and freezes the chart after the
-	 * last planned phase finishes.
+	 * Marks one malware engine phase complete, and the file malware phase as a
+	 * whole once the last planned engine phase finishes.
 	 *
 	 * @return array<string,mixed> Public malware-files snapshot.
 	 */
@@ -978,7 +967,6 @@ class ScanStatus {
 			'started_at'     => null,
 			'completed_at'   => null,
 			'updated_at'     => $this->timestamp(),
-			'samples'        => array(),
 		);
 	}
 
@@ -1003,7 +991,6 @@ class ScanStatus {
 				'total_files'    => max( 0, (int) ( $stored['total_files'] ?? 0 ) ),
 				'scanned_files'  => max( 0, (int) ( $stored['scanned_files'] ?? 0 ) ),
 				'baseline_files' => max( 0, (int) ( $stored['baseline_files'] ?? 0 ) ),
-				'samples'        => is_array( $stored['samples'] ?? null ) ? $stored['samples'] : array(),
 			)
 		);
 	}
@@ -1020,53 +1007,7 @@ class ScanStatus {
 	}
 
 	/**
-	 * Appends/coalesces a monotonic cumulative sample and bounds option growth.
-	 *
-	 * @param array<string,mixed> $malware
-	 * @return array<string,mixed>
-	 */
-	private function append_malware_sample( array $malware, int $scanned, int $at ): array {
-		$samples = is_array( $malware['samples'] ?? null ) ? $malware['samples'] : array();
-		$last    = end( $samples );
-		$floor   = is_array( $last ) ? max( 0, (int) ( $last['scanned'] ?? 0 ) ) : 0;
-		$total   = max( 0, (int) ( $malware['total_files'] ?? 0 ) );
-		$value   = max( $floor, max( 0, $scanned ) );
-		$value   = $total > 0 ? min( $value, $total ) : 0;
-		$sample  = array(
-			'at'      => max( 0, $at ),
-			'scanned' => $value,
-		);
-
-		if ( is_array( $last ) && (int) ( $last['at'] ?? -1 ) === $sample['at'] ) {
-			end( $samples );
-			$samples[ key( $samples ) ] = $sample;
-			reset( $samples );
-		} else {
-			$samples[] = $sample;
-		}
-
-		if ( count( $samples ) > self::MALWARE_MAX_SAMPLES ) {
-			$first    = reset( $samples );
-			$last     = end( $samples );
-			$interior = array_slice( $samples, 1, -1 );
-			$interior = array_values(
-				array_filter(
-					$interior,
-					static function ( array $sample, int $index ): bool {
-						return 0 === $index % 2;
-					},
-					ARRAY_FILTER_USE_BOTH
-				)
-			);
-			$samples  = array_merge( array( $first ), $interior, array( $last ) );
-		}
-
-		$malware['samples'] = $samples;
-		return $malware;
-	}
-
-	/**
-	 * Freezes a non-disabled malware snapshot and guarantees its final sample.
+	 * Puts a non-disabled malware snapshot into a terminal state at `$at`.
 	 *
 	 * @param array<string,mixed> $malware
 	 * @return array<string,mixed>
@@ -1075,7 +1016,7 @@ class ScanStatus {
 		$malware['state']        = $state;
 		$malware['completed_at'] = max( 0, $at );
 		$malware['updated_at']   = max( 0, $at );
-		return $this->append_malware_sample( $malware, (int) $malware['scanned_files'], $at );
+		return $malware;
 	}
 
 	/**

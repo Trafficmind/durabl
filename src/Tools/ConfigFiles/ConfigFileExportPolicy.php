@@ -107,9 +107,12 @@ final class ConfigFileExportPolicy {
 		if ( ! isset( $_SERVER['HTTP_ORIGIN'] ) ) {
 			return true;
 		}
-		$origin = $_SERVER['HTTP_ORIGIN']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Only compared for equality.
+		if ( ! is_string( $_SERVER['HTTP_ORIGIN'] ) ) {
+			return false;
+		}
 
-		return is_string( $origin ) && ( 'null' === $origin || self::origin_of( admin_url() ) === $origin );
+		// Compared exactly: the opaque `null`, or the admin URL's origin.
+		return 'null' === $_SERVER['HTTP_ORIGIN'] || self::origin_of( admin_url() ) === $_SERVER['HTTP_ORIGIN'];
 	}
 
 	/** The `scheme://host[:port]` of a URL, lowercased, without its default port; '' when it has none. */

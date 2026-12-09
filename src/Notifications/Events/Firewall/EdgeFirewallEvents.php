@@ -194,7 +194,7 @@ final class EdgeFirewallEvents {
 
 		$duration = self::int( $ban['duration'] ?? null, 0, PHP_INT_MAX );
 
-		return new NotificationEvent(
+		return ( new NotificationEvent(
 			EventCatalogue::FIREWALL_IP_BLOCKED,
 			array(
 				'ip'          => $ip,
@@ -206,7 +206,7 @@ final class EdgeFirewallEvents {
 				'network'     => self::text( $ban['network'] ?? null, self::MAX_TEXT ),
 				'occurred_at' => $at,
 			)
-		);
+		) )->with_addresses( array( '' => $ip ) );
 	}
 
 	/**

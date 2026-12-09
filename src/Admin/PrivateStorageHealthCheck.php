@@ -3,6 +3,7 @@
 namespace Durabl\Plugin\Admin;
 
 use Durabl\Plugin\Compat\Str;
+use Durabl\Plugin\Lifecycle\SetupConsent;
 use Durabl\Plugin\Tools\Filesystem\PrivateStorage;
 
 defined( 'ABSPATH' ) || exit;
@@ -31,7 +32,8 @@ defined( 'ABSPATH' ) || exit;
  * tests are async for the same reason. The screen's script fetches the result from
  * `admin-ajax.php` after the page has loaded ({@see self::ajax_run()}), and
  * `async_direct_test` lets core's weekly scheduled check call {@see self::run()} in
- * process, where there is no browser to ask. admin-ajax rather than a REST route: the
+ * process, where there is no browser to ask (not before the first-run setup is
+ * accepted). admin-ajax rather than a REST route: the
  * plugin's REST surface demands `manage_options` and is filtered by the subsite access
  * policy, while this answer belongs to whoever core lets open Site Health
  * (`view_site_health_checks`), which is the check core's own former admin-ajax
@@ -88,6 +90,14 @@ class PrivateStorageHealthCheck {
 			'has_rest'          => false,
 			'async_direct_test' => array( $this, 'run' ),
 		);
+
+		// Core's weekly scheduled check runs this test with nobody asking. Before the
+		// first-run setup is accepted it must skip it (SetupConsent), and only `skip_cron`
+		// does that: without `async_direct_test` core would post to admin-ajax instead. The
+		// Site Health screen ignores `skip_cron` and still runs the test.
+		if ( SetupConsent::pending() ) {
+			$tests['async'][ self::TEST ]['skip_cron'] = true;
+		}
 
 		return $tests;
 	}

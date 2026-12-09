@@ -39,6 +39,7 @@ const DISCONNECTED_LICENSE = {
 	features: [],
 	feature_names: [],
 	subscription: null,
+	held_by_another_account: false,
 };
 
 /**
@@ -48,8 +49,8 @@ const DISCONNECTED_LICENSE = {
  * they are dropped and no request goes out with the revoked token; then the
  * licence and every read the binding decides are read again
  * (`lib/bindingQueries`): among them the domain link, which a disconnect drops
- * with it, and the notification settings, whose `has_connected_account` decides
- * whether Email notifications offers delivery through the service.
+ * with it, and the notification settings, whose `owner_delivery` decides
+ * whether Email notifications shows the account owner as a recipient.
  */
 export const useRevokeConnectionMutation = () => {
 	const qc = useQueryClient();

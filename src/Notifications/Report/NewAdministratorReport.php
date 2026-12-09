@@ -100,9 +100,7 @@ final class NewAdministratorReport {
 			'footer_reason' => ReportLinks::footer(),
 			'summary'       => $summary,
 			'user_url'      => ReportLinks::admin( $user_id > 0 ? 'user-edit.php?user_id=' . $user_id : 'users.php' ),
-			// TODO(backend): "Remove administrator privileges" needs an action that demotes the account (a signed, nonce-checked
-			// link or a screen of the plugin); until then it opens the user's edit screen, where the role can be changed by hand.
-			'remove_url'    => ReportLinks::admin( $user_id > 0 ? 'user-edit.php?user_id=' . $user_id : 'users.php' ),
+			'audit_url'     => ReportLinks::page( ReportLinks::TOOLS, 'audit-log' ),
 			'manage_url'    => ReportLinks::notifications(),
 		);
 	}

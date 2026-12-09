@@ -124,7 +124,7 @@ class CustomRulesService {
 	 * @return CustomRule|\WP_Error
 	 */
 	public function create( array $data ) {
-		$error = $this->validate_expression( (string) ( $data['expression'] ?? '' ) );
+		$error = $this->validate_expression( (string) ( $data['expression'] ?? '' ), true );
 		if ( null !== $error ) {
 			return $error;
 		}
@@ -145,6 +145,11 @@ class CustomRulesService {
 				return $rule;
 			},
 			function () use ( $data ) {
+				$error = $this->refuse_edge_only( (string) ( $data['expression'] ?? '' ) );
+				if ( null !== $error ) {
+					return $error;
+				}
+
 				return $this->create_local( $data );
 			}
 		);
@@ -158,7 +163,7 @@ class CustomRulesService {
 	 */
 	public function update( string $hex, array $fields ) {
 		if ( array_key_exists( 'expression', $fields ) ) {
-			$error = $this->validate_expression( (string) $fields['expression'] );
+			$error = $this->validate_expression( (string) $fields['expression'], true );
 			if ( null !== $error ) {
 				return $error;
 			}
@@ -170,11 +175,19 @@ class CustomRulesService {
 				return $this->update_remote( $zone, $hex, $fields );
 			},
 			function () use ( $hex, $fields ) {
-				// An update that enables the rule and leaves its expression alone is the
-				// toggle by another route, and is refused the same way.
-				$error = ! empty( $fields['enabled'] ) && ! array_key_exists( 'expression', $fields )
-					? $this->refuse_enabling( $hex )
-					: null;
+				if ( null === $this->repository->find( $hex ) ) {
+					return $this->not_found_error();
+				}
+
+				// A new expression only the edge can run is refused here. An update that
+				// enables the rule and leaves its expression alone is the toggle by
+				// another route, and is refused the same way.
+				$error = null;
+				if ( array_key_exists( 'expression', $fields ) ) {
+					$error = $this->refuse_edge_only( (string) $fields['expression'] );
+				} elseif ( ! empty( $fields['enabled'] ) ) {
+					$error = $this->refuse_enabling( $hex );
+				}
 				if ( null !== $error ) {
 					return $error;
 				}
@@ -232,6 +245,23 @@ class CustomRulesService {
 		$rule = $this->repository->find( $hex );
 
 		return null !== $rule ? $this->validate_expression( $rule->expression ) : null;
+	}
+
+	/**
+	 * Why an expression may not be stored in the local table, or null. A field only
+	 * the Trafficmind edge can read (the JA4 fingerprint) is accepted for the zone
+	 * alone: locally it would protect nothing, and the local tables hold only rules
+	 * the local engine runs ({@see WafLocalMirror} does not copy such a rule either).
+	 */
+	private function refuse_edge_only( string $expression ): ?\WP_Error {
+		if ( ! $this->validator->needs_edge( $expression ) ) {
+			return null;
+		}
+
+		return ApiError::validation(
+			'edge_only_expression',
+			__( 'This rule uses the JA4 fingerprint, which only the Trafficmind edge can check. It can be saved only while the domain is linked to Trafficmind.', 'durabl' )
+		);
 	}
 
 	/**
@@ -354,10 +384,12 @@ class CustomRulesService {
 
 	/**
 	 * The local grammar, which offers nothing the panel's lacks — so a rule that
-	 * passes here can be written to either side.
+	 * passes here can be written to either side. With `$edge` a field only the edge
+	 * can read passes too, and the local branch then refuses it
+	 * ({@see self::refuse_edge_only()}).
 	 */
-	private function validate_expression( string $expression ): ?\WP_Error {
-		return $this->validator->as_wp_error( $expression );
+	private function validate_expression( string $expression, bool $edge = false ): ?\WP_Error {
+		return $this->validator->as_wp_error( $expression, $edge );
 	}
 
 	private function not_found_error(): \WP_Error {

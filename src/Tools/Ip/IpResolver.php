@@ -195,7 +195,8 @@ class IpResolver {
 	 * behind an otherwise-correctly-configured trusted proxy resolve to that
 	 * proxy's one IP — exactly the "everyone looks like one attacker" failure
 	 * this method exists to avoid. So: only when the connection IP is itself
-	 * in the configured trusted-proxy set (manual list or preset) do forwarding
+	 * in the configured trusted-proxy set (manual list or preset), or private while
+	 * no trusted proxy is entered ({@see self::peer_is_declared()}), do forwarding
 	 * values take priority over it — and only the ones the proxy wrote: the
 	 * selected preset's own header when that preset's edge is the hop in front,
 	 * then the client the proxy forwarded ({@see self::forwarded_hop()}).
@@ -213,7 +214,7 @@ class IpResolver {
 		// IPv4 trusted entry otherwise (IpUtil::resolve() normalizes every
 		// candidate it walks internally; this check must match that).
 		$peer_ip         = IpUtil::normalize( $connection_ip );
-		$peer_is_trusted = '' !== $peer_ip && IpUtil::in_ranges( $peer_ip, $trusted );
+		$peer_is_trusted = self::peer_is_declared( $peer_ip, $trusted );
 		$peer_is_private = '' !== $peer_ip && IpUtil::is_private( $peer_ip );
 
 		$candidates  = array();
@@ -249,7 +250,7 @@ class IpResolver {
 				$named        = true;
 			}
 
-			$hop = self::forwarded_hop( $server, $trusted, true );
+			$hop = self::forwarded_hop( $server, $trusted, true, IpUtil::in_ranges( $peer_ip, $trusted ) );
 			if ( '' !== $hop['ip'] ) {
 				$candidates[] = $hop['ip'];
 			} elseif ( ! $named && $hop['conflict'] ) {
@@ -296,7 +297,7 @@ class IpResolver {
 		if ( $peer_is_private ) {
 			$named = array() !== $candidates;
 
-			$hop = self::forwarded_hop( $server, $trusted, false );
+			$hop = self::forwarded_hop( $server, $trusted, false, false );
 			if ( '' !== $hop['ip'] ) {
 				$candidates[] = $hop['ip'];
 			}
@@ -386,12 +387,18 @@ class IpResolver {
 	 * The returned address is canonical ({@see IpUtil::normalize()}), so two spellings of
 	 * one IPv6 client never read as two clients to an exact-IP rule or a counter key.
 	 *
+	 * A private peer declared only because no trusted proxy was entered
+	 * ({@see self::peer_is_declared()}) takes the declared rule, but still steps over an
+	 * unselected preset's edge in X-Real-IP: nothing listed it, and reading that edge as the
+	 * client, or as a conflict, put every visitor on one address.
+	 *
 	 * @param array<string, mixed> $server
 	 * @param string[]             $trusted
-	 * @param bool                 $peer_declared Whether the peer is in the trusted set; false for an undeclared private peer.
+	 * @param bool                 $peer_declared Whether the peer is a declared proxy ({@see self::peer_is_declared()}); false for an undeclared private peer.
+	 * @param bool                 $peer_listed   Whether the peer is in the trusted set itself, not declared only because the list is empty.
 	 * @return array{ip: string, conflict: bool}
 	 */
-	private static function forwarded_hop( array $server, array $trusted, bool $peer_declared ): array {
+	private static function forwarded_hop( array $server, array $trusted, bool $peer_declared, bool $peer_listed ): array {
 		$appended = self::appended_hop( $server, $trusted );
 		if ( '' === $appended && ! $peer_declared ) {
 			return array(
@@ -405,17 +412,19 @@ class IpResolver {
 		$real_ip_trusted = '' !== $real_ip && IpUtil::in_ranges( $real_ip, $trusted );
 		$real_ip_is_hop  = $real_ip_trusted || ( '' !== $real_ip && IpUtil::is_private( $real_ip ) );
 
-		// From an undeclared peer, an X-Real-IP inside an unselected preset's published ranges
+		// From a peer nobody listed, an X-Real-IP inside an unselected preset's published ranges
 		// is that CDN's edge in front of an nginx writing `X-Real-IP $remote_addr`: a hop,
 		// never the client. Read as a conflict it put every visitor on the peer's address,
 		// one LoginLimiter row for the whole site.
-		if ( ! $peer_declared && ! $real_ip_is_hop && '' !== $real_ip ) {
-			$real_ip_is_hop = '' !== self::unselected_preset_for( $real_ip );
+		$real_ip_edge = false;
+		if ( ! $peer_listed && ! $real_ip_is_hop && '' !== $real_ip ) {
+			$real_ip_edge   = '' !== self::unselected_preset_for( $real_ip );
+			$real_ip_is_hop = $real_ip_edge;
 		}
 
 		if ( '' === $appended || '' === $real_ip || $real_ip_is_hop ) {
 			return array(
-				'ip'       => '' !== $appended ? $appended : ( $real_ip_trusted ? '' : $real_ip ),
+				'ip'       => '' !== $appended ? $appended : ( $real_ip_trusted || $real_ip_edge ? '' : $real_ip ),
 				// From an undeclared peer, a hop in X-Real-IP that does not also close
 				// X-Forwarded-For means the proxy did not append — booked for detection.
 				'conflict' => ! $peer_declared && $real_ip_is_hop
@@ -459,6 +468,36 @@ class IpResolver {
 		}
 
 		return false;
+	}
+
+	/**
+	 * Every address `$server` names for the client, whatever the IP settings: `REMOTE_ADDR`
+	 * and each value of {@see self::FORWARDING_HEADERS}, every `X-Forwarded-For` hop
+	 * included, in canonical form and without duplicates. Each can be the address an
+	 * enforcement point sees: the connection address for this site's own firewall when no
+	 * proxy is declared, the forwarded one for the edge in front of it.
+	 *
+	 * The client writes these headers itself, so the list may only ever make a check refuse
+	 * more, never relax one: a forged value can only get its own sender refused.
+	 *
+	 * @param array<string, mixed> $server
+	 * @return string[]
+	 */
+	public static function named_addresses( array $server ): array {
+		$addresses = array();
+		foreach ( array_merge( array( 'REMOTE_ADDR' ), self::FORWARDING_HEADERS ) as $key ) {
+			if ( ! isset( $server[ $key ] ) || ! is_scalar( $server[ $key ] ) ) {
+				continue;
+			}
+			foreach ( explode( ',', (string) $server[ $key ] ) as $value ) {
+				$address = IpUtil::normalize( $value );
+				if ( '' !== $address ) {
+					$addresses[ $address ] = true;
+				}
+			}
+		}
+
+		return array_map( 'strval', array_keys( $addresses ) );
 	}
 
 	/**
@@ -567,7 +606,7 @@ class IpResolver {
 
 		if ( ! $forwarded
 			|| 'REMOTE_ADDR' === (string) NetworkOptions::get( self::OPTION_HOW_GET_IPS, self::METHOD_AUTO )
-			|| IpUtil::in_ranges( $peer_ip, self::collect_trusted_proxies() ) ) {
+			|| self::peer_is_declared( $peer_ip, self::collect_trusted_proxies() ) ) {
 			return false;
 		}
 
@@ -595,7 +634,8 @@ class IpResolver {
 	 *   changes how failed sign-ins are counted, not what the address is, and anyone who
 	 *   relays a request through that CDN still arrives from it.
 	 * - An address taken from a header is vouched for only when the peer that set it is a
-	 *   declared proxy (manual list or selected preset). **Nothing an undeclared private peer
+	 *   declared proxy (manual list, selected preset, or a private peer while no trusted proxy
+	 *   is entered — {@see self::peer_is_declared()}). **Nothing an undeclared private peer
 	 *   forwarded is vouched for** — not its appended `X-Forwarded-For` hop, with or without
 	 *   an agreeing X-Real-IP, and not detection's recommendation, although resolution reads
 	 *   both from such a peer ({@see self::forwarded_hop()}): behind a TCP-level NAT that
@@ -652,15 +692,37 @@ class IpResolver {
 			// none of its headers can be read. Nor is an undeclared CDN edge's, whatever
 			// the notice for its preset was answered (see the doc above).
 			return ! $peer_is_private
-				&& ! IpUtil::in_ranges( $peer_ip, self::collect_trusted_proxies() )
+				&& ! self::peer_is_declared( $peer_ip, self::collect_trusted_proxies() )
 				&& '' === self::unselected_preset_for( $peer_ip );
 		}
 
 		$trusted = self::collect_trusted_proxies();
-		if ( IpUtil::in_ranges( $peer_ip, $trusted ) ) {
+		if ( self::peer_is_declared( $peer_ip, $trusted ) ) {
+			$listed = IpUtil::in_ranges( $peer_ip, $trusted );
+
+			// Past an unselected preset's edge the client is whoever relayed through that
+			// CDN, and the edge itself is an address all of its visitors share: counted,
+			// never vouched for, as from an undeclared peer — whichever header names it.
+			if ( ! $listed && (
+				'' !== self::unselected_preset_for( $ip )
+				|| ( isset( $server['HTTP_X_REAL_IP'] )
+					&& '' !== self::unselected_preset_for( IpUtil::normalize( (string) $server['HTTP_X_REAL_IP'] ) ) )
+			) ) {
+				return false;
+			}
+
 			$header = self::written_header();
 
 			if ( '' !== $header ) {
+				// A header only a CDN edge writes passes through an internal proxy untouched.
+				// From a peer declared only because the list is empty, it counts only when
+				// that preset's edge is the hop in front, or a client reaching the proxy
+				// directly names any address through it.
+				if ( ! $listed && in_array( $header, array_column( self::PRESETS, 'header' ), true )
+					&& self::trusted_preset_header( $server, $peer_ip ) !== $header ) {
+					return false;
+				}
+
 				return isset( $server[ $header ] )
 					&& IpUtil::normalize( IpUtil::resolve( array( (string) $server[ $header ] ), $trusted ) ) === $ip;
 			}
@@ -672,7 +734,7 @@ class IpResolver {
 				return IpUtil::normalize( IpUtil::resolve( array( (string) $server[ $header ] ), $trusted ) ) === $ip;
 			}
 
-			return self::forwarded_hop( $server, $trusted, true )['ip'] === $ip;
+			return self::forwarded_hop( $server, $trusted, true, $listed )['ip'] === $ip;
 		}
 
 		return false;
@@ -921,16 +983,63 @@ class IpResolver {
 	}
 
 	/**
+	 * Whether `$ip` is a proxy this site knows of: a trusted one ({@see self::is_trusted_proxy()})
+	 * or a node in the published ranges of a preset not selected ({@see self::unselected_preset_for()}).
+	 * Such an address forwards visitors rather than being one, so its own country says
+	 * nothing about the visitor behind it.
+	 */
+	public static function is_known_proxy( string $ip ): bool {
+		return self::is_trusted_proxy( $ip ) || '' !== self::unselected_preset_for( $ip );
+	}
+
+	/**
 	 * Manual trusted proxies merged with the selected preset's ranges.
 	 *
 	 * @return string[]
 	 */
 	private static function collect_trusted_proxies(): array {
-		$manual     = IpUtil::parse_proxy_list( (string) NetworkOptions::get( self::OPTION_TRUSTED, '' ) );
+		$manual     = self::manual_trusted_proxies();
 		$preset_key = (string) NetworkOptions::get( self::OPTION_TRUSTED_PRESET, '' );
 		$preset     = self::preset_ranges( $preset_key );
 
 		return array_values( array_unique( array_merge( $manual, $preset ) ) );
+	}
+
+	/**
+	 * The trusted proxies the administrator entered, without the preset's ranges.
+	 *
+	 * @return string[]
+	 */
+	private static function manual_trusted_proxies(): array {
+		return IpUtil::parse_proxy_list( (string) NetworkOptions::get( self::OPTION_TRUSTED, '' ) );
+	}
+
+	/**
+	 * Whether the connecting peer is treated as a declared proxy: it lies in the trusted
+	 * set, or it is a private address and the administrator entered no trusted proxy of
+	 * their own. A site behind an internal proxy (nginx, a load balancer, a container
+	 * network) then reads its visitors' addresses without any setup. Entering a single
+	 * trusted proxy restores the strict rule: only the listed peers and the selected
+	 * preset's ranges are believed.
+	 *
+	 * A public peer is never declared this way: no client on the internet connects from a
+	 * private address, so a visitor that reaches the origin directly still resolves to its
+	 * own address whatever forwarding headers it sends. **Accepted risk**: with the list
+	 * empty, a client on the proxy's own network, or behind a TCP-level NAT that writes no
+	 * header, can choose the address it resolves to and is vouched for.
+	 *
+	 * @param string[] $trusted The unified trusted set, already loaded.
+	 */
+	private static function peer_is_declared( string $peer_ip, array $trusted ): bool {
+		if ( '' === $peer_ip ) {
+			return false;
+		}
+
+		if ( IpUtil::in_ranges( $peer_ip, $trusted ) ) {
+			return true;
+		}
+
+		return IpUtil::is_private( $peer_ip ) && array() === self::manual_trusted_proxies();
 	}
 
 	/**

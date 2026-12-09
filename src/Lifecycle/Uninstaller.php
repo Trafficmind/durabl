@@ -19,6 +19,7 @@ use Durabl\Plugin\LoginSecurity\GeneralPolicy;
 use Durabl\Plugin\LoginSecurity\Recaptcha\RecaptchaGate;
 use Durabl\Plugin\LoginSecurity\WooCommerce\AccountEndpoints;
 use Durabl\Plugin\Migration\Migrator;
+use Durabl\Plugin\Notifications\RecipientKeyRegistration;
 use Durabl\Plugin\Repository\Query\Sql;
 use Durabl\Plugin\Repository\Query\TrafficAggregateQueries;
 use Durabl\Plugin\Service\AddonCatalogService;
@@ -40,6 +41,7 @@ use Durabl\Plugin\Service\OnboardingService;
 use Durabl\Plugin\Service\PerformanceHostVerification;
 use Durabl\Plugin\Service\RestrictedKeyRegistration;
 use Durabl\Plugin\Service\ScanBlockAccessService;
+use Durabl\Plugin\Service\SiteLatencyService;
 use Durabl\Plugin\Service\SecurityTasksService;
 use Durabl\Plugin\Scanner\AdminUserMonitor;
 use Durabl\Plugin\Access\AccessGate;
@@ -49,6 +51,7 @@ use Durabl\Plugin\Access\InstallationState;
 use Durabl\Plugin\Access\InstallationTokenState;
 use Durabl\Plugin\Access\IpBlacklistKeyLink;
 use Durabl\Plugin\Access\PendingRevoke;
+use Durabl\Plugin\Access\SubscriptionStanding;
 use Durabl\Plugin\Access\NetworkOptions;
 use Durabl\Plugin\CacheHeaders\EdgeRule;
 use Durabl\Plugin\Service\TrafficmindService;
@@ -310,14 +313,15 @@ class Uninstaller {
 	 * the cache rather than `wp_options`, so the raw DB sweep in
 	 * {@see self::purge_options()} would never reach them.
 	 *
-	 * Covered here: every transient the plugin writes under a fixed key. Four are
+	 * Covered here: every transient the plugin writes under a fixed key. Five are
 	 * per-blog and go through `delete_transient()` — the three windows pacing the
 	 * domain-assignment recompute each blog does for itself
 	 * ({@see DomainSettingsService::ASSIGNMENT_REFRESH_TRANSIENT},
 	 * {@see DomainSettingsService::ASSIGNMENT_CATCH_UP_TRANSIENT} and
 	 * {@see DomainSettingsService::ASSIGNMENT_RECHECK_TRANSIENT}) and the blog's
 	 * memory of its verified performance host
-	 * ({@see PerformanceHostVerification::CACHE_TRANSIENT}).
+	 * ({@see PerformanceHostVerification::CACHE_TRANSIENT}) and of the host the panel
+	 * refused to measure ({@see SiteLatencyService::HOST_REFUSED_TRANSIENT}).
 	 *
 	 * Everything else is **site**-scoped and needs `delete_site_transient()`, once for the
 	 * network rather than per blog ({@see self::purge_site_transients()}): the OAuth
@@ -363,6 +367,7 @@ class Uninstaller {
 		delete_transient( DomainSettingsService::ASSIGNMENT_CATCH_UP_TRANSIENT );
 		delete_transient( DomainSettingsService::ASSIGNMENT_RECHECK_TRANSIENT );
 		delete_transient( PerformanceHostVerification::CACHE_TRANSIENT );
+		delete_transient( SiteLatencyService::HOST_REFUSED_TRANSIENT );
 	}
 
 	/**
@@ -398,6 +403,7 @@ class Uninstaller {
 			IpBlacklistInstaller::QUOTA_BACKOFF_TRANSIENT,
 			RestrictedKeyRegistration::PAUSE_TRANSIENT,
 			RestrictedKeyRegistration::ATTEMPT_TRANSIENT,
+			RecipientKeyRegistration::RECENT_TRANSIENT,
 			CompromisedPasswordSignInGuard::PAUSE_TRANSIENT,
 			PublicSuffixListUpdater::AUTO_TRANSIENT,
 			PublicSuffixListUpdater::PENDING_TRANSIENT,
@@ -539,8 +545,10 @@ class Uninstaller {
 		// reinstall never bound, the full content pass date would spare a
 		// reinstall's first scan the read of every file, the CDN file-table binding
 		// would name a table the schema drop has just removed, and the SFTP host-key
-		// pin a server a reinstall must trust afresh, and the migration failure
-		// would report a failed database update the reinstall never had.
+		// pin a server a reinstall must trust afresh, the migration failure
+		// would report a failed database update the reinstall never had, and the
+		// subscription standing would hand a fresh install the previous one's partner
+		// key (no purchase offers) or scheduled end (no Plugins warning).
 		$born_network = array(
 			EdgeCoverage::OPTION,
 			EdgeCoverage::OPTION_BUILT,
@@ -598,6 +606,7 @@ class Uninstaller {
 			LockoutSettings::OPTION_MESSAGE_UPDATED_AT,
 			DetectProxyService::OPTION_LAST_CHECK,
 			Migrator::OPTION_FAILURE,
+			SubscriptionStanding::OPTION,
 		);
 		foreach ( $born_network as $key ) {
 			NetworkOptions::unprime( $key );

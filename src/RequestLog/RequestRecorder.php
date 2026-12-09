@@ -504,7 +504,6 @@ class RequestRecorder {
 			return false;
 		}
 
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 		$raw  = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
 		$peer = IpUtil::normalize( $raw );
 
@@ -559,7 +558,6 @@ class RequestRecorder {
 			return true;
 		}
 
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 		$raw = isset( $_SERVER['SERVER_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['SERVER_ADDR'] ) ) : '';
 
 		return '' !== $raw && IpUtil::normalize( $raw ) === $peer;

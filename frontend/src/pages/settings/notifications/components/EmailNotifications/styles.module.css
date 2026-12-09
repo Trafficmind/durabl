@@ -10,21 +10,21 @@
 	padding: 0;
 	margin: -1px;
 	overflow: hidden;
-	clip-path: inset( 50% );
+	clip-path: inset(50%);
 	white-space: nowrap;
 	border: 0;
 }
 
 .topGrid {
 	display: grid;
-	grid-template-columns: minmax( 0, 1fr ) minmax( 0, 1fr );
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 	gap: 20px;
 	width: 100%;
 }
 
-@media ( max-width: 900px ) {
+@media (max-width: 900px) {
 	.topGrid {
-		grid-template-columns: minmax( 0, 1fr );
+		grid-template-columns: minmax(0, 1fr);
 	}
 }
 
@@ -52,7 +52,10 @@
 .deliveryRow {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: flex-end;
+
+	/* Top, not bottom: the field's error or status line under the input must
+	   not push the switch down. */
+	align-items: flex-start;
 	gap: 16px;
 	width: 100%;
 }
@@ -69,7 +72,7 @@
 	font-size: 15px;
 	font-weight: 400;
 	line-height: 16px;
-	color: var( --tmc-color-text-primary );
+	color: var(--tmc-color-text-primary);
 }
 
 .limitField {
@@ -85,7 +88,7 @@
 .limitUnit {
 	font-size: 15px;
 	line-height: 20px;
-	color: var( --tmc-color-text-secondary );
+	color: var(--tmc-color-text-secondary);
 }
 
 .toggleRow {
@@ -93,13 +96,16 @@
 	flex: 1 1 200px;
 	align-items: center;
 	justify-content: flex-start;
-	gap: var( --tmc-space-8 );
+	gap: var(--tmc-space-8);
 	min-height: 44px;
+
+	/* Level with the input: the label's line-height plus the field's gap. */
+	margin-top: calc(16px + 6px);
 	cursor: pointer;
 	font-size: 15px;
 	font-weight: 500;
 	line-height: 20px;
-	color: var( --tmc-color-text-primary );
+	color: var(--tmc-color-text-primary);
 }
 
 /* The account owner's chip ahead of the recipients: not removable, not counted
@@ -109,13 +115,13 @@
 	display: inline-flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: var( --tmc-space-8 );
+	gap: var(--tmc-space-8);
 	align-self: flex-start;
 	max-width: 100%;
 	padding: 4px 10px;
-	border-radius: var( --tmc-radius-control );
-	background: var( --tmc-color-surface-neutral-low );
-	color: var( --tmc-color-text-secondary-surface );
+	border-radius: var(--tmc-radius-control);
+	background: var(--tmc-color-surface-neutral-low);
+	color: var(--tmc-color-text-secondary-surface);
 	font-size: 14px;
 	line-height: 20px;
 	overflow-wrap: anywhere;
@@ -123,15 +129,7 @@
 
 .ownerChipLabel {
 	font-weight: 500;
-	color: var( --tmc-color-text-primary );
-}
-
-/* Who sends the emails (spec D6): a fact, nothing to choose. */
-.deliveryFact {
-	margin: 0;
-	font-size: 15px;
-	line-height: 20px;
-	color: var( --tmc-color-text-secondary );
+	color: var(--tmc-color-text-primary);
 }
 
 /* The test send and the last delivery, under the recipients. */
@@ -143,24 +141,58 @@
 }
 
 .lastEmail {
-	font-size: var( --tmc-font-small );
-	color: var( --tmc-color-text-secondary );
+	font-size: var(--tmc-font-small);
+	color: var(--tmc-color-text-secondary);
 }
 
 .testOk {
-	font-size: var( --tmc-font-small );
-	color: var( --tmc-color-text-success );
+	font-size: var(--tmc-font-small);
+	color: var(--tmc-color-text-success);
 }
 
 .testError {
-	font-size: var( --tmc-font-small );
-	color: var( --tmc-color-text-critical );
+	font-size: var(--tmc-font-small);
+	color: var(--tmc-color-text-critical);
+}
+
+/* The recipient verification dialog, using the Connect account dialog's spacing. */
+.verificationText {
+	margin: 0;
+	font-size: 16px;
+	line-height: 20px;
+	color: var(--tmc-color-text-primary);
+}
+
+.verificationField {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.verificationMeta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+	font-size: 13px;
+	line-height: 18px;
+	color: var(--tmc-color-text-secondary);
+}
+
+.verificationNote {
+	color: var(--tmc-color-text-secondary);
+	font-size: 13px;
+	line-height: 18px;
+}
+
+.verificationNote:empty {
+	display: none;
 }
 
 /* A field's validation error. */
 .fieldError {
 	display: block;
 	margin-top: 6px;
-	font-size: var( --tmc-font-small );
-	color: var( --tmc-color-text-critical );
+	font-size: var(--tmc-font-small);
+	color: var(--tmc-color-text-critical);
 }

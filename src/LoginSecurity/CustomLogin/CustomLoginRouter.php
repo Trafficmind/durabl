@@ -5,7 +5,7 @@ namespace Durabl\Plugin\LoginSecurity\CustomLogin;
 use Durabl\Plugin\Compat\Cron;
 use Durabl\Plugin\Compat\Network;
 use Durabl\Plugin\Compat\Str;
-use Durabl\Plugin\Compat\WpVersion;
+use Durabl\Plugin\Tools\ResponseBuffer;
 use Durabl\Plugin\Waf\WafExemptions;
 
 defined( 'ABSPATH' ) || exit;
@@ -64,6 +64,13 @@ final class CustomLoginRouter {
 	 */
 	private static $raw_redirect = false;
 
+	/**
+	 * The buffer that captures the sign-up page; null until {@see self::require_signup_page()} opens it.
+	 *
+	 * @var ResponseBuffer|null
+	 */
+	private static $signup_buffer;
+
 	public static function register(): void {
 		self::$serving = null;
 		// Whatever the switch: turning it on checks no stored path again.
@@ -78,10 +85,7 @@ final class CustomLoginRouter {
 		add_filter( 'network_site_url', array( self::class, 'filter_network_site_url' ), 10, 2 );
 		add_filter( 'wp_redirect', array( self::class, 'filter_redirect' ), 10, 1 );
 		add_filter( 'update_welcome_email', array( self::class, 'filter_welcome_email' ), 10, 2 );
-		if ( WpVersion::at_least( '5.2' ) ) {
-			// Recovery mode came with 5.2: below it core sends no link to route.
-			add_filter( 'recovery_mode_begin_url', array( self::class, 'filter_recovery_mode_begin_url' ), 10, 1 );
-		}
+		add_filter( 'recovery_mode_begin_url', array( self::class, 'filter_recovery_mode_begin_url' ), 10, 1 );
 		if ( ! CustomLoginSettings::active() ) {
 			return;
 		}
@@ -135,6 +139,17 @@ final class CustomLoginRouter {
 	/** What this request is served as: {@see self::SERVE_LOGIN}, {@see self::SERVE_REGISTRATION} or null. */
 	public static function serving(): ?string {
 		return self::$serving;
+	}
+
+	/**
+	 * Whether this request is at the custom sign-in address, whatever form it takes (the path,
+	 * `/index.php/<path>`, the query form). The same answer {@see self::register()} files as
+	 * {@see self::serving()} once the plugin has initialised, but computed from the request
+	 * and the stored options only, so the firewall layers can ask it on `plugins_loaded` at
+	 * priority 1, before the router has run. The registration path is not the sign-in form.
+	 */
+	public static function addresses_login_form(): bool {
+		return CustomLoginSettings::active() && self::SERVE_LOGIN === self::match_request();
 	}
 
 	/**
@@ -516,10 +531,12 @@ final class CustomLoginRouter {
 	 * fragment, decoded, lowercased, repeated slashes collapsed and no trailing slash.
 	 * Core reads `//wp-register.php` as `/wp-register.php`; wp_parse_url() reads it as a
 	 * network-path reference whose host is `wp-register.php` and whose path is empty, which
-	 * let it past the closed addresses to a redirect naming the custom path.
+	 * let it past the closed addresses to a redirect naming the custom path. The URI is
+	 * read with its control characters removed and every other byte kept, so the path is
+	 * compared as the server received it.
 	 */
 	private static function request_path(): string {
-		$uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- compared with fixed strings only.
+		$uri = isset( $_SERVER['REQUEST_URI'] ) && is_string( $_SERVER['REQUEST_URI'] ) ? (string) filter_var( wp_unslash( $_SERVER['REQUEST_URI'] ), FILTER_UNSAFE_RAW, FILTER_FLAG_STRIP_LOW ) : '';
 		// A request line in absolute form names the scheme and host first.
 		$uri  = (string) preg_replace( '#^[a-z][a-z0-9+.-]*://[^/?\#]*#i', '', $uri );
 		$path = (string) preg_replace( '/[?#].*$/s', '', $uri );
@@ -537,9 +554,8 @@ final class CustomLoginRouter {
 	}
 
 	private static function serve_signup(): void {
-		// wp-signup.php's top-level variables its functions read as globals, and the one
-		// that keeps wp-blog-header.php from loading the theme a second time.
-		global $wp_did_header, $wp_query, $active_signup, $current_user, $blogname, $blog_title, $errors, $domain, $path;
+		// Keeps wp-blog-header.php, which wp-signup.php requires, from loading the theme a second time.
+		global $wp_did_header;
 
 		self::forbid_caching();
 		$wp_did_header = true; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the page is served from inside wp-blog-header.php already.
@@ -550,9 +566,53 @@ final class CustomLoginRouter {
 		// so it is sent again before the 200.
 		nocache_headers();
 		status_header( 200 );
-		ob_start( array( self::class, 'rewrite_signup_page' ) );
-		require ABSPATH . 'wp-signup.php';
+		self::require_signup_page( ABSPATH . 'wp-signup.php' );
 		exit;
+	}
+
+	/**
+	 * Require the sign-up page inside a buffer whose callback,
+	 * {@see self::rewrite_signup_page()}, rewrites its two closed addresses as the buffer
+	 * is flushed. When the page returns, any buffer it left open inside this one is
+	 * flushed into it, and the buffer is closed here. Core's page also ends the request
+	 * itself (`die()` on a redirect or a refusal); the buffer is then closed on `shutdown`
+	 * by {@see self::close_signup_page()}, inside the response size counter's buffer
+	 * ({@see ResponseBuffer::CLOSE_INNER}) and before core's `wp_ob_end_flush_all()`.
+	 *
+	 * @param string $file The sign-up page: core's `wp-signup.php`.
+	 */
+	private static function require_signup_page( string $file ): void {
+		// wp-signup.php's top-level variables its functions read as globals, and the one
+		// wp-blog-header.php reads in the scope it is required from.
+		global $wp_did_header, $wp_query, $active_signup, $current_user, $blogname, $blog_title, $errors, $domain, $path;
+
+		$buffer = new ResponseBuffer();
+		if ( $buffer->open( array( self::class, 'rewrite_signup_page' ), 0 ) ) {
+			self::$signup_buffer = $buffer;
+			add_action( 'shutdown', array( self::class, 'close_signup_page' ), ResponseBuffer::CLOSE_INNER );
+		}
+
+		require $file;
+
+		$level = $buffer->level();
+		if ( null === $level ) {
+			return;
+		}
+		while ( ob_get_level() > $level + 1 && $buffer->is_open() ) {
+			ob_end_flush();
+		}
+		$buffer->close();
+	}
+
+	/**
+	 * Flush and close the sign-up page's buffer when the page ended the request itself;
+	 * the `shutdown` callback {@see self::require_signup_page()} books. Does nothing once
+	 * the buffer is closed. See {@see ResponseBuffer::close()}.
+	 */
+	public static function close_signup_page(): void {
+		if ( null !== self::$signup_buffer ) {
+			self::$signup_buffer->close();
+		}
 	}
 
 	/**
@@ -560,7 +620,8 @@ final class CustomLoginRouter {
 	 * relative `wp-signup.php`, and a new site's confirmation links to that site's
 	 * `wp-login.php`. Both are closed addresses, so both are pointed at the custom
 	 * paths — the new site's in the query form, which works with or without its
-	 * pretty permalinks.
+	 * pretty permalinks. Also the output callback of the buffer the page is captured in:
+	 * PHP passes the `PHP_OUTPUT_HANDLER_*` flags as a second argument, which is not read.
 	 *
 	 * @param string $html The page as printed.
 	 */
@@ -670,10 +731,10 @@ final class CustomLoginRouter {
 
 	/**
 	 * Whether core runs this request in fatal-error recovery mode, entered through the
-	 * emailed link: core validated the cookie before any plugin loaded. WordPress 5.2+.
+	 * emailed link: core validated the cookie before any plugin loaded.
 	 */
 	private static function in_recovery_mode(): bool {
-		return function_exists( 'wp_is_recovery_mode' ) && wp_is_recovery_mode();
+		return wp_is_recovery_mode();
 	}
 
 	/** The answer depends on the visitor's session, so no page cache may keep it. */

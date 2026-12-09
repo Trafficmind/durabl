@@ -3,7 +3,6 @@ import { __ } from 'lib/i18n';
 import { formatDateTimeStamp } from 'lib/dates';
 import { useToast } from 'components/Toast';
 import { useCountryReportsConsent } from 'hooks/useCountryReportsConsent';
-import { useInstallationStatusQuery } from 'hooks/useInstallationStatusQuery';
 import {
 	useRefreshSiteLatencyMutation,
 	useSiteLatencyPolling,
@@ -27,6 +26,21 @@ const UNAVAILABLE_TEXT = {
 	[ LatencyReasons.NOT_MEASURED ]: __(
 		'Ping times could not be measured right now'
 	),
+	[ LatencyReasons.NOT_CONSENTED ]: __(
+		'Without a Trafficmind account, ping times are measured only after Response time measurement is turned on in Settings → Privacy and data'
+	),
+	[ LatencyReasons.KEY_PENDING ]: __(
+		'Ping times are being activated for this site. Try again in a few minutes'
+	),
+	[ LatencyReasons.KEY_REJECTED ]: __(
+		'Ping times are not available: Trafficmind refused this site’s key'
+	),
+	[ LatencyReasons.HOST_NOT_VERIFIED ]: __(
+		'Ping times could not be measured because this site’s address could not be verified'
+	),
+	[ LatencyReasons.HOST_NOT_MEASURABLE ]: __(
+		'Without a Trafficmind account, ping times are measured only for a site at the root of its address on the standard port'
+	),
 };
 
 /**
@@ -39,7 +53,6 @@ export const useCdnPingByLocation = () => {
 		period: DEFAULT_PERIOD,
 	} );
 	const countryConsent = useCountryReportsConsent();
-	const status = useInstallationStatusQuery();
 
 	const countries = useMemo(
 		() => pingCountries( countriesQuery.data ),
@@ -69,7 +82,6 @@ export const useCdnPingByLocation = () => {
 	);
 
 	const unavailableReason = latencyUnavailableReason( {
-		status: status.data,
 		failed: latencyQuery.isError,
 		latency: latencyQuery.data,
 	} );

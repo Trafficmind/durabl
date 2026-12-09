@@ -14,13 +14,13 @@ defined( 'ABSPATH' ) || exit;
  * Rotating the salts makes stored secrets unreadable: {@see self::open()} returns null
  * and only backup codes still sign the user in.
  *
- * The `sodium_*` functions come from ext-sodium where PHP has it, from the copy of
- * paragonie/sodium_compat WordPress bundles since 5.2, and otherwise from the
- * plugin's own (composer.json), so a secret is sealed on every supported
- * WordPress and PHP. Its global functions and constants keep their names
- * through the release build's prefixing — the byte comparison in release.sh
- * proves that for this file. A secret stored with the `plain:` marker by a build
- * that ran without any of them still opens.
+ * The `sodium_*` functions come from ext-sodium where PHP has it, and otherwise from
+ * the copy of paragonie/sodium_compat WordPress loads when the extension is missing
+ * (`wp-includes/compat.php`, from 5.2), so a secret is sealed on every supported
+ * WordPress and PHP; the plugin bundles no copy of its own. The global names are
+ * called as they are, and the byte comparison in release.sh proves the release
+ * build's prefixing leaves this file unchanged. A secret stored with the `plain:`
+ * marker by a build that ran without either still opens.
  */
 class SecretBox {
 

@@ -25,8 +25,26 @@ final class RequestVariables {
 	/** @var string|null The body processor a CRS initialization helper selected (`ctl:requestBodyProcessor`), if any. */
 	private $selected_processor = null;
 
+	/** @var list<string> Form fields whose values `REQUEST_BODY` leaves out ({@see self::leave_out_body_fields()}). */
+	private $body_fields_left_out = array();
+
 	public function __construct( Request $request ) {
 		$this->request = $request;
+	}
+
+	/**
+	 * Leave the values of form fields out of `REQUEST_BODY`.
+	 *
+	 * A urlencoded body reaches the rules twice: parsed, as `ARGS`, and raw, as `REQUEST_BODY`.
+	 * A field an argument exclusion skips would still be read through the raw text, by the
+	 * rules that name `REQUEST_BODY` (the character-set rules 920272 and 920273 among them),
+	 * so its value is blanked there too. Every other pair of the body stays as sent.
+	 *
+	 * @param list<string> $names Exact field names, as the client sent them once decoded.
+	 */
+	public function leave_out_body_fields( array $names ): void {
+		$this->body_fields_left_out = $names;
+		unset( $this->collections['REQUEST_BODY'] );
 	}
 
 	/**
@@ -205,7 +223,7 @@ final class RequestVariables {
 				// handed to Coraza at all: no body processor is selected for its type. Its bytes
 				// are not text, so scoring them only produced false positives.
 				$opaque = RequestArgs::BODY_BINARY === $args->body_kind();
-				return array( self::item( '', $parsed || $opaque ? '' : $request->get_raw_body() ) );
+				return array( self::item( '', $parsed || $opaque ? '' : self::without_fields( $request->get_raw_body(), $this->body_fields_left_out ) ) );
 			case 'REQUEST_BODY_LENGTH':
 				return array( self::item( '', (string) strlen( $request->get_raw_body() ) ) );
 			case 'REQBODY_PROCESSOR':
@@ -293,6 +311,29 @@ final class RequestVariables {
 		}
 
 		return $pairs;
+	}
+
+	/**
+	 * A urlencoded body with the values of the named fields blanked (`pwd=secret` becomes `pwd=`).
+	 * The body is split as PHP splits a POST body and as `ARGS` reads it: on `&` only, never on
+	 * `arg_separator.input` (that one applies to the query string), so `pwd=x;y=1` is one value.
+	 *
+	 * @param list<string> $names
+	 */
+	private static function without_fields( string $body, array $names ): string {
+		if ( array() === $names || '' === $body ) {
+			return $body;
+		}
+
+		$pairs = explode( '&', $body );
+		foreach ( $pairs as $index => $pair ) {
+			$field = explode( '=', $pair, 2 );
+			if ( 2 === count( $field ) && in_array( urldecode( $field[0] ), $names, true ) ) {
+				$pairs[ $index ] = $field[0] . '=';
+			}
+		}
+
+		return implode( '&', $pairs );
 	}
 
 	/**

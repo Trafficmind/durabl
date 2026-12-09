@@ -1,15 +1,15 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-/** @var array{domain: string, logo_url: string, block_message: string, styles: string} $page Built by WafErrorPage::compose(). */
+/** @var array{domain: string, logo_url: string, block_message: string, branding: bool, styles: string[], scripts: string[]} $page Built by WafErrorPage::compose(). */
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-	<title>Access Denied | <?php echo esc_html( $page['domain'] ); ?> | Durabl</title>
-	<?php echo $page['styles']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- link tags printed by WP_Styles, which escapes each attribute. ?>
+	<title>Access Denied | <?php echo esc_html( $page['domain'] . ( $page['branding'] ? ' | Durabl' : '' ) ); ?></title>
+	<?php \Durabl\Plugin\Waf\WafErrorPage::print_styles( $page['styles'] ); ?>
 </head>
 <body>
 <div class="container">
@@ -28,6 +28,7 @@ defined( 'ABSPATH' ) || exit;
 		</div>
 	</div>
 </div>
+<?php if ( $page['branding'] ) : ?>
 <div class="caption">
 	<img
 		src="<?php echo esc_url( $page['logo_url'] ); ?>"
@@ -37,6 +38,7 @@ defined( 'ABSPATH' ) || exit;
 	/>
 	<p class="caption-text">Protected by Intelligence</p>
 </div>
+<?php endif; ?>
 </div>
 </body>
 </html>

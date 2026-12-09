@@ -3,7 +3,6 @@
 namespace Durabl\Plugin\Tools\Analytics\Rollup;
 
 use Durabl\Plugin\Compat\Cron;
-use Durabl\Plugin\Compat\WpVersion;
 use Durabl\Plugin\Cron\NetworkJobGuard;
 use Durabl\Plugin\Logging\Logger;
 use Durabl\Plugin\Repository\Query\BlogScope;
@@ -478,13 +477,7 @@ class TrafficRollupCron {
 	 * Book one tick at `$at`; whether WordPress accepted it.
 	 */
 	private static function book_tick( int $at ): bool {
-		if ( WpVersion::at_least( '5.7' ) ) {
-			return true === wp_schedule_single_event( $at, self::CRON_HOOK, array(), true );
-		}
-
-		// WordPress < 5.7 has no `$wp_error`: a refusal is `false`, a booking `true` from
-		// 5.1 and nothing at all before it.
-		return false !== wp_schedule_single_event( $at, self::CRON_HOOK );
+		return true === wp_schedule_single_event( $at, self::CRON_HOOK, array(), true );
 	}
 
 	/**

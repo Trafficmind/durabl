@@ -38,6 +38,8 @@ export const ClientIpDetection = () => {
 		view,
 		draft,
 		proxies,
+		isProxyRefused,
+		proxiesRefused,
 		confirmed,
 		loading,
 		error,
@@ -120,6 +122,8 @@ export const ClientIpDetection = () => {
 							onChange={ setProxies }
 							placeholder="203.0.113.0/24"
 							ariaLabelledBy="tm-ip-proxies"
+							ariaInvalid={ proxiesRefused }
+							isTagInvalid={ isProxyRefused }
 						/>
 					</div>
 					<div className={ styles.field }>

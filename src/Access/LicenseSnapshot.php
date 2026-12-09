@@ -11,7 +11,9 @@ defined( 'ABSPATH' ) || exit;
  * The panel resolves that object once, and the three local stores it feeds —
  * {@see FeaturesState} (gating keys), {@see PlanSnapshot} (display names) and
  * {@see SubscriptionState} (lifecycle) — are always reconciled together from one
- * response, so they can never drift apart. Owns no option itself.
+ * response, so they can never drift apart. A fourth, {@see SubscriptionStanding}
+ * (a scheduled end, another account's key), only the account view writes; the
+ * licence object drops it when it names another subscription. Owns no option itself.
  *
  * **Two routes, one producer.** The panel resolves this object with the same call
  * for `POST /plugin/v1/heartbeat`, where it arrives nested under `license`, and for
@@ -27,8 +29,9 @@ defined( 'ABSPATH' ) || exit;
  * anywhere else can name a plan the site no longer has.
  *
  * {@see self::ingest_account_view()} is the one other entry point, for the live
- * account payload, and it writes only the two stores that payload can be trusted
- * on. Both live here so all three options keep a single writing module.
+ * account payload, and it writes only the stores that payload can be trusted on
+ * (subscription lifecycle, plan label, standing). Both live here so all four
+ * options keep a single writing module.
  *
  * Because the lifecycle arrives with the entitlements, global admin UI reads the
  * current subscription status from local options instead of calling the
@@ -37,7 +40,7 @@ defined( 'ABSPATH' ) || exit;
  * Two levels of "nothing here", deliberately distinct:
  * - an omitted object (`null`) means the panel could not resolve it, so every
  *   store keeps its last known value;
- * - an explicit `activated:false` is authoritative and clears all three.
+ * - an explicit `activated:false` is authoritative and clears all four.
  */
 class LicenseSnapshot {
 
@@ -56,7 +59,7 @@ class LicenseSnapshot {
 	 * @param mixed $snapshot Unwrapped `license` object, from GET /license or from the
 	 *                        heartbeat response — same producer, same shape.
 	 * @return bool True when an authoritative snapshot was applied, `activated:false`
-	 *              included: clearing the three stores is applying one. False when the
+	 *              included: clearing the four stores is applying one. False when the
 	 *              payload says nothing about this installation and nothing was written.
 	 */
 	public static function ingest( $snapshot ): bool {
@@ -77,12 +80,15 @@ class LicenseSnapshot {
 		FeaturesState::ingest_features( $snapshot['features'] ?? null );
 		PlanSnapshot::ingest( $snapshot['feature_names'] ?? null );
 		SubscriptionState::ingest( $snapshot );
+		// The account view's standing describes one subscription; a licence
+		// naming another one retires it ({@see SubscriptionStanding}).
+		SubscriptionStanding::forget_unless( $snapshot['subscription_uuid'] ?? null );
 
 		return true;
 	}
 
 	/**
-	 * Reconcile the two stores the **account view** can legitimately speak for.
+	 * Reconcile the stores the **account view** can legitimately speak for.
 	 *
 	 * `GET /license/subscriptions` is a live panel call, so it holds the freshest
 	 * statement about this site's binding — the heartbeat snapshot the global
@@ -115,6 +121,7 @@ class LicenseSnapshot {
 			// No binding for this site — an expiry notice must not outlive it.
 			PlanSnapshot::ingest( array() );
 			SubscriptionState::clear();
+			SubscriptionStanding::clear();
 			return;
 		}
 
@@ -124,6 +131,9 @@ class LicenseSnapshot {
 
 		PlanSnapshot::ingest( $names );
 		SubscriptionState::ingest( $activation );
+		// What only the account view knows: a scheduled end, and whose
+		// subscription it is (the account's own or another account's key).
+		SubscriptionStanding::ingest( $activation );
 	}
 
 	/**
@@ -153,7 +163,7 @@ class LicenseSnapshot {
 	 *
 	 * Plain deletes throughout, which is the whole reason this is a separate method from
 	 * {@see self::purge()}: this is one step of an ongoing sync, so the writer that
-	 * cleared the three keys runs again next hour and a resurrected row corrects itself —
+	 * cleared the four keys runs again next hour and a resurrected row corrects itself —
 	 * paying `NetworkOptions::purge()`'s extra main-site `switch_to_blog()` + DELETE per
 	 * tick would buy nothing.
 	 */
@@ -161,10 +171,11 @@ class LicenseSnapshot {
 		FeaturesState::clear_features();
 		PlanSnapshot::clear();
 		SubscriptionState::clear();
+		SubscriptionStanding::clear();
 	}
 
 	/**
-	 * Clear the same three values because the *user* did — seat release
+	 * Clear the same four values because the *user* did — seat release
 	 * ({@see \Durabl\Plugin\Service\LicenseService::deactivate_license()})
 	 * or disconnect
 	 * ({@see \Durabl\Plugin\Service\TrafficmindService::revoke()}), so a
@@ -180,5 +191,6 @@ class LicenseSnapshot {
 		FeaturesState::purge_features();
 		PlanSnapshot::purge();
 		SubscriptionState::purge();
+		SubscriptionStanding::purge();
 	}
 }

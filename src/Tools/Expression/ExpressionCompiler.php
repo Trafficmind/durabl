@@ -38,7 +38,14 @@ defined( 'ABSPATH' ) || exit;
  *   comparison := field OP value
  *   field      := IDENT ( '[' STRING ']' )?
  *   value      := STRING | '{' ( STRING ','? )* '}'
- *   OP         := eq | ne | contains | starts_with | ends_with | matches | regex | in
+ *   OP         := eq | ne | contains | starts_with | not starts_with | ends_with
+ *               | matches | regex | in | not in
+ *
+ * `not starts_with` is accepted only on a field only the edge can read.
+ *
+ * A field only the Trafficmind edge can read ({@see self::EDGE_ONLY_FIELDS})
+ * parses, but {@see self::compile()} never returns a matcher for an expression that
+ * names one; {@see self::accepts_for_edge()} checks such an expression for the zone.
  */
 class ExpressionCompiler {
 
@@ -58,6 +65,27 @@ class ExpressionCompiler {
 	);
 
 	/**
+	 * Fields only the Trafficmind edge can read, each with the operators the panel
+	 * offers for it. PHP never sees the TLS handshake, so the JA4 fingerprint of a
+	 * request is unknown here: a matcher would read an empty string, so `ne`,
+	 * `not in` or `not` would match every visitor and an `allow` would exempt them.
+	 * The panel offers its negated word operators, `not starts_with` among them,
+	 * on every text field; this server accepts `not starts_with` on these fields
+	 * only.
+	 */
+	private const EDGE_ONLY_FIELDS = array(
+		'tls.ja4' => array( 'eq', 'ne', 'starts_with', 'not starts_with', 'in', 'not in' ),
+	);
+
+	/**
+	 * The edge-only fields the expression parsed last names, read through
+	 * {@see self::edge_only_fields()}. Reset by every parse.
+	 *
+	 * @var string[]
+	 */
+	private $edge_only_fields = array();
+
+	/**
 	 * PCRE error code behind the most recent undecided match, for diagnostics.
 	 *
 	 * Request-scoped and only meaningful immediately after a matcher returned
@@ -72,7 +100,8 @@ class ExpressionCompiler {
 	/**
 	 * Whether the expression being compiled belongs to a permissive rule.
 	 *
-	 * Set by {@see self::compile()} and read while the leaf closures are built,
+	 * Set by every parse ({@see self::compile()} and
+	 * {@see self::accepts_for_edge()}) and read while the leaf closures are built,
 	 * never after — compilation is synchronous, so a compiler reused across rules
 	 * (both firewalls keep one) cannot carry one rule's answer into another.
 	 *
@@ -81,8 +110,9 @@ class ExpressionCompiler {
 	private $permissive = false;
 
 	/**
-	 * The `regex`/`matches` patterns of the expression compiled last, as written —
-	 * read through {@see self::regex_patterns()}. Reset by every {@see self::compile()}.
+	 * The `regex`/`matches` patterns of the expression parsed last, as written —
+	 * read through {@see self::regex_patterns()}. Reset by every parse
+	 * ({@see self::compile()} and {@see self::accepts_for_edge()}).
 	 *
 	 * @var string[]
 	 */
@@ -114,11 +144,48 @@ class ExpressionCompiler {
 	 * whose match relaxes the security decision (a custom `allow`). It only
 	 * governs the BAD_UTF8 fallback in the `regex`/`matches` leaf — see there.
 	 *
+	 * An expression that names a field only the edge can read is null as well,
+	 * however well formed: this server cannot evaluate it.
+	 *
 	 * @return (callable(array<string, mixed>): ?bool)|null
 	 */
 	public function compile( string $expression, bool $permissive = false ): ?callable {
-		$this->permissive     = $permissive;
-		$this->regex_patterns = array();
+		$matcher = $this->parse( $expression, $permissive );
+
+		return array() === $this->edge_only_fields ? $matcher : null;
+	}
+
+	/**
+	 * Whether the expression is valid for the Trafficmind edge: what
+	 * {@see self::compile()} accepts, plus a field only the edge can read
+	 * ({@see self::EDGE_ONLY_FIELDS}) with an operator the panel offers for it.
+	 * It never returns a matcher, so a rule that passes only here never runs on
+	 * this server.
+	 */
+	public function accepts_for_edge( string $expression ): bool {
+		return null !== $this->parse( $expression, false );
+	}
+
+	/**
+	 * The fields only the edge can read that the expression parsed last names,
+	 * in order. Empty for every expression {@see self::compile()} runs.
+	 *
+	 * @return string[]
+	 */
+	public function edge_only_fields(): array {
+		return $this->edge_only_fields;
+	}
+
+	/**
+	 * The matcher of a whole expression, edge-only leaves included, or null on a
+	 * parse or validation error.
+	 *
+	 * @return (callable(array<string, mixed>): ?bool)|null
+	 */
+	private function parse( string $expression, bool $permissive ): ?callable {
+		$this->permissive       = $permissive;
+		$this->regex_patterns   = array();
+		$this->edge_only_fields = array();
 
 		try {
 			$tokens  = $this->tokenize( $expression );
@@ -335,18 +402,48 @@ class ExpressionCompiler {
 		++$pos;
 
 		$op = $op_tok['value'];
-		// Compound operator: `not in` is tokenized as two IDENTs; merge them.
-		if ( 'not' === $op && 'IDENT' === ( $tokens[ $pos ]['type'] ?? '' ) && 'in' === $tokens[ $pos ]['value'] ) {
+		// Compound operators: `not in` and `not starts_with` are tokenized as two
+		// IDENTs; merge them.
+		if ( 'not' === $op && 'IDENT' === ( $tokens[ $pos ]['type'] ?? '' ) && in_array( $tokens[ $pos ]['value'], array( 'in', 'starts_with' ), true ) ) {
+			$op = 'not ' . $tokens[ $pos ]['value'];
 			++$pos;
-			$op = 'not in';
 		}
 
 		$value   = $this->parse_value( $tokens, $pos );
-		$matcher = $this->compile_leaf( $field, $op, $value );
+		$matcher = isset( self::EDGE_ONLY_FIELDS[ $field ] )
+			? $this->edge_only_leaf( $field, $op, $value )
+			: $this->compile_leaf( $field, $op, $value );
 		if ( null === $matcher ) {
 			throw new \RuntimeException( 'Unsupported field/operator/value combination.' );
 		}
 		return $matcher;
+	}
+
+	/**
+	 * Check a comparison on a field only the edge can read and record the field.
+	 * The operator must be one the panel offers for the field; `in`/`not in` take a
+	 * set and every other operator one string, and neither may be empty — the empty
+	 * prefix would match every request at the edge. Returns null otherwise.
+	 *
+	 * The closure is a placeholder that is never evaluated: {@see self::compile()}
+	 * discards every expression that names such a field.
+	 *
+	 * @param mixed $value
+	 * @return (callable(array<string, mixed>): ?bool)|null
+	 */
+	private function edge_only_leaf( string $field, string $op, $value ): ?callable {
+		if ( ! in_array( $op, self::EDGE_ONLY_FIELDS[ $field ] ?? array(), true )
+			|| in_array( $op, array( 'in', 'not in' ), true ) !== is_array( $value )
+			|| array() === $value
+			|| in_array( '', (array) $value, true ) ) {
+			return null;
+		}
+
+		$this->edge_only_fields[] = $field;
+
+		return static function (): ?bool {
+			throw new \LogicException( 'A field only the Trafficmind edge can read is never evaluated locally.' );
+		};
 	}
 
 	/**
@@ -604,8 +701,9 @@ class ExpressionCompiler {
 	}
 
 	/**
-	 * The `regex`/`matches` patterns of the expression {@see self::compile()} compiled
-	 * last, in order. PCRE accepts more than the Trafficmind edge's RE2 does, so
+	 * The `regex`/`matches` patterns of the expression parsed last (by
+	 * {@see self::compile()} or {@see self::accepts_for_edge()}), in order. PCRE
+	 * accepts more than the Trafficmind edge's RE2 does, so
 	 * {@see ExpressionValidator} checks these with {@see Re2Syntax} before a rule is
 	 * saved; the matcher itself runs any pattern PCRE compiles.
 	 *

@@ -5,6 +5,7 @@ namespace Durabl\Plugin\Tools\SiteInformation;
 use Durabl\Plugin\Api\ApiError;
 use Durabl\Plugin\Access\Scope;
 use Durabl\Plugin\Client\ApiClient;
+use Durabl\Plugin\Client\PluginBuild;
 use Durabl\Plugin\Tools\LoopbackDetector;
 
 defined( 'ABSPATH' ) || exit;
@@ -43,10 +44,10 @@ class ConnectionTest {
 
 	public const TRANSPORTS = array( self::TRANSPORT_AUTO, self::TRANSPORT_CURL, self::TRANSPORT_STREAMS );
 
-	/** Requests' transport classes: `WpOrg\Requests` from WordPress 6.2, `Requests` before it. */
+	/** Requests' transport classes (Requests 2, bundled from WordPress 6.2). */
 	private const TRANSPORT_CLASSES = array(
-		self::TRANSPORT_CURL    => array( 'WpOrg\Requests\Transport\Curl', 'Requests_Transport_cURL' ),
-		self::TRANSPORT_STREAMS => array( 'WpOrg\Requests\Transport\Fsockopen', 'Requests_Transport_fsockopen' ),
+		self::TRANSPORT_CURL    => 'WpOrg\Requests\Transport\Curl',
+		self::TRANSPORT_STREAMS => 'WpOrg\Requests\Transport\Fsockopen',
 	);
 
 	/** Seconds one request may take. */
@@ -284,7 +285,7 @@ class ConnectionTest {
 		);
 		$url = untrailingslashit( $this->api->base() ) . self::CLIENT_ADDRESS_PATH;
 		foreach ( self::can_pick_ip_version() ? array( 4, 6 ) : array( null ) as $version ) {
-			$result = $this->fetch( $url, $version );
+			$result = $this->fetch( $url, $version, array( 'user-agent' => PluginBuild::user_agent() ) );
 			$ip     = self::public_address( $result );
 			if ( null !== $ip ) {
 				$is_ipv6 = false !== filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6 );
@@ -465,6 +466,8 @@ class ConnectionTest {
 				array(
 					'timeout'     => self::TIMEOUT,
 					'redirection' => 0,
+					// The plugin's own, as every platform call sends; WordPress.org gets no site address either.
+					'user-agent'  => PluginBuild::user_agent(),
 				)
 			);
 		} finally {
@@ -495,14 +498,13 @@ class ConnectionTest {
 	 * The Requests class of a transport, when it can serve this address here.
 	 */
 	private static function transport_class( string $transport, string $url ): ?string {
-		$ssl = array( 'ssl' => 'https' === wp_parse_url( $url, PHP_URL_SCHEME ) );
-		foreach ( self::TRANSPORT_CLASSES[ $transport ] ?? array() as $class ) {
-			if ( class_exists( $class ) ) {
-				return call_user_func( array( $class, 'test' ), $ssl ) ? $class : null;
-			}
+		$class = self::TRANSPORT_CLASSES[ $transport ] ?? null;
+		if ( null === $class || ! class_exists( $class ) ) {
+			return null;
 		}
+		$ssl = array( 'ssl' => 'https' === wp_parse_url( $url, PHP_URL_SCHEME ) );
 
-		return null;
+		return call_user_func( array( $class, 'test' ), $ssl ) ? $class : null;
 	}
 
 	/**

@@ -252,6 +252,18 @@ export function formatChartTime( value, period ) {
 		.format( CHART_FORMATS[ period ] ?? CHART_FORMATS.default );
 }
 
+/**
+ * A daily chart's label for a calendar day the server already cut on the site's
+ * clock (`YYYY-MM-DD`, no time): the 30-day window's `DD.MM`. Read as UTC, so no
+ * zone moves it to the day before.
+ *
+ * @param {string} day `YYYY-MM-DD`.
+ * @return {string} the label.
+ */
+export function formatChartDay( day ) {
+	return dayjs.utc( day ).format( CHART_FORMATS[ '30d' ] );
+}
+
 // One entry per member of `AnalyticsPeriod::ANALYTICS_PERIODS`; a range with no
 // entry reads as an intraday one, which is the safe side — a date-only label
 // over intraday buckets repeats itself across the whole chart. Times are on a

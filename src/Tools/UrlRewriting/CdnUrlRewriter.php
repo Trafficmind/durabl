@@ -5,7 +5,6 @@ use Durabl\Plugin\Access\AccessGate;
 use Durabl\Plugin\Access\CdnStorageLapseState;
 use Durabl\Plugin\Access\FeaturesState;
 use Durabl\Plugin\Compat\Str;
-use Durabl\Plugin\Compat\WpVersion;
 use Durabl\Plugin\Model\CdnFile;
 use Durabl\Plugin\Repository\CdnFilesRepository;
 use Durabl\Plugin\Service\CdnAssetPolicyService;
@@ -275,10 +274,9 @@ class CdnUrlRewriter extends AbstractUrlRewriter {
 	}
 
 	/**
-	 * The shared filter set, plus the filter that rewrites the images of the media library
-	 * once WordPress sized them ({@see self::rewrite_stored_content()}): `wp_content_img_tag`
-	 * from 6.0, the block widget's content filter before it. And the two hooks bounding a
-	 * block template's render ({@see self::content_tags_follow()}), which exists from 5.8.
+	 * The shared filter set, plus `wp_content_img_tag`, which rewrites the images of the media
+	 * library once WordPress sized them ({@see self::rewrite_stored_content()}), and the two
+	 * hooks bounding a block template's render ({@see self::content_tags_follow()}).
 	 */
 	protected function register_filters( int $priority ): void {
 		parent::register_filters( $priority );
@@ -289,18 +287,11 @@ class CdnUrlRewriter extends AbstractUrlRewriter {
 		add_filter( 'wp_get_attachment_image_attributes', array( $this, 'rewrite_image_attributes' ), $priority );
 		add_filter( 'image_get_intermediate_size', array( $this, 'rewrite_intermediate_size' ), $priority, 2 );
 
-		if ( self::defers_attachment_images() ) {
-			add_filter( 'wp_content_img_tag', array( $this, 'rewrite_attachment_image' ), $priority );
-		} else {
-			// `the_content` already has the shared filter; block widgets (5.8 and 5.9) get it here.
-			add_filter( 'widget_block_content', array( $this, 'rewrite_stored_content' ), $priority );
-		}
+		add_filter( 'wp_content_img_tag', array( $this, 'rewrite_attachment_image' ), $priority );
 
-		if ( WpVersion::at_least( '5.8' ) ) {
-			// Last, so it sees the template every other callback agreed on.
-			add_filter( 'template_include', array( $this, 'note_template' ), PHP_INT_MAX );
-			add_action( 'wp_head', array( $this, 'end_block_template' ), PHP_INT_MIN );
-		}
+		// Last, so it sees the template every other callback agreed on.
+		add_filter( 'template_include', array( $this, 'note_template' ), PHP_INT_MAX );
+		add_action( 'wp_head', array( $this, 'end_block_template' ), PHP_INT_MIN );
 	}
 
 	/**
@@ -308,13 +299,11 @@ class CdnUrlRewriter extends AbstractUrlRewriter {
 	 * `wp-image-<id>` class) left for {@see self::rewrite_attachment_image()}.
 	 *
 	 * WordPress adds `srcset`, `sizes`, `width` and `height` to such an image later
-	 * (`wp_filter_content_tags()`, before 5.5 `wp_make_content_images_responsive()`, after
-	 * this filter) and only when the `src` file name is one of the attachment's sizes. The
-	 * CDN key folds a version into the name, so an image rewritten here lost every one of
-	 * those attributes: no responsive sizes and layout shift on every page. Held back, the
-	 * image is rewritten once the attributes are in place: from 6.0 by the per-image filter
-	 * of that same pass, before 6.0 by this filter of the content it is part of
-	 * ({@see self::content_tags_follow()}).
+	 * (`wp_filter_content_tags()`, after this filter) and only when the `src` file name is
+	 * one of the attachment's sizes. The CDN key folds a version into the name, so an image
+	 * rewritten here lost every one of those attributes: no responsive sizes and layout shift
+	 * on every page. Held back, the image is rewritten once the attributes are in place, by
+	 * the per-image filter of that same pass ({@see self::content_tags_follow()}).
 	 *
 	 * @param mixed $content
 	 * @return mixed
@@ -537,14 +526,8 @@ class CdnUrlRewriter extends AbstractUrlRewriter {
 	 * rendered anywhere else (a classic theme's `block_template_part()`, a theme's own
 	 * `do_blocks()`, a block printed in the footer) never reaches that pass, so its images
 	 * are rewritten at once.
-	 *
-	 * Before 6.0 there is no per-image filter, see {@see self::legacy_content_tags_follow()}.
 	 */
 	private function content_tags_follow(): bool {
-		if ( ! self::defers_attachment_images() ) {
-			return $this->legacy_content_tags_follow();
-		}
-
 		if ( $this->in_block_template ) {
 			return true;
 		}
@@ -556,41 +539,6 @@ class CdnUrlRewriter extends AbstractUrlRewriter {
 		}
 
 		return false;
-	}
-
-	/**
-	 * {@see self::content_tags_follow()} before 6.0, where nothing rewrites a single image
-	 * after WordPress sized it. Only a block's output is held, and only on its way to a
-	 * content filter that runs the sizing pass: that content filter then calls
-	 * {@see self::rewrite_stored_content()} itself, at the same priority as the pass and
-	 * registered after it, so the held image is rewritten with its attributes in place.
-	 * The content filter's own call holds nothing, since the pass has run by then.
-	 *
-	 * A block theme's template (5.8 and 5.9) is sized as a whole and no filter follows, so
-	 * a media-library image of the template outside the post content keeps its origin `src`
-	 * and with it `srcset`, whose candidates `wp_calculate_image_srcset` moves to the storage.
-	 */
-	private function legacy_content_tags_follow(): bool {
-		if ( 'render_block' !== current_filter() ) {
-			return false;
-		}
-
-		if ( $this->in_block_template ) {
-			return true;
-		}
-
-		foreach ( array( 'the_content', 'widget_block_content' ) as $filter ) {
-			if ( doing_filter( $filter ) && ( false !== has_filter( $filter, 'wp_filter_content_tags' ) || false !== has_filter( $filter, 'wp_make_content_images_responsive' ) ) ) {
-				return true;
-			}
-		}
-
-		return false;
-	}
-
-	/** Whether WordPress has the per-image content filter (6.0 and later). */
-	private static function defers_attachment_images(): bool {
-		return WpVersion::at_least( '6.0' );
 	}
 
 	/** The gate ends in a query, so a page's paths are worth resolving in one go. */

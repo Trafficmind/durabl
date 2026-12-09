@@ -4,6 +4,7 @@ namespace Durabl\Plugin\Repository;
 
 use Durabl\Plugin\Model\ScanIncrementalFinding;
 use Durabl\Plugin\Repository\Query\Sql;
+use Durabl\Plugin\Scanner\SignatureDetailsGate;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -70,7 +71,7 @@ class ScanIncrementalFindingsRepository {
 	public function insert( array $fields ): bool {
 		global $wpdb;
 
-		$fields = $this->columns( $fields );
+		$fields = $this->columns( $this->without_catalogue_message( $fields ) );
 		return false !== $wpdb->insert( ScanIncrementalFinding::table(), $fields, $this->formats( $fields ) );
 	}
 
@@ -82,7 +83,7 @@ class ScanIncrementalFindingsRepository {
 	public function update( int $id, array $fields ): bool {
 		global $wpdb;
 
-		$fields = $this->columns( $fields );
+		$fields = $this->columns( $this->without_catalogue_message( $fields ) );
 		return false !== $wpdb->update( ScanIncrementalFinding::table(), $fields, array( 'id' => $id ), $this->formats( $fields ), array( '%d' ) );
 	}
 
@@ -256,6 +257,29 @@ class ScanIncrementalFindingsRepository {
 	}
 
 	/**
+	 * $fields with an empty `long_message` when their `context` (JSON, as stored) names a
+	 * catalogue signature: such a finding is stored without its text, which is rebuilt on
+	 * output ({@see SignatureDetailsGate::stored_message()}). A write that sets `long_message`
+	 * carries the finding's `context` with it, as the one writer
+	 * ({@see \Durabl\Plugin\Service\IncrementalFindingsService::record_malicious()}) does.
+	 *
+	 * @param array<string,mixed> $fields
+	 * @return array<string,mixed>
+	 */
+	private function without_catalogue_message( array $fields ): array {
+		if ( ! array_key_exists( 'long_message', $fields ) || ! isset( $fields['context'] ) ) {
+			return $fields;
+		}
+
+		$context = is_string( $fields['context'] ) ? json_decode( $fields['context'], true ) : $fields['context'];
+		if ( null === SignatureDetailsGate::stored_message( '', is_array( $context ) ? $context : null ) ) {
+			$fields['long_message'] = '';
+		}
+
+		return $fields;
+	}
+
+	/**
 	 * Formats for $fields, in order; NULL values keep `%s` (wpdb writes them as NULL).
 	 *
 	 * @param array<key-of<self::COLUMNS>,mixed> $fields
@@ -273,6 +297,29 @@ class ScanIncrementalFindingsRepository {
 			},
 			array_keys( $fields )
 		);
+	}
+
+	/**
+	 * Clears the stored `long_message` of every finding by a catalogue signature (a context
+	 * naming a `signature_id`, the administrator's own patterns excepted), once on the update
+	 * that stopped storing signature descriptions. Their text is rebuilt on output
+	 * ({@see \Durabl\Plugin\Scanner\SignatureDetailsGate}), so nothing shown changes.
+	 *
+	 * @return bool Whether the statement ran.
+	 */
+	public function clear_catalogue_signature_messages(): bool {
+		global $wpdb;
+
+		$result = $wpdb->query(
+			Sql::prepare(
+				"UPDATE %i SET `long_message` = '' WHERE `context` LIKE %s AND `context` NOT LIKE %s",
+				ScanIncrementalFinding::table(),
+				'%' . $wpdb->esc_like( '"signature_id":' ) . '%',
+				'%' . $wpdb->esc_like( '"signature_src":"user"' ) . '%'
+			)
+		);
+
+		return false !== $result;
 	}
 }
 

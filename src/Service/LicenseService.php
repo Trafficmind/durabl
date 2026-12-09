@@ -7,6 +7,7 @@ use Durabl\Plugin\Access\FeaturesState;
 use Durabl\Plugin\Access\InstallationTokenState;
 use Durabl\Plugin\Access\LicenseSnapshot;
 use Durabl\Plugin\Access\PlanSnapshot;
+use Durabl\Plugin\Access\SubscriptionStanding;
 use Durabl\Plugin\Access\SubscriptionState;
 use Durabl\Plugin\Api\ApiError;
 use Durabl\Plugin\Client\ApiClient;
@@ -99,6 +100,9 @@ class LicenseService {
 
 	/** The error code of a checkout call on a site with no connected account. */
 	public const NOT_CONNECTED = 'checkout_not_connected';
+
+	/** The error code of a call starting a purchase while the panel rejects the token. */
+	public const RECONNECT_REQUIRED = 'checkout_reconnect_required';
 
 	/** The panel's error type for a payment provider asking to slow down (503). */
 	private const PAYMENT_PROVIDER_BUSY = 'payment_provider_busy';
@@ -517,7 +521,7 @@ class LicenseService {
 	 * gets its assignment status recomputed. Never errors: an unreachable panel
 	 * leaves the snapshot alone and returns the current state.
 	 *
-	 * @return array{has_installation_token: bool, reconnect_required: bool, is_premium: bool, features: string[], feature_names: string[], subscription: array{status:string,is_live:bool,trial_ends_at:string|null}|null}
+	 * @return array{has_installation_token: bool, reconnect_required: bool, is_premium: bool, features: string[], feature_names: string[], subscription: array{status:string,is_live:bool,trial_ends_at:string|null}|null, held_by_another_account: bool}
 	 */
 	public function sync(): array {
 		if ( $this->connection->has_credentials() && false === get_site_transient( self::TRANSIENT_SYNC_GUARD ) ) {
@@ -607,16 +611,19 @@ class LicenseService {
 	 * - reconnect_required: `has_installation_token && reconnect_required`;
 	 * - disconnected: `! has_installation_token`.
 	 *
-	 * @return array{has_installation_token: bool, reconnect_required: bool, is_premium: bool, features: string[], feature_names: string[], subscription: array{status:string,is_live:bool,trial_ends_at:string|null}|null}
+	 * @return array{has_installation_token: bool, reconnect_required: bool, is_premium: bool, features: string[], feature_names: string[], subscription: array{status:string,is_live:bool,trial_ends_at:string|null}|null, held_by_another_account: bool}
 	 */
 	public static function state(): array {
 		return array(
-			'has_installation_token' => AccessGate::connected(),
-			'reconnect_required'     => InstallationTokenState::reconnect_required(),
-			'is_premium'             => FeaturesState::is_premium_current(),
-			'features'               => FeaturesState::features(),
-			'feature_names'          => PlanSnapshot::names(),
-			'subscription'           => SubscriptionState::subscription(),
+			'has_installation_token'  => AccessGate::connected(),
+			'reconnect_required'      => InstallationTokenState::reconnect_required(),
+			'is_premium'              => FeaturesState::is_premium_current(),
+			'features'                => FeaturesState::features(),
+			'feature_names'           => PlanSnapshot::names(),
+			'subscription'            => SubscriptionState::subscription(),
+			// Whose subscription it is, as the account view last said: true only
+			// for another account's key (a partner's), never a guess.
+			'held_by_another_account' => SubscriptionStanding::held_by_another_account(),
 		);
 	}
 
@@ -637,7 +644,7 @@ class LicenseService {
 				'checkout_failed'
 			);
 		}
-		return $this->panel_call(
+		return $this->purchase_call(
 			function () use ( $billing_interval ): array {
 				return $this->connection->subscription_checkout( $billing_interval );
 			},
@@ -653,7 +660,7 @@ class LicenseService {
 	 * @return array<string, mixed>|\WP_Error
 	 */
 	public function preview_checkout( array $feature_ids, string $billing_interval, array $tax ) {
-		return $this->panel_call(
+		return $this->purchase_call(
 			function () use ( $feature_ids, $billing_interval, $tax ): array {
 				return $this->connection->preview_subscription_checkout( $feature_ids, $billing_interval, $tax );
 			},
@@ -670,7 +677,7 @@ class LicenseService {
 	 * @return array<string, mixed>|\WP_Error
 	 */
 	public function create_checkout( array $feature_ids, string $billing_interval, array $tax ) {
-		return $this->panel_call(
+		return $this->purchase_call(
 			function () use ( $feature_ids, $billing_interval, $tax ): array {
 				return $this->connection->create_subscription_checkout( $feature_ids, $billing_interval, $tax );
 			},
@@ -822,6 +829,27 @@ class LicenseService {
 			__( 'Too many attempts. Please wait a few minutes and try again.', 'durabl' ),
 			array( 'retry_after' => $e->retry_after )
 		);
+	}
+
+	/**
+	 * {@see self::panel_call()} for a call that starts a purchase (the catalog, the
+	 * preview, the checkout itself), refused while the panel rejects the installation
+	 * token ({@see InstallationTokenState::reconnect_required()}): the panel would
+	 * only answer 401, and the admin is led to reconnect first. The calls that follow
+	 * a purchase already started (its status, receipt, a card change) are not
+	 * refused here.
+	 *
+	 * @param callable(): array<string, mixed> $call The connection call.
+	 * @return array<string, mixed>|\WP_Error
+	 */
+	private function purchase_call( callable $call, string $code ) {
+		if ( AccessGate::connected() && InstallationTokenState::reconnect_required() ) {
+			return ApiError::precondition(
+				self::RECONNECT_REQUIRED,
+				__( 'Reconnect your Trafficmind account in Settings to buy or change a plan.', 'durabl' )
+			);
+		}
+		return $this->panel_call( $call, $code );
 	}
 
 	/**

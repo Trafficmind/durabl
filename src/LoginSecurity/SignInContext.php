@@ -293,7 +293,7 @@ final class SignInContext {
 				&& isset( $_POST['login'], $_POST['username'], $_POST['password'] )
 				&& is_string( $_POST['username'] )
 				&& is_string( $_POST['password'] )
-				&& self::nonce_valid( $_REQUEST['woocommerce-login-nonce'] ?? $_REQUEST['_wpnonce'] ?? null, 'woocommerce-login' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput -- unslashed and sanitized in nonce_valid(), after its string check.
+				&& self::nonce_valid( self::login_nonce(), 'woocommerce-login' );
 			// phpcs:enable
 		}
 
@@ -311,7 +311,7 @@ final class SignInContext {
 			// phpcs:disable WordPress.Security.NonceVerification.Missing, WordPress.Security.NonceVerification.Recommended -- presence checks; the nonce is verified here.
 			self::$shop_forms['register'] = IntegrationPolicy::woocommerce_active()
 				&& isset( $_POST['register'], $_POST['email'] )
-				&& self::nonce_valid( $_POST['woocommerce-register-nonce'] ?? $_POST['_wpnonce'] ?? null, 'woocommerce-register' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- unslashed and sanitized in nonce_valid(), after its string check.
+				&& self::nonce_valid( self::registration_nonce(), 'woocommerce-register' );
 			// phpcs:enable
 		}
 
@@ -341,15 +341,37 @@ final class SignInContext {
 	}
 
 	/**
-	 * Whether `$nonce` — the first nonce field the form posted, in WooCommerce's
-	 * `wc_get_var()` fallback order, where a present but empty first field is not
-	 * skipped — is valid for `$action`.
-	 *
-	 * @param mixed $nonce
+	 * The shop login form's nonce: the first field posted in WooCommerce's `wc_get_var()`
+	 * fallback order, where a present but empty first field is not skipped. `''` when it
+	 * is not a string.
 	 */
-	private static function nonce_valid( $nonce, string $action ): bool {
-		$nonce = is_string( $nonce ) ? sanitize_text_field( wp_unslash( $nonce ) ) : '';
+	private static function login_nonce(): string {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read to be verified by nonce_valid().
+		if ( isset( $_REQUEST['woocommerce-login-nonce'] ) ) {
+			$nonce = is_string( $_REQUEST['woocommerce-login-nonce'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['woocommerce-login-nonce'] ) ) : '';
+		} else {
+			$nonce = isset( $_REQUEST['_wpnonce'] ) && is_string( $_REQUEST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['_wpnonce'] ) ) : '';
+		}
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
+		return $nonce;
+	}
+
+	/** The shop registration form's nonce, in the same order as {@see self::login_nonce()}, from the body. */
+	private static function registration_nonce(): string {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- read to be verified by nonce_valid().
+		if ( isset( $_POST['woocommerce-register-nonce'] ) ) {
+			$nonce = is_string( $_POST['woocommerce-register-nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['woocommerce-register-nonce'] ) ) : '';
+		} else {
+			$nonce = isset( $_POST['_wpnonce'] ) && is_string( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
+		}
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+
+		return $nonce;
+	}
+
+	/** Whether `$nonce`, read by {@see self::login_nonce()} or {@see self::registration_nonce()}, is valid for `$action`. */
+	private static function nonce_valid( string $nonce, string $action ): bool {
 		return '' !== $nonce && false !== wp_verify_nonce( $nonce, $action );
 	}
 

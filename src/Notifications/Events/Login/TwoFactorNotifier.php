@@ -65,7 +65,9 @@ final class TwoFactorNotifier {
 			'occurred_at' => LoginEventFacts::now(),
 		);
 
-		$country = GeoIpResolver::country_for( Request::instance()->get_ip() );
+		$address   = Request::instance()->get_ip();
+		$addresses = array( '' => $address );
+		$country   = GeoIpResolver::country_for( $address );
 		if ( '' !== $country ) {
 			$data['country'] = strtoupper( $country );
 		}
@@ -77,22 +79,24 @@ final class TwoFactorNotifier {
 				if ( $paused_until > 0 ) {
 					$data['paused_until'] = gmdate( 'Y-m-d H:i:s', $paused_until );
 				}
-				$attempts = self::attempts( $service, (int) $user->ID );
+				$attempts = self::attempts( $service, (int) $user->ID, $addresses );
 				if ( array() !== $attempts ) {
 					$data['attempts'] = $attempts;
 				}
 			}
 		}
 
-		DeferredDispatch::queue( new NotificationEvent( EventCatalogue::LOGIN_TWO_FACTOR, $data ) );
+		DeferredDispatch::queue( ( new NotificationEvent( EventCatalogue::LOGIN_TWO_FACTOR, $data ) )->with_addresses( $addresses ) );
 	}
 
 	/**
-	 * Formats the stored attempts for the event, newest first.
+	 * Formats the stored attempts for the event, newest first, adding each stored address to
+	 * `$addresses` for the city.
 	 *
+	 * @param array<string, string> $addresses
 	 * @return array<int, array<string, string>>
 	 */
-	private static function attempts( TwoFactorService $service, int $user_id ): array {
+	private static function attempts( TwoFactorService $service, int $user_id, array &$addresses ): array {
 		$rows = array();
 		foreach ( $service->recent_failure_attempts( $user_id ) as $attempt ) {
 			$ip = LoginEventFacts::ip( $attempt['ip'] );
@@ -104,7 +108,8 @@ final class TwoFactorNotifier {
 				'ip' => $ip,
 			);
 			if ( isset( $attempt['country'] ) ) {
-				$row['country'] = $attempt['country'];
+				$row['country']                            = $attempt['country'];
+				$addresses[ 'attempts.' . count( $rows ) ] = (string) $attempt['ip'];
 			}
 			$rows[] = $row;
 		}

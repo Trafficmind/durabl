@@ -1,12 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getConsents, updateConsent } from '@api';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { updateConsent } from '@api';
+import { useConsentsQuery } from 'hooks/useConsents';
 import { queryKeys } from 'lib/queryKeys';
 
-export const useCustomerAgreementsQuery = () =>
-	useQuery( {
-		queryKey: queryKeys.customerAgreements(),
-		queryFn: getConsents,
-	} );
+// The read is shared with the screens that point here for a missing consent
+// (`hooks/useConsents`); this module stays the card's one import surface.
+export const useCustomerAgreementsQuery = () => useConsentsQuery();
 
 export const useUpdateCustomerAgreementMutation = () => {
 	const qc = useQueryClient();

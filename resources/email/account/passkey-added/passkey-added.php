@@ -44,9 +44,10 @@ return array(
 		$data['site_host']
 	),
 	'heading'       => __( 'A passkey was added to your account', 'durabl' ),
-	'intro'         => \Durabl\Plugin\Tools\Sentences::join(
-		__( 'A new passkey has been registered for your account', 'durabl' ),
-		__( 'If you did not authorize this change, remove the passkey and change your password immediately', 'durabl' )
+	'intro'         => __( 'A new passkey has been registered for your account', 'durabl' ),
+	// The design's advice is a paragraph of its own under the details, 24px above the button.
+	'paragraphs'    => array(
+		\Durabl\Plugin\Tools\Sentences::close( __( 'If you did not authorize this change, remove the passkey and change your password immediately', 'durabl' ) ),
 	),
 	'footer_reason' => sprintf(
 		/* translators: %s: the site's host name. */

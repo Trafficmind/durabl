@@ -27,7 +27,7 @@ final class LeakedPasswordSignInReport {
 			'at'                     => ReportFacts::from_mysql( $data['occurred_at'] ?? '' ),
 			'ip'                     => (string) ( $data['ip'] ?? '' ),
 			'country_code'           => strtoupper( (string) ( $data['country'] ?? '' ) ),
-			'location'               => ReportFormat::country( (string) ( $data['country'] ?? '' ) ),
+			'location'               => ReportFormat::location( (string) ( $data['country'] ?? '' ), (string) ( $data['city'] ?? '' ), (string) ( $data['region'] ?? '' ) ),
 			'browser'                => (string) ( $data['browser'] ?? '' ),
 			'os'                     => (string) ( $data['os'] ?? '' ),
 			'credentials_changed_at' => ReportFacts::from_mysql( $data['credentials_changed_at'] ?? '' ),

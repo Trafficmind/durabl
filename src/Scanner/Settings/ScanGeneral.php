@@ -86,6 +86,18 @@ class ScanGeneral {
 	);
 
 	/**
+	 * The options whose check runs without a consent but covers less on a site without an
+	 * account: option => agreement. Without the account and the agreement the official
+	 * checksums come from WordPress.org alone ({@see \Durabl\Plugin\Scanner\FileHash\ChecksumsFetcher::platform_lookup_permitted()}),
+	 * so plugins updated from outside WordPress.org and themes other than the default ones
+	 * are not compared. The row stays editable and says so ({@see self::all_states()}).
+	 */
+	const CONSENT_WIDENED = array(
+		self::OPTION_PLUGIN_FILE_HASH => ConsentService::AGREEMENT_VULNERABILITY_SCAN,
+		self::OPTION_THEME_FILE_HASH  => ConsentService::AGREEMENT_VULNERABILITY_SCAN,
+	);
+
+	/**
 	 * The capability ({@see FeaturesState}) the option needs, or null when it is free.
 	 *
 	 * @var string|null
@@ -276,8 +288,10 @@ class ScanGeneral {
 	 * can differ only while `locked` is true, and the mask is never written
 	 * back as intent ({@see ScanSettings::update()}). `capability` names what
 	 * unlocks it (null for a free option), so the screen can name the add-on.
+	 * `limited_without_consent` marks a {@see self::CONSENT_WIDENED} option whose check
+	 * runs with less coverage until the site connects or the consent is granted.
 	 *
-	 * @return array<string, array{enabled: bool, intent: bool, label: string, check_id: string, default: bool, locked: bool, capability: string|null, needs_consent?: bool, consent?: string}>
+	 * @return array<string, array{enabled: bool, intent: bool, label: string, check_id: string, default: bool, locked: bool, capability: string|null, needs_consent?: bool, consent?: string, limited_without_consent?: bool}>
 	 */
 	public static function all_states(): array {
 		$result = array();
@@ -296,6 +310,12 @@ class ScanGeneral {
 			if ( isset( $result[ $id ] ) ) {
 				$result[ $id ]['needs_consent'] = ! ConsentService::granted( $agreement );
 				$result[ $id ]['consent']       = $agreement;
+			}
+		}
+		$connected = AccessGate::connected();
+		foreach ( self::CONSENT_WIDENED as $id => $agreement ) {
+			if ( isset( $result[ $id ] ) ) {
+				$result[ $id ]['limited_without_consent'] = ! $connected && ! ConsentService::granted( $agreement );
 			}
 		}
 		return $result;

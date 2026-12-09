@@ -1,6 +1,6 @@
 <style>
 .durabl-verification-code-section {
-    margin: 0 0 24px 0;
+    margin: 0;
 }
 
 .durabl-verification-code-box {
@@ -26,17 +26,27 @@
     white-space: nowrap;
 }
 
-.durabl-verification-code-group {
-    margin: 0 32px 0 0;
+.durabl-verification-code-notice {
+    margin: 24px 0 0 0;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 400;
+    color: #242528;
+}
+
+.durabl-verification-code-details {
+    margin: 24px 0 0 0;
 }
 </style>
 <div class="durabl-verification-code-section">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="durabl-verification-code-box">
         <tr>
             <td align="center" class="durabl-verification-code-box-cell">
-                <span class="durabl-verification-code-number"><span class="durabl-verification-code-group">{{code_first}}</span>{{code_second}}</span>
+                <span class="durabl-verification-code-number">{{code}}</span>
             </td>
         </tr>
     </table>
 </div>
-{{details:html}}
+<p class="durabl-verification-code-notice">{{notice}}</p>
+{{#if details}}<div class="durabl-verification-code-details">{{details:html}}</div>{{/if}}

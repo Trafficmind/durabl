@@ -1,39 +1,6 @@
-/* Create Rule modal fields (Figma 10595:230072) — the card chrome, the title
-   with its ✕, the rule over the footer and the 44px Cancel + Create Rule pair
-   come from components/PageModal, the fields from the shared Select /
-   TextInput / SearchableSelect; this is the fields block and its labels. */
-.fields {
-	display: flex;
-	flex-direction: column;
-	gap: 16px;
-}
-
-/* A 14px label 6px above its 44px, 16px field. */
-.field {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-}
-
-.label {
-	font-size: 15px;
-	font-weight: 400;
-	line-height: 16px;
-	color: var( --tmc-color-text-primary );
-}
-
-/* What the error bubble under the Value field is placed against. */
-.inputBox {
-	position: relative;
-}
-
-/* TextInput's own `lg` is 40px. Two classes and the element outrank it. */
-.fields .field input[type='text'] {
-	height: 44px;
-}
-
 /* Create Rule keeps a floor width so the button doesn't shrink around the
-   shorter "Creating…" label while the request is in flight. */
+   shorter "Creating…" label while the request is in flight. The drawer, the
+   fields and the footer are the shared rule editor's (ruleEditor.module.css). */
 .submit {
 	min-width: 139px;
 }

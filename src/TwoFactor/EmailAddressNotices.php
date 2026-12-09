@@ -2,7 +2,6 @@
 
 namespace Durabl\Plugin\TwoFactor;
 
-use Durabl\Plugin\Compat\WpVersion;
 use Durabl\Plugin\LoginSecurity\CustomerSurface;
 use Durabl\Plugin\LoginSecurity\IntegrationPolicy;
 use Durabl\Plugin\Notifications\AccountMail;
@@ -93,24 +92,20 @@ class EmailAddressNotices {
 	 * `profile_update` fires on every profile save, right after core has purged the user's
 	 * cache, so an unchanged email is answered from the update's own data: no query and no
 	 * meta read. The stored account is loaded only once a notice may be due, and decides.
-	 * WordPress < 5.8 passes no update data, so there every save loads the account and the
-	 * stored address alone decides — the same answer, for one user read per save.
 	 *
 	 * @param int|string $user_id
 	 * @param mixed      $old_user_data the account as it was (a `WP_User`)
-	 * @param mixed      $userdata      the raw data of the update (WordPress 5.8+)
+	 * @param mixed      $userdata      the raw data of the update
 	 */
 	public function notify_code_address( $user_id, $old_user_data = null, $userdata = array() ): void {
 		if ( ! $old_user_data instanceof \WP_User ) {
 			return;
 		}
 
-		$before = (string) $old_user_data->user_email;
-		if ( WpVersion::at_least( '5.8' ) ) {
-			$requested = is_array( $userdata ) ? trim( (string) ( $userdata['user_email'] ?? '' ) ) : '';
-			if ( '' === $requested || 0 === strcasecmp( $before, $requested ) ) {
-				return;
-			}
+		$before    = (string) $old_user_data->user_email;
+		$requested = is_array( $userdata ) ? trim( (string) ( $userdata['user_email'] ?? '' ) ) : '';
+		if ( '' === $requested || 0 === strcasecmp( $before, $requested ) ) {
+			return;
 		}
 
 		$user = get_userdata( (int) $user_id );

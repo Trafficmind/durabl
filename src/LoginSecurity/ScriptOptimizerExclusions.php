@@ -10,7 +10,8 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Keeps JavaScript optimisers away from the scripts that must run as printed: the
- * sign-in scripts and CSP (Content Security Policy) learning mode's collector.
+ * sign-in scripts, CSP (Content Security Policy) learning mode's collector and the
+ * public unsubscribe form's script.
  *
  * Delaying, deferring further or combining these breaks them rather than slowing them:
  * a delayed `shop-login.js` lets the login form submit past its pre-check (a 2FA
@@ -23,6 +24,11 @@ defined( 'ABSPATH' ) || exit;
  * optimisers honour (`data-no-optimize`, `data-no-defer`, and `data-cfasync="false"` for
  * Cloudflare Rocket Loader), and the exclusion lists of WP Rocket and LiteSpeed Cache are
  * extended through their own filters. A filter that is not there costs nothing.
+ *
+ * The unsubscribe form must work under a strict policy, which blocks the inline loader an
+ * optimiser or Rocket Loader puts in place of its script. That script has no handle: the
+ * page prints its tag by hand with {@see self::ATTRIBUTES}
+ * (`Notifications\NotificationUnsubscribePage`), and its file is in {@see self::PATTERNS}.
  */
 final class ScriptOptimizerExclusions {
 
@@ -52,6 +58,7 @@ final class ScriptOptimizerExclusions {
 		'durabl/assets/js/passkey-login',
 		'durabl/assets/js/shop-login',
 		'durabl/assets/js/csp-learning',
+		'durabl/assets/js/notification-unsubscribe',
 		'www.google.com/recaptcha',
 		'tmRecaptcha',
 		'tmPasskeyLogin',

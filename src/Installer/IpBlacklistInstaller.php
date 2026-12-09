@@ -33,8 +33,9 @@ defined( 'ABSPATH' ) || exit;
  * account the restricted key whose registration {@see IpBlacklistRegistration}
  * schedules): a
  * snapshot the layer does not read is never fetched. The credential is chosen by
- * {@see BlocklistConnection::ip_blacklist_client()}. The panel serves it once a day with a subscription
- * and once in 30 days without, which {@see self::refresh_after()} follows.
+ * {@see BlocklistConnection::ip_blacklist_client()}. The panel serves it once a
+ * day with the `threat_intel_daily` capability and once in 30 days without it,
+ * which {@see self::refresh_after()} follows.
  *
  * The consent drives the jobs ({@see self::on_consent_granted()},
  * {@see self::on_consent_revoked()}), and a run re-reads it before each further
@@ -56,16 +57,16 @@ class IpBlacklistInstaller extends AbstractScheduledFileInstaller {
 
 	// Slightly under 24h so the daily cron tick never finds the file "still fresh"
 	// and skips the refresh because of a few seconds of clock drift. This is the
-	// subscribed window; the panel serves the snapshot once a day to a subscribed
-	// installation and once in 30 days to a free one.
+	// window with the `threat_intel_daily` capability; the panel serves the
+	// snapshot once a day with it and once in 30 days without it.
 	protected const REFRESH_AFTER     = 23 * HOUR_IN_SECONDS;
 	protected const INSTALL_LOCK_NAME = DURABL_PREFIX . 'blacklist_install';
 
 	/**
-	 * Freshness window without a subscription: exactly the panel's free quota
-	 * window, never under it. The panel also charges a free download to the
-	 * account's budget, which many installations share, so a refresh must never
-	 * land in the window the previous download opened. The files' mtime is taken
+	 * Freshness window without the `threat_intel_daily` capability: exactly the
+	 * panel's quota window for it, never under it. The panel also charges such a
+	 * download to the account's budget, which many installations share, so a
+	 * refresh must never land in the window the previous download opened. The files' mtime is taken
 	 * once the first response of that download arrived ({@see self::do_install()}),
 	 * after the panel opened its window, so a file this old is past the window.
 	 * The daily tick before the window end books a single run at that end
@@ -86,8 +87,8 @@ class IpBlacklistInstaller extends AbstractScheduledFileInstaller {
 	 * The longest `Retry-After` the panel's per-minute route limiter sends. A 429
 	 * asking for no more than this (or carrying no delta-seconds `Retry-After`) is
 	 * the limiter, not the quota: it sets no pause, and the retry chain asks again
-	 * a minute later. Read as the quota, a burst of retries would pause a
-	 * subscribed site's daily refresh for the length of the pause.
+	 * a minute later. Read as the quota, a burst of retries would pause the daily
+	 * refresh of a site with `threat_intel_daily` for the length of the pause.
 	 */
 	private const ROUTE_LIMIT_RETRY_AFTER = MINUTE_IN_SECONDS;
 
@@ -168,8 +169,9 @@ class IpBlacklistInstaller extends AbstractScheduledFileInstaller {
 	 * Cron entry point. Without an account the key may still need registering, and
 	 * this — the daily tick included — is what books that again once the
 	 * registration's own retries ran out. Before the parent's freshness
-	 * short-circuit: a pair on disk is fresh for up to 30 days without a
-	 * subscription, and the layer is off until the key is registered.
+	 * short-circuit: a pair on disk is fresh for up to 30 days without the
+	 * `threat_intel_daily` capability, and the layer is off until the key is
+	 * registered.
 	 */
 	public static function run_install( int $attempt = 0 ): bool {
 		IpBlacklistRegistration::schedule_if_needed();
@@ -179,12 +181,12 @@ class IpBlacklistInstaller extends AbstractScheduledFileInstaller {
 	}
 
 	/**
-	 * Without a subscription, books a single install run a minute past the end of
-	 * the 30-day window when that comes before the next daily refresh tick. The
-	 * minute is a margin for clock drift between the site and the panel. The tick
-	 * on the window's last day usually finds the pair a little younger than the
-	 * window and skips it, and the next tick is a day later. A subscribed plan
-	 * keeps the daily tick alone.
+	 * Without the `threat_intel_daily` capability, books a single install run a
+	 * minute past the end of the 30-day window when that comes before the next
+	 * daily refresh tick. The minute is a margin for clock drift between the site
+	 * and the panel. The tick on the window's last day usually finds the pair a
+	 * little younger than the window and skips it, and the next tick is a day
+	 * later. With the capability the daily tick runs alone.
 	 */
 	private static function book_free_window_end(): void {
 		if ( AccessGate::feature( FeaturesState::THREAT_INTEL_DAILY ) ) {
@@ -255,12 +257,12 @@ class IpBlacklistInstaller extends AbstractScheduledFileInstaller {
 	}
 
 	/**
-	 * When the next refresh can run, as a Unix timestamp. Without a subscription a
-	 * window that is still open ends at the refresh: the run is booked at its end
-	 * ({@see self::book_free_window_end()}). Otherwise the end of the plan's window
-	 * ({@see self::refresh_after()}) or the next booked refresh tick, whichever is
-	 * later, and never in the past — a window already over waits for the tick
-	 * alone. Null without a list on disk.
+	 * When the next refresh can run, as a Unix timestamp. Without the
+	 * `threat_intel_daily` capability a window that is still open ends at the
+	 * refresh: the run is booked at its end ({@see self::book_free_window_end()}).
+	 * Otherwise the end of the plan's window ({@see self::refresh_after()}) or the
+	 * next booked refresh tick, whichever is later, and never in the past — a
+	 * window already over waits for the tick alone. Null without a list on disk.
 	 */
 	public static function next_update_at(): ?int {
 		$updated = self::updated_at();
@@ -283,7 +285,7 @@ class IpBlacklistInstaller extends AbstractScheduledFileInstaller {
 	 * true only when both were published. Each half is staged in a partial first, so a failed or
 	 * refused half leaves the pair already on disk untouched — the layer keeps
 	 * matching against it instead of losing one address family until the next
-	 * window, which without a subscription is a month away.
+	 * window, which without the `threat_intel_daily` capability is a month away.
 	 */
 	protected static function do_install(): bool {
 		if ( ! IpBlacklistFirewall::is_enabled() ) {
@@ -375,8 +377,9 @@ class IpBlacklistInstaller extends AbstractScheduledFileInstaller {
 	}
 
 	/**
-	 * A subscription was granted: its daily window is a separate quota upstream,
-	 * so a pause left by a free-plan refusal must not hold the first download.
+	 * The `threat_intel_daily` capability was granted: its daily window is a
+	 * separate quota upstream, so a pause left by a refusal without it must not
+	 * hold the first download.
 	 */
 	public static function on_subscription_granted(): void {
 		delete_site_transient( self::QUOTA_BACKOFF_TRANSIENT );
@@ -407,10 +410,10 @@ class IpBlacklistInstaller extends AbstractScheduledFileInstaller {
 	 * The pause a 429 opens, in seconds; 0 for none. Only a `Retry-After` longer
 	 * than the route limiter's ({@see self::ROUTE_LIMIT_RETRY_AFTER}) is the quota,
 	 * and its pause is exactly that long — the panel refuses every download until
-	 * then — capped at the free window, the longest quota the panel has. A 429
+	 * then — capped at the 30-day window, the longest quota the panel has. A 429
 	 * without one is read as the limiter: a missed quota answer costs the retry
 	 * chain's two refused requests before the next daily tick, while a misread
-	 * limiter answer would stop a subscribed site's refresh for the whole pause.
+	 * limiter answer would stop a daily refresh for the whole pause.
 	 */
 	private static function quota_pause_seconds( ?int $retry_after ): int {
 		if ( null === $retry_after || $retry_after <= self::ROUTE_LIMIT_RETRY_AFTER ) {

@@ -138,6 +138,7 @@ export const toBruteForceDraft = ( data ) => ( {
 	checkCompromisedOnLogin: data.check_compromised_on_login,
 	shareLoginFailures: data.share_login_failures,
 	blockMessage: data.block_message,
+	blockPageBranding: data.block_page_branding,
 	alwaysShowLoginSecurity: data.always_show_login_security,
 } );
 
@@ -164,6 +165,7 @@ export const bruteForcePayload = ( draft ) => ( {
 	check_compromised_on_login: draft.checkCompromisedOnLogin,
 	share_login_failures: draft.shareLoginFailures,
 	block_message: draft.blockMessage,
+	block_page_branding: draft.blockPageBranding,
 	always_show_login_security: draft.alwaysShowLoginSecurity,
 } );
 

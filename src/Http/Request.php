@@ -6,6 +6,7 @@ use Durabl\Plugin\Compat\Str;
 use Durabl\Plugin\Tools\Ip\AsnResolver;
 use Durabl\Plugin\Tools\Ip\GeoIpResolver;
 use Durabl\Plugin\Tools\Ip\IpResolver;
+use Durabl\Plugin\Tools\Ip\IpUtil;
 use Durabl\Plugin\Waf\LoginLimit\UndeclaredProxySignal;
 
 defined( 'ABSPATH' ) || exit;
@@ -588,6 +589,25 @@ class Request {
 	 */
 	public function is_ip_forwarding_peer(): bool {
 		return IpResolver::is_forwarding_peer( $this->ip_provenance, $this->ip );
+	}
+
+	/**
+	 * Every address this request may come from: {@see self::get_ip()} and each one the
+	 * connection or a forwarding header names ({@see IpResolver::named_addresses()}), in
+	 * canonical form. For a check that refuses what would reach the client, never for one
+	 * that relaxes a check: the client writes those headers itself.
+	 *
+	 * @return string[]
+	 */
+	public function get_possible_ips(): array {
+		$addresses = array();
+		foreach ( array_merge( array( IpUtil::normalize( $this->ip ) ), IpResolver::named_addresses( $this->ip_provenance ) ) as $address ) {
+			if ( '' !== $address ) {
+				$addresses[ $address ] = true;
+			}
+		}
+
+		return array_map( 'strval', array_keys( $addresses ) );
 	}
 
 	/**

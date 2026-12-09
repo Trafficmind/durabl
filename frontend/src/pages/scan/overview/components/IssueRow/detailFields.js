@@ -8,14 +8,21 @@ const FILE_COMPONENT_LABELS = {
 	[ ISSUE_TYPE.THEME_FILE ]: __( 'Theme' ),
 };
 
-// A signature finding on a site without Deep File Inspection: the server withheld the
-// matched text and the signature's description (`context.details_locked`), and one row
-// stands in their place (`locked`, drawn as the Premium pill by `IssueDetails`).
-const lockedDetailsField = () => ( {
-	label: __( 'Match details' ),
+// A signature finding on a site without Deep File Inspection: the matched text is shown,
+// and the server withheld the signature's description (`context.details_locked`), so one
+// row stands in its place (`locked`, drawn as the Premium pill by `IssueDetails`).
+const lockedDescriptionField = () => ( {
+	label: __( 'Signature description' ),
 	value: __( 'Available with Deep File Inspection' ),
 	locked: true,
 } );
+
+const matchFields = ( ctx ) => [
+	...( ctx.matched_text
+		? [ { label: __( 'Matched text' ), value: ctx.matched_text } ]
+		: [] ),
+	...( ctx.details_locked ? [ lockedDescriptionField() ] : [] ),
+];
 
 export const buildDetailFields = ( issue ) => {
 	const ctx = issue.context ?? {};
@@ -72,14 +79,7 @@ export const buildDetailFields = ( issue ) => {
 						: ctx.c_name,
 				} );
 			}
-			if ( ctx.details_locked ) {
-				fields.push( lockedDetailsField() );
-			} else if ( ctx.matched_text ) {
-				fields.push( {
-					label: __( 'Matched text' ),
-					value: ctx.matched_text,
-				} );
-			}
+			fields.push( ...matchFields( ctx ) );
 			if ( ctx.pattern ) {
 				fields.push( {
 					label: __( 'Pattern matched' ),
@@ -144,14 +144,7 @@ export const buildDetailFields = ( issue ) => {
 					value: ctx.option_name,
 				} );
 			}
-			if ( ctx.details_locked ) {
-				fields.push( lockedDetailsField() );
-			} else if ( ctx.matched_text ) {
-				fields.push( {
-					label: __( 'Matched text' ),
-					value: ctx.matched_text,
-				} );
-			}
+			fields.push( ...matchFields( ctx ) );
 			break;
 		}
 

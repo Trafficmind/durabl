@@ -1,6 +1,9 @@
-Durabl - WordPress security plugin
-
+Durabl - WordPress Security Platform
 Copyright (C) 2026 Durabl
+Developer and service operator: TMN SA, Lausanne, Switzerland
+Website: https://durabl.net/
+
+SPDX-License-Identifier: GPL-2.0-or-later
 
 This program is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -9,19 +12,24 @@ the Free Software Foundation; either version 2 of the License, or
 
 This program is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 GNU General Public License for more details.
 
 You should have received a copy of the GNU General Public License
-along with this program; if not, see <https://www.gnu.org/licenses/>.
+along with this program; if not, see https://www.gnu.org/licenses/.
 
-Durabl bundles third-party work under its own licences. Those are
-listed, with their copyright and permission notices, in CREDITS.txt
-beside this file.
+Third-party components retain their applicable copyright notices and
+license terms. See CREDITS.txt and the licenses accompanying those
+components.
+
+Hosted services operated by TMN SA are separately described in the
+Durabl Terms of Service: https://durabl.net/terms-of-service/.
+Those terms govern access to hosted services and do not restrict rights
+independently granted under the GNU General Public License.
+
+Source code: https://github.com/Trafficmind/durabl
 
 The full text of the GNU General Public License, version 2, follows.
-
-----------------------------------------------------------------------
 
                     GNU GENERAL PUBLIC LICENSE
                        Version 2, June 1991

@@ -268,9 +268,6 @@ class DiskUsageService extends SteppedStorageJob {
 	/**
 	 * Hook the changes WordPress reports. Static and cheap: nothing is built until one
 	 * of them fires, and then only a network option is written and an event booked.
-	 *
-	 * `deleted_theme` exists from WordPress 5.8; below it a deleted theme waits for the
-	 * daily refresh.
 	 */
 	public static function register_change_hooks(): void {
 		add_action( 'upgrader_process_complete', array( self::class, 'handle_code_changed' ) );

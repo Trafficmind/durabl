@@ -70,6 +70,8 @@ class ScanRunService {
 	private $lock_guard;
 	/** @var MalwareScanProgress */
 	private $malware_progress;
+	/** @var ScanHistoryService */
+	private $history;
 	/** @var AbortedRunFindings|null */
 	private $aborted_findings;
 	/** @var ScanNotificationDispatcher|null */
@@ -86,6 +88,7 @@ class ScanRunService {
 		ScanIgnoreRuleService $ignore_rules,
 		ScanLockGuard $lock_guard,
 		MalwareScanProgress $malware_progress,
+		ScanHistoryService $history,
 		?AbortedRunFindings $aborted_findings = null,
 		?ScanNotificationDispatcher $notifier = null,
 		?ScanRunRecount $recount = null
@@ -98,6 +101,7 @@ class ScanRunService {
 		$this->ignore_rules     = $ignore_rules;
 		$this->lock_guard       = $lock_guard;
 		$this->malware_progress = $malware_progress;
+		$this->history          = $history;
 		$this->aborted_findings = $aborted_findings;
 		$this->notifier         = $notifier;
 		$this->recount          = $recount;
@@ -841,6 +845,8 @@ class ScanRunService {
 	 * deletes old completed runs.
 	 */
 	private function finalize_run( int $run_id ): void {
+		// Before close_run(): its completion listeners run synchronously and may be slow or throw.
+		$this->history->record_completed_run( $run_id );
 		$issues_count = $this->close_run( $run_id, ScanRun::STATUS_COMPLETE );
 		$this->logger_for( $run_id )->summary(
 			self::EVENT_RUN_COMPLETED,

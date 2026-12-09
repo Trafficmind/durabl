@@ -25,6 +25,14 @@ const OVERDUE_NOTE = {
 			'The overdue payment was declined. Stripe will try this card again.'
 		),
 	},
+	// The bank confirmed it but still processes it: not paid yet, and it may
+	// yet fail.
+	processing: {
+		tone: 'info',
+		text: __(
+			'Your bank is still processing the overdue payment with this card.'
+		),
+	},
 	// The bank asked to confirm the payment, and it was not confirmed.
 	unconfirmed: {
 		tone: 'caution',

@@ -2,7 +2,6 @@
 
 namespace Durabl\Plugin\LoginSecurity;
 
-use Durabl\Plugin\Compat\WpVersion;
 use Durabl\Plugin\Logging\Logger;
 use Durabl\Plugin\Scanner\Checks\CheckFinding;
 use Durabl\Plugin\Scanner\ScanSites;
@@ -28,22 +27,13 @@ defined( 'ABSPATH' ) || exit;
  * ({@see \Durabl\Plugin\Scanner\Notifications\ScanNotificationDispatcher::OUT_OF_SCAN_REPORT_HOOK}).
  *
  * **The plaintext exists only before hashing, so where it is read decides coverage:**
- * - `wp_set_password` (core since 6.2): every `wp_set_password()` call, which includes
+ * - `wp_set_password`: every `wp_set_password()` call, which includes
  *   `reset_password()` — the lost-password form, the store's reset form, the Users
  *   screen's reset link. Not the rehash core performs while signing someone in
  *   (`doing_filter( 'authenticate' )`): the password did not change.
  * - `after_password_reset`: the same reset, for a site whose pluggable
- *   `wp_set_password()` does not fire the action, and on WordPress < 6.2, which has
- *   no such action. Deduplicated with it.
- * - **WordPress < 6.2 only**, `password_reset`: fired with the plaintext just before a
- *   reset form calls `wp_set_password()` — core's own `reset_password()`, and a store's
- *   reset form that never reaches `after_password_reset`. Kept until `shutdown`
- *   ({@see self::flush_reset()}) and judged there only if it verifies against the stored
- *   hash, since nothing after the write carries it. Any other direct
- *   `wp_set_password()` call is not covered there.
- * - `user_register` (WordPress 5.8+, which added the `$userdata` carrying the plaintext;
- *   below it account creations are left to the scheduled scan): a new account's chosen
- *   password, which `wp_insert_user()` still carries when the action fires — **only for
+ *   `wp_set_password()` does not fire the action. Deduplicated with it.
+ * - `user_register`: a new account's chosen password, which `wp_insert_user()` still carries when the action fires — **only for
  *   an account created by
  *   someone who may create users** (`create_users`: the Add User screen, REST
  *   `POST /wp/v2/users` by an administrator) or from WP-CLI. A visitor's own
@@ -95,19 +85,6 @@ final class PasswordUpdateMonitor {
 	 */
 	private static $created = array();
 
-	/**
-	 * Plaintext passwords a reset form is about to write, by account, judged at `shutdown`
-	 * once the write is in the table. WordPress < 6.2 only.
-	 *
-	 * @var array<int, string>
-	 */
-	private static $reset = array();
-
-	/** Whether {@see self::flush_reset()} is hooked for this request.
-	 *
-	 * @var bool */
-	private static $reset_flush_hooked = false;
-
 	/** Whether {@see self::flush_created()} is hooked for this request.
 	 *
 	 * @var bool */
@@ -140,18 +117,9 @@ final class PasswordUpdateMonitor {
 	public static function register_hooks( callable $resolve ): void {
 		self::$resolve = $resolve;
 
-		if ( WpVersion::at_least( '6.2' ) ) {
-			add_action( 'wp_set_password', array( self::class, 'on_password_set' ), 10, 2 );
-		} else {
-			// WordPress < 6.2 has no `wp_set_password` action: the reset forms still announce
-			// the plaintext just before writing it, and the write is confirmed at shutdown.
-			add_action( 'password_reset', array( self::class, 'stash_reset' ), 10, 2 );
-		}
+		add_action( 'wp_set_password', array( self::class, 'on_password_set' ), 10, 2 );
 		add_action( 'after_password_reset', array( self::class, 'on_password_reset' ), 10, 2 );
-		if ( WpVersion::at_least( '5.8' ) ) {
-			// Below 5.8 the action carries no `$userdata`, so no plaintext to judge.
-			add_action( 'user_register', array( self::class, 'on_user_register' ), 10, 2 );
-		}
+		add_action( 'user_register', array( self::class, 'on_user_register' ), 10, 2 );
 		add_action( 'user_profile_update_errors', array( self::class, 'stash_profile_password' ), 10, 3 );
 		add_filter( 'rest_pre_insert_user', array( self::class, 'stash_rest_password' ), 10, 1 );
 		add_action( 'profile_update', array( self::class, 'on_profile_update' ), 10, 2 );
@@ -195,61 +163,6 @@ final class PasswordUpdateMonitor {
 		if ( $user instanceof \WP_User ) {
 			self::check( (int) $user->ID, $new_pass, true );
 		}
-	}
-
-	/**
-	 * `password_reset` (WordPress < 6.2): a reset form is about to write `$new_pass`. Kept
-	 * for {@see self::flush_reset()}; never judged here, since the write may still fail.
-	 *
-	 * @param mixed $user
-	 * @param mixed $new_pass
-	 */
-	public static function stash_reset(
-		$user,
-		#[\SensitiveParameter]
-		$new_pass = ''
-	): void {
-		if ( ! $user instanceof \WP_User || ! is_string( $new_pass ) || '' === $new_pass ) {
-			return;
-		}
-
-		$user_id = (int) $user->ID;
-		if ( $user_id <= 0 || isset( self::$checked[ $user_id ] ) ) {
-			return;
-		}
-
-		try {
-			if ( ! LoginHardening::checking_passwords_on_update() ) {
-				return;
-			}
-
-			self::$reset[ $user_id ] = $new_pass;
-			if ( ! self::$reset_flush_hooked ) {
-				self::$reset_flush_hooked = true;
-				add_action( 'shutdown', array( self::class, 'flush_reset' ), 0 );
-			}
-		} catch ( \Throwable $e ) {
-			self::log_failure( $e );
-		}
-	}
-
-	/**
-	 * `shutdown` (WordPress < 6.2): judge the resets of this request that reached the
-	 * table. One `after_password_reset` already judged is gone from the list; a password
-	 * that does not verify was never written, or was replaced since, and is not judged.
-	 */
-	public static function flush_reset(): void {
-		$reset       = self::$reset;
-		self::$reset = array();
-
-		foreach ( $reset as $user_id => $password ) {
-			unset( $reset[ $user_id ] );
-
-			if ( self::saved( (int) $user_id, $password ) ) {
-				self::check( (int) $user_id, $password, true );
-			}
-		}
-		unset( $password );
 	}
 
 	/**
@@ -413,14 +326,12 @@ final class PasswordUpdateMonitor {
 
 	/** Forget the request's state. For tests: one PHPUnit process spans many requests. */
 	public static function reset(): void {
-		self::$stash              = array();
-		self::$created            = array();
-		self::$reset              = array();
-		self::$flush_hooked       = false;
-		self::$reset_flush_hooked = false;
-		self::$overflow_logged    = false;
-		self::$checked            = array();
-		self::$resolve            = null;
+		self::$stash           = array();
+		self::$created         = array();
+		self::$flush_hooked    = false;
+		self::$overflow_logged = false;
+		self::$checked         = array();
+		self::$resolve         = null;
 	}
 
 	/**
@@ -484,7 +395,7 @@ final class PasswordUpdateMonitor {
 			}
 
 			self::$checked[ $user_id ] = true;
-			unset( self::$stash[ $user_id ], self::$created[ $user_id ], self::$reset[ $user_id ] );
+			unset( self::$stash[ $user_id ], self::$created[ $user_id ] );
 
 			$user = get_userdata( $user_id );
 			if ( ! $user instanceof \WP_User || ! WeakPasswordFindingService::eligible( $user ) ) {

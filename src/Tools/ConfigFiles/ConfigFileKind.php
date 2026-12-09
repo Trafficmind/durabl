@@ -14,13 +14,16 @@ final class ConfigFileKind {
 	public const HTACCESS  = 'htaccess';
 	public const WP_CONFIG = 'wp-config';
 
+	/** Every identifier, for an exact comparison with a request value. */
+	public const ALL = array( self::HTACCESS, self::WP_CONFIG );
+
 	/**
 	 * Whether a request value is exactly one of the two identifiers.
 	 *
 	 * @param mixed $value Raw request value; arrays, numbers and other types are refused.
 	 */
 	public static function is_valid( $value ): bool {
-		return in_array( $value, array( self::HTACCESS, self::WP_CONFIG ), true );
+		return in_array( $value, self::ALL, true );
 	}
 
 	/**

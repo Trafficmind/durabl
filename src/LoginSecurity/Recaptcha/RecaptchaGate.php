@@ -173,10 +173,10 @@ class RecaptchaGate {
 	}
 
 	private static function posted_token(): string {
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- verified with Google, and the verifier refuses anything outside the token alphabet; the forms carry no nonce.
-		$token = isset( $_POST[ self::FIELD_TOKEN ] ) && is_string( $_POST[ self::FIELD_TOKEN ] ) ? wp_unslash( $_POST[ self::FIELD_TOKEN ] ) : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified with Google, and the verifier refuses anything outside the token alphabet; the forms carry no nonce.
+		$token = isset( $_POST[ self::FIELD_TOKEN ] ) && is_string( $_POST[ self::FIELD_TOKEN ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::FIELD_TOKEN ] ) ) : '';
 
-		return trim( (string) $token );
+		return trim( $token );
 	}
 
 	/**

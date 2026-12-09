@@ -60,10 +60,16 @@ class FeaturesState {
 	public const DOMAIN_BLOCKLIST = 'domain_blocklist';
 	/** The site's domain reputation against every provider; without it only the free ones. */
 	public const DOMAIN_REPUTATION = 'domain_reputation';
+	/**
+	 * The copy of the audit log the platform keeps for two years
+	 * ({@see \Durabl\Plugin\Service\ActionLogsShipper}); without it the records stay on this site.
+	 */
+	public const AUDIT_LOG_HISTORY = 'audit_log_history';
 
 	/** The whole vocabulary, sorted as the contract lists it. */
 	public const ALL = array(
 		self::AI_BOT_DETECTION,
+		self::AUDIT_LOG_HISTORY,
 		self::CACHING,
 		self::CDN,
 		self::DOMAIN_BLOCKLIST,

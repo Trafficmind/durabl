@@ -10,8 +10,12 @@ $durabl_rows = array(
 
 if ( '' !== $data['country'] ) {
 	$durabl_rows[] = array(
-		__( 'Country', 'durabl' ),
-		\Durabl\Plugin\Notifications\Report\ReportFormat::country( (string) $data['country'], get_locale() ),
+		__( 'Location', 'durabl' ),
+		\Durabl\Plugin\Notifications\Report\ReportFormat::place(
+			\Durabl\Plugin\Notifications\Report\ReportFormat::country( (string) $data['country'], get_locale() ),
+			(string) ( $data['city'] ?? '' ),
+			(string) ( $data['region'] ?? '' )
+		),
 	);
 }
 

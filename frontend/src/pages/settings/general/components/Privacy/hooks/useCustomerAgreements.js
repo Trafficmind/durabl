@@ -1,6 +1,9 @@
 import { useIsFetching } from '@tanstack/react-query';
 import { CONSENT_COPY } from 'lib/consentCopy';
 import { useScrollToHash } from 'hooks/useScrollToHash';
+import { useInstallationStatusQuery } from 'hooks/useInstallationStatusQuery';
+import { useLicenseQuery } from 'hooks/useLicense';
+import { knownWithoutAccount } from 'lib/accountConsent';
 import {
 	useCustomerAgreementsQuery,
 	useUpdateCustomerAgreementMutation,
@@ -22,6 +25,21 @@ const CONSENT_AGREEMENTS = [
 	{ key: 'vulnerability_scan', ...CONSENT_COPY.vulnerability_scan },
 	{ key: 'site_reputation', ...CONSENT_COPY.site_reputation },
 	{ key: 'proxy_detection', ...CONSENT_COPY.proxy_detection },
+	// Read only by a site without an account: a connected one makes the lookup
+	// under its account, so the row is offered only while the site is known not
+	// to be connected. Its stored value is kept on a connect and shows again
+	// after a disconnect.
+	{
+		key: 'breached_passwords',
+		...CONSENT_COPY.breached_passwords,
+		withoutAccountOnly: true,
+	},
+	// Likewise read only without an account.
+	{
+		key: 'site_latency',
+		...CONSENT_COPY.site_latency,
+		withoutAccountOnly: true,
+	},
 	{
 		key: 'ip_blacklist',
 		...CONSENT_COPY.ip_blacklist,
@@ -42,6 +60,10 @@ const METRICS_META = {
 
 // A row's marker: for the IP reputation row, once granted, where the layer it
 // switched on stands. Not a gate: the switch stays usable either way.
+// Cached reads only: the Settings page's account cards own these requests.
+const PASSIVE_STATUS = { enabled: false };
+const PASSIVE_LICENSE = { refetchOnMount: false };
+
 const agreementBadge = ( { showsLayerState, granted, layerState } ) => {
 	if ( showsLayerState && granted ) {
 		return ipReputationBadge( layerState );
@@ -55,6 +77,9 @@ export const useCustomerAgreements = () => {
 	const metricQuery = useMetricStatusQuery();
 	const metricMutation = useUpdateMetricStatusMutation();
 	const firewallQuery = useFirewallStatusQuery();
+	const { data: status } = useInstallationStatusQuery( PASSIVE_STATUS );
+	const { data: license } = useLicenseQuery( PASSIVE_LICENSE );
+	const withoutAccount = knownWithoutAccount( { status, license } );
 	// Every read on the page, not only this card's: the Subscription and Domain
 	// cards above grow when theirs land, and a `#privacy` scroll taken before that
 	// leaves the card below where it landed.
@@ -104,7 +129,9 @@ export const useCustomerAgreements = () => {
 	};
 
 	const agreements = [
-		...CONSENT_AGREEMENTS.map( ( { showsLayerState, ...item } ) => ( {
+		...CONSENT_AGREEMENTS.filter(
+			( { withoutAccountOnly } ) => ! withoutAccountOnly || withoutAccount
+		).map( ( { showsLayerState, withoutAccountOnly, ...item } ) => ( {
 			...item,
 			granted: Boolean( consentQuery.data?.[ item.key ]?.granted ),
 			unknown: consentUnknown,

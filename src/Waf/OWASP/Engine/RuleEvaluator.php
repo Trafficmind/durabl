@@ -94,8 +94,18 @@ final class RuleEvaluator {
 	/** Collections whose member values a WordPress rule exclusion may leave out. */
 	private const EXCLUDABLE = array( 'ARGS', 'ARGS_GET', 'ARGS_POST' );
 
+	/** Collections whose members an exact-name exclusion leaves out as names. */
+	private const NAME_COLLECTIONS = array( 'ARGS_NAMES', 'ARGS_GET_NAMES', 'ARGS_POST_NAMES' );
+
 	/** Collections whose members a header exclusion leaves out, by the header's name. */
 	private const HEADER_COLLECTIONS = array( 'REQUEST_HEADERS', 'REQUEST_HEADERS_NAMES' );
+
+	/**
+	 * Collections a member exclusion may leave a member of out: the raw body as a whole, a
+	 * cookie by its exact name and value, and a cookie's name by the exact name (the member's
+	 * value is the name itself).
+	 */
+	private const MEMBER_COLLECTIONS = array( 'REQUEST_BODY', 'REQUEST_COOKIES', 'REQUEST_COOKIES_NAMES' );
 
 	/** @var RequestVariables */
 	private $variables;
@@ -153,17 +163,20 @@ final class RuleEvaluator {
 	 * @param array{links: list<Link>} $rule
 	 * @param list<string>                             $excluded_args    Argument names whose values the rule skips.
 	 * @param list<string>                             $excluded_headers Lowercase header names the rule skips.
+	 * @param list<string>                             $excluded_names   Argument names the rule skips as names (`ARGS_NAMES` and its GET and POST forms), compared whole and as sent.
+	 * @param list<string>                             $excluded_fields  Arguments whose values the rule skips, by the exact name as sent: no `a[b]` to `a.b` rewriting, so `pwd[]` and `.pwd` are not `pwd`.
+	 * @param array<string, list<array{0: string, 1: string|null}>> $excluded_members Members of `REQUEST_BODY`, `REQUEST_COOKIES` and `REQUEST_COOKIES_NAMES` the rule skips: collection => [ exact name, exact value or null for any value ]. The raw body is the member named `''`. Other collections are ignored.
 	 * @return array{count:int, var:string, key:string, value:string, matched:string, error:int|null}|null
 	 *         Null for no match. With `error` set, the rule could not be decided and `count` is 0.
 	 */
-	public function evaluate( array $rule, array $excluded_args = array(), array $excluded_headers = array() ): ?array {
+	public function evaluate( array $rule, array $excluded_args = array(), array $excluded_headers = array(), array $excluded_names = array(), array $excluded_fields = array(), array $excluded_members = array() ): ?array {
 		$previous = array();
 		$first    = null;
 		$count    = 0;
 		$chained  = count( $rule['links'] ) > 1;
 
 		foreach ( $rule['links'] as $index => $link ) {
-			$outcome = $this->evaluate_link( $link, $previous, $excluded_args, $excluded_headers );
+			$outcome = $this->evaluate_link( $link, $previous, $excluded_args, $excluded_headers, $excluded_names, $excluded_fields, $excluded_members );
 
 			if ( array() === $outcome['matches'] ) {
 				if ( null === $outcome['error'] ) {
@@ -210,9 +223,12 @@ final class RuleEvaluator {
 	 * @param list<Item>   $previous The previous link's matches.
 	 * @param list<string> $excluded_args
 	 * @param list<string> $excluded_headers
+	 * @param list<string> $excluded_names
+	 * @param list<string> $excluded_fields
+	 * @param array<string, list<array{0: string, 1: string|null}>> $excluded_members
 	 * @return array{matches: list<array{label:string, name:string, value:string, matched:string, transformed:string}>, error: int|null, error_label: string}
 	 */
-	private function evaluate_link( array $link, array $previous, array $excluded_args, array $excluded_headers ): array {
+	private function evaluate_link( array $link, array $previous, array $excluded_args, array $excluded_headers, array $excluded_names, array $excluded_fields, array $excluded_members ): array {
 		$matches     = array();
 		$error       = null;
 		$error_label = '';
@@ -248,6 +264,12 @@ final class RuleEvaluator {
 				}
 				if ( array() !== $excluded_headers && in_array( $spec['c'], self::HEADER_COLLECTIONS, true )
 					&& in_array( strtolower( $item['name'] ), $excluded_headers, true ) ) {
+					continue;
+				}
+				if ( empty( $spec['count'] ) && self::left_out_exactly( $spec['c'], $item['name'], $excluded_fields, $excluded_names ) ) {
+					continue;
+				}
+				if ( empty( $spec['count'] ) && self::left_out_as_member( $spec['c'], $item, $excluded_members ) ) {
 					continue;
 				}
 
@@ -295,6 +317,43 @@ final class RuleEvaluator {
 			'error'       => array() === $matches ? $error : null,
 			'error_label' => $error_label,
 		);
+	}
+
+	/**
+	 * Whether a member is left out by an exact name: the value of an argument in `$fields`, or the
+	 * name of an argument in `$names`. The name is the one the client sent, compared whole.
+	 *
+	 * @param list<string> $fields
+	 * @param list<string> $names
+	 */
+	private static function left_out_exactly( string $collection, string $name, array $fields, array $names ): bool {
+		if ( array() !== $fields && in_array( $collection, self::EXCLUDABLE, true ) && in_array( $name, $fields, true ) ) {
+			return true;
+		}
+
+		return array() !== $names && in_array( $collection, self::NAME_COLLECTIONS, true ) && in_array( $name, $names, true );
+	}
+
+	/**
+	 * Whether a member of the raw body, of the cookies or of the cookies' names is left out: an
+	 * entry names it exactly, and either fixes no value or the member's value is exactly the one
+	 * it fixes, so a second member under the same name with another value is still read.
+	 *
+	 * @param Item                                                   $item
+	 * @param array<string, list<array{0: string, 1: string|null}>> $members
+	 */
+	private static function left_out_as_member( string $collection, array $item, array $members ): bool {
+		if ( ! isset( $members[ $collection ] ) || ! in_array( $collection, self::MEMBER_COLLECTIONS, true ) ) {
+			return false;
+		}
+
+		foreach ( $members[ $collection ] as $member ) {
+			if ( $member[0] === $item['name'] && ( null === $member[1] || $member[1] === $item['value'] ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**

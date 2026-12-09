@@ -1,6 +1,6 @@
 <?php
 /**
- * Cross-site scripting detection: a byte-level port of libinjection-go v0.3.5.
+ * Cross-site scripting detection: a byte-level port of libinjection-go v0.3.7.
  *
  * The library libinjection-go (https://github.com/corazawaf/libinjection-go) is what the edge's Coraza
  * calls for `@detectXSS`; it is a Go port of libinjection by Nick Galbreath. This file follows its
@@ -70,6 +70,18 @@ final class Xss {
 	private const MAX_NORMALIZED = 64;
 	private const LOWER          = 'abcdefghijklmnopqrstuvwxyz';
 	private const UPPER          = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+	/**
+	 * The only named character references `html_decode_byte_at()` decodes: browsers strip the
+	 * characters they produce from a URL, so left encoded they would hide a scheme from
+	 * `is_black_url()` ("ja&Tab;vascript:"). Case-sensitive and only with the closing ';', as in the
+	 * HTML entity table: browsers decode neither "&tab;" nor "&Tab" (libinjection-go v0.3.7,
+	 * GHSA-3xx6-w25q-cx8h).
+	 */
+	private const URL_STRIPPED_ENTITIES = array(
+		'&Tab;'     => 9,
+		'&NewLine;' => 10,
+	);
 
 	/** @var array{events: array<string, int>, tags: array<string, bool>, attrs: array<string, int>}|null */
 	private static $names;
@@ -274,7 +286,12 @@ final class Xss {
 			return array( ord( $first ), 1 );
 		}
 		if ( '#' !== $b[ $p + 1 ] || $length < 3 ) {
-			// A named entity: not needed here.
+			// A named entity: only the ones browsers strip from a URL are decoded.
+			foreach ( self::URL_STRIPPED_ENTITIES as $name => $value ) {
+				if ( substr( $b, $p, strlen( $name ) ) === $name ) {
+					return array( $value, strlen( $name ) );
+				}
+			}
 			return array( 38, 1 );
 		}
 
@@ -351,7 +368,9 @@ final class Xss {
 
 	/**
 	 * Whether an HTML-encoded byte string starts with an upper-case string, case insensitively,
-	 * ignoring leading white space and control characters and embedded NUL and newline characters.
+	 * ignoring leading white space and control characters and embedded NUL, TAB, LF and CR
+	 * characters, which browsers strip anywhere in a URL. Only used for URL scheme prefixes
+	 * (`is_black_url()`).
 	 */
 	private static function html_encode_starts_with( string $a, string $b ): bool {
 		$first  = true;
@@ -361,6 +380,10 @@ final class Xss {
 		$alen   = strlen( $a );
 
 		while ( $length > 0 ) {
+			if ( $ai >= $alen ) {
+				// The whole prefix is matched already.
+				return true;
+			}
 			list( $cb, $consumed ) = self::html_decode_byte_at( $b, $pos );
 			$pos                  += $consumed;
 			$length               -= $consumed;
@@ -370,20 +393,18 @@ final class Xss {
 			}
 			$first = false;
 
-			if ( 0 === $cb || 10 === $cb ) {
+			if ( 0 === $cb || 9 === $cb || 10 === $cb || 13 === $cb ) {
 				continue;
+			}
+			if ( $cb > 255 ) {
+				// A reference above 0xFF is no ASCII letter; it is not truncated to 8 bits as C does
+				// (&#330; is not 'J').
+				return false;
 			}
 			if ( $cb >= 97 && $cb <= 122 ) {
 				$cb -= 32;
 			}
-			// Masked to 8 bits, as C's implicit char truncation.
-			$ch = $cb & 0xFF;
-
-			if ( $ai >= $alen ) {
-				// The whole prefix is matched already.
-				return true;
-			}
-			if ( ord( $a[ $ai ] ) !== $ch ) {
+			if ( ord( $a[ $ai ] ) !== $cb ) {
 				return false;
 			}
 			++$ai;

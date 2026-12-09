@@ -281,6 +281,24 @@ export const canToggleAutoRenew = ( row ) =>
 	);
 
 /**
+ * Whether the row may be cancelled at once: a subscription whose last payment
+ * failed (`past_due`, `unpaid`) has no paid period left to run, so cancelling it
+ * ends it now and stops the payment attempts instead of scheduling an end.
+ * Resume stays with {@link canToggleAutoRenew}. Reads the raw `status`, as that
+ * predicate does.
+ *
+ * The panel accepts this from TM-3506 on; until then it refuses the request and
+ * the shared mutation toast says so (TM-3503, prepared ahead of the panel).
+ *
+ * @param {Object|null|undefined} row Normalized subscription row.
+ * @return {boolean} True for past_due and unpaid.
+ */
+export const canCancelNow = ( row ) =>
+	[ SubscriptionStatusKeys.PAST_DUE, SubscriptionStatusKeys.UNPAID ].includes(
+		row?.status
+	);
+
+/**
  * Whether the card a row is paid with may be changed: a current plan, and one
  * whose last payment failed, which the new card pays.
  *
